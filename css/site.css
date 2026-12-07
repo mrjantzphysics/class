@@ -135,3 +135,10 @@ nav.site + main { padding-top: 12px; }
 .sfig { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
 .sfig figure { margin: 0; text-align: center; font-size: 14px; }
 @media (max-width: 760px) { .pstem { flex-direction: column; } }
+table.units { width: 100%; }
+table.units td { padding: 6px 10px; }
+table.units tr.cur td { background: #f3f3f3; }
+table.units tr.gray td { color: #888; }
+.nav1 a.cls.on { color: #000; text-decoration: none; }
+ul.cell { margin: 0; padding-left: 1.1em; }
+ul.cell li { margin: 0 0 3px; }

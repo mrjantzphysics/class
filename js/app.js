@@ -27,10 +27,10 @@
   const itemId = it => it.kind === "section" ? slug(it.sec) : it.id;
   const itemLabel = it => it.kind === "section" ? `Section ${it.sec}` : "";
   const TABS = [
-    ["practice", "Practice", it => it.practice && it.practice.length],
+    ["practice", "Online Practice", it => it.practice && it.practice.length],
     ["videos", "Video", it => it.videos && it.videos.length],
     ["sims", "Simulation", it => it.sims && it.sims.length],
-    ["printables", "Printables", it => it.printables && it.printables.length],
+    ["printables", "Printed Practice", it => it.printables && it.printables.length],
   ];
   const liveUnits = c => c.units.filter(u => u.items && u.items.length);
   let pendingType = null;
@@ -44,7 +44,7 @@
     for (const c of CLASSES) {
       if (c.ps) {
         const us = window.PS_UNITS || [];
-        if (hash === c.id && us.length) return { view: "ps", c, u: us[us.length - 1], classPage: true };
+        if (hash === c.id) return { view: "landing", c };
         const pu = us.find(u => hash === `${c.id}-unit-${u.n}`);
         if (pu) return { view: "ps", c, u: pu };
         continue;
@@ -55,7 +55,7 @@
       const topical = liveUnits(c).filter(u => u.topics && u.schedule);
       if (hash === `${c.id}-schedule` && topical.length) return { view: "unit", c, u: topical[topical.length - 1] };
       if (hash === `${c.id}-schedule`) { const su = liveUnits(c).filter(u => u.schedule); return { view: "schedule", c, u: su[su.length - 1] }; }
-      if (hash === c.id) { const lu = liveUnits(c); return { view: "unit", c, u: lu[lu.length - 1], classPage: true, tab }; }
+      if (hash === c.id) return { view: "landing", c };
       for (const u of c.units) {
         if (hash === `${c.id}-unit-${u.num}`) return { view: "unit", c, u, tab };
         if (hash === `${c.id}-unit-${u.num}-schedule`) return { view: "schedule", c, u };
@@ -100,24 +100,51 @@
   }
 
   // ---------- site menu (every page) ----------
-  // Row 1: one tab per class. Row 2: the current class's units, then Schedule and Course info.
+  // Row 1: one tab per class (each opens that class's landing page, where students pick a unit).
+  // Row 2: a short fixed bar for the current class: All units, the unit you're in, Schedule, Course info.
   const navEl = document.getElementById("sitenav");
-  function classLinks(c) {
-    if (c.ps) return (window.PS_UNITS || []).map(u => ({ key: "u" + u.n, t: `Unit ${u.n}: ${u.name}`, h: `#${c.id}-unit-${u.n}` }));
-    const ls = liveUnits(c).map(u => ({ key: "u" + u.num, t: `Unit ${u.num}: ${u.title}`, h: `#${c.id}-unit-${u.num}` }));
-    if (liveUnits(c).some(u => u.schedule || u.dated)) ls.push({ key: "schedule", t: "Schedule", h: `#${c.id}-schedule` });
-    if (!c.noInfo) ls.push({ key: "info", t: "Course info", h: `#${c.id}-info` });
-    return ls;
-  }
+  const unitsOf = c => c.ps ? (window.PS_UNITS || []).map(u => ({ num: u.n, title: u.name, live: true, ref: u }))
+    : c.units.map(u => ({ num: u.num, title: u.title, eq: u.eq, live: !!(u.items && u.items.length), ref: u }));
   function siteNav(f) {
     if (!navEl) return;
     const c = f.c;
-    const here = !c ? "" : f.view === "schedule" ? "schedule" : f.view === "info" ? "info"
-      : f.u ? "u" + (c.ps ? f.u.n : f.u.num) : "";
+    let row2 = "";
+    if (c) {
+      const ls = [f.view === "landing" ? `<b>All units</b>` : `<a href="#${c.id}">All units</a>`];
+      if (f.u && f.view !== "schedule") { const n = c.ps ? f.u.n : f.u.num, t = c.ps ? f.u.name : f.u.title;
+        ls.push(f.view === "item" ? `<a href="#${c.id}-unit-${n}">Unit ${n}: ${esc(t)}</a>` : `<b>Unit ${n}: ${esc(t)}</b>`); }
+      if (!c.ps && liveUnits(c).some(u => u.schedule || u.dated)) ls.push(f.view === "schedule" ? `<b>Schedule</b>` : `<a href="#${c.id}-schedule">Schedule</a>`);
+      if (!c.ps && !c.noInfo) ls.push(f.view === "info" ? `<b>Course info</b>` : `<a href="#${c.id}-info">Course info</a>`);
+      row2 = `<div class="nav2">${ls.join('<span class="sep">|</span>')}</div>`;
+    }
     navEl.innerHTML = `
       <div class="nav1"><a class="brand" href="#home">${esc(SITE.title)}</a>
-        ${CLASSES.map(x => x === c ? `<span class="cls on">${esc(x.name)}</span>` : `<a class="cls" href="#${x.id}">${esc(x.name)}</a>`).join("")}</div>
-      ${c ? `<div class="nav2">${classLinks(c).map(l => l.key === here ? `<b>${esc(l.t)}</b>` : `<a href="${l.h}">${esc(l.t)}</a>`).join('<span class="sep">|</span>')}</div>` : ""}`;
+        ${CLASSES.map(x => x === c ? `<a class="cls on" href="#${x.id}">${esc(x.name)}</a>` : `<a class="cls" href="#${x.id}">${esc(x.name)}</a>`).join("")}</div>
+      ${row2}`;
+  }
+
+  // ---------- class landing page: pick a unit ----------
+  function landingView({ c }) {
+    document.title = c.name;
+    const us = unitsOf(c), live = us.filter(u => u.live), cur = live[live.length - 1];
+    const lu = c.ps ? [] : liveUnits(c), cu = lu[lu.length - 1];
+    const every = cu ? everyFor(c, cu) : ((SITE.everyday || {})[c.id] || []);
+    app.innerHTML = `
+      <div class="cols">
+        <div>
+          ${annBox(c)}
+          <h2 class="first">${esc(c.name)}: choose a unit</h2>
+          <table class="seq units">
+            ${us.map(u => u.live
+              ? `<tr${u === cur ? ' class="cur"' : ""}><td class="nowrap">Unit ${u.num}</td><td><a href="#${c.id}-unit-${u.num}"><b>${esc(u.title)}</b></a>${u === cur ? ' <span class="small">(current unit)</span>' : ""}${u.eq ? `<br><span class="small">${esc(u.eq)}</span>` : ""}</td></tr>`
+              : `<tr class="gray"><td class="nowrap">Unit ${u.num}</td><td>${esc(u.title)} <span class="small">(coming later)</span></td></tr>`).join("")}
+          </table>
+        </div>
+        <div>
+          ${cu ? todayBox(c, cu) : ""}
+          ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
+        </div>
+      </div>`;
   }
 
   // ---------- home ----------
@@ -171,6 +198,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   // x: 1 = draft Riley hasn't approved yet: shown gray, not linked (same rule as D.soon)
   const dl = x => x.x ? `<span class="gray">${esc(x.t)} (coming soon)</span>` : `<a href="${DRIVE[x.k](x.i)}" target="_blank" rel="noopener">${esc(x.t)}</a>`;
   const dlist = xs => xs && xs.length ? `<ul>${xs.map(x => `<li>${dl(x)}</li>`).join("")}</ul>` : `<p class="gray"><i>Coming soon</i></p>`;
+  function tpLine(u) {
+    if (!window.PS_TP) return "";
+    if (u.tp === 0) return `<p><span class="gray">Target Practice: Unit ${u.n} (coming soon)</span></p>`;
+    return `<p><a href="${window.PS_TP}?unit=${u.n}" target="_blank" rel="noopener"><b>Target Practice: Unit ${u.n}</b></a> (online practice for every level, saves your progress)</p>`;
+  }
   function psView({ c, u }) {
     document.title = `${c.name} · Unit ${u.n}`;
     const us = window.PS_UNITS;
@@ -183,11 +215,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <h3>Notes</h3>
           <ul><li>${dl(u.pk)} (all levels)${u.pkKey ? ` · ${dl(u.pkKey)}` : ""}</li>${u.notes.map(x => `<li>${dl(x)} (${lvText(x.lv)})</li>`).join("")}</ul>
           <h3>Practice</h3>
+          ${tpLine(u)}
           ${[1, 2, 3, 4].map(l => `<h4>Level ${l}</h4>${dlist(u.pr[l])}`).join("")}
           <h4>Mixed Review</h4>${dlist(u.pr.m)}
         </div>
         <div>
           ${annBox(c)}
+          ${window.PS_TP ? `<div class="box"><b class="t">Target Practice</b><a href="${window.PS_TP}" target="_blank" rel="noopener">Open Target Practice</a><p class="small">Sign in with your school Google account. Your progress saves as you go.</p></div>` : ""}
         </div>
       </div>`;
   }
@@ -238,6 +272,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     ? `<span class="gray">${esc(l.title)}</span>`
     : l.url.startsWith("#") ? `<a href="${l.url}">${esc(l.title)}</a>`
     : `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join(sep);
+  // Two or more links in a table cell: a bulleted list, so a busy cell stays readable.
+  const bullets = ls => (ls || []).length > 1 ? `<ul class="cell">${ls.map(l => `<li>${linkList([l])}</li>`).join("")}</ul>` : linkList(ls);
   // "By topic" / "By day" switch for schedule units that also list topics.
   function unitSwitch(c, u, tab) {
     const byDay = () => u.dated ? scheduleTable(u) : dayTable(c, u);
@@ -251,12 +287,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
   function topicTable(u) {
     const rows = u.topics.map(g => {
-      const cells = `<td rowspan="${(g.secs || [0]).length}">${linkList(g.notes, "<br>")}</td>
-        <td rowspan="${(g.secs || [0]).length}">${linkList(g.practice)}${g.extra ? `<br>${linkList(g.extra)}` : ""}</td>
-        <td rowspan="${(g.secs || [0]).length}">${linkList(g.keys, "<br>")}</td>`;
-      if (!g.secs) return `<tr class="grp"><td>${esc(g.label)}</td><td>${g.href ? `<a class="topic" href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}</td>${cells}<td>${linkList(g.more || [], "<br>")}</td></tr>`;
+      const cells = `<td rowspan="${(g.secs || [0]).length}">${bullets(g.notes)}</td>
+        <td rowspan="${(g.secs || [0]).length}">${bullets([...(g.practice || []), ...(g.extra || [])])}</td>
+        <td rowspan="${(g.secs || [0]).length}">${bullets(g.keys)}</td>`;
+      if (!g.secs) return `<tr class="grp"><td>${esc(g.label)}</td><td>${g.href ? `<a class="topic" href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}</td>${cells}<td>${bullets(g.more || [])}</td></tr>`;
       return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${esc(n)}</td><td>${href ? `<a class="topic" href="${href}">${esc(t)}</a>` : esc(t)}</td>
-        ${k === 0 ? cells : ""}<td${Array.isArray(g.more[k]) ? "" : ' class="nowrap"'}>${linkList([].concat(g.more[k] || []), "<br>")}</td></tr>`).join("");
+        ${k === 0 ? cells : ""}<td${Array.isArray(g.more[k]) ? "" : ' class="nowrap"'}>${bullets([].concat(g.more[k] || []))}</td></tr>`).join("");
     }).join("");
     return `<p>${esc(u.topicIntro || "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section (answers are on the last page).")}</p>
       <table class="seq sched topics">
@@ -272,8 +308,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ? `<tr class="off"><td colspan="4">${esc(it.title)}</td></tr>`
           : `<tr><td class="nowrap">${esc(it.date)}</td>
               <td>${it.test ? `<b>${esc(it.title)}</b>` : esc(it.title)}</td>
-              <td>${linkList(it.links)}</td>
-              <td>${[it.hw ? esc(it.hw) : "", linkList(it.hwLinks)].filter(Boolean).join("<br>")}</td></tr>`).join("")}
+              <td>${bullets(it.links)}</td>
+              <td>${[it.hw ? esc(it.hw) : "", bullets(it.hwLinks)].filter(Boolean).join("<br>")}</td></tr>`).join("")}
       </table>`;
   }
 
@@ -286,8 +322,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         ${s.days.map(r => r[0] === "break" ? `<tr class="off"><td colspan="4">${esc(r[1])}</td></tr>`
           : `<tr class="${[r[0] === todayISO ? "now" : "", r[0] < todayISO ? "past" : ""].join(" ")}"><td class="nowrap">${fmtDate(r[0])}${r[0] === todayISO ? " <b>(today)</b>" : ""}</td>
               <td>${r[4] ? `<b>${schedLink(c, u, r)}</b>` : schedLink(c, u, r)}</td>
-              <td>${linkList(r[5])}</td>
-              <td>${[r[2] ? esc(r[2]) : "", linkList(r[6])].filter(Boolean).join("<br>")}</td></tr>`).join("")}
+              <td>${bullets(r[5])}</td>
+              <td>${[r[2] ? esc(r[2]) : "", bullets(r[6])].filter(Boolean).join("<br>")}</td></tr>`).join("")}
       </table>`;
   }
 
@@ -328,7 +364,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <div>
           ${it.deck && window.deckHref && deckHref(it.deck) ? `<div class="box"><b class="t">Notes</b><a href="${deckHref(it.deck)}" target="_blank" rel="noopener">Slides (PDF)</a></div>` : ""}
           ${wbBox(c, it)}
-          ${tab !== "printables" && it.printables ? `<div class="box"><b class="t">Printables</b>${it.printables.map(fileLink).join("<br>")}</div>` : ""}
+          ${tab !== "printables" && it.printables ? `<div class="box"><b class="t">Printed Practice</b>${it.printables.map(fileLink).join("<br>")}</div>` : ""}
           <div class="box"><b class="t">Sections</b>
             ${prev ? `<a href="#${c.id}-${itemId(prev)}">‹ ${nm(prev)}</a><br>` : ""}
             ${next ? `<a href="#${c.id}-${itemId(next)}">${nm(next)} ›</a><br>` : ""}
@@ -493,7 +529,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const f = find(decodeURIComponent(location.hash.slice(1)));
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
-    ({ home, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView })[f.view](f);
+    ({ home, landing: landingView, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView })[f.view](f);
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
