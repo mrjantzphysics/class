@@ -90,6 +90,18 @@
     const ann = ((SITE.announcements || {})[c.id] || []).filter(a => !a.date || daysBetween(a.date, todayISO) <= 14);
     return ann.length ? `<div class="ann"><b>Announcements</b>${ann.map(a => `<p>${a.date && daysBetween(a.date, todayISO) <= 3 ? '<span class="new">NEW</span> ' : ""}${a.date ? `<span class="small">${fmtDate(a.date)}:</span> ` : ""}${esc(a.text)}</p>`).join("")}</div>` : "";
   };
+  // Right-side boxes on practice pages (Riley 12-07): the notes for this problem type, then the equation sheet + Desmos.
+  const notesFor = (c, k) => liveUnits(c).flatMap(u => u.items)
+    .filter(it => it.kind === "section" && it.deck && window.deckHref && deckHref(it.deck) && (it.practice || []).includes(k))
+    .filter((it, i, a) => a.findIndex(x => x.deck === it.deck) === i);
+  const toolsBox = (c, k) => {
+    const ns = notesFor(c, k), M = (window.MIDTERM || {})[c.id], every = (SITE.everyday || {})[c.id] || [];
+    const notes = ns.length
+      ? ns.map(it => `<a href="${deckHref(it.deck)}" target="_blank" rel="noopener">${esc(it.sec)} ${esc(it.title)} (PDF)</a>`).join("<br>")
+      : M && M.files[0] ? `<span class="small">Typed slides for this unit are coming soon. Use the review guide:</span><br>${fileLink({ title: M.files[0].title, url: M.files[0].url, file: 1 })}` : "";
+    return (notes ? `<div class="box"><b class="t">Notes for this problem</b>${notes}</div>` : "") +
+      (every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : "");
+  };
   const everyFor = (c, u) => [...((SITE.everyday || {})[c.id] || []), ...(u.everyday || [])];
   const schedLink = (c, u, r) => r[3] && u.items.find(it => itemId(it) === r[3]) ? `<a href="#${c.id}-${r[3]}">${esc(r[1])}</a>` : esc(r[1]);
   function assessTable(u) {
@@ -462,7 +474,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <div class="cols">
         <div id="panel"></div>
         <div>
-          ${it.deck && window.deckHref && deckHref(it.deck) ? `<div class="box"><b class="t">Notes</b><a href="${deckHref(it.deck)}" target="_blank" rel="noopener">Slides (PDF)</a></div>` : ""}
+          ${tab === "practice" ? `<div id="ptools"></div>` : ""}
+          ${tab !== "practice" && it.deck && window.deckHref && deckHref(it.deck) ? `<div class="box"><b class="t">Notes</b><a href="${deckHref(it.deck)}" target="_blank" rel="noopener">Slides (PDF)</a></div>` : ""}
           ${wbBox(c, it)}
           ${tab !== "printables" && it.printables ? `<div class="box"><b class="t">Printed Practice</b>${it.printables.map(fileLink).join("<br>")}</div>` : ""}
           <div class="box"><b class="t">Sections</b>
@@ -531,6 +544,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const s = store.get(statsKey, { right: 0, tried: 0 });
       $(".ptypes", p).innerHTML = `Problem type: ${types.map(k => k === type ? `<b>${esc(PRACTICE[k].name)}</b>` : `<a href="#" data-k="${k}">${esc(PRACTICE[k].name)}</a>`).join(" | ")}
         &nbsp; <span class="small">${s.tried ? `Score so far: ${s.right} of ${s.tried} <a href="#" id="resetStats">reset</a>` : "Round to three significant figures."}</span>`;
+      const pt = $("#ptools"); if (pt) pt.innerHTML = toolsBox(c, type);
       p.querySelectorAll(".ptypes [data-k]").forEach(a => a.onclick = e => { e.preventDefault(); type = a.dataset.k; fresh(); });
       const r = $("#resetStats", p); if (r) r.onclick = e => { e.preventDefault(); store.set(statsKey, { right: 0, tried: 0 }); header(); };
     };
@@ -646,7 +660,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › ${U ? `<a href="#${c.id}-midterm-u${U.n}">Unit ${U.n} online practice</a>` : "Online practice"}</p>
         <h1>Online practice: ${esc(name)}</h1>
         <p class="sub">New numbers every time, with worked solutions.</p>
-        <div id="panel"></div>`;
+        <div class="cols"><div id="panel"></div><div id="ptools"></div></div>`;
       practicePanel($("#panel"), { kind: "event", id: U ? `midterm-u${U.n}` : "midterm", title: "Midterm", practice: types }, c);
       return;
     }
