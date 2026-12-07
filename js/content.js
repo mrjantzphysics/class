@@ -97,7 +97,6 @@ const AP3 = {
   ps79: [D.pdf("Problem Set 3.7, 3.9", "1ZZ3AB5IS_81lYbNInhNki-BUnHvAN0if"), D.pdf("Answers", "1Vva59AYh5fKAlEuCf_mbTRHw2Hs9I_w5"), D.pdf("Full Solutions", "1X3DaoSJZEZba8wLfBfRL57YS6mjolQDm")],
   // Full Solutions are held until the set is due (Fri 12/11). Add then: D.pdf("Full Solutions", "16madkKSnpB0WqcbGByLOfF0KPRxmHKyp")
   u3ps: [D.pdf("Unit 3 Problem Set", "1Al9EWQbgjwVn0un5tlh6KTzP2-20T6Pb"), D.pdf("Answers", "1867b6JX5F-0rE8cYP5nH1aVk7uo96w9y"), D.soon("Full Solutions after it's due 12/11")],
-  lab33: [D.pdf("Spring lab handout", "10Qd1NQF3I7Cjcd_PKcXdTlMlncjErSzr")],
   labE: [D.soon("Energy lab handout (coming soon)")],
   more: [D.soon("More practice for 3.5–3.9 (coming soon)")],
 };
@@ -126,7 +125,7 @@ CLASSES[2].units[2].items = [
   { kind: "day", date: "Mon 11/16", title: "3.3–3.4 Variable forces and springs · Friction and conservative forces", links: AP3.sl34, hwLinks: AP3.ps34 },
   { kind: "day", date: "Tue 11/17", title: "Test review" },
   { kind: "day", date: "Wed 11/18", title: "Work day: 3.3–3.4", hw: "Finish Problem Set 3.3–3.4" },
-  { kind: "day", date: "Thu 11/19", title: "Spring lab", links: AP3.lab33, hw: "Finish the lab handout" },
+  { kind: "day", date: "Thu 11/19", title: "Spring lab" },
   { kind: "day", date: "Fri 11/20", title: "3.5 and 3.8 Potential energy · Conservation of energy", links: AP3.sl58, hwLinks: AP3.ps58 },
   { kind: "day", date: "Mon 11/23", title: "3.6 Gravitational PE in space", links: AP3.sl58, hw: "Problem Set 3.5–3.8 · Study for Quiz 1 (Problem Sets 3.1–3.4)" },
   { kind: "day", date: "Tue 11/24", title: "Quiz 1 (3.1–3.4) · Work day: 3.5, 3.6, 3.8", test: true },
@@ -149,8 +148,7 @@ CLASSES[2].units[2].topics = [
   { secs: [["3.1", "Energy, systems, and kinetic energy"], ["3.2", "Work and the work–energy theorem"]],
     notes: AP3.sl12, practice: [AP3.ps12[0]], keys: AP3.ps12.slice(1), more: [MP(), MP()] },
   { secs: [["3.3", "Variable forces and springs"], ["3.4", "Friction and conservative forces"]],
-    notes: AP3.sl34, practice: [AP3.ps34[0]], keys: AP3.ps34.slice(1), more: [MP(), MP()],
-    extra: AP3.lab33 },
+    notes: AP3.sl34, practice: [AP3.ps34[0]], keys: AP3.ps34.slice(1), more: [MP(), MP()] },
   { secs: [["3.5", "Potential energy"], ["3.6", "Gravitational potential energy in space"], ["3.8", "Conservation of energy"]],
     notes: AP3.sl58, practice: [AP3.ps58[0]], keys: AP3.ps58.slice(1), more: [MP(), MP(), MP()] },
   { secs: [["3.7", "Energy graphs and equilibrium"], ["3.9", "Power"]],
@@ -160,7 +158,6 @@ CLASSES[2].units[2].topics = [
 ];
 // Due dates and assessments, shown in the side column.
 CLASSES[2].units[2].due = [
-  ["Fri 11/20", "Spring lab handout"],
   ["Tue 11/24", "Quiz 1 (3.1–3.4)"],
   ["Thu 12/3", "Quiz 2 (3.5–3.9)"],
   ["Thu 12/10", "Unit test, day 1 (22 multiple choice)"],
