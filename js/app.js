@@ -275,6 +275,29 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     : `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join(sep);
   // Two or more links in a table cell: a bulleted list, so a busy cell stays readable.
   const bullets = ls => (ls || []).length > 1 ? `<ul class="cell">${ls.map(l => `<li>${linkList([l])}</li>`).join("")}</ul>` : linkList(ls);
+  // Daily schedule cells (Riley 12-07): one bullet per item, with Answers / Full Solutions / keys
+  // indented under the set they belong to. Text items are split on " · ". A single plain item stays unbulleted.
+  const isSub = l => /^(answers|full solutions|answer key|key|worked key)\b/i.test(l.title || "");
+  // href: link every text item to this page (the In class column). A text item that contains a link's title
+  // ("Finish 3.1 Practice" + link "3.1 Practice") gets the link inline instead of a second bullet.
+  function dayCell(text, links, bold, href) {
+    const parts = String(text || "").split(" · ").map(t => t.trim()).filter(Boolean);
+    const groups = [];
+    (links || []).forEach(l => { if (isSub(l) && groups.length) groups[groups.length - 1].subs.push(l); else groups.push({ l, subs: [] }); });
+    const subList = g => g.subs.length ? `<ul class="cell sub">${g.subs.map(x => `<li>${linkList([x])}</li>`).join("")}</ul>` : "";
+    const items = parts.map(t => {
+      let h;
+      const g = groups.find(g => !g.used && g.l.title && t.toLowerCase().includes(g.l.title.toLowerCase()));
+      if (href) h = `<a href="${href}">${esc(t)}</a>`;
+      else if (g) { g.used = true; const k = t.toLowerCase().indexOf(g.l.title.toLowerCase()), n = g.l.title.length;
+        h = esc(t.slice(0, k)) + linkList([{ ...g.l, title: t.slice(k, k + n) }]) + esc(t.slice(k + n)) + subList(g); }
+      else h = esc(t);
+      return bold ? `<b>${h}</b>` : h;
+    }).concat(groups.filter(g => !g.used).map(g => linkList([g.l]) + subList(g)));
+    if (!items.length) return "";
+    if (items.length === 1 && !groups.some(g => g.subs.length)) return items[0];
+    return `<ul class="cell">${items.map(x => `<li>${x}</li>`).join("")}</ul>`;
+  }
   // "By topic" / "By day" switch for schedule units that also list topics.
   function unitSwitch(c, u, tab) {
     const byDay = () => u.dated ? scheduleTable(u) : dayTable(c, u);
@@ -308,9 +331,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         ${u.items.map(it => it.kind === "off"
           ? `<tr class="off"><td colspan="4">${esc(it.title)}</td></tr>`
           : `<tr><td class="nowrap">${esc(it.date)}</td>
-              <td>${it.test ? `<b>${esc(it.title)}</b>` : esc(it.title)}</td>
-              <td>${bullets(it.links)}</td>
-              <td>${[it.hw ? esc(it.hw) : "", bullets(it.hwLinks)].filter(Boolean).join("<br>")}</td></tr>`).join("")}
+              <td>${dayCell(it.title, [], it.test)}</td>
+              <td>${dayCell("", it.links)}</td>
+              <td>${dayCell(it.hw, it.hwLinks)}</td></tr>`).join("")}
       </table>`;
   }
 
@@ -322,9 +345,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <tr><th>Date</th><th>In class</th><th>Materials</th><th>Homework</th></tr>
         ${s.days.map(r => r[0] === "break" ? `<tr class="off"><td colspan="4">${esc(r[1])}</td></tr>`
           : `<tr class="${[r[0] === todayISO ? "now" : "", r[0] < todayISO ? "past" : ""].join(" ")}"><td class="nowrap">${fmtDate(r[0])}${r[0] === todayISO ? " <b>(today)</b>" : ""}</td>
-              <td>${r[4] ? `<b>${schedLink(c, u, r)}</b>` : schedLink(c, u, r)}</td>
-              <td>${bullets(r[5])}</td>
-              <td>${[r[2] ? esc(r[2]) : "", bullets(r[6])].filter(Boolean).join("<br>")}</td></tr>`).join("")}
+              <td>${dayCell(r[1], [], r[4], r[3] && u.items.find(it => itemId(it) === r[3]) ? `#${c.id}-${r[3]}` : "")}</td>
+              <td>${dayCell("", r[5])}</td>
+              <td>${dayCell(r[2], r[6])}</td></tr>`).join("")}
       </table>`;
   }
 
