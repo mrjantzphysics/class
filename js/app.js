@@ -266,6 +266,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     ? `<span class="gray">${esc(l.title)}</span>`
     : l.url.startsWith("#") ? `<a href="${l.url}">${esc(l.title)}</a>`
     : `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join(sep);
+  // Two or more links in a table cell: a bulleted list, so a busy cell stays readable.
+  const bullets = ls => (ls || []).length > 1 ? `<ul class="cell">${ls.map(l => `<li>${linkList([l])}</li>`).join("")}</ul>` : linkList(ls);
   // "By topic" / "By day" switch for schedule units that also list topics.
   function unitSwitch(c, u, tab) {
     const byDay = () => u.dated ? scheduleTable(u) : dayTable(c, u);
@@ -282,9 +284,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const cells = `<td rowspan="${(g.secs || [0]).length}">${linkList(g.notes, "<br>")}</td>
         <td rowspan="${(g.secs || [0]).length}">${linkList(g.practice)}${g.extra ? `<br>${linkList(g.extra)}` : ""}</td>
         <td rowspan="${(g.secs || [0]).length}">${linkList(g.keys, "<br>")}</td>`;
-      if (!g.secs) return `<tr class="grp"><td>${esc(g.label)}</td><td>${g.href ? `<a class="topic" href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}</td>${cells}<td>${linkList(g.more || [], "<br>")}</td></tr>`;
+      if (!g.secs) return `<tr class="grp"><td>${esc(g.label)}</td><td>${g.href ? `<a class="topic" href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}</td>${cells}<td>${bullets(g.more || [])}</td></tr>`;
       return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${esc(n)}</td><td>${href ? `<a class="topic" href="${href}">${esc(t)}</a>` : esc(t)}</td>
-        ${k === 0 ? cells : ""}<td${Array.isArray(g.more[k]) ? "" : ' class="nowrap"'}>${linkList([].concat(g.more[k] || []), "<br>")}</td></tr>`).join("");
+        ${k === 0 ? cells : ""}<td${Array.isArray(g.more[k]) ? "" : ' class="nowrap"'}>${bullets([].concat(g.more[k] || []))}</td></tr>`).join("");
     }).join("");
     return `<p>${esc(u.topicIntro || "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section (answers are on the last page).")}</p>
       <table class="seq sched topics">
