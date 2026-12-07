@@ -58,9 +58,9 @@
       if (mu && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab: tab === "practice" ? "practice" : "menu", un: +mu[1] };
       if (hash === `${c.id}-midterm` && c.midterm) return { view: "midterm", c };
       const dated = liveUnits(c).filter(u => u.dated);
-      if (hash === `${c.id}-schedule` && dated.length) return { view: "unit", c, u: dated[dated.length - 1] };
+      if (hash === `${c.id}-schedule` && dated.length) return { view: "unit", c, u: dated[dated.length - 1], sched: true };
       const topical = liveUnits(c).filter(u => u.topics && u.schedule);
-      if (hash === `${c.id}-schedule` && topical.length) return { view: "unit", c, u: topical[topical.length - 1] };
+      if (hash === `${c.id}-schedule` && topical.length) return { view: "unit", c, u: topical[topical.length - 1], sched: true };
       if (hash === `${c.id}-schedule`) { const su = liveUnits(c).filter(u => u.schedule); return { view: "schedule", c, u: su[su.length - 1] }; }
       if (hash === c.id) return { view: "landing", c };
       for (const u of c.units) {
@@ -97,7 +97,20 @@
     return `<table class="seq sched"><tr><th>Date</th><th>Item</th><th>Information</th><th>Content</th></tr>
       ${s.assess.map(r => `<tr class="${r[4] ? "bold" : ""}"><td class="nowrap">${fmtDate(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("")}</table>`;
   }
+  // "Thu 12/10" -> ISO, in the school year that contains today (Aug–Jul)
+  const dayISO = d => { const m = String(d || "").match(/(\d+)\/(\d+)/); if (!m) return "";
+    const mo = +m[1], ty = +todayISO.slice(0, 4), tm = +todayISO.slice(5, 7);
+    const y = mo >= 7 && tm < 7 ? ty - 1 : mo < 7 && tm >= 7 ? ty + 1 : ty;
+    return `${y}-${pad(mo)}-${pad(+m[2])}`; };
+  function datedTodayBox(c, u) {
+    const it = u.items.filter(x => x.kind === "day").find(x => dayISO(x.date) >= todayISO);
+    if (!it) return "";
+    const iso = dayISO(it.date), hw = [it.hw, ...(it.hwLinks || []).slice(0, 1).map(l => l.title)].filter(Boolean)[0];
+    return `<div class="box today"><b class="t">${iso === todayISO ? "Today" : "Next class"} · ${fmtDate(iso)}</b>
+      <p>${esc(it.title)}</p>${hw ? `<p><b>HW:</b> ${esc(hw)}</p>` : ""}<a href="#${c.id}-unit-${u.num}">Full schedule</a></div>`;
+  }
   function todayBox(c, u) {
+    if (u.dated) return datedTodayBox(c, u);
     if (!u.schedule) return "";
     const r = todayRow(u.schedule);
     if (!r) return "";
@@ -118,10 +131,10 @@
     let row2 = "";
     if (c) {
       const ls = [f.view === "landing" ? `<b>All units</b>` : `<a href="#${c.id}">All units</a>`];
-      if (f.u && f.view !== "schedule") { const n = c.ps ? f.u.n : f.u.num, t = c.ps ? f.u.name : f.u.title;
+      if (f.u && f.view !== "schedule" && !f.sched) { const n = c.ps ? f.u.n : f.u.num, t = c.ps ? f.u.name : f.u.title;
         ls.push(f.view === "item" ? `<a href="#${c.id}-unit-${n}">Unit ${n}: ${esc(t)}</a>` : `<b>Unit ${n}: ${esc(t)}</b>`); }
       if (c.ps && window.PS_MIDTERM) ls.push(f.view === "psmid" ? `<b>Midterm Review</b>` : `<a href="#${c.id}-midterm">Midterm Review</a>`);
-      if (!c.ps && liveUnits(c).some(u => u.schedule || u.dated)) ls.push(f.view === "schedule" ? `<b>Schedule</b>` : `<a href="#${c.id}-schedule">Schedule</a>`);
+      if (!c.ps && liveUnits(c).some(u => u.schedule || u.dated)) ls.push(f.view === "schedule" || f.sched ? `<b>Schedule</b>` : `<a href="#${c.id}-schedule">Schedule</a>`);
       if ((window.MIDTERM || {})[c.id]) ls.push(f.view === "hgmid" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       else if (c.midterm) ls.push(f.view === "midterm" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       if (!c.ps && !c.noInfo) ls.push(f.view === "info" ? `<b>Course info</b>` : `<a href="#${c.id}-info">Course info</a>`);
@@ -217,7 +230,6 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${!u.due && u.topics && u.schedule ? `<div class="box"><b class="t">Due dates and assessments</b>${u.schedule.assess.map(r => `<p><b>${fmtDate(r[0])}</b> ${esc(r[1])}${r[3] ? ` (${esc(r[3])})` : ""}</p>`).join("")}<p class="small">${esc(u.schedule.note || "")}</p></div>` : ""}
           ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
           ${sims.length ? `<div class="box"><b class="t">Simulations</b>${sims.map(s => `<a href="${s.file}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("<br>")}</div>` : ""}
-          ${(!u.topics || u.dated) && u.printables && u.printables.filter(p => !every.includes(p)).length ? `<div class="box"><b class="t">Unit printables</b>${u.printables.filter(p => !every.includes(p)).map(fileLink).join("<br>")}</div>` : ""}
         </div>
       </div>`;
   }
@@ -229,10 +241,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   // x: 1 = draft Riley hasn't approved yet: shown gray, not linked (same rule as D.soon)
   const dl = x => x.x ? `<span class="gray">${esc(x.t)} (coming soon)</span>` : `<a href="${DRIVE[x.k](x.i)}" target="_blank" rel="noopener">${esc(x.t)}</a>`;
   const dlist = xs => xs && xs.length ? `<ul>${xs.map(x => `<li>${dl(x)}</li>`).join("")}</ul>` : `<p class="gray"><i>Coming soon</i></p>`;
+  const isLP = x => /Levels 1-4/.test(x.t);
   function tpLine(u) {
-    if (!window.PS_TP) return "";
-    if (u.tp === 0) return `<p><span class="gray">Target Practice: Unit ${u.n} (coming soon)</span></p>`;
-    return `<p><a href="${window.PS_TP}?unit=${u.n}" target="_blank" rel="noopener"><b>Target Practice: Unit ${u.n}</b></a> (online practice for every level, saves your progress)</p>`;
+    const lp = (u.pr.m || []).filter(isLP);
+    const tp = !window.PS_TP ? "" : u.tp === 0 ? `<li><span class="gray">Target Practice: Unit ${u.n} (coming soon)</span></li>`
+      : `<li><a href="${window.PS_TP}?unit=${u.n}" target="_blank" rel="noopener"><b>Target Practice: Unit ${u.n}</b></a> (online practice for every level, saves your progress)</li>`;
+    return `<div class="box"><b class="t">Start here to review</b><ul>${lp.map(x => `<li>${dl(x)} (every level, answers on the last page)</li>`).join("")}${tp}</ul></div>`;
   }
   function psMidView({ c }) {
     const M = window.PS_MIDTERM, us = window.PS_UNITS;
@@ -243,6 +257,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <div class="ps">
         <h2 class="first">${esc(M.title)}</h2>
         <p>${esc(M.about)}</p>
+        <h3>How to study</h3>
+        <ol><li>Work through the study guide one unit at a time.</li>
+          <li>Check your answers with the answer key and circle what you missed.</li>
+          <li>For each unit you missed things in, do its Levels 1-4 Practice (Level 1 and 2 pages) and check it with the last page.</li>
+          <li>Use Target Practice for that unit to keep practicing the targets you missed.</li></ol>
         <h3>Study guide</h3>
         <ul>${M.guide.map(x => `<li>${dl(x)}</li>`).join("")}</ul>
         <p class="small">The study guide's last two pages have short answers to check your work. The answer key shows every answer in place.</p>
@@ -273,7 +292,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <h3>Practice</h3>
           ${tpLine(u)}
           ${[1, 2, 3, 4].map(l => `<h4>Level ${l}</h4>${dlist(u.pr[l])}`).join("")}
-          <h4>Mixed Review</h4>${dlist(u.pr.m)}
+          <h4>Mixed Review</h4>${dlist((u.pr.m || []).filter(x => !isLP(x)))}
         </div>
         <div>
           ${annBox(c)}
@@ -299,7 +318,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         ${s.days.map(r => r[0] === "break" ? `<tr><td colspan="3" class="brk">${esc(r[1])}</td></tr>`
           : `<tr class="${[r[4] ? "bold" : "", r[0] === todayISO ? "now" : "", r[0] < todayISO ? "past" : ""].join(" ")}"><td class="nowrap">${fmtDate(r[0])}${r[0] === todayISO ? " <b>(today)</b>" : ""}</td><td>${schedLink(c, u, r)}</td><td>${esc(r[2] || "")}</td></tr>`).join("")}
       </table>
-      <p class="small">HW means finishing that day's practice set (about 25 minutes). Practice sets and keys are on each section's Printables tab.</p>
+      <p class="small">HW means finishing that day's practice set (about 25 minutes). Practice sets and keys are on each section's Printed Practice tab.</p>
       ${others.length ? `<p>Other units: ${others.map(x => `<a href="#${c.id}-unit-${x.num}-schedule">Unit ${x.num}</a>`).join(", ")}</p>` : ""}`;
   }
 
@@ -667,6 +686,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const f = find(decodeURIComponent(location.hash.slice(1)));
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
+    document.body.dataset.cls = f.c ? f.c.id : "";
     ({ home, midterm: midtermView, landing: landingView, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView })[f.view](f);
     window.scrollTo(0, 0);
   }
