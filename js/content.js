@@ -4,7 +4,7 @@
 
 window.SITE = {
   title: "Mr. Jantz's Physics",
-  tagline: "Notes, practice, schedules and simulations for Honors, General and AP Physics C",
+  tagline: "Notes, practice, schedules and simulations for Honors, General and AP Physics C, and Physical Science",
 };
 
 // The year's units, from the year plan. A unit goes live when its unit file adds `items`.
@@ -42,6 +42,13 @@ window.CLASSES = [
     name: "General Physics",
     blurb: "Core physics with Desmos as a tool for solving.",
     units: YEAR.map(u => ({ ...u })),
+  },
+  {
+    id: "ps",
+    name: "Physical Science",
+    blurb: "Scales, notes and practice for every level of each unit.",
+    ps: true,   // unit pages come from PS_UNITS in ps.js
+    units: [],
   },
 ];
 
