@@ -55,7 +55,7 @@
       if (hash === `${c.id}-info`) return { view: "info", c };
       if (hash === `${c.id}-midterm` && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab };
       const mu = hash.match(new RegExp(`^${c.id}-midterm-u(\\d)$`));
-      if (mu && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab: "practice", un: +mu[1] };
+      if (mu && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab: tab === "practice" ? "practice" : "menu", un: +mu[1] };
       if (hash === `${c.id}-midterm` && c.midterm) return { view: "midterm", c };
       const dated = liveUnits(c).filter(u => u.dated);
       if (hash === `${c.id}-schedule` && dated.length) return { view: "unit", c, u: dated[dated.length - 1] };
@@ -611,10 +611,19 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const M = MIDTERM[c.id];
     const U = un ? M.units.find(u => u.n === un) : null;
     const types = [...new Set((U ? [U] : M.units).flatMap(u => u.practice))].filter(k => PRACTICE[k]);
+    if (tab === "menu" && U) {
+      document.title = `Unit ${U.n} Online Practice · ${c.name}`;
+      app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › Unit ${U.n} online practice</p>
+        <h1>Online practice: Unit ${U.n}, ${esc(U.title)}</h1>
+        <p class="sub">Pick a problem type. Each one gives you new numbers every time, a diagram, a Check button, and a worked solution.</p>
+        <div class="mmenu">${types.map(k => `<a class="mrow" href="#${c.id}-midterm-u${U.n}-practice.${k}"><span>${esc(PRACTICE[k].name)}</span><small>${esc((window.PRACTICE_BLURB || {})[k] || "")}</small><b>›</b></a>`).join("")}</div>
+        <p><a href="#${c.id}-midterm">‹ Back to Midterm Review</a></p>`;
+      return;
+    }
     if (tab === "practice") {
       const name = U ? `Unit ${U.n}: ${U.title}` : "Units 1 to 3";
       document.title = `Midterm Review: Online Practice · ${c.name}`;
-      app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › Online practice</p>
+      app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › ${U ? `<a href="#${c.id}-midterm-u${U.n}">Unit ${U.n} online practice</a>` : "Online practice"}</p>
         <h1>Online practice: ${esc(name)}</h1>
         <p class="sub">New numbers every time, with worked solutions.</p>
         <div id="panel"></div>`;
@@ -648,7 +657,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${row("Slides", unitPage(u.n) && midtermDecks(c.id, u.n).length ? unitPage(u.n) : null, unitPage(u.n) && midtermDecks(c.id, u.n).length ? "On the unit page" : "Coming soon")}
           ${u.review.length ? row(u.review[0].title, u.review[0].url, u.review[1] ? null : "") : ""}
           ${u.review[1] ? `<p class="msub">Answers: <a href="${u.review[1].url}" target="_blank" rel="noopener">${esc(u.review[1].title)}</a></p>` : ""}
-          ${row("Online practice", `#${c.id}-midterm-u${u.n}-practice`, `${u.practice.filter(k => PRACTICE[k]).length} problem types`)}
+          ${row("Online practice", `#${c.id}-midterm-u${u.n}`, `${u.practice.filter(k => PRACTICE[k]).length} problem types`)}
         </div>`).join("")}</div>
       </div>`;
   }

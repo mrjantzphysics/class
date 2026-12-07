@@ -176,3 +176,8 @@ a.mrow b { margin-left: auto; color: #1a4fb0; font-size: 18px; }
 a.mrow:hover { background: #f1f5fc; }
 div.mrow.off span { color: #888; }
 p.msub { margin: -6px 0 0; padding: 0 14px 8px; font-size: 13px; color: #666; }
+.mmenu { max-width: 860px; border: 1px solid #bbb; border-radius: 4px; overflow: hidden; margin: 12px 0 16px; }
+.mmenu a.mrow:first-child { border-top: 0; }
+.mmenu a.mrow { align-items: center; }
+.mmenu a.mrow span { flex: 0 0 230px; }
+.mmenu a.mrow small { font-size: 15px; color: #333; }

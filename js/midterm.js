@@ -52,4 +52,31 @@
     },
   };
   window.midtermDecks = deckLinks;
+  // one-line descriptions for the problem-type menu on each unit's practice page
+  window.PRACTICE_BLURB = {
+    outBack: "Go out and come back: calculate distance, displacement, average speed and average velocity.",
+    speedUp: "A car speeds up or brakes to a stop. Fill the variable table, pick the equation, and solve.",
+    vtGraph: "Read a velocity-time graph: slope gives acceleration, area gives displacement.",
+    dropped: "Something is dropped from a height. Calculate the time to fall and the speed when it lands.",
+    tossUp: "A ball is thrown straight up. Calculate the time to the top, the maximum height, and the total time.",
+    components: "Split one vector into its x and y parts with sine and cosine.",
+    fromComponents: "Put x and y parts back together: calculate the size and direction of the vector.",
+    addComponents: "Add two vectors at angles by adding their components.",
+    multiLeg: "A trip with several legs. Add the moves to find where you end up.",
+    relVelPerp: "A boat crosses a river, or a plane flies in a crosswind. Velocities at right angles.",
+    horizLaunch: "Launched sideways off a ledge: time in the air and how far it lands.",
+    velFlight: "Launched sideways: speed and direction just before it hits the ground.",
+    velFlightGeneral: "Launched sideways: speed and direction just before it hits the ground.",
+    angledSplit: "Split an angled launch and use symmetry: time to the top and total time.",
+    angledLevel: "Launched at an angle on level ground: time in the air, range and maximum height.",
+    cliffAngled: "Launched at an angle from a height: when and where it lands.",
+    normalForce: "Something sits on a table while a hand pushes or pulls on it. Calculate the normal force.",
+    thirdLaw: "Match each force with its third-law partner.",
+    levelPull: "Pull a box across a floor with friction. Calculate the friction force and the acceleration.",
+    angledPull: "Pull at an angle above the floor. Calculate the normal force and the acceleration.",
+    elevator: "Stand on a scale in a moving elevator. Calculate what the scale reads.",
+    rampFrictionless: "A box slides on a ramp with no friction. Calculate its acceleration and speed.",
+    rampFriction: "A box on a ramp with friction. Calculate the normal force, friction and acceleration.",
+    cartHanger: "A cart on a track pulled by a hanging mass. Calculate the acceleration and the tension.",
+  };
 })();
