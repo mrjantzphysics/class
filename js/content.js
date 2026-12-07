@@ -4,7 +4,7 @@
 
 window.SITE = {
   title: "Mr. Jantz's Physics",
-  tagline: "Notes, videos, practice and simulations for Honors and General Physics",
+  tagline: "Notes, videos, practice and simulations for Honors Physics, General Physics and Physical Science",
 };
 
 // The year's units, from the year plan. Only units with `items` are live.
@@ -73,6 +73,13 @@ window.CLASSES = [
     name: "General Physics",
     blurb: "Core physics with Desmos as a tool for solving.",
     units: YEAR.map(u => ({ ...u })),
+  },
+  {
+    id: "ps",
+    name: "Physical Science",
+    blurb: "Scales, notes and practice for every level of each unit.",
+    ps: true,   // unit pages come from PS_UNITS in ps.js
+    units: [],
   },
 ];
 
@@ -182,7 +189,7 @@ CLASSES[1].units[2].printables = [P.gWorkbook, P.gEqSheet, P.gCatchUp, P.gExtens
 
 // Announcements shown in the side column of each class page. Newest first; leave empty to hide the box.
 // Example: { text: "Quiz on Sections 2.4–2.6 next Tuesday.", isNew: true }
-SITE.announcements = { honors: [], general: [] };
+SITE.announcements = { honors: [], general: [], ps: [] };
 
 // Everyday links in the side column.
 SITE.everyday = {

@@ -39,6 +39,13 @@
     const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables)$/);
     if (m) { hash = m[1]; tab = m[2]; }
     for (const c of CLASSES) {
+      if (c.ps) {
+        const us = window.PS_UNITS || [];
+        if (hash === c.id && us.length) return { view: "ps", c, u: us[us.length - 1], classPage: true };
+        const pu = us.find(u => hash === `${c.id}-unit-${u.n}`);
+        if (pu) return { view: "ps", c, u: pu };
+        continue;
+      }
       if (hash === c.id) { const lu = liveUnits(c); return { view: "unit", c, u: lu[lu.length - 1], classPage: true }; }
       for (const u of c.units) {
         if (hash === `${c.id}-unit-${u.num}`) return { view: "unit", c, u };
@@ -49,7 +56,7 @@
     }
     return { view: "home" };
   }
-  const otherClass = c => CLASSES.find(x => x.id !== c.id);
+  const otherClass = c => CLASSES.find(x => x.id !== c.id && !x.ps);
   const fileHref = f => f.url || `files/${f.file}`;
   const fileLink = f => `<a href="${fileHref(f)}" target="_blank" rel="noopener">${esc(f.title)}${f.file ? " (PDF)" : ""}</a>`;
 
@@ -97,6 +104,39 @@
           ${u.printables && u.printables.length > every.length ? `<div class="box"><b class="t">Unit printables</b>${u.printables.filter(p => !every.includes(p)).map(fileLink).join("<br>")}</div>` : ""}
           <div class="box"><b class="t">Units</b>${liveUnits(c).map(x => x === u
             ? `<b>Unit ${x.num}: ${esc(x.title)}</b>` : `<a href="#${c.id}-unit-${x.num}">Unit ${x.num}: ${esc(x.title)}</a>`).join("<br>")}
+            <p class="small">More units are added as the year goes.</p></div>
+        </div>
+      </div>`;
+  }
+
+  // ---------- Physical Science unit page (board format) ----------
+  const DRIVE = { d: i => `https://docs.google.com/document/d/${i}/edit?usp=sharing`, s: i => `https://docs.google.com/presentation/d/${i}/edit?usp=sharing`, f: i => `https://drive.google.com/file/d/${i}/view?usp=sharing` };
+  const lvText = a => { if (!a || !a.length) return ""; const run = a.every((v, k) => !k || v === a[k - 1] + 1);
+    return a.length === 1 ? `Level ${a[0]}` : run ? `Levels ${a[0]}-${a[a.length - 1]}` : `Levels ${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`; };
+  const dl = x => `<a href="${DRIVE[x.k](x.i)}" target="_blank" rel="noopener">${esc(x.t)}</a>`;
+  const dlist = xs => xs && xs.length ? `<ul>${xs.map(x => `<li>${dl(x)}</li>`).join("")}</ul>` : `<p class="gray"><i>Coming soon</i></p>`;
+  function psView({ c, u }) {
+    document.title = `${c.name} · Unit ${u.n}`;
+    const us = window.PS_UNITS, ann = (SITE.announcements || {})[c.id] || [];
+    app.innerHTML = `
+      <h1>${esc(c.name)}</h1>
+      <p class="sub">Mr. Jantz &nbsp;|&nbsp; <a href="#home">Home</a></p>
+      <hr>
+      <div class="cols">
+        <div class="ps">
+          <h2 class="first">Unit ${u.n}: ${esc(u.name)}</h2>
+          <h3>Scale</h3>
+          <p><a href="${DRIVE[u.scale[0]](u.scale[1])}" target="_blank" rel="noopener">Unit ${u.n} Scale</a></p>
+          <h3>Notes</h3>
+          <ul><li>${dl(u.pk)} (all levels)</li>${u.notes.map(x => `<li>${dl(x)} (${lvText(x.lv)})</li>`).join("")}</ul>
+          <h3>Practice</h3>
+          ${[1, 2, 3, 4].map(l => `<h4>Level ${l}</h4>${dlist(u.pr[l])}`).join("")}
+          <h4>Mixed Review</h4>${dlist(u.pr.m)}
+        </div>
+        <div>
+          ${ann.length ? `<div class="box"><b class="t">Announcements</b>${ann.map(a => `<p>${a.isNew ? '<span class="new">NEW</span> ' : ""}${esc(a.text)}</p>`).join("")}</div>` : ""}
+          <div class="box"><b class="t">Units</b>${us.map(x => x === u
+            ? `<b>Unit ${x.n}: ${esc(x.name)}</b>` : `<a href="#${c.id}-unit-${x.n}">Unit ${x.n}: ${esc(x.name)}</a>`).join("<br>")}
             <p class="small">More units are added as the year goes.</p></div>
         </div>
       </div>`;
@@ -302,7 +342,7 @@
   function route() {
     const f = find(decodeURIComponent(location.hash.slice(1)));
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
-    ({ home, unit: unitView, item: itemView })[f.view](f);
+    ({ home, unit: unitView, item: itemView, ps: psView })[f.view](f);
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
