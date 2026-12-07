@@ -43,6 +43,13 @@
     const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics)$/);
     if (m) { hash = m[1]; tab = m[2]; }
     for (const c of CLASSES) {
+      if (c.ps) {
+        const us = window.PS_UNITS || [];
+        if (hash === c.id && us.length) return { view: "ps", c, u: us[us.length - 1], classPage: true };
+        const pu = us.find(u => hash === `${c.id}-unit-${u.n}`);
+        if (pu) return { view: "ps", c, u: pu };
+        continue;
+      }
       if (hash === `${c.id}-info`) return { view: "info", c };
       const dated = liveUnits(c).filter(u => u.dated);
       if (hash === `${c.id}-schedule` && dated.length) return { view: "unit", c, u: dated[dated.length - 1] };
@@ -106,7 +113,7 @@
       <p class="sub">${esc(SITE.tagline)}</p>
       <hr>
       <ul class="big">
-        ${CLASSES.map(c => `<li><a href="#${c.id}">${esc(c.name)}</a> · ${esc(c.blurb)} <span class="small">(<a href="#${c.id}-schedule">schedule</a>${c.noInfo ? "" : `, <a href="#${c.id}-info">course info</a>`})</span></li>`).join("")}
+        ${CLASSES.map(c => `<li><a href="#${c.id}">${esc(c.name)}</a> · ${esc(c.blurb)} ${c.ps ? "" : `<span class="small">(<a href="#${c.id}-schedule">schedule</a>${c.noInfo ? "" : `, <a href="#${c.id}-info">course info</a>`})</span>`}</li>`).join("")}
       </ul>`;
   }
 
@@ -145,6 +152,40 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${(!u.topics || u.dated) && u.printables && u.printables.filter(p => !every.includes(p)).length ? `<div class="box"><b class="t">Unit printables</b>${u.printables.filter(p => !every.includes(p)).map(fileLink).join("<br>")}</div>` : ""}
           <div class="box"><b class="t">Units</b>${liveUnits(c).map(x => x === u
             ? `<b>Unit ${x.num}: ${esc(x.title)}</b>` : `<a href="#${c.id}-unit-${x.num}">Unit ${x.num}: ${esc(x.title)}</a>`).join("<br>")}
+            <p class="small">More units are added as the year goes.</p></div>
+        </div>
+      </div>`;
+  }
+
+  // ---------- Physical Science unit page (board format) ----------
+  const DRIVE = { d: i => `https://docs.google.com/document/d/${i}/edit?usp=sharing`, s: i => `https://docs.google.com/presentation/d/${i}/edit?usp=sharing`, f: i => `https://drive.google.com/file/d/${i}/view?usp=sharing` };
+  const lvText = a => { if (!a || !a.length) return ""; const run = a.every((v, k) => !k || v === a[k - 1] + 1);
+    return a.length === 1 ? `Level ${a[0]}` : run ? `Levels ${a[0]}-${a[a.length - 1]}` : `Levels ${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`; };
+  // x: 1 = draft Riley hasn't approved yet: shown gray, not linked (same rule as D.soon)
+  const dl = x => x.x ? `<span class="gray">${esc(x.t)} (coming soon)</span>` : `<a href="${DRIVE[x.k](x.i)}" target="_blank" rel="noopener">${esc(x.t)}</a>`;
+  const dlist = xs => xs && xs.length ? `<ul>${xs.map(x => `<li>${dl(x)}</li>`).join("")}</ul>` : `<p class="gray"><i>Coming soon</i></p>`;
+  function psView({ c, u }) {
+    document.title = `${c.name} · Unit ${u.n}`;
+    const us = window.PS_UNITS;
+    app.innerHTML = `
+      <h1>${esc(c.name)}</h1>
+      <p class="sub">Mr. Jantz &nbsp;|&nbsp; <a href="#home">Home</a>${otherClasses(c).map(o => ` &nbsp;|&nbsp; <a href="#${o.id}">${esc(o.name)}</a>`).join("")}</p>
+      <hr>
+      <div class="cols">
+        <div class="ps">
+          <h2 class="first">Unit ${u.n}: ${esc(u.name)}</h2>
+          <h3>Scale</h3>
+          <p><a href="${DRIVE[u.scale[0]](u.scale[1])}" target="_blank" rel="noopener">Unit ${u.n} Scale</a></p>
+          <h3>Notes</h3>
+          <ul><li>${dl(u.pk)} (all levels)${u.pkKey ? ` · ${dl(u.pkKey)}` : ""}</li>${u.notes.map(x => `<li>${dl(x)} (${lvText(x.lv)})</li>`).join("")}</ul>
+          <h3>Practice</h3>
+          ${[1, 2, 3, 4].map(l => `<h4>Level ${l}</h4>${dlist(u.pr[l])}`).join("")}
+          <h4>Mixed Review</h4>${dlist(u.pr.m)}
+        </div>
+        <div>
+          ${annBox(c)}
+          <div class="box"><b class="t">Units</b>${us.map(x => x === u
+            ? `<b>Unit ${x.n}: ${esc(x.name)}</b>` : `<a href="#${c.id}-unit-${x.n}">Unit ${x.n}: ${esc(x.name)}</a>`).join("<br>")}
             <p class="small">More units are added as the year goes.</p></div>
         </div>
       </div>`;
@@ -218,9 +259,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <td rowspan="${(g.secs || [0]).length}">${linkList(g.keys, "<br>")}</td>`;
       if (!g.secs) return `<tr class="grp"><td>${esc(g.label)}</td><td>${g.href ? `<a class="topic" href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}</td>${cells}<td>${linkList(g.more || [], "<br>")}</td></tr>`;
       return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${esc(n)}</td><td>${href ? `<a class="topic" href="${href}">${esc(t)}</a>` : esc(t)}</td>
-        ${k === 0 ? cells : ""}<td>${linkList([].concat(g.more[k] || []), "<br>")}</td></tr>`).join("");
+        ${k === 0 ? cells : ""}<td${Array.isArray(g.more[k]) ? "" : ' class="nowrap"'}>${linkList([].concat(g.more[k] || []), "<br>")}</td></tr>`).join("");
     }).join("");
-    return `<p>${esc(u.topicIntro || "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section.")}</p>
+    return `<p>${esc(u.topicIntro || "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section (answers are on the last page).")}</p>
       <table class="seq sched topics">
         <tr><th>Section</th><th>Topic</th><th>Notes</th><th>Practice</th><th>Answers</th><th>More practice</th></tr>
         ${rows}
@@ -453,7 +494,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   function route() {
     const f = find(decodeURIComponent(location.hash.slice(1)));
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
-    ({ home, unit: unitView, item: itemView, schedule: scheduleView, info: infoView })[f.view](f);
+    ({ home, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView })[f.view](f);
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);

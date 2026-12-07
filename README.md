@@ -8,6 +8,7 @@ Live site: https://mrjantzphysics.github.io/class/ (GitHub Pages, deploys from m
 - js/units/unitN.js: ONE FILE PER UNIT, both classes: decks, printables (with answer keys), sections/events, schedule. Wrapped in an IIFE so names don't collide.
 - js/announcements.js: announcements per class, newest first, with a date (hide after 14 days, NEW for 3 days).
 - js/practice-forces.js: Unit 3 practice generators (added to window.PRACTICE).
+- js/ps.js: Physical Science unit pages (#ps, #ps-unit-N) in Riley's board format: Scale, Notes (levels in parentheses), Practice Level 1-4 + Mixed Review. Links open Google Drive files; edit PS_UNITS to add a unit or file. An item with x: 1 is an unapproved draft: it shows gray "(coming soon)" and isn't linked. When Riley approves it, change its id to the approved Drive file in the PS.# folder and drop the 1.
 - js/practice.js: 16 random-number problem generators with checked answers (2% tolerance, sign hint) and worked solutions in course notation (x/y-world tables, Riley's equation forms, y_i = h, y_f = 0).
 - js/decks.js + slides/<deck>/NN.jpg: slide images from the PowerPoints (tools/build_slides.py, paths point at the Claude project folder: soffice -> PDF -> pdftoppm 1000px).
   Honors 2.7-2.8 and 2.10-2.12 use the merged decks in unit2/slides/drafts/.

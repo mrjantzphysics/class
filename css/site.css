@@ -40,6 +40,13 @@ table.seq a.topic:hover { text-decoration: underline; }
 table.sched tr.off td { background: #f3f3f3; font-style: italic; }
 table.topics tr.grp td { border-top: 2px solid #555; }
 
+/* Physical Science unit page */
+.ps h3 { font-size: 19px; margin: 16px 0 4px; border-bottom: 1px solid #ccc; }
+.ps h4 { font-size: 17px; margin: 10px 0 2px; }
+.ps ul { margin: 2px 0 6px; padding-left: 24px; }
+.ps li { margin: 2px 0; }
+.ps p { margin: 2px 0 6px; }
+
 /* folder tabs */
 .tabs { border-bottom: 1px solid #888; margin: 10px 0 12px; }
 .tabs span { display: inline-block; padding: 4px 12px; border: 1px solid transparent; border-bottom: none; margin-bottom: -1px; }

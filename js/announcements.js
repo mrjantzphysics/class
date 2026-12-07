@@ -11,4 +11,5 @@ SITE.announcements = {
     { date: "2026-12-07", text: "This website replaces Canvas. Notes, practice sets, keys and the schedule for every unit are here." },
   ],
   apc: [],
+  ps: [],
 };
