@@ -569,6 +569,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       return;
     }
     document.title = `Midterm Review · ${c.name}`;
+    const mock = new URLSearchParams(location.search).get("mock");
+    if (mock) return midtermMock(c, M, mock, plink);
     const every = (SITE.everyday || {})[c.id] || [];
     app.innerHTML = `
       <div class="cols">
@@ -596,6 +598,45 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
         </div>
       </div>`;
+  }
+
+
+  function midtermMock(c, M, mock, plink) {
+    const guide = M.files[0], prac = M.files[1];
+    const btn = (l, cls = "") => `<a class="mbtn ${cls}" href="${l.url}"${l.url.startsWith("#") ? "" : ' target="_blank" rel="noopener"'}>${esc(l.title)}</a>`;
+    const decks = n => midtermDecks(c.id, n);
+    const fmtLine = `<p class="mfmt"><b>About 1.5 hours.</b> Part 1: multiple choice (concepts, graphs, diagrams, short calculations). Part 2: lab practical stations (derive, measure, solve, predict, check). Bring your equation sheet and a calculator.</p>`;
+    let body = "";
+    if (mock === "A") {
+      body = `<div class="mhero"><h1>Midterm Review</h1><p class="sub">Units 1 to 3 · ${esc(c.name)}</p>${fmtLine}
+          <div class="mbtns">${btn(guide, "big")}${btn(prac, "big")}${btn(M.keys[0])}${btn(M.keys[1])}</div></div>
+        <div class="mcards">${M.units.map(u => `<div class="mcard"><div class="mhead u${u.n}"><span>Unit ${u.n}</span>${esc(u.title)}</div>
+          <p class="small">Know how to</p><ul>${u.skills.map(([t]) => `<li>${esc(t)}</li>`).join("")}</ul>
+          <p class="small">Slides</p><p>${decks(u.n).length ? decks(u.n).map(x => `<a class="chip" href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(" ") : '<span class="gray">Coming soon</span>'}</p>
+          ${u.review.length ? `<p class="small">Review</p><p>${u.review.map(x => `<a class="chip" href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(" ")}</p>` : ""}
+          <p class="small">Online practice</p><p>${u.practice.filter(k => PRACTICE[k]).map(k => `<a class="chip p" href="${plink(k).url}">${esc(PRACTICE[k].name)}</a>`).join(" ")}</p></div>`).join("")}</div>`;
+    } else if (mock === "B") {
+      const steps = [
+        ["Read the review guide", "One page. Mark anything that looks unfamiliar.", [guide]],
+        ["Do the warm-up for each unit", "First part of the Midterm Practice. Check with the answers at the end.", [prac, M.keys[0]]],
+        ["Fix your weak spots", "Pick the unit you missed the most. Reread its slides, then do online practice until you get three right in a row.", []],
+        ["Do the mixed practice", "Second part of the Midterm Practice. Questions from all three units, like the real midterm.", [M.keys[1]]],
+        ["Get ready for the lab practical", "At each station: derive in symbols, measure, solve, predict, then check with a measurement.", []],
+      ];
+      body = `<h1>Midterm Review: your study plan</h1><p class="sub">Units 1 to 3 · ${esc(c.name)}</p>${fmtLine}
+        <ol class="mplan">${steps.map(([h, t, ls], k) => `<li><label><input type="checkbox"> <b>${esc(h)}</b></label><p>${esc(t)}</p>
+          ${ls.length ? `<p>${ls.map(l => btn(l)).join(" ")}</p>` : ""}
+          ${k === 2 ? `<div class="mfix">${M.units.map(u => `<div><b>Unit ${u.n}: ${esc(u.title)}</b><br><span class="small">Slides:</span> ${decks(u.n).map(x => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(", ") || '<span class="gray">coming soon</span>'}<br><span class="small">Practice:</span> ${u.practice.filter(k => PRACTICE[k]).slice(0, 5).map(k => `<a href="${plink(k).url}">${esc(PRACTICE[k].name)}</a>`).join(", ")}</div>`).join("")}</div>` : ""}</li>`).join("")}</ol>`;
+    } else {
+      body = `<h1>Midterm Review: skills check</h1><p class="sub">Units 1 to 3 · ${esc(c.name)}</p>${fmtLine}
+        <div class="mbtns">${btn(guide)}${btn(prac)}${btn(M.keys[0])}${btn(M.keys[1])}</div>
+        <p>Rate yourself on each skill. Your ratings stay on this device. Anything you mark <b>Not yet</b> has a practice link right next to it.</p>
+        ${M.units.map(u => `<h3 class="mu u${u.n}">Unit ${u.n}: ${esc(u.title)} <span class="small">${decks(u.n).length ? "Slides: " + decks(u.n).map(x => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(", ") : ""}</span></h3>
+          <table class="mskills">${u.skills.map(([t, k]) => `<tr><td>I can ${esc(t[0].toLowerCase() + t.slice(1))}</td>
+            <td class="nowrap"><span class="rate"><button>Got it</button><button>Shaky</button><button class="on">Not yet</button></span></td>
+            <td class="nowrap">${k && PRACTICE[k] ? `<a href="${plink(k).url}">Practice: ${esc(PRACTICE[k].name)}</a>` : ""}</td></tr>`).join("")}</table>`).join("")}`;
+    }
+    app.innerHTML = `<div class="mid">${body}</div>`;
   }
 
   // ---------- boot ----------
