@@ -76,13 +76,12 @@ window.unit = (classId, num) => CLASSES.find(c => c.id === classId).units.find(u
 SITE.everyday = {
   honors: [{ file: "Physics_Equation_Sheet.pdf", title: "Equation Sheet" }, { url: "https://www.desmos.com/calculator", title: "Desmos calculator" }],
   general: [{ file: "Physics_Equation_Sheet.pdf", title: "Equation Sheet" }, { url: "https://www.desmos.com/calculator", title: "Desmos calculator" }],
-  apc: [{ file: "AP_Physics_C_Mechanics_Equation_Sheet.pdf", title: "AP Equation Sheet" }],
+  apc: [{ file: "AP_Physics_C_Mechanics_Equation_Sheet.pdf", title: "AP Equation Sheet" }, { url: "https://www.desmos.com/calculator", title: "Desmos calculator" }],
 };
 // Extra links shown only on a class's landing page (#apc).
 SITE.landingLinks = {
   apc: [{ url: "https://myap.collegeboard.org/", title: "AP Classroom" },
-    { url: "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics", title: "AP Course and Exam Description (CED)" },
-    { url: "https://www.desmos.com/calculator", title: "Desmos calculator" }],
+    { url: "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics", title: "AP Course and Exam Description (CED)" }],
 };
 
 // Course Info page (#honors-info, #general-info). Each entry is a heading and paragraphs (plain text).
