@@ -53,6 +53,7 @@
         continue;
       }
       if (hash === `${c.id}-info`) return { view: "info", c };
+      if (hash === `${c.id}-midterm` && c.midterm) return { view: "midterm", c };
       const dated = liveUnits(c).filter(u => u.dated);
       if (hash === `${c.id}-schedule` && dated.length) return { view: "unit", c, u: dated[dated.length - 1] };
       const topical = liveUnits(c).filter(u => u.topics && u.schedule);
@@ -118,6 +119,7 @@
         ls.push(f.view === "item" ? `<a href="#${c.id}-unit-${n}">Unit ${n}: ${esc(t)}</a>` : `<b>Unit ${n}: ${esc(t)}</b>`); }
       if (c.ps && window.PS_MIDTERM) ls.push(f.view === "psmid" ? `<b>Midterm Review</b>` : `<a href="#${c.id}-midterm">Midterm Review</a>`);
       if (!c.ps && liveUnits(c).some(u => u.schedule || u.dated)) ls.push(f.view === "schedule" ? `<b>Schedule</b>` : `<a href="#${c.id}-schedule">Schedule</a>`);
+      if (c.midterm) ls.push(f.view === "midterm" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       if (!c.ps && !c.noInfo) ls.push(f.view === "info" ? `<b>Course info</b>` : `<a href="#${c.id}-info">Course info</a>`);
       row2 = `<div class="nav2">${ls.join('<span class="sep">|</span>')}</div>`;
     }
@@ -125,6 +127,25 @@
       <div class="nav1"><a class="brand" href="#home">${esc(SITE.title)}</a>
         ${CLASSES.map(x => x === c ? `<a class="cls on" href="#${x.id}">${esc(x.name)}</a>` : `<a class="cls" href="#${x.id}">${esc(x.name)}</a>`).join("")}</div>
       ${row2}`;
+  }
+
+  // ---------- midterm review page (#<class>-midterm) ----------
+  // c.midterm = { title, intro, blocks: [{ h, links }] }, then each live unit's More practice from its By topic table.
+  function midtermView({ c }) {
+    const m = c.midterm;
+    document.title = `${c.name} · ${m.title}`;
+    const units = liveUnits(c).filter(u => u.topics);
+    app.innerHTML = `
+      <h2 class="first">${esc(m.title)}</h2>
+      ${m.intro ? `<p>${esc(m.intro)}</p>` : ""}
+      ${m.blocks.map(b => `<h3>${esc(b.h)}</h3>${bullets(b.links) && b.links.length > 1 ? bullets(b.links) : `<p>${bullets(b.links)}</p>`}`).join("")}
+      <h3>Practice by unit</h3>
+      <table class="seq sched">
+        <tr><th>Unit</th><th>Notes and problem sets</th><th>More practice</th></tr>
+        ${units.map(u => `<tr><td class="nowrap"><a href="#${c.id}-unit-${u.num}${u.dated ? "-topics" : ""}">Unit ${u.num}: ${esc(u.title)}</a></td>
+          <td>${u.topics.some(g => (g.notes || []).length || (g.practice || []).length) ? `<a href="#${c.id}-unit-${u.num}${u.dated ? "-topics" : ""}">Slides, problem sets and answers</a>` : `<span class="gray">Coming soon</span>`}</td>
+          <td>${linkList(u.topics.flatMap(g => [].concat(...(g.more || []))).filter(l => !l.soon).map(l => ({ ...l, title: l.title.replace(/^More Practice /, "") })))}</td></tr>`).join("")}
+      </table>`;
   }
 
   // ---------- class landing page: pick a unit ----------
@@ -582,7 +603,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const f = find(decodeURIComponent(location.hash.slice(1)));
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
-    ({ home, landing: landingView, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView, psmid: psMidView })[f.view](f);
+    ({ home, midterm: midtermView, landing: landingView, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView, psmid: psMidView })[f.view](f);
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
