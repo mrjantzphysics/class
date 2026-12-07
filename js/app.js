@@ -32,7 +32,9 @@
     ["sims", "Simulation", it => it.sims && it.sims.length],
     ["printables", "Printed Practice", it => it.printables && it.printables.length],
   ];
-  const liveUnits = c => c.units.filter(u => u.items && u.items.length);
+  // A unit is live once it has schedule items or a By topic table.
+  const isLive = u => !!((u.items && u.items.length) || (u.topics && u.topics.length));
+  const liveUnits = c => c.units.filter(isLive);
   let pendingType = null;
   function find(hash) {
     let tab = null;
@@ -104,7 +106,7 @@
   // Row 2: a short fixed bar for the current class: All units, the unit you're in, Schedule, Course info.
   const navEl = document.getElementById("sitenav");
   const unitsOf = c => c.ps ? (window.PS_UNITS || []).map(u => ({ num: u.n, title: u.name, live: true, ref: u }))
-    : c.units.map(u => ({ num: u.num, title: u.title, eq: u.eq, live: !!(u.items && u.items.length), ref: u }));
+    : c.units.map(u => ({ num: u.num, title: u.title, eq: u.eq, live: isLive(u), ref: u }));
   function siteNav(f) {
     if (!navEl) return;
     const c = f.c;
@@ -258,7 +260,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <div>
           ${(SITE.info || []).map((s, k) => `<h2${k ? "" : ' class="first"'}>${esc(s.h)}</h2>${s.p.map(t => `<p>${esc(t)}</p>`).join("")}`).join("")}
           <h2>Units</h2>
-          <ul>${c.units.map(u => u.items && u.items.length ? `<li><a href="#${c.id}-unit-${u.num}">Unit ${u.num}: ${esc(u.title)}</a></li>` : `<li class="gray">Unit ${u.num}: ${esc(u.title)}</li>`).join("")}</ul>
+          <ul>${c.units.map(u => isLive(u) ? `<li><a href="#${c.id}-unit-${u.num}">Unit ${u.num}: ${esc(u.title)}</a></li>` : `<li class="gray">Unit ${u.num}: ${esc(u.title)}</li>`).join("")}</ul>
         </div>
         <div>
           ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
