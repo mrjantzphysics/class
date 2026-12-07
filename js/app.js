@@ -28,10 +28,10 @@
   const itemLabel = it => it.kind === "section" ? `Section ${it.sec}` : "";
   const TABS = [
     ["notes", "Notes", it => it.deck && DECKS[it.deck]],
-    ["practice", "Practice", it => it.practice && it.practice.length],
+    ["practice", "Online Practice", it => it.practice && it.practice.length],
     ["videos", "Video", it => it.videos && it.videos.length],
     ["sims", "Simulation", it => it.sims && it.sims.length],
-    ["printables", "Printables", it => it.printables && it.printables.length],
+    ["printables", "Printed Practice", it => it.printables && it.printables.length],
   ];
   const liveUnits = c => c.units.filter(u => u.items && u.items.length);
   let pendingType = null;
@@ -364,7 +364,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <div id="panel"></div>
         <div>
           ${wbBox(c, it)}
-          ${tab !== "printables" && it.printables ? `<div class="box"><b class="t">Printables</b>${it.printables.map(fileLink).join("<br>")}</div>` : ""}
+          ${tab !== "printables" && it.printables ? `<div class="box"><b class="t">Printed Practice</b>${it.printables.map(fileLink).join("<br>")}</div>` : ""}
           <div class="box"><b class="t">Sections</b>
             ${prev ? `<a href="#${c.id}-${itemId(prev)}">‹ ${nm(prev)}</a><br>` : ""}
             ${next ? `<a href="#${c.id}-${itemId(next)}">${nm(next)} ›</a><br>` : ""}
