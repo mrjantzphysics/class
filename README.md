@@ -10,8 +10,7 @@ Live site: https://mrjantzphysics.github.io/class/ (GitHub Pages, deploys from m
 - js/practice-forces.js: Unit 3 practice generators (added to window.PRACTICE).
 - js/ps.js: Physical Science unit pages (#ps, #ps-unit-N) in Riley's board format: Scale, Notes (levels in parentheses), Practice Level 1-4 + Mixed Review. Links open Google Drive files; edit PS_UNITS to add a unit or file. An item with x: 1 is an unapproved draft: it shows gray "(coming soon)" and isn't linked. When Riley approves it, change its id to the approved Drive file in the PS.# folder and drop the 1.
 - js/practice.js: 16 random-number problem generators with checked answers (2% tolerance, sign hint) and worked solutions in course notation (x/y-world tables, Riley's equation forms, y_i = h, y_f = 0).
-- js/decks.js + slides/<deck>/NN.jpg: slide images from the PowerPoints (tools/build_slides.py, paths point at the Claude project folder: soffice -> PDF -> pdftoppm 1000px).
-  Honors 2.7-2.8 and 2.10-2.12 use the merged decks in unit2/slides/drafts/.
+- js/decks.js: deck id -> slide PDF under files/ (no slide images; Riley 12-07).
 - js/config.js: embedVideos/thumbnails true for the real site. The artifact preview sets them false and slideBundles true
   (slides packed one JS file per deck as data URIs, because an artifact upload is capped at 256 files).
 - files/: student PDFs. files/<class>/unitN/ for each unit; files/Physics_Equation_Sheet.pdf is the year-long sheet.
@@ -30,12 +29,12 @@ The site is the class hub (it replaced Canvas, 12-07). When Riley approves a stu
 2. PDFs: copy to `files/honors/unitN/` or `files/general/unitN/` with a short name (`3.2_Practice.pdf`, `3.2_Practice_Key.pdf`).
    Add it to `P` in `js/units/unitN.js`: `{ file: "honors/unit3/3.2_Practice.pdf", title: "3.2 Practice", key: "honors/unit3/3.2_Practice_Key.pdf" }`
    and list it in the section's `printables` (and the unit's `printables` for the side box). Replacing a file: overwrite it, same name.
-3. Slide decks: `sh tools/add_deck.sh h34 /path/to/deck.pdf` (h = honors, g = general), then add `h34: { n: <count>, src: "<name>" }`
-   to the `Object.assign(DECKS, ...)` at the top of the unit file and set `deck: "h34"` on the section.
+3. Slide decks (Riley 12-07: PDF link only, no built-in viewer): copy the PDF to files/<class>/unitN/, add `h34: { pdf: "honors/unit3/...pdf" }`
+   to js/decks.js, and set `deck: "h34"` on the section. The Notes column and By day Materials link to it.
 4. Sims: copy the HTML to `sims/`, add `SIM.name = { file, title, blurb }` in the unit file, list it in `sims`.
 5. Unit pages look like the AP pages (Riley 12-07): By topic (`U.topics`: Section | Topic | Notes | Practice | Answers | More practice) and By day
    (`U.schedule.days`, materials and HW links filled in by `build()` in unit3.js). Unit 2 builds its topics from `items` (topics() in unit2.js);
-   add a restyled deck's PDF to its `PDF` map. Keys are labeled "Answers" (short key) or "Full Solutions" (worked key).
+   a restyled deck replaces the old one by pointing its decks.js entry at the new PDF. Keys are labeled "Answers" (short key) or "Full Solutions" (worked key).
    Schedule: edit `X.schedule` in the unit file (ISO dates). Announcements: add a line to `js/announcements.js`.
 6. A new unit: copy `js/units/unit3.js` to `unitN.js`, change the unit number, add a `<script>` line in index.html.
 7. Check: `node tools/test_gen.js` (if practice changed) and open index.html through `python3 -m http.server` (add `?today=YYYY-MM-DD` to test the schedule).
@@ -44,3 +43,5 @@ The site is the class hub (it replaced Canvas, 12-07). When Riley approves a stu
    The "Publish approved material" workflow merges it into main and rebuilds the site. Check `gh api repos/mrjantzphysics/class/pulls/<PR> --jq .merged`
    after a minute; if it is false (usually a merge conflict), merge origin/main into the branch and push again.
    Leave the label off for changes Riley hasn't approved; those wait for Riley to merge.
+
+Practice diagrams: js/diagrams.js (window.DIAG) draws labeled SVGs. A generator sets `diagram:` (shown right of the statement) and can put a figure in `steps` (free-body diagrams in solutions).

@@ -2,10 +2,6 @@
 (function () {
 const H = unit("honors", 2), Gn = unit("general", 2);
 
-// Decks added after the first build (slides/<id>/NN.jpg, made with tools/add_deck.sh).
-Object.assign(DECKS, {
-  h79: { n: 38, src: "Sections_2.7-2.9_Horizontal_Launches_Honors (restyled review version, 12-07)" },
-});
 const V = {
   bullet: { id: "tF_zv3TCT1U", title: "Bullet Fired vs. Bullet Dropped", by: "MythBusters" },
   orienteering: { id: "H3TLmTNOb5E", title: "Running Wild: Orienteering", by: "YouTube" },
@@ -159,8 +155,7 @@ H.everyday = [P.hWorkbook];
 Gn.everyday = [P.gWorkbook, P.gEqSheet];
 
 // ---------- By topic (modeled on the AP Physics C pages, Riley 12-07). Unit 2 has no dated schedule. ----------
-// One row group per slide deck; sections that share a deck are grouped. PDFs of restyled decks go in PDF below.
-const PDF = { h79: "honors/2.7-2.9_Horizontal_Launches_Slides.pdf" };
+// One row group per slide deck; sections that share a deck are grouped. Deck PDFs are listed in js/decks.js.
 function topics(U, cls, wb) {
   const out = [];
   U.items.forEach(it => {
@@ -176,11 +171,11 @@ function topics(U, cls, wb) {
         return;
       }
       out.push({ deck: it.deck, secs: [[it.sec, it.title, href]],
-        notes: it.deck ? [{ title: "Slides", url: href }, ...(PDF[it.deck] ? [{ title: "Slides (PDF)", url: "files/" + PDF[it.deck] }] : [])] : [],
+        notes: it.deck && deckHref(it.deck) ? [{ title: "Slides", url: deckHref(it.deck) }] : [],
         practice: practice.length ? practice : [wb], keys: [], more: [gens] });
     } else {
       out.push({ label: it.id.startsWith("quiz") ? "Quiz" : it.id === "test" ? "Test" : it.id === "review" ? "Review" : it.id === "project" ? "Project" : "Lab",
-        title: it.title, href, notes: it.deck ? [{ title: "Slides", url: href }] : [], practice, keys: [], more: gens.length ? gens : (it.sims || []).map(x => ({ title: x.title, url: x.file })) });
+        title: it.title, href, notes: it.deck && deckHref(it.deck) ? [{ title: "Slides", url: deckHref(it.deck) }] : [], practice, keys: [], more: gens.length ? gens : (it.sims || []).map(x => ({ title: x.title, url: x.file })) });
     }
   });
   U.topics = out;
