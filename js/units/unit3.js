@@ -53,11 +53,9 @@ H.items = [
   { kind: "event", id: "carts-lab", title: "3.4 Connected Carts Lab", printables: [P.hLab], practice: ["cartHanger"],
     summary: "Predict the acceleration and tension for a Smart Cart pulled by a hanging mass, then measure them." },
   { kind: "event", id: "review", title: "Unit 3 Review", printables: [P.hReview],
-    practice: ["angledPull", "elevator", "rampFriction", "cartHanger", "thirdLaw"],
     summary: "Four problem types like the test, plus quick Newton's-law multiple choice." },
   { kind: "event", id: "test", title: "Unit 3 Test", printables: [P.hReview],
-    practice: ["angledPull", "elevator", "rampFriction", "cartHanger", "thirdLaw"],
-    summary: "Mixed practice for the unit test. Bring your equation sheet." },
+    summary: "Bring your equation sheet. Study with the Unit 3 Review Guide." },
 ];
 H.printables = [P.hP31, P.hP32, P.hP313, P.hP34, P.hReview];
 
@@ -78,11 +76,9 @@ Gn.items = [
   { kind: "event", id: "carts-lab", title: "3.4 Connected Carts Lab", printables: [P.gLab], practice: ["cartHanger"],
     summary: "Predict the acceleration and tension for a Smart Cart pulled by a hanging mass, then measure them." },
   { kind: "event", id: "review", title: "Unit 3 Review", printables: [P.gReview],
-    practice: ["levelPull", "elevator", "rampFrictionless", "cartHanger", "thirdLaw"],
     summary: "Practice problems and multiple choice for the unit test." },
   { kind: "event", id: "test", title: "Unit 3 Test", printables: [P.gReview],
-    practice: ["levelPull", "elevator", "rampFrictionless", "cartHanger", "thirdLaw"],
-    summary: "Mixed practice for the unit test. Bring your equation sheet." },
+    summary: "Bring your equation sheet. Study with the Unit 3 Review Guide." },
 ];
 Gn.printables = [P.gP31, P.gP32, P.gP313, P.gReview];
 
@@ -173,7 +169,7 @@ function build(U, cls, P, d, hasBoard, has34) {
       more: [MP("3-3-3-4").filter(l => /ramp/i.test(l.title)), MP("3-3-3-4").filter(l => !/ramp/i.test(l.title))] },
     { label: "Lab", title: "3.4 Connected Carts Lab", href: `#${cls}-carts-lab`, notes: [], practice: [F("Lab handout", P.Lab.file)], keys: [], more: [] },
     { label: "Review", title: "Unit 3 review", href: `#${cls}-review`, notes: [], practice: [F("Unit 3 Review Guide", P.Review.file)],
-      keys: [key(P.Review, "Full Solutions")], more: MP("review") },
+      keys: [key(P.Review, "Full Solutions")], more: [] },
   ];
   U.topicIntro = "Everything for each section in one place. Study from the slides, work the practice set, then check it with the answers. Practice problems give you new numbers every time, with worked solutions.";
   U.intro = "Each class day links to its slides and homework. Answers for every practice set are on the By topic tab.";
