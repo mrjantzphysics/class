@@ -33,7 +33,10 @@ The site is the class hub (it replaced Canvas, 12-07). When Riley approves a stu
 3. Slide decks: `sh tools/add_deck.sh h34 /path/to/deck.pdf` (h = honors, g = general), then add `h34: { n: <count>, src: "<name>" }`
    to the `Object.assign(DECKS, ...)` at the top of the unit file and set `deck: "h34"` on the section.
 4. Sims: copy the HTML to `sims/`, add `SIM.name = { file, title, blurb }` in the unit file, list it in `sims`.
-5. Schedule: edit `X.schedule` in the unit file (ISO dates). Announcements: add a line to `js/announcements.js`.
+5. Unit pages look like the AP pages (Riley 12-07): By topic (`U.topics`: Section | Topic | Notes | Practice | Answers | More practice) and By day
+   (`U.schedule.days`, materials and HW links filled in by `build()` in unit3.js). Unit 2 builds its topics from `items` (topics() in unit2.js);
+   add a restyled deck's PDF to its `PDF` map. Keys are labeled "Answers" (short key) or "Full Solutions" (worked key).
+   Schedule: edit `X.schedule` in the unit file (ISO dates). Announcements: add a line to `js/announcements.js`.
 6. A new unit: copy `js/units/unit3.js` to `unitN.js`, change the unit number, add a `<script>` line in index.html.
 7. Check: `node tools/test_gen.js` (if practice changed) and open index.html through `python3 -m http.server` (add `?today=YYYY-MM-DD` to test the schedule).
 8. Commit, push the branch, open a PR, then add the `publish` label:
