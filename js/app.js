@@ -246,6 +246,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   const dl = x => x.x ? `<span class="gray">${esc(x.t)} (coming soon)</span>` : `<a href="${DRIVE[x.k](x.i)}" target="_blank" rel="noopener">${esc(x.t)}</a>`;
   const dlist = xs => xs && xs.length ? `<ul>${xs.map(x => `<li>${dl(x)}</li>`).join("")}</ul>` : `<p class="gray"><i>Coming soon</i></p>`;
   const isLP = x => /Levels 1-4/.test(x.t);
+  // Online practice for one level (js/ps-practice.js), listed above that level's printed practice
+  const onl = (u, l) => window.PS_PRACTICE && (PS_PRACTICE[u.n] || {})[l] ? `<li><a href="#ps-unit-${u.n}-practice-L${l}"><b>Online Practice: Level ${l}</b></a> <span class="small">(questions like the assessment, checked as you go)</span></li>` : "";
   function tpLine(u) {
     const lp = (u.pr.m || []).filter(isLP);
     const tp = !window.PS_TP ? "" : u.tp === 0 ? `<li><span class="gray">Target Practice: Unit ${u.n} (coming soon)</span></li>`
@@ -296,7 +298,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <ul><li>${dl(u.pk)} (all levels)${u.pkKey ? ` · ${dl(u.pkKey)}` : ""}</li>${u.notes.map(x => `<li>${dl(x)} (${lvText(x.lv)})</li>`).join("")}</ul>
           <h3>Practice</h3>
           ${tpLine(u)}
-          ${[1, 2, 3, 4].map(l => `<h4>Level ${l}</h4>${dlist(u.pr[l])}`).join("")}
+          ${[1, 2, 3, 4].map(l => `<h4>Level ${l}</h4>${onl(u, l) ? `<ul>${onl(u, l)}${(u.pr[l] || []).map(x => `<li>${dl(x)}</li>`).join("")}</ul>` : dlist(u.pr[l])}`).join("")}
           <h4>Mixed Review</h4>${dlist((u.pr.m || []).filter(x => !isLP(x)))}
         </div>
         <div>

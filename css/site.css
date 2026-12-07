@@ -223,3 +223,13 @@ p.msub { margin: -6px 0 0; padding: 0 14px 8px; font-size: 13px; color: #666; }
 .psq input.fx { width: 9em; }
 .psq .st { font-size: 15px; }
 .psq table.ref td { padding: 2px 8px; }
+.psp .prt { max-width: 640px; }
+.ps p.onl { margin: 2px 0 2px 24px; }
+.psq .intro { margin: 2px 0 8px; }
+.psq .intro p { margin: 4px 0; }
+.psq svg.fig { display: block; }
+.psq th svg.fig { margin: 0 auto; }
+.psq input.nm { width: 6em; }
+.nuc { display: inline-flex; align-items: center; font-size: 22px; font-weight: bold; }
+.nuc .nz { display: inline-flex; flex-direction: column; font-size: 13px; line-height: 1.1; text-align: right; margin-right: 1px; font-weight: normal; }
+.nuc sup { font-size: 13px; font-weight: normal; align-self: flex-start; }
