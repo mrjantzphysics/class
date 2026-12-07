@@ -49,7 +49,7 @@
     }
     return { view: "home" };
   }
-  const otherClass = c => CLASSES.find(x => x.id !== c.id);
+  const otherClasses = c => CLASSES.filter(x => x.id !== c.id);
   const fileHref = f => f.url || `files/${f.file}`;
   const fileLink = f => `<a href="${fileHref(f)}" target="_blank" rel="noopener">${esc(f.title)}${f.file ? " (PDF)" : ""}</a>`;
 
@@ -68,7 +68,6 @@
   // ---------- class / unit page (E1) ----------
   function unitView({ c, u }) {
     document.title = `${c.name} · Unit ${u.num}`;
-    const oc = otherClass(c);
     const sims = [...new Set(u.items.flatMap(it => it.sims || []))];
     const ann = (SITE.announcements || {})[c.id] || [];
     const every = (SITE.everyday || {})[c.id] || u.printables || [];
@@ -76,23 +75,24 @@
       .map(([k, t]) => `<a href="#${c.id}-${itemId(it)}${k === "notes" ? "" : "-" + k}">${t.toLowerCase()}</a>`).join(", ");
     app.innerHTML = `
       <h1>${esc(c.name)}</h1>
-      <p class="sub">Mr. Jantz &nbsp;|&nbsp; <a href="#home">Home</a> &nbsp;|&nbsp; <a href="#${oc.id}">${esc(oc.name)}</a></p>
+      <p class="sub">Mr. Jantz &nbsp;|&nbsp; <a href="#home">Home</a>${otherClasses(c).map(o => ` &nbsp;|&nbsp; <a href="#${o.id}">${esc(o.name)}</a>`).join("")}</p>
       <hr>
       <div class="cols">
         <div>
           <h2 class="first">Unit ${u.num}: ${esc(u.title)}</h2>
           ${u.eq ? `<p class="eq">${esc(u.eq)}</p>` : ""}
-          <table class="seq">
+          ${u.schedule ? scheduleTable(u) : `<table class="seq">
             <tr><th>Section</th><th>Topic</th><th>Materials</th></tr>
             ${u.items.map(it => `<tr class="${it.kind}">
               <td>${it.kind === "section" ? esc(it.sec) : ""}</td>
               <td><a class="topic" href="#${c.id}-${itemId(it)}">${it.kind === "section" ? esc(it.title) : `<b>${esc(it.title)}</b>`}</a></td>
               <td>${mats(it)}</td></tr>`).join("")}
-          </table>
+          </table>`}
         </div>
         <div>
           ${ann.length ? `<div class="box"><b class="t">Announcements</b>${ann.map(a => `<p>${a.isNew ? '<span class="new">NEW</span> ' : ""}${esc(a.text)}</p>`).join("")}</div>` : ""}
-          ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
+          ${u.due ? `<div class="box"><b class="t">Due dates and assessments</b>${u.due.map(([d, t]) => `<p><b>${esc(d)}</b> ${esc(t)}</p>`).join("")}</div>` : ""}
+          ${every.length ? `<div class="box"><b class="t">${SITE.everyday && SITE.everyday[c.id] ? "Every day" : "Unit files"}</b>${every.map(fileLink).join("<br>")}</div>` : ""}
           ${sims.length ? `<div class="box"><b class="t">Simulations</b>${sims.map(s => `<a href="${s.file}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("<br>")}</div>` : ""}
           ${u.printables && u.printables.length > every.length ? `<div class="box"><b class="t">Unit printables</b>${u.printables.filter(p => !every.includes(p)).map(fileLink).join("<br>")}</div>` : ""}
           <div class="box"><b class="t">Units</b>${liveUnits(c).map(x => x === u
@@ -100,6 +100,23 @@
             <p class="small">More units are added as the year goes.</p></div>
         </div>
       </div>`;
+  }
+
+  // ---------- dated schedule (AP units): every link goes straight to Drive ----------
+  const linkList = ls => (ls || []).map(l => l.soon
+    ? `<span class="gray">${esc(l.title)}</span>`
+    : `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join(" · ");
+  function scheduleTable(u) {
+    return `${u.intro ? `<p>${esc(u.intro)}</p>` : ""}
+      <table class="seq sched">
+        <tr><th>Date</th><th>In class</th><th>Materials</th><th>Homework</th></tr>
+        ${u.items.map(it => it.kind === "off"
+          ? `<tr class="off"><td colspan="4">${esc(it.title)}</td></tr>`
+          : `<tr><td class="nowrap">${esc(it.date)}</td>
+              <td>${it.test ? `<b>${esc(it.title)}</b>` : esc(it.title)}</td>
+              <td>${linkList(it.links)}</td>
+              <td>${[it.hw ? esc(it.hw) : "", linkList(it.hwLinks)].filter(Boolean).join("<br>")}</td></tr>`).join("")}
+      </table>`;
   }
 
   // ---------- section / event page (S3) ----------

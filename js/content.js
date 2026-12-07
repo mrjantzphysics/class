@@ -4,7 +4,7 @@
 
 window.SITE = {
   title: "Mr. Jantz's Physics",
-  tagline: "Notes, videos, practice and simulations for Honors and General Physics",
+  tagline: "Notes, videos, practice and simulations for Honors, General and AP Physics C",
 };
 
 // The year's units, from the year plan. Only units with `items` are live.
@@ -74,6 +74,85 @@ window.CLASSES = [
     blurb: "Core physics with Desmos as a tool for solving.",
     units: YEAR.map(u => ({ ...u })),
   },
+];
+
+// ---------- AP Physics C: Mechanics ----------
+// Units follow the College Board CED. AP units use a dated schedule (kind "day") whose links go
+// straight to Google Drive, instead of slide images and practice generators.
+// Only student materials go here: problem-set keys yes; quizzes, quiz keys, tests and teacher guides never.
+const DRIVE = {
+  pdf: (title, id) => ({ title, url: `https://drive.google.com/file/d/${id}/view?usp=sharing` }),
+  slides: (title, id) => ({ title, url: `https://docs.google.com/presentation/d/${id}/edit?usp=sharing` }),
+  soon: title => ({ title, soon: true }),   // not approved or not in Drive yet: shown gray, no link
+};
+const D = DRIVE;
+const AP3 = {
+  sched: D.pdf("Unit 3 Schedule", "1_K2BdcvZAWEnZ29JC4oThF-GFEP6bd8K"),
+  sl12: [D.pdf("Slides (PDF)", "1OU_D8EjgprBR2ZHcvfaw32ntaIZ-Ysd_"), D.slides("Google Slides", "15Z9o0mcG8Jyo5dI-RDZSkWuVi9bLahRNJlULbFRMt-c")],
+  sl34: [D.pdf("Slides (PDF)", "1hxVAhq9_NQxenxm6dFeMwweTgwuLaRcr"), D.slides("Google Slides", "1ubpdd_nI3CT5bnaMyR2B3DR70pS5Ue_MU2cm_gd8ZZI")],
+  sl58: [D.pdf("Slides (PDF)", "1b-8g_685m4-BhCFPq9JmLJ8CiWuttrF9"), D.slides("Google Slides", "1W180DHfjwwcJokCDw1a70c9gg7ANM7FAlM5x7m3b8bE")],
+  sl79: [D.pdf("Slides (PDF)", "1HCaLGW7JbHapwgZQuG_xJbgDoZWbpgUH"), D.slides("Google Slides", "1HMYWmxrX4DFFIx-qbQbuBkY8aJRQl0nw0EfINCjj1J4")],
+  ps12: [D.pdf("Problem Set 3.1–3.2", "1wUCZ5Mn01Tuv_6fqwvEL2vjnOZ4lzkUp"), D.pdf("key", "1DKyD1xQSL-Pp4jlKBuiSjHXWlalkSkvn")],
+  ps34: [D.pdf("Problem Set 3.3–3.4", "1ax7_QKZiMLNHm4iVtvNocOGALMyc34wC"), D.pdf("key", "1byNg1COVA8ceLNK36IFBzBcbRKXSOzBF")],
+  ps58: [D.pdf("Problem Set 3.5–3.8", "19PP4y-O193JPkdUOpfJPOuNuGdpHY6i9"), D.pdf("key", "1F0_vYg5T4ooD4wpcv5iqFNfUJ7olJype"), D.pdf("worked key", "1i4iFr_qGOZ1y39et8XnqGnPLVzeYPspq")],
+  ps79: [D.pdf("Problem Set 3.7, 3.9", "1ZZ3AB5IS_81lYbNInhNki-BUnHvAN0if"), D.pdf("key", "1Vva59AYh5fKAlEuCf_mbTRHw2Hs9I_w5"), D.pdf("worked key", "1X3DaoSJZEZba8wLfBfRL57YS6mjolQDm")],
+  // Keys are held until the set is due (Fri 12/11). Add them back then:
+  // D.pdf("key", "1867b6JX5F-0rE8cYP5nH1aVk7uo96w9y"), D.pdf("worked key", "16madkKSnpB0WqcbGByLOfF0KPRxmHKyp")
+  u3ps: [D.pdf("Unit 3 Problem Set", "1Al9EWQbgjwVn0un5tlh6KTzP2-20T6Pb"), D.soon("keys posted after it's due")],
+  lab33: [D.pdf("Spring lab handout", "10Qd1NQF3I7Cjcd_PKcXdTlMlncjErSzr")],
+  labE: [D.soon("Energy lab handout (coming soon)")],
+  more: [D.soon("More practice for 3.5–3.9 (coming soon)")],
+};
+
+CLASSES.push({
+  id: "apc",
+  name: "AP Physics C: Mechanics",
+  blurb: "Calculus-based mechanics. Slides, problem sets and keys for each unit.",
+  units: [
+    { num: 1, title: "Kinematics" },
+    { num: 2, title: "Force and Translational Dynamics" },
+    { num: 3, title: "Work, Energy, and Power", schedule: true,
+      intro: "Each class day links to its slides. Study from the slide PDFs: every deck ends with More examples that match the problem set. Each problem set has a key so you can check your work.",
+      printables: [AP3.sched] },
+    { num: 4, title: "Linear Momentum" },
+    { num: 5, title: "Torque and Rotational Dynamics" },
+    { num: 6, title: "Energy and Momentum of Rotating Systems" },
+    { num: 7, title: "Oscillations" },
+  ],
+});
+
+// kind "day": date, title, links (materials), hw (text) and hwLinks. kind "off": a no-school row.
+CLASSES[2].units[2].items = [
+  { kind: "day", date: "Thu 11/12", title: "3.1–3.2 Kinetic energy and work", links: AP3.sl12, hwLinks: AP3.ps12 },
+  { kind: "day", date: "Fri 11/13", title: "Work day: 3.1–3.2", hw: "Finish Problem Set 3.1–3.2" },
+  { kind: "day", date: "Mon 11/16", title: "3.3–3.4 Variable forces and springs · Friction and conservative forces", links: AP3.sl34, hwLinks: AP3.ps34 },
+  { kind: "day", date: "Tue 11/17", title: "Test review" },
+  { kind: "day", date: "Wed 11/18", title: "Work day: 3.3–3.4", hw: "Finish Problem Set 3.3–3.4" },
+  { kind: "day", date: "Thu 11/19", title: "Spring lab", links: AP3.lab33, hw: "Finish the lab handout" },
+  { kind: "day", date: "Fri 11/20", title: "3.5 and 3.8 Potential energy · Conservation of energy", links: AP3.sl58, hwLinks: AP3.ps58 },
+  { kind: "day", date: "Mon 11/23", title: "3.6 Gravitational PE in space", links: AP3.sl58, hw: "Problem Set 3.5–3.8 · Study for Quiz 1 (Problem Sets 3.1–3.4)" },
+  { kind: "day", date: "Tue 11/24", title: "Quiz 1 (3.1–3.4) · Work day: 3.5, 3.6, 3.8", test: true },
+  { kind: "off", title: "Wed 11/25 – Fri 11/27 · No school (Thanksgiving)" },
+  { kind: "day", date: "Mon 11/30", title: "3.7 and 3.9 Energy graphs · Power", links: AP3.sl79, hwLinks: AP3.ps79 },
+  { kind: "day", date: "Tue 12/1", title: "Work day: 3.5–3.9", hw: "Problem Set 3.7, 3.9" },
+  { kind: "day", date: "Wed 12/2", title: "Work day: 3.5–3.9", hw: "Study for Quiz 2" },
+  { kind: "day", date: "Thu 12/3", title: "Quiz 2 (3.5–3.9) · Then start the Unit 3 Problem Set", test: true, hwLinks: AP3.u3ps },
+  { kind: "day", date: "Fri 12/4", title: "Energy lab, day 1", links: AP3.labE, hw: "Unit 3 Problem Set" },
+  { kind: "day", date: "Mon 12/7", title: "Energy lab, day 2", hw: "Energy lab write-up (due Wed 12/16)" },
+  { kind: "day", date: "Tue 12/8", title: "Review: work on the Unit 3 Problem Set", links: AP3.more, hw: "Study for the unit test" },
+  { kind: "day", date: "Wed 12/9", title: "Review stations", hw: "Study for the unit test" },
+  { kind: "day", date: "Thu 12/10", title: "Unit test, day 1: multiple choice", test: true, hw: "Finish the Unit 3 Problem Set" },
+  { kind: "day", date: "Fri 12/11", title: "Unit test, day 2: free response", test: true },
+];
+// Due dates and assessments, shown in the side column.
+CLASSES[2].units[2].due = [
+  ["Fri 11/20", "Spring lab handout"],
+  ["Tue 11/24", "Quiz 1 (3.1–3.4)"],
+  ["Thu 12/3", "Quiz 2 (3.5–3.9)"],
+  ["Thu 12/10", "Unit test, day 1 (22 multiple choice)"],
+  ["Fri 12/11", "Unit test, day 2 (2 free response)"],
+  ["Fri 12/11", "Unit 3 Problem Set, due at the start of class"],
+  ["Wed 12/16", "Energy lab write-up, one per group"],
 ];
 
 CLASSES[0].units[2].items = [
@@ -182,7 +261,7 @@ CLASSES[1].units[2].printables = [P.gWorkbook, P.gEqSheet, P.gCatchUp, P.gExtens
 
 // Announcements shown in the side column of each class page. Newest first; leave empty to hide the box.
 // Example: { text: "Quiz on Sections 2.4–2.6 next Tuesday.", isNew: true }
-SITE.announcements = { honors: [], general: [] };
+SITE.announcements = { honors: [], general: [], apc: [] };
 
 // Everyday links in the side column.
 SITE.everyday = {

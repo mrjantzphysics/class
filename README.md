@@ -10,5 +10,6 @@ Live site: https://mrjantzphysics.github.io/class/ (GitHub Pages, deploys from m
   Honors 2.7-2.8 and 2.10-2.12 use the merged decks in unit2/slides/drafts/.
 - js/config.js: embedVideos/thumbnails true for the real site. The artifact preview sets them false and slideBundles true
   (slides packed one JS file per deck as data URIs, because an artifact upload is capped at 256 files).
+- AP Physics C (class id apc, added 2026-12-07): units with `schedule: true` show a dated table (kind "day"/"off") whose links go straight to Google Drive (DRIVE helpers in content.js), plus a `due` box. No slide images or practice generators. Problem-set keys are linked; quizzes, quiz/test keys and teacher guides never are. Drive files must be shared with students for the links to open.
 - files/: student PDFs only. No answer keys, quizzes or tests on the site.
 - tools/test_gen.js: `node tools/test_gen.js` checks that every generator gives finite answers and valid KaTeX.
