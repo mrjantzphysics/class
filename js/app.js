@@ -199,6 +199,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   // x: 1 = draft Riley hasn't approved yet: shown gray, not linked (same rule as D.soon)
   const dl = x => x.x ? `<span class="gray">${esc(x.t)} (coming soon)</span>` : `<a href="${DRIVE[x.k](x.i)}" target="_blank" rel="noopener">${esc(x.t)}</a>`;
   const dlist = xs => xs && xs.length ? `<ul>${xs.map(x => `<li>${dl(x)}</li>`).join("")}</ul>` : `<p class="gray"><i>Coming soon</i></p>`;
+  function tpLine(u) {
+    if (!window.PS_TP) return "";
+    if (u.tp === 0) return `<p><span class="gray">Target Practice: Unit ${u.n} (coming soon)</span></p>`;
+    return `<p><a href="${window.PS_TP}?unit=${u.n}" target="_blank" rel="noopener"><b>Target Practice: Unit ${u.n}</b></a> (online practice for every level, saves your progress)</p>`;
+  }
   function psView({ c, u }) {
     document.title = `${c.name} · Unit ${u.n}`;
     const us = window.PS_UNITS;
@@ -211,11 +216,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <h3>Notes</h3>
           <ul><li>${dl(u.pk)} (all levels)${u.pkKey ? ` · ${dl(u.pkKey)}` : ""}</li>${u.notes.map(x => `<li>${dl(x)} (${lvText(x.lv)})</li>`).join("")}</ul>
           <h3>Practice</h3>
+          ${tpLine(u)}
           ${[1, 2, 3, 4].map(l => `<h4>Level ${l}</h4>${dlist(u.pr[l])}`).join("")}
           <h4>Mixed Review</h4>${dlist(u.pr.m)}
         </div>
         <div>
           ${annBox(c)}
+          ${window.PS_TP ? `<div class="box"><b class="t">Target Practice</b><a href="${window.PS_TP}" target="_blank" rel="noopener">Open Target Practice</a><p class="small">Sign in with your school Google account. Your progress saves as you go.</p></div>` : ""}
         </div>
       </div>`;
   }
