@@ -23,7 +23,6 @@ const AP3 = {
   // Full Solutions are held until the set is due (Fri 12/11). Add then: D.pdf("Full Solutions", "16madkKSnpB0WqcbGByLOfF0KPRxmHKyp")
   u3ps: [D.pdf("Unit 3 Problem Set", "1Al9EWQbgjwVn0un5tlh6KTzP2-20T6Pb"), D.pdf("Answers", "1867b6JX5F-0rE8cYP5nH1aVk7uo96w9y"), D.soon("Full Solutions after it's due 12/11")],
   labE: [D.soon("Energy lab handout (coming soon)")],
-  more: [D.soon("More practice for 3.5–3.9 (coming soon)")],
 };
 
 
@@ -45,23 +44,27 @@ U.items = [
   { kind: "day", date: "Thu 12/3", title: "Quiz 2 (3.5–3.9) · Then start the Unit 3 Problem Set", test: true, hwLinks: AP3.u3ps },
   { kind: "day", date: "Fri 12/4", title: "Energy lab, day 1", links: AP3.labE, hw: "Unit 3 Problem Set" },
   { kind: "day", date: "Mon 12/7", title: "Energy lab, day 2", hw: "Energy lab write-up (due Wed 12/16)" },
-  { kind: "day", date: "Tue 12/8", title: "Review: work on the Unit 3 Problem Set", links: AP3.more, hw: "Study for the unit test" },
+  { kind: "day", date: "Tue 12/8", title: "Review: work on the Unit 3 Problem Set. More Practice for each section is on the By topic tab.", hw: "Study for the unit test" },
   { kind: "day", date: "Wed 12/9", title: "Review stations", hw: "Study for the unit test" },
   { kind: "day", date: "Thu 12/10", title: "Unit test, day 1: multiple choice", test: true, hw: "Finish the Unit 3 Problem Set" },
   { kind: "day", date: "Fri 12/11", title: "Unit test, day 2: free response", test: true },
 ];
 // By-topic view: one group per slide deck. Each group lists its sections, the deck, the problem set and its keys.
-// more: one entry per section (the More Practice sets, with keys), in the same order as secs.
-const MP = n => D.soon("coming soon");
+// more: one entry per section, in the same order as secs. More Practice sets (approved 12-07): one PDF each,
+// problems on pages 1–2 and the answer key on page 3, so there is no separate Answers link.
+const MPID = { "3.1": "1sbmUiAMHvLfsvlxAOAyZ7C1wi4cCLwjF", "3.2": "1YcxkovDVH2Jb1pPPDzoOo2ox9IDfRwIw", "3.3": "1tb8WM6hSUZNyaVYTy305_Uy-pHD98RDE",
+  "3.4": "1Li2kektYTq7c8FJhvYR-39mj0WoQT-qg", "3.5": "1Gy3nD1yFbNanf60eY4E9PdhcFzDPzg3y", "3.6": "1LB3kzaGTTwD48c7BBDomXSphMsotq9zs",
+  "3.7": "1wcZuZEltkrB1g8NmPoi4Wx5BkNI-M5Mc", "3.8": "1uujc2ioAwR2X4WWRzZRhpJs89rc5zGQ2", "3.9": "1ziRKisnUyamPWDAeeZDAOwzp3IwLV54m" };
+const MP = n => D.pdf(`More Practice ${n}`, MPID[n]);
 U.topics = [
   { secs: [["3.1", "Energy, systems, and kinetic energy"], ["3.2", "Work and the work–energy theorem"]],
-    notes: AP3.sl12, practice: [AP3.ps12[0]], keys: AP3.ps12.slice(1), more: [MP(), MP()] },
+    notes: AP3.sl12, practice: [AP3.ps12[0]], keys: AP3.ps12.slice(1), more: [MP("3.1"), MP("3.2")] },
   { secs: [["3.3", "Variable forces and springs"], ["3.4", "Friction and conservative forces"]],
-    notes: AP3.sl34, practice: [AP3.ps34[0]], keys: AP3.ps34.slice(1), more: [MP(), MP()] },
+    notes: AP3.sl34, practice: [AP3.ps34[0]], keys: AP3.ps34.slice(1), more: [MP("3.3"), MP("3.4")] },
   { secs: [["3.5", "Potential energy"], ["3.6", "Gravitational potential energy in space"], ["3.8", "Conservation of energy"]],
-    notes: AP3.sl58, practice: [AP3.ps58[0]], keys: AP3.ps58.slice(1), more: [MP(), MP(), MP()] },
+    notes: AP3.sl58, practice: [AP3.ps58[0]], keys: AP3.ps58.slice(1), more: [MP("3.5"), MP("3.6"), MP("3.8")] },
   { secs: [["3.7", "Energy graphs and equilibrium"], ["3.9", "Power"]],
-    notes: AP3.sl79, practice: [AP3.ps79[0]], keys: AP3.ps79.slice(1), more: [MP(), MP()] },
+    notes: AP3.sl79, practice: [AP3.ps79[0]], keys: AP3.ps79.slice(1), more: [MP("3.7"), MP("3.9")] },
   { label: "Lab", title: "Energy lab", notes: [], practice: AP3.labE, keys: [], more: [] },
   { label: "Review", title: "Unit 3 review", notes: [], practice: [AP3.u3ps[0]], keys: AP3.u3ps.slice(1), more: [] },
 ];
