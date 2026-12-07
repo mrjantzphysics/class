@@ -1,0 +1,165 @@
+// Unit 3: Forces and Newton's Laws (honors + general).
+// Student-facing files only. Practice and review-guide keys are posted (Riley, 12-07);
+// quizzes, tests, their keys, and lab keys stay off the site.
+(function () {
+const H = unit("honors", 3), Gn = unit("general", 3);
+
+// Slide decks: slides/<id>/NN.jpg (tools/add_deck.sh)
+Object.assign(DECKS, {
+  h31: { n: 33, src: "Section_3.1_Forces_and_FBDs_Honors" },
+  g31: { n: 32, src: "Section_3.1_Forces_and_FBDs_General" },
+  h32: { n: 28, src: "Section_3.2_Newtons_Second_Law_Honors" },
+  g32: { n: 25, src: "Section_3.2_Newtons_Second_Law_General" },
+  h33: { n: 45, src: "Section_3.3-3.4_Ramps_and_Interacting_Objects_Honors" },
+  g33: { n: 21, src: "Section_3.3-3.4_Ramps_and_Interacting_Objects_General" },
+  hb1: { n: 9, src: "Forces_3.1-3.2_Board_Examples_Honors" },
+});
+
+SIM.fbd = { file: "sims/fbd-lab.html", title: "Free-Body Diagram Lab", blurb: "Explore the forces, then build free-body diagrams and check them." };
+
+const V = {
+  pairs: { id: "6KBSCNeMUrk", title: "Can he push himself forward? (mop bucket, umbrella and leaf blower)", by: "YouTube" },
+};
+
+// Printables. `file` is relative to files/. `key` adds an "answer key" link next to it.
+const h = "honors/unit3/", g = "general/unit3/";
+const P = {
+  hNotes31: { file: h + "3.1_Student_Notes.pdf", title: "3.1 Student Notes", note: "Fill in during the notes" },
+  hPreview: { file: h + "3.1_Preview.pdf", title: "3.1 Preview", key: h + "3.1_Preview_Answers.pdf" },
+  hPucks: { file: h + "Hover_Pucks.pdf", title: "Hover Pucks: Balanced vs. Unbalanced Forces" },
+  hP31: { file: h + "3.1_Practice.pdf", title: "3.1 Practice", key: h + "3.1_Practice_Key.pdf" },
+  hP32: { file: h + "3.2_Practice.pdf", title: "3.2 Practice", key: h + "3.2_Practice_Key.pdf" },
+  hGroup: { file: h + "3.1-3.2_Group_Practice.pdf", title: "3.1–3.2 Group Practice", note: "In-class partner sheet" },
+  hP313: { file: h + "3.1-3.3_Practice.pdf", title: "3.1–3.3 Practice", key: h + "3.1-3.3_Practice_Key.pdf" },
+  hP34: { file: h + "3.4_Practice.pdf", title: "3.4 Practice: Interacting Objects", key: h + "3.4_Practice_Key.pdf" },
+  hLab: { file: h + "3.4_Connected_Carts_Lab.pdf", title: "3.4 Connected Carts Lab" },
+  hReview: { file: h + "Unit3_Review_Guide.pdf", title: "Unit 3 Review Guide", key: h + "Unit3_Review_Guide_Key.pdf", note: "Answers at the end; worked key linked" },
+  hSched: { file: h + "Unit3_Schedule.pdf", title: "Unit 3 Schedule" },
+  gNotes31: { file: g + "3.1_Student_Notes.pdf", title: "3.1 Student Notes", note: "Fill in during the notes" },
+  gPreview: { file: g + "3.1_Preview.pdf", title: "3.1 Preview", key: g + "3.1_Preview_Answers.pdf" },
+  gPucks: { file: g + "Hover_Pucks.pdf", title: "Hover Pucks: Balanced vs. Unbalanced Forces" },
+  gP31: { file: g + "3.1_Practice.pdf", title: "3.1 Practice", key: g + "3.1_Practice_Key.pdf" },
+  gP32: { file: g + "3.2_Practice.pdf", title: "3.2 Practice", key: g + "3.2_Practice_Key.pdf" },
+  gGroup: { file: g + "3.1-3.2_Group_Practice.pdf", title: "3.1–3.2 Group Practice", note: "In-class partner sheet" },
+  gP313: { file: g + "3.1-3.3_Practice.pdf", title: "3.1–3.3 Practice", key: g + "3.1-3.3_Practice_Key.pdf" },
+  gLab: { file: g + "3.4_Connected_Carts_Lab.pdf", title: "3.4 Connected Carts Lab" },
+  gReview: { file: g + "Unit3_Review_Guide.pdf", title: "Unit 3 Review Guide", key: g + "Unit3_Review_Guide_Key.pdf", note: "Answers at the end; worked key linked" },
+  gSched: { file: g + "Unit3_Schedule.pdf", title: "Unit 3 Schedule" },
+};
+
+H.items = [
+  { kind: "section", sec: "3.1", title: "Forces and Free-Body Diagrams", deck: "h31", sims: [SIM.fbd],
+    printables: [P.hNotes31, P.hP31, P.hPreview, P.hPucks], practice: ["normalForce", "thirdLaw"],
+    summary: "Name every force and who exerts it, draw free-body diagrams, and decide when forces are balanced." },
+  { kind: "event", id: "quiz-1", title: "Quiz 1: Section 3.1", printables: [P.hP31], practice: ["normalForce"],
+    summary: "Full-period quiz on forces and free-body diagrams." },
+  { kind: "section", sec: "3.2", title: "Newton's Second Law", deck: "h32", sims: [SIM.fbd],
+    printables: [P.hP32, P.hGroup], practice: ["levelPull", "angledPull", "elevator"],
+    summary: "Write the net force equation for each axis in symbols, derive, then solve. Angled pulls and elevators." },
+  { kind: "event", id: "board-examples", title: "3.1–3.2 Board Examples", deck: "hb1", practice: ["levelPull", "angledPull", "elevator"],
+    summary: "The example problems we worked at the board. Every one starts with a derivation." },
+  { kind: "section", sec: "3.3–3.4", title: "Ramps and Interacting Objects", deck: "h33", videos: [V.pairs], sims: [SIM.fbd],
+    printables: [P.hP313, P.hP34], practice: ["rampFrictionless", "rampFriction", "cartHanger", "thirdLaw"],
+    summary: "Tilt the axes on a ramp. For connected objects, use the system for acceleration and one object for the internal forces." },
+  { kind: "event", id: "quiz-2", title: "Quiz 2: Sections 3.2–3.3", printables: [P.hP313], practice: ["levelPull", "angledPull", "rampFriction", "thirdLaw"],
+    summary: "Full-period quiz on the second law, ramps and third-law concepts." },
+  { kind: "event", id: "carts-lab", title: "3.4 Connected Carts Lab", printables: [P.hLab], practice: ["cartHanger"],
+    summary: "Predict the acceleration and tension for a Smart Cart pulled by a hanging mass, then measure them." },
+  { kind: "event", id: "review", title: "Unit 3 Review", printables: [P.hReview],
+    practice: ["angledPull", "elevator", "rampFriction", "cartHanger", "thirdLaw"],
+    summary: "Four problem types like the test, plus quick Newton's-law multiple choice." },
+  { kind: "event", id: "test", title: "Unit 3 Test", printables: [P.hReview],
+    practice: ["angledPull", "elevator", "rampFriction", "cartHanger", "thirdLaw"],
+    summary: "Mixed practice for the unit test. Bring your equation sheet." },
+];
+H.printables = [P.hSched, P.hP31, P.hP32, P.hP313, P.hP34, P.hReview];
+
+Gn.items = [
+  { kind: "section", sec: "3.1", title: "Forces and Free-Body Diagrams", deck: "g31", sims: [SIM.fbd],
+    printables: [P.gNotes31, P.gP31, P.gPreview, P.gPucks], practice: ["normalForce", "thirdLaw"],
+    summary: "Name every force and who exerts it, draw free-body diagrams, and decide when forces are balanced." },
+  { kind: "event", id: "quiz-1", title: "Quiz 1: Section 3.1", printables: [P.gP31], practice: ["normalForce"],
+    summary: "Full-period quiz on forces and free-body diagrams." },
+  { kind: "section", sec: "3.2", title: "Newton's Second Law", deck: "g32", sims: [SIM.fbd],
+    printables: [P.gP32, P.gGroup], practice: ["levelPull", "elevator"],
+    summary: "Write the net force equation, then solve for the acceleration or a force." },
+  { kind: "section", sec: "3.3–3.4", title: "Ramps and Interacting Objects", deck: "g33", videos: [V.pairs], sims: [SIM.fbd],
+    printables: [P.gP313], practice: ["rampFrictionless", "cartHanger", "thirdLaw"],
+    summary: "Split gravity on a ramp into parts. Third-law pairs, and objects that move together." },
+  { kind: "event", id: "quiz-2", title: "Quiz 2: Sections 3.2–3.3", printables: [P.gP313], practice: ["levelPull", "elevator", "rampFrictionless", "thirdLaw"],
+    summary: "Full-period quiz on the second law, ramps and third-law concepts." },
+  { kind: "event", id: "carts-lab", title: "3.4 Connected Carts Lab", printables: [P.gLab], practice: ["cartHanger"],
+    summary: "Predict the acceleration and tension for a Smart Cart pulled by a hanging mass, then measure them." },
+  { kind: "event", id: "review", title: "Unit 3 Review", printables: [P.gReview],
+    practice: ["levelPull", "elevator", "rampFrictionless", "cartHanger", "thirdLaw"],
+    summary: "Practice problems and multiple choice for the unit test." },
+  { kind: "event", id: "test", title: "Unit 3 Test", printables: [P.gReview],
+    practice: ["levelPull", "elevator", "rampFrictionless", "cartHanger", "thirdLaw"],
+    summary: "Mixed practice for the unit test. Bring your equation sheet." },
+];
+Gn.printables = [P.gSched, P.gP31, P.gP32, P.gP313, P.gReview];
+
+H.everyday = Gn.everyday = [];
+
+// Schedule. days: [date, in class, HW, link to item id (optional), bold?]. A row ["break", text] spans the table.
+// assess: [date, item, information, content]. Today's row is highlighted on the site.
+const NOTE = "Homework is checked daily for progress. It is not graded. Only the items in this table are collected and graded.";
+H.schedule = {
+  note: NOTE,
+  assess: [
+    ["2026-11-24", "Quiz 1", "Full period", "3.1"],
+    ["2026-12-04", "Quiz 2", "Full period", "3.2–3.3, third law concepts"],
+    ["2026-12-10", "Unit 3 test", "", "Unit 3", true],
+    ["2026-12-11", "Test review guide", "Due", "3.1–3.4"],
+  ],
+  days: [
+    ["2026-11-16", "Unit 2 Test: Second Attempt (full period)", ""],
+    ["2026-11-17", "3.1 Forces and free-body diagrams", "3.1 Practice", "3-1"],
+    ["2026-11-18", "Finish 3.1 · Hover Pucks: balanced vs. unbalanced forces", "Finish 3.1 Practice", "3-1"],
+    ["2026-11-19", "3.2 Newton's second law", "3.2 Practice, sheet 1", "3-2"],
+    ["2026-11-20", "Work day: Elevator activity, then 3.2 Practice", "3.2 Practice, sheet 2", "3-2"],
+    ["2026-11-23", "Work day: Quiz 1 practice (3.1)", "Study for Quiz 1", "quiz-1"],
+    ["2026-11-24", "Quiz 1 (3.1)", "", "quiz-1", true],
+    ["break", "Wed 11/25 – Fri 11/27 · No school (Thanksgiving)"],
+    ["2026-11-30", "3.2 example problems at the board", "Finish 3.2 Practice", "board-examples"],
+    ["2026-12-01", "3.3 Friction and inclines · Newton's third law concepts", "3.1–3.3 Practice", "3-3-3-4"],
+    ["2026-12-02", "Work day: 3.1–3.3 Practice", "Finish 3.1–3.3 Practice · Study for Quiz 2", "3-3-3-4"],
+    ["2026-12-03", "3.4 Interacting objects: systems and pulleys", "3.4 Practice · Study for Quiz 2", "3-3-3-4"],
+    ["2026-12-04", "Quiz 2 (3.2–3.3, third law concepts)", "3.4 Practice", "quiz-2", true],
+    ["2026-12-07", "3.4 Connected Carts Lab", "Finish the lab analysis", "carts-lab"],
+    ["2026-12-08", "To be announced", "Unit 3 Review Guide", ""],
+    ["2026-12-09", "Review: Unit 3 Review Guide", "Study for the unit test", "review"],
+    ["2026-12-10", "Unit 3 test", "Finish the review guide", "test", true],
+    ["2026-12-11", "To be announced", "Unit 3 Review Guide due", ""],
+  ],
+};
+Gn.schedule = {
+  note: NOTE,
+  assess: [
+    ["2026-11-24", "Quiz 1", "Full period", "3.1"],
+    ["2026-12-04", "Quiz 2", "Full period", "3.2–3.3, third law concepts"],
+    ["2026-12-10", "Unit 3 test", "Full period", "Unit 3", true],
+    ["2026-12-10", "Test review guide", "Due at the test", "3.1–3.4"],
+  ],
+  days: [
+    ["2026-11-16", "Unit 2 Test: Second Attempt (full period)", ""],
+    ["2026-11-17", "3.1 Forces and free-body diagrams", "3.1 Practice", "3-1"],
+    ["2026-11-18", "Finish 3.1 · Hover Pucks: balanced vs. unbalanced forces", "Finish 3.1 Practice", "3-1"],
+    ["2026-11-19", "3.2 Newton's second law", "3.2 Practice, sheet 1", "3-2"],
+    ["2026-11-20", "Work day: Elevator activity, then 3.2 Practice", "3.2 Practice, sheet 2", "3-2"],
+    ["2026-11-23", "Work day: Quiz 1 practice · CER: Does a moving object need a force to keep moving?", "Finish the CER · Study for Quiz 1", "quiz-1"],
+    ["2026-11-24", "Quiz 1 (3.1)", "", "quiz-1", true],
+    ["break", "Wed 11/25 – Fri 11/27 · No school (Thanksgiving)"],
+    ["2026-11-30", "3.2 example problems at the board", "Finish 3.2 Practice", "3-2"],
+    ["2026-12-01", "3.3 Frictionless inclines · Newton's third law concepts", "3.1–3.3 Practice", "3-3-3-4"],
+    ["2026-12-02", "Work day: 3.1–3.3 Practice", "Finish 3.1–3.3 Practice · Study for Quiz 2", "3-3-3-4"],
+    ["2026-12-03", "3.4 Interacting objects: third law pairs", "Study for Quiz 2", "3-3-3-4"],
+    ["2026-12-04", "Quiz 2 (3.2–3.3, third law concepts)", "", "quiz-2", true],
+    ["2026-12-07", "3.4 Connected Carts Lab", "Finish the lab analysis", "carts-lab"],
+    ["2026-12-08", "To be announced", "Unit 3 Review Guide", ""],
+    ["2026-12-09", "Review: Unit 3 Review Guide", "Study for the unit test", "review"],
+    ["2026-12-10", "Unit 3 test", "", "test", true],
+    ["2026-12-11", "Flex day", "", ""],
+  ],
+};
+})();
