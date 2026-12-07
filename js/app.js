@@ -36,14 +36,16 @@
   const liveUnits = c => c.units.filter(u => u.items && u.items.length);
   function find(hash) {
     let tab = null;
-    const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables)$/);
+    const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics)$/);
     if (m) { hash = m[1]; tab = m[2]; }
     for (const c of CLASSES) {
       if (hash === `${c.id}-info`) return { view: "info", c };
+      const dated = liveUnits(c).filter(u => u.dated);
+      if (hash === `${c.id}-schedule` && dated.length) return { view: "unit", c, u: dated[dated.length - 1] };
       if (hash === `${c.id}-schedule`) { const su = liveUnits(c).filter(u => u.schedule); return { view: "schedule", c, u: su[su.length - 1] }; }
-      if (hash === c.id) { const lu = liveUnits(c); return { view: "unit", c, u: lu[lu.length - 1], classPage: true }; }
+      if (hash === c.id) { const lu = liveUnits(c); return { view: "unit", c, u: lu[lu.length - 1], classPage: true, tab }; }
       for (const u of c.units) {
-        if (hash === `${c.id}-unit-${u.num}`) return { view: "unit", c, u };
+        if (hash === `${c.id}-unit-${u.num}`) return { view: "unit", c, u, tab };
         if (hash === `${c.id}-unit-${u.num}-schedule`) return { view: "schedule", c, u };
         const items = u.items || [];
         for (let i = 0; i < items.length; i++)
@@ -52,7 +54,7 @@
     }
     return { view: "home" };
   }
-  const otherClass = c => CLASSES.find(x => x.id !== c.id);
+  const otherClasses = c => CLASSES.filter(x => x.id !== c.id);
   const fileHref = f => f.url || `files/${f.file}`;
   const fileLink = f => `<a href="${fileHref(f)}" target="_blank" rel="noopener">${esc(f.title)}${f.file ? " (PDF)" : ""}</a>` +
     (f.key ? ` · <a href="files/${f.key}" target="_blank" rel="noopener">answer key</a>` : "");
@@ -66,8 +68,8 @@
   // the schedule row for today, or the next class day
   const todayRow = sch => (sch.days || []).filter(r => r[0] !== "break").find(r => r[0] >= todayISO);
   const navBar = (c, here) => {
-    const oc = otherClass(c);
-    const links = [["", "Home", "#home"], ["class", c.name, `#${c.id}`], ["schedule", "Schedule", `#${c.id}-schedule`], ["info", "Course info", `#${c.id}-info`], ["", oc.name, `#${oc.id}`]];
+    const links = [["", "Home", "#home"], ["class", c.name, `#${c.id}`], ["schedule", "Schedule", `#${c.id}-schedule`],
+      ...(c.noInfo ? [] : [["info", "Course info", `#${c.id}-info`]]), ...otherClasses(c).map(o => ["", o.name, `#${o.id}`])];
     return `<p class="sub">Mr. Jantz &nbsp;|&nbsp; ${links.filter(l => l[1] !== c.name || here !== "class").map(([k, t, h]) => k && k === here ? `<b>${esc(t)}</b>` : `<a href="${h}">${esc(t)}</a>`).join(" &nbsp;|&nbsp; ")}</p>`;
   };
   const annBox = c => {
@@ -98,12 +100,12 @@
       <p class="sub">${esc(SITE.tagline)}</p>
       <hr>
       <ul class="big">
-        ${CLASSES.map(c => `<li><a href="#${c.id}">${esc(c.name)}</a> · ${esc(c.blurb)} <span class="small">(<a href="#${c.id}-schedule">schedule</a>, <a href="#${c.id}-info">course info</a>)</span></li>`).join("")}
+        ${CLASSES.map(c => `<li><a href="#${c.id}">${esc(c.name)}</a> · ${esc(c.blurb)} <span class="small">(<a href="#${c.id}-schedule">schedule</a>${c.noInfo ? "" : `, <a href="#${c.id}-info">course info</a>`})</span></li>`).join("")}
       </ul>`;
   }
 
   // ---------- class / unit page (E1) ----------
-  function unitView({ c, u }) {
+  function unitView({ c, u, tab }) {
     document.title = `${c.name} · Unit ${u.num}`;
     const sims = [...new Set(u.items.flatMap(it => it.sims || []))];
     const every = everyFor(c, u);
@@ -118,18 +120,19 @@
           ${annBox(c)}
           <h2 class="first">Unit ${u.num}: ${esc(u.title)}</h2>
           ${u.eq ? `<p class="eq">${esc(u.eq)}</p>` : ""}
-          <table class="seq">
+${u.dated ? unitSwitch(c, u, tab) : `<table class="seq">
             <tr><th>Section</th><th>Topic</th><th>Materials</th></tr>
             ${u.items.map(it => `<tr class="${it.kind}">
               <td>${it.kind === "section" ? esc(it.sec) : ""}</td>
               <td><a class="topic" href="#${c.id}-${itemId(it)}">${it.kind === "section" ? esc(it.title) : `<b>${esc(it.title)}</b>`}</a></td>
               <td>${mats(it)}</td></tr>`).join("")}
-          </table>
+          </table>`}
           ${u.schedule ? `<h2>Assignments and assessments</h2><p class="small">${esc(u.schedule.note || "")}</p>${assessTable(u)}
             <p><a href="#${c.id}-unit-${u.num}-schedule">Day-by-day schedule for Unit ${u.num}</a></p>` : ""}
         </div>
         <div>
           ${todayBox(c, u)}
+          ${u.due ? `<div class="box"><b class="t">Due dates and assessments</b>${u.due.map(([d, t]) => `<p><b>${esc(d)}</b> ${esc(t)}</p>`).join("")}</div>` : ""}
           ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
           ${sims.length ? `<div class="box"><b class="t">Simulations</b>${sims.map(s => `<a href="${s.file}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("<br>")}</div>` : ""}
           ${u.printables && u.printables.filter(p => !every.includes(p)).length ? `<div class="box"><b class="t">Unit printables</b>${u.printables.filter(p => !every.includes(p)).map(fileLink).join("<br>")}</div>` : ""}
@@ -183,6 +186,47 @@
           ${sims.length ? `<div class="box"><b class="t">All simulations</b>${sims.map(s => `<a href="${s.file}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("<br>")}</div>` : ""}
         </div>
       </div>`;
+  }
+
+  // ---------- dated schedule (AP units): every link goes straight to Drive ----------
+  const linkList = (ls, sep = " · ") => (ls || []).map(l => l.soon
+    ? `<span class="gray">${esc(l.title)}</span>`
+    : `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join(sep);
+  // "By topic" / "By day" switch for schedule units that also list topics.
+  function unitSwitch(c, u, tab) {
+    if (!u.topics) return scheduleTable(u);
+    const byTopic = tab === "topics", base = `#${c.id}-unit-${u.num}`;
+    return `<div class="tabs" role="tablist">
+        ${byTopic ? `<span class="on">By topic</span><span><a href="${base}">By day</a></span>`
+                  : `<span><a href="${base}-topics">By topic</a></span><span class="on">By day</span>`}</div>
+      ${byTopic ? topicTable(u) : scheduleTable(u)}`;
+  }
+  function topicTable(u) {
+    const rows = u.topics.map(g => {
+      const cells = `<td rowspan="${(g.secs || [0]).length}">${linkList(g.notes, "<br>")}</td>
+        <td rowspan="${(g.secs || [0]).length}">${linkList(g.practice)}${g.extra ? `<br>${linkList(g.extra)}` : ""}</td>
+        <td rowspan="${(g.secs || [0]).length}">${linkList(g.keys, "<br>")}</td>`;
+      if (!g.secs) return `<tr class="grp"><td>${esc(g.label)}</td><td>${esc(g.title)}</td>${cells}<td></td></tr>`;
+      return g.secs.map(([n, t], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${esc(n)}</td><td>${esc(t)}</td>
+        ${k === 0 ? cells : ""}<td>${linkList([g.more[k]].filter(Boolean))}</td></tr>`).join("");
+    }).join("");
+    return `<p>Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section.</p>
+      <table class="seq sched topics">
+        <tr><th>Section</th><th>Topic</th><th>Notes</th><th>Practice</th><th>Answers</th><th>More practice</th></tr>
+        ${rows}
+      </table>`;
+  }
+  function scheduleTable(u) {
+    return `${u.intro ? `<p>${esc(u.intro)}</p>` : ""}
+      <table class="seq sched">
+        <tr><th>Date</th><th>In class</th><th>Materials</th><th>Homework</th></tr>
+        ${u.items.map(it => it.kind === "off"
+          ? `<tr class="off"><td colspan="4">${esc(it.title)}</td></tr>`
+          : `<tr><td class="nowrap">${esc(it.date)}</td>
+              <td>${it.test ? `<b>${esc(it.title)}</b>` : esc(it.title)}</td>
+              <td>${linkList(it.links)}</td>
+              <td>${[it.hw ? esc(it.hw) : "", linkList(it.hwLinks)].filter(Boolean).join("<br>")}</td></tr>`).join("")}
+      </table>`;
   }
 
   // ---------- section / event page (S3) ----------

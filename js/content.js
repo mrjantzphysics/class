@@ -4,7 +4,7 @@
 
 window.SITE = {
   title: "Mr. Jantz's Physics",
-  tagline: "Notes, practice, schedules and simulations for Honors and General Physics",
+  tagline: "Notes, practice, schedules and simulations for Honors, General and AP Physics C",
 };
 
 // The year's units, from the year plan. A unit goes live when its unit file adds `items`.
@@ -44,6 +44,23 @@ window.CLASSES = [
     units: YEAR.map(u => ({ ...u })),
   },
 ];
+
+// AP Physics C: Mechanics. Units follow the College Board CED; each live unit is in js/units/apc-unitN.js.
+CLASSES.push({
+  id: "apc",
+  name: "AP Physics C: Mechanics",
+  blurb: "Calculus-based mechanics. Slides, problem sets and answers for each unit.",
+  noInfo: true,   // the Course Info text is written for Honors/General
+  units: [
+    { num: 1, title: "Kinematics" },
+    { num: 2, title: "Force and Translational Dynamics" },
+    { num: 3, title: "Work, Energy, and Power", dated: true },
+    { num: 4, title: "Linear Momentum" },
+    { num: 5, title: "Torque and Rotational Dynamics" },
+    { num: 6, title: "Energy and Momentum of Rotating Systems" },
+    { num: 7, title: "Oscillations" },
+  ],
+});
 
 // Look up a class's unit: unit("honors", 3)
 window.unit = (classId, num) => CLASSES.find(c => c.id === classId).units.find(u => u.num === num);

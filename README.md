@@ -16,6 +16,9 @@ Live site: https://mrjantzphysics.github.io/class/ (GitHub Pages, deploys from m
 - files/: student PDFs. files/<class>/unitN/ for each unit; files/Physics_Equation_Sheet.pdf is the year-long sheet.
   PUBLIC SITE RULE (Riley 12-07): practice-set keys and review-guide keys ARE posted (as `key:` on the printable).
   Quizzes, tests, their keys, lab keys and teacher schedules are NEVER posted.
+- AP Physics C (class id apc): js/units/apc-unitN.js. Units marked `dated: true` show two tabs: By topic (`topics`: Notes | Practice | Answers | More practice)
+  and By day (`items` of kind "day"/"off"), plus a `due` side box. Every link goes straight to Google Drive (D.pdf(title, id); D.soon(title) for
+  unapproved items). Labels: slide PDFs only, "Answers" (key), "Full Solutions" (worked key). An in-place Drive update keeps the id, so no site change.
 - tools/test_gen.js: `node tools/test_gen.js` checks that every generator gives finite answers and valid KaTeX.
 
 ## Adding material (any Claude thread, after Riley approves it)
