@@ -128,7 +128,7 @@
           <h3>Scale</h3>
           <p><a href="${DRIVE[u.scale[0]](u.scale[1])}" target="_blank" rel="noopener">Unit ${u.n} Scale</a></p>
           <h3>Notes</h3>
-          <ul><li>${dl(u.pk)} (all levels)</li>${u.notes.map(x => `<li>${dl(x)} (${lvText(x.lv)})</li>`).join("")}</ul>
+          <ul><li>${dl(u.pk)} (all levels)${u.pkKey ? ` · ${dl(u.pkKey)}` : ""}</li>${u.notes.map(x => `<li>${dl(x)} (${lvText(x.lv)})</li>`).join("")}</ul>
           <h3>Practice</h3>
           ${[1, 2, 3, 4].map(l => `<h4>Level ${l}</h4>${dlist(u.pr[l])}`).join("")}
           <h4>Mixed Review</h4>${dlist(u.pr.m)}
