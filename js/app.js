@@ -187,6 +187,7 @@
           ${c.ps && window.PS_MIDTERM ? `<div class="box"><b class="t">Midterm</b><a href="#${c.id}-midterm"><b>${esc(window.PS_MIDTERM.title)}</b></a><p class="small">Study guide, answer key and review practice for Units 1-6.</p></div>` : ""}
           ${cu ? todayBox(c, cu) : ""}
           ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
+          ${((SITE.landingLinks || {})[c.id] || []).length ? `<div class="box"><b class="t">Links</b>${SITE.landingLinks[c.id].map(fileLink).join("<br>")}</div>` : ""}
         </div>
       </div>`;
   }
