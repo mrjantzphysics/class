@@ -81,4 +81,14 @@ U.due = [
 ];
 U.intro = "Each class day links to its slides. Study from the slides: every deck ends with More examples that match the problem set. Each problem set has answers and solutions so you can check your work.";
 U.printables = [AP3.sched];
+
+// Midterm review page (#apc-midterm). Units 1–3. The review guide is a draft until Riley approves it.
+CLASSES.find(c => c.id === "apc").midterm = {
+  title: "Midterm Review: Units 1–3",
+  intro: "The midterm covers Units 1–3 (no circular motion): 22 multiple-choice questions and 2 free-response questions in 90 minutes. Start with the review guide, then use each unit's problem sets and More Practice for the topics you missed.",
+  blocks: [
+    { h: "Review guide", links: [D.soon("Midterm Review Guide, Units 1–3 (coming soon)"), D.soon("Answers (coming soon)")] },
+    { h: "Unit 3 review", links: [AP3.u3ps[0], AP3.u3ps[1]] },
+  ],
+};
 })();
