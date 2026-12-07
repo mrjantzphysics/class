@@ -126,3 +126,12 @@ nav.site { max-width: 1100px; padding: 14px 28px 0; }
 .nav2 .sep { color: #999; margin: 0 9px; }
 nav.site + main { padding-top: 12px; }
 @media (max-width: 760px) { nav.site { padding: 10px 16px 0; } .nav1 a.brand { width: 100%; } }
+
+/* practice diagrams: beside the statement, and inside solutions */
+.pstem { display: flex; gap: 16px; align-items: flex-start; }
+.pstem > p { flex: 1; margin-top: 0; }
+.pdiag { flex: 0 0 auto; }
+.pdiagram { max-width: 100%; height: auto; display: block; }
+.sfig { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+.sfig figure { margin: 0; text-align: center; font-size: 14px; }
+@media (max-width: 760px) { .pstem { flex-direction: column; } }

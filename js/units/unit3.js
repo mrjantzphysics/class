@@ -4,16 +4,6 @@
 (function () {
 const H = unit("honors", 3), Gn = unit("general", 3);
 
-// Slide decks: slides/<id>/NN.jpg (tools/add_deck.sh)
-Object.assign(DECKS, {
-  h31: { n: 33, src: "Section_3.1_Forces_and_FBDs_Honors" },
-  g31: { n: 32, src: "Section_3.1_Forces_and_FBDs_General" },
-  h32: { n: 28, src: "Section_3.2_Newtons_Second_Law_Honors" },
-  g32: { n: 25, src: "Section_3.2_Newtons_Second_Law_General" },
-  h33: { n: 45, src: "Section_3.3-3.4_Ramps_and_Interacting_Objects_Honors" },
-  g33: { n: 21, src: "Section_3.3-3.4_Ramps_and_Interacting_Objects_General" },
-  hb1: { n: 9, src: "Forces_3.1-3.2_Board_Examples_Honors" },
-});
 
 SIM.fbd = { file: "sims/fbd-lab.html", title: "Free-Body Diagram Lab", blurb: "Explore the forces, then build free-body diagrams and check them." };
 
@@ -24,7 +14,6 @@ const V = {
 // Printables. `file` is relative to files/. `key` adds an "answer key" link next to it.
 const h = "honors/unit3/", g = "general/unit3/";
 const P = {
-  hNotes31: { file: h + "3.1_Student_Notes.pdf", title: "3.1 Student Notes", note: "Fill in during the notes" },
   hPreview: { file: h + "3.1_Preview.pdf", title: "3.1 Preview", key: h + "3.1_Preview_Answers.pdf" },
   hPucks: { file: h + "Hover_Pucks.pdf", title: "Hover Pucks: Balanced vs. Unbalanced Forces" },
   hP31: { file: h + "3.1_Practice.pdf", title: "3.1 Practice", key: h + "3.1_Practice_Key.pdf" },
@@ -34,7 +23,6 @@ const P = {
   hP34: { file: h + "3.4_Practice.pdf", title: "3.4 Practice: Interacting Objects", key: h + "3.4_Practice_Key.pdf" },
   hLab: { file: h + "3.4_Connected_Carts_Lab.pdf", title: "3.4 Connected Carts Lab" },
   hReview: { file: h + "Unit3_Review_Guide.pdf", title: "Unit 3 Review Guide", key: h + "Unit3_Review_Guide_Key.pdf", note: "Answers at the end; worked key linked" },
-  gNotes31: { file: g + "3.1_Student_Notes.pdf", title: "3.1 Student Notes", note: "Fill in during the notes" },
   gPreview: { file: g + "3.1_Preview.pdf", title: "3.1 Preview", key: g + "3.1_Preview_Answers.pdf" },
   gPucks: { file: g + "Hover_Pucks.pdf", title: "Hover Pucks: Balanced vs. Unbalanced Forces" },
   gP31: { file: g + "3.1_Practice.pdf", title: "3.1 Practice", key: g + "3.1_Practice_Key.pdf" },
@@ -47,14 +35,15 @@ const P = {
 
 H.items = [
   { kind: "section", sec: "3.1", title: "Forces and Free-Body Diagrams", deck: "h31", sims: [SIM.fbd],
-    printables: [P.hNotes31, P.hP31, P.hPreview, P.hPucks], practice: ["normalForce", "thirdLaw"],
+    printables: [P.hP31, P.hPreview, P.hPucks], practice: ["normalForce", "thirdLaw"],
     summary: "Name every force and who exerts it, draw free-body diagrams, and decide when forces are balanced." },
   { kind: "event", id: "quiz-1", title: "Quiz 1: Section 3.1", printables: [P.hP31], practice: ["normalForce"],
     summary: "Full-period quiz on forces and free-body diagrams." },
   { kind: "section", sec: "3.2", title: "Newton's Second Law", deck: "h32", sims: [SIM.fbd],
     printables: [P.hP32, P.hGroup], practice: ["levelPull", "angledPull", "elevator"],
     summary: "Write the net force equation for each axis in symbols, derive, then solve. Angled pulls and elevators." },
-  { kind: "event", id: "board-examples", title: "3.1–3.2 Board Examples", deck: "hb1", practice: ["levelPull", "angledPull", "elevator"],
+  { kind: "event", id: "board-examples", title: "3.1–3.2 Board Examples", deck: "hb1",
+    printables: [{ file: h + "3.1-3.2_Board_Examples_Solutions.pdf", title: "Board example solutions" }], practice: ["levelPull", "angledPull", "elevator"],
     summary: "The example problems we worked at the board. Every one starts with a derivation." },
   { kind: "section", sec: "3.3–3.4", title: "Ramps and Interacting Objects", deck: "h33", videos: [V.pairs], sims: [SIM.fbd],
     printables: [P.hP313, P.hP34], practice: ["rampFrictionless", "rampFriction", "cartHanger", "thirdLaw"],
@@ -74,7 +63,7 @@ H.printables = [P.hP31, P.hP32, P.hP313, P.hP34, P.hReview];
 
 Gn.items = [
   { kind: "section", sec: "3.1", title: "Forces and Free-Body Diagrams", deck: "g31", sims: [SIM.fbd],
-    printables: [P.gNotes31, P.gP31, P.gPreview, P.gPucks], practice: ["normalForce", "thirdLaw"],
+    printables: [P.gP31, P.gPreview, P.gPucks], practice: ["normalForce", "thirdLaw"],
     summary: "Name every force and who exerts it, draw free-body diagrams, and decide when forces are balanced." },
   { kind: "event", id: "quiz-1", title: "Quiz 1: Section 3.1", printables: [P.gP31], practice: ["normalForce"],
     summary: "Full-period quiz on forces and free-body diagrams." },
@@ -148,7 +137,7 @@ Gn.schedule = {
     ["2026-11-23", "Work day: Quiz 1 practice · CER: Does a moving object need a force to keep moving?", "Finish the CER · Study for Quiz 1", "quiz-1"],
     ["2026-11-24", "Quiz 1 (3.1)", "", "quiz-1", true],
     ["break", "Wed 11/25 – Fri 11/27 · No school (Thanksgiving)"],
-    ["2026-11-30", "3.2 example problems at the board", "Finish 3.2 Practice", "3-2"],
+    ["2026-11-30", "3.2 example problems at the board", "Finish 3.2 Practice", "board-examples"],
     ["2026-12-01", "3.3 Frictionless inclines · Newton's third law concepts", "3.1–3.3 Practice", "3-3-3-4"],
     ["2026-12-02", "Work day: 3.1–3.3 Practice", "Finish 3.1–3.3 Practice · Study for Quiz 2", "3-3-3-4"],
     ["2026-12-03", "3.4 Interacting objects: third law pairs", "Study for Quiz 2", "3-3-3-4"],
@@ -164,21 +153,21 @@ Gn.schedule = {
 // ---------- By topic / By day (modeled on the AP Physics C pages, Riley 12-07) ----------
 const F = (title, path) => ({ title, url: "files/" + path });
 function build(U, cls, P, d, hasBoard, has34) {
-  const S = id => ({ title: "Slides", url: `#${cls}-${id}` });
   const sid = it => it.kind === "section" ? it.sec.replace(/[.–]/g, "-").replace(/-+/g, "-") : it.id;
+  const S = id => { const it = U.items.find(x => sid(x) === id); return { title: "Slides", url: deckHref(it.deck) }; };
   const MP = id => { const it = U.items.find(x => sid(x) === id); return practiceLinks(cls, id, it && it.practice); };
   const key = (x, t) => ({ title: t, url: "files/" + x.key });
   U.topics = [
     { secs: [["3.1", "Forces and free-body diagrams", `#${cls}-3-1`]],
-      notes: [S("3-1"), F("Slides (PDF)", d + "3.1_Slides.pdf"), F("Student notes", d + "3.1_Student_Notes.pdf")],
+      notes: [S("3-1")],
       practice: [F("3.1 Practice", P.P31.file)], extra: [F("3.1 Preview", P.Preview.file), F("Hover Pucks", P.Pucks.file), { title: "FBD Lab sim", url: "sims/fbd-lab.html" }],
       keys: [key(P.P31, "3.1 Answers"), key(P.Preview, "Preview answers")], more: [MP("3-1")] },
     { secs: [["3.2", "Newton's second law", `#${cls}-3-2`]],
-      notes: [S("3-2"), F("Slides (PDF)", d + "3.2_Slides.pdf"), ...(hasBoard ? [{ title: "Board examples", url: `#${cls}-board-examples` }] : [])],
+      notes: [S("3-2"), F("Board examples", hasBoard ? "honors/unit3/3.1-3.2_Board_Examples.pdf" : d + "3.1-3.2_Board_Examples_Solutions.pdf")],
       practice: [F("3.2 Practice", P.P32.file)], extra: [F("3.1–3.2 Group Practice", P.Group.file)],
-      keys: [F("3.2 Answers", d + "3.2_Practice_Answers.pdf"), key(P.P32, "3.2 Full Solutions")], more: [MP("3-2")] },
+      keys: [F("3.2 Answers", d + "3.2_Practice_Answers.pdf"), key(P.P32, "3.2 Full Solutions"), F("Board example solutions", d + "3.1-3.2_Board_Examples_Solutions.pdf")], more: [MP("3-2")] },
     { secs: [["3.3", "Ramps and friction", `#${cls}-3-3-3-4`], ["3.4", "Interacting objects", `#${cls}-3-3-3-4`]],
-      notes: [S("3-3-3-4"), F("Slides (PDF)", d + "3.3-3.4_Slides.pdf")],
+      notes: [S("3-3-3-4")],
       practice: [F("3.1–3.3 Practice", P.P313.file), ...(has34 ? [F("3.4 Practice", P.P34.file)] : [])],
       keys: [key(P.P313, "3.1–3.3 Full Solutions"), ...(has34 ? [key(P.P34, "3.4 Full Solutions")] : [])],
       more: [MP("3-3-3-4").filter(l => /ramp/i.test(l.title)), MP("3-3-3-4").filter(l => !/ramp/i.test(l.title))] },
@@ -189,7 +178,7 @@ function build(U, cls, P, d, hasBoard, has34) {
   U.topicIntro = "Everything for each section in one place. Study from the slides, work the practice set, then check it with the answers. Practice problems give you new numbers every time, with worked solutions.";
   U.intro = "Each class day links to its slides and homework. Answers for every practice set are on the By topic tab.";
   // By day: materials come from the day's section, homework links from the HW text.
-  const MAT = { "3-1": [S("3-1")], "3-2": [S("3-2")], "board-examples": [{ title: "Board examples", url: `#${cls}-board-examples` }],
+  const MAT = { "3-1": [S("3-1")], "3-2": [S("3-2")], "board-examples": [F("Board examples", hasBoard ? "honors/unit3/3.1-3.2_Board_Examples.pdf" : d + "3.1-3.2_Board_Examples_Solutions.pdf"), F("Solutions", d + "3.1-3.2_Board_Examples_Solutions.pdf")],
     "3-3-3-4": [S("3-3-3-4")], "carts-lab": [F("Lab handout", P.Lab.file)], "review": [F("Review guide", P.Review.file)] };
   const HW = [[/3\.1–3\.3 Practice/, F("3.1–3.3 Practice", P.P313.file)], [/3\.4 Practice/, has34 ? F("3.4 Practice", P.P34.file) : null],
     [/3\.2 Practice/, F("3.2 Practice", P.P32.file)], [/3\.1 Practice/, F("3.1 Practice", P.P31.file)], [/[Rr]eview [Gg]uide/, F("Review guide", P.Review.file)]];

@@ -12,6 +12,9 @@
   const choice = (ask, options, answer) => ({ type: "choice", ask, options, answer });
   const lines = arr => `$$\\begin{aligned}${arr.join(" \\\\[2pt] ")}\\end{aligned}$$`;
   const DERIVE = "Derive an expression for each quantity first, then solve.";
+  const D = window.DIAG, sb = D.sub;
+  const fig = (...figs) => `<div class="sfig">${figs.map(([svg, cap]) => `<figure>${svg}${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`).join("")}</div>`;
+  const deg = r => r * 180 / Math.PI;
 
   // ---------- 3.1 balanced forces: normal force ----------
   const PUSH = [
@@ -29,7 +32,9 @@
       title: "Balanced forces: the normal force",
       intro: `${c.who} ${c.verb} ${c.obj} (mass $m = ${m}\\text{ kg}$) with a force $F_{\\text{hand}} = ${F}\\text{ N}$. It sits at rest on a level table. ${DERIVE}`,
       parts: [num("Weight of the object", "F_g", U.N, mg), num("Normal force from the table on the object", "F_N", U.N, FN)],
+      diagram: D.normal({ m, F, dir: c.dir }),
       steps: [
+        fig([D.fbd([[90, c.dir === "down" ? 80 : 45, sb("F", "N"), false, -7], [270, 60, sb("F", "g"), false, -7], c.dir === "down" ? [270, 40, sb("F", "hand"), false, 7] : [90, 40, sb("F", "hand"), false, 7]], { note: "Free-body diagram (up is +)" })]),
         `<b>Set up.</b> Forces on the object: $F_g$ (Earth, down), $F_N$ (table, up), $F_{\\text{hand}}$ (${c.who}, ${c.dir}). Call up positive.`,
         `<b>Net force equation (y).</b> At rest, so the forces are balanced: $\\Sigma F_y = 0$.`,
         lines([`\\Sigma F_y &= F_N - F_g ${c.dir === "down" ? "-" : "+"} F_{\\text{hand}} = 0`, `F_N &= mg ${sign} F_{\\text{hand}}`]),
@@ -75,7 +80,9 @@
       title: "Second law: pulling across a level floor",
       intro: `${s} (mass $m = ${m}\\text{ kg}$) across a level floor with a horizontal force $F_T = ${F}\\text{ N}$. The coefficient of kinetic friction is $\\mu_k = ${mu}$. ${DERIVE}`,
       parts: [num("Normal force on the object", "F_N", U.N, m * G), num("Kinetic friction force", "F_{kf}", U.N, fk), num("Acceleration", "a", U.ms2, a)],
+      diagram: D.pull({ m, F, mu }),
       steps: [
+        fig([D.fbd([[0, 75, sb("F", "T")], [180, 45, sb("F", "kf")], [90, 60, sb("F", "N")], [270, 60, sb("F", "g")]], { note: "Free-body diagram (+x = direction of the pull)" })]),
         `<b>Set up.</b> Forces: $F_T$ (forward), $F_{kf}$ (backward), $F_N$ (up), $F_g$ (down). Positive x = direction of the pull, positive y = up.`,
         `<b>y equation.</b> No vertical acceleration, so $\\Sigma F_y = 0$:`,
         lines([`\\Sigma F_y &= F_N - mg = 0`, `F_N &= mg = (${m})(9.8) = ${q(m * G, U.N)}`]),
@@ -101,7 +108,9 @@
       title: "Second law: pulling at an angle",
       intro: `${s} (mass $m = ${m}\\text{ kg}$) across a level floor with a rope at $\\theta = ${th}^\\circ$ above the horizontal. The tension in the rope is $F_T = ${F}\\text{ N}$ and $\\mu_k = ${mu}$. ${DERIVE}`,
       parts: [num("Normal force on the object", "F_N", U.N, FN), num("Acceleration", "a", U.ms2, a)],
+      diagram: D.pull({ m, F, th, mu }),
       steps: [
+        fig([D.fbd([[th, 80, sb("F", "T")], [0, 80 * c, "F<tspan baseline-shift=\"sub\" font-size=\"9\">T</tspan> cos θ", true], [90, 80 * sn, "F<tspan baseline-shift=\"sub\" font-size=\"9\">T</tspan> sin θ", true, 7], [180, 40, sb("F", "kf")], [90, 45, sb("F", "N"), false, -7], [270, 65, sb("F", "g")]], { note: "Dashed arrows are the components of " + sb("F", "T") })]),
         `<b>Set up.</b> Forces: $F_T$ at $\\theta$ above horizontal, $F_{kf}$ (backward), $F_N$ (up), $F_g$ (down). Split $F_T$: $F_{Tx} = F_T\\cos\\theta$ is next to the angle, $F_{Ty} = F_T\\sin\\theta$ is across from it.`,
         `<b>y equation.</b> No vertical acceleration:`,
         lines([`\\Sigma F_y &= F_N + F_T\\sin\\theta - mg = 0`, `F_N &= mg - F_T\\sin\\theta`, `F_N &= (${m})(9.8) - (${F})\\sin ${th}^\\circ = ${q(FN, U.N)}`]),
@@ -125,7 +134,9 @@
         choice("Direction of the acceleration", ["up", "down"], mode[1] > 0 ? 0 : 1),
         num("Scale reading", "F_N", U.N, FN),
       ],
+      diagram: D.elevator({ m, moving: /going up/.test(mode[0]) ? "up" : "down" }),
       steps: [
+        fig([D.fbd([[90, a > 0 ? 80 : 45, sb("F", "N")], [270, 60, sb("F", "g")]], { note: `a points ${a > 0 ? "up" : "down"}, so F_N is ${a > 0 ? "longer" : "shorter"} than F_g` })]),
         `<b>Direction of a.</b> Speeding up: $a$ points the way it moves. Slowing down: $a$ points opposite. Here $a$ points <b>${mode[1] > 0 ? "up" : "down"}</b>, so with up positive $a = ${mode[1] > 0 ? "" : "-"}${A}${U.ms2}$.`,
         `<b>Set up.</b> Forces on ${who}: $F_N$ (scale, up) and $F_g$ (Earth, down). The scale reads $F_N$.`,
         `<b>Net force equation (y).</b>`,
@@ -145,7 +156,9 @@
       title: "Ramps: sliding down with no friction",
       intro: `${rampIntro(s, m, th)}. Ignore friction. It travels ${d} m along the ramp. ${DERIVE}`,
       parts: [num("Normal force", "F_N", U.N, m * G * Math.cos(th * D2R)), num("Acceleration down the ramp", "a", U.ms2, a), num("Speed after it travels the distance", "v_f", U.ms, v)],
+      diagram: D.ramp({ m, th, d }),
       steps: [
+        fig([D.fbd([[90 + th, 60, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true]], { tilt: 180 + th, note: "Tilted axes: +x points down the slope" })]),
         `<b>Set up.</b> Tilt the axes: x along the ramp (positive down the slope), y perpendicular. Split $F_g$: $F_{gx} = mg\\sin\\theta$ (down the slope), $F_{gy} = mg\\cos\\theta$ (into the ramp).`,
         `<b>y equation.</b> No acceleration off the ramp:`,
         lines([`\\Sigma F_y &= F_N - mg\\cos\\theta = 0`, `F_N &= mg\\cos\\theta = (${m})(9.8)\\cos ${th}^\\circ = ${q(m * G * Math.cos(th * D2R), U.N)}`]),
@@ -167,7 +180,9 @@
       title: "Ramps: sliding down with friction",
       intro: `${rampIntro(s, m, th)}, with $\\mu_k = ${mu}$. It travels ${d} m along the ramp. ${DERIVE}`,
       parts: [num("Acceleration down the ramp", "a", U.ms2, a), num("Speed after it travels the distance", "v_f", U.ms, v)],
+      diagram: D.ramp({ m, th, d, mu }),
       steps: [
+        fig([D.fbd([[90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], [th, 35, sb('F', 'kf')]], { tilt: 180 + th, note: "Tilted axes: +x points down the slope" })]),
         `<b>Set up.</b> x along the ramp (positive down the slope), y perpendicular. $F_{gx} = mg\\sin\\theta$ down the slope, $F_{gy} = mg\\cos\\theta$ into the ramp, $F_{kf}$ up the slope.`,
         `<b>y equation.</b> No acceleration off the ramp:`,
         lines([`\\Sigma F_y &= F_N - mg\\cos\\theta = 0`, `F_N &= mg\\cos\\theta`]),
@@ -188,7 +203,10 @@
       title: "Connected objects: cart and hanging mass",
       intro: `A cart (mass $m_1 = ${m1}\\text{ kg}$) on a level, frictionless track is tied by a string over a pulley to a hanging mass ($m_2 = ${m2}\\text{ kg}$). They start from rest. ${DERIVE}`,
       parts: [num("Acceleration of the system", "a", U.ms2, a), num("Tension in the string", "F_T", U.N, FT), num(`Speed after the cart moves ${d} m`, "v_f", U.ms, v)],
+      diagram: D.cartHanger({ m1, m2 }),
       steps: [
+        fig([D.fbd([[0, 60, sb("F", "T")], [90, 50, sb("F", "N")], [270, 50, sb("m", "1") + "g"]], { note: "Cart (+ toward the pulley)" }), ""],
+            [D.fbd([[90, 45, sb("F", "T")], [270, 70, sb("m", "2") + "g"]], { note: "Hanging mass (+ down)" }), ""]),
         `<b>Set up.</b> Positive is toward the pulley for the cart and down for the hanging mass, so positive turns around the pulley. Cart: $F_T$ forward ($F_N$ and $F_g$ balance). Hanging mass: $m_2 g$ down, $F_T$ up.`,
         `<b>Solve for acceleration: use the system.</b> The tension pulls forward on the cart and backward (up) on the hanging mass, so the pair cancels:`,
         lines([`\\Sigma F_{\\text{sys}} &= m_2 g + \\cancel{F_T} - \\cancel{F_T} = (m_1 + m_2)a`, `a &= \\dfrac{m_2 g}{m_1 + m_2}`, `a &= \\dfrac{(${m2})(9.8)}{${m1} + ${m2}} = ${q(a, U.ms2)}`]),

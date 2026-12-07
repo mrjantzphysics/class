@@ -30,12 +30,12 @@ The site is the class hub (it replaced Canvas, 12-07). When Riley approves a stu
 2. PDFs: copy to `files/honors/unitN/` or `files/general/unitN/` with a short name (`3.2_Practice.pdf`, `3.2_Practice_Key.pdf`).
    Add it to `P` in `js/units/unitN.js`: `{ file: "honors/unit3/3.2_Practice.pdf", title: "3.2 Practice", key: "honors/unit3/3.2_Practice_Key.pdf" }`
    and list it in the section's `printables` (and the unit's `printables` for the side box). Replacing a file: overwrite it, same name.
-3. Slide decks: `sh tools/add_deck.sh h34 /path/to/deck.pdf` (h = honors, g = general), then add `h34: { n: <count>, src: "<name>" }`
-   to the `Object.assign(DECKS, ...)` at the top of the unit file and set `deck: "h34"` on the section.
+3. Slide decks (Riley 12-07: PDF link only, no built-in viewer): copy the PDF to files/<class>/unitN/, add `h34: { pdf: "honors/unit3/...pdf" }`
+   to js/decks.js, and set `deck: "h34"` on the section. The Notes column and By day Materials link to it.
 4. Sims: copy the HTML to `sims/`, add `SIM.name = { file, title, blurb }` in the unit file, list it in `sims`.
 5. Unit pages look like the AP pages (Riley 12-07): By topic (`U.topics`: Section | Topic | Notes | Practice | Answers | More practice) and By day
    (`U.schedule.days`, materials and HW links filled in by `build()` in unit3.js). Unit 2 builds its topics from `items` (topics() in unit2.js);
-   add a restyled deck's PDF to its `PDF` map. Keys are labeled "Answers" (short key) or "Full Solutions" (worked key).
+   a restyled deck replaces the old one by pointing its decks.js entry at the new PDF. Keys are labeled "Answers" (short key) or "Full Solutions" (worked key).
    Schedule: edit `X.schedule` in the unit file (ISO dates). Announcements: add a line to `js/announcements.js`.
 6. A new unit: copy `js/units/unit3.js` to `unitN.js`, change the unit number, add a `<script>` line in index.html.
 7. Check: `node tools/test_gen.js` (if practice changed) and open index.html through `python3 -m http.server` (add `?today=YYYY-MM-DD` to test the schedule).
@@ -44,3 +44,5 @@ The site is the class hub (it replaced Canvas, 12-07). When Riley approves a stu
    The "Publish approved material" workflow merges it into main and rebuilds the site. Check `gh api repos/mrjantzphysics/class/pulls/<PR> --jq .merged`
    after a minute; if it is false (usually a merge conflict), merge origin/main into the branch and push again.
    Leave the label off for changes Riley hasn't approved; those wait for Riley to merge.
+
+Practice diagrams: js/diagrams.js (window.DIAG) draws labeled SVGs. A generator sets `diagram:` (shown right of the statement) and can put a figure in `steps` (free-body diagrams in solutions).

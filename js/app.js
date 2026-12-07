@@ -27,7 +27,6 @@
   const itemId = it => it.kind === "section" ? slug(it.sec) : it.id;
   const itemLabel = it => it.kind === "section" ? `Section ${it.sec}` : "";
   const TABS = [
-    ["notes", "Notes", it => it.deck && DECKS[it.deck]],
     ["practice", "Practice", it => it.practice && it.practice.length],
     ["videos", "Video", it => it.videos && it.videos.length],
     ["sims", "Simulation", it => it.sims && it.sims.length],
@@ -327,6 +326,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <div class="cols">
         <div id="panel"></div>
         <div>
+          ${it.deck && window.deckHref && deckHref(it.deck) ? `<div class="box"><b class="t">Notes</b><a href="${deckHref(it.deck)}" target="_blank" rel="noopener">Slides (PDF)</a></div>` : ""}
           ${wbBox(c, it)}
           ${tab !== "printables" && it.printables ? `<div class="box"><b class="t">Printables</b>${it.printables.map(fileLink).join("<br>")}</div>` : ""}
           <div class="box"><b class="t">Sections</b>
@@ -405,7 +405,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const box = $("#prob", p);
       box.innerHTML = `
         <div class="prob">
-          <p><b>${esc(prob.title)}.</b> ${renderMath(prob.intro)}</p>
+          ${prob.diagram ? `<div class="pstem"><p><b>${esc(prob.title)}.</b> ${renderMath(prob.intro)}</p><div class="pdiag">${prob.diagram}</div></div>` : `<p><b>${esc(prob.title)}.</b> ${renderMath(prob.intro)}</p>`}
           ${prob.parts.map((pt, j) => `<div class="part" data-j="${j}">(${String.fromCharCode(97 + j)}) ${esc(pt.ask)}:
             ${pt.type === "num"
               ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}</span>`
