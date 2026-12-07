@@ -34,7 +34,6 @@ const P = {
   hP34: { file: h + "3.4_Practice.pdf", title: "3.4 Practice: Interacting Objects", key: h + "3.4_Practice_Key.pdf" },
   hLab: { file: h + "3.4_Connected_Carts_Lab.pdf", title: "3.4 Connected Carts Lab" },
   hReview: { file: h + "Unit3_Review_Guide.pdf", title: "Unit 3 Review Guide", key: h + "Unit3_Review_Guide_Key.pdf", note: "Answers at the end; worked key linked" },
-  hSched: { file: h + "Unit3_Schedule.pdf", title: "Unit 3 Schedule" },
   gNotes31: { file: g + "3.1_Student_Notes.pdf", title: "3.1 Student Notes", note: "Fill in during the notes" },
   gPreview: { file: g + "3.1_Preview.pdf", title: "3.1 Preview", key: g + "3.1_Preview_Answers.pdf" },
   gPucks: { file: g + "Hover_Pucks.pdf", title: "Hover Pucks: Balanced vs. Unbalanced Forces" },
@@ -44,7 +43,6 @@ const P = {
   gP313: { file: g + "3.1-3.3_Practice.pdf", title: "3.1–3.3 Practice", key: g + "3.1-3.3_Practice_Key.pdf" },
   gLab: { file: g + "3.4_Connected_Carts_Lab.pdf", title: "3.4 Connected Carts Lab" },
   gReview: { file: g + "Unit3_Review_Guide.pdf", title: "Unit 3 Review Guide", key: g + "Unit3_Review_Guide_Key.pdf", note: "Answers at the end; worked key linked" },
-  gSched: { file: g + "Unit3_Schedule.pdf", title: "Unit 3 Schedule" },
 };
 
 H.items = [
@@ -72,7 +70,7 @@ H.items = [
     practice: ["angledPull", "elevator", "rampFriction", "cartHanger", "thirdLaw"],
     summary: "Mixed practice for the unit test. Bring your equation sheet." },
 ];
-H.printables = [P.hSched, P.hP31, P.hP32, P.hP313, P.hP34, P.hReview];
+H.printables = [P.hP31, P.hP32, P.hP313, P.hP34, P.hReview];
 
 Gn.items = [
   { kind: "section", sec: "3.1", title: "Forces and Free-Body Diagrams", deck: "g31", sims: [SIM.fbd],
@@ -97,7 +95,7 @@ Gn.items = [
     practice: ["levelPull", "elevator", "rampFrictionless", "cartHanger", "thirdLaw"],
     summary: "Mixed practice for the unit test. Bring your equation sheet." },
 ];
-Gn.printables = [P.gSched, P.gP31, P.gP32, P.gP313, P.gReview];
+Gn.printables = [P.gP31, P.gP32, P.gP313, P.gReview];
 
 H.everyday = Gn.everyday = [];
 
@@ -109,8 +107,8 @@ H.schedule = {
   assess: [
     ["2026-11-24", "Quiz 1", "Full period", "3.1"],
     ["2026-12-04", "Quiz 2", "Full period", "3.2–3.3, third law concepts"],
-    ["2026-12-10", "Unit 3 test", "", "Unit 3", true],
-    ["2026-12-11", "Test review guide", "Due", "3.1–3.4"],
+    ["2026-12-11", "Unit 3 test", "", "Unit 3", true],
+    ["2026-12-11", "Test review guide", "Due at the test", "3.1–3.4"],
   ],
   days: [
     ["2026-11-16", "Unit 2 Test: Second Attempt (full period)", ""],
@@ -127,10 +125,10 @@ H.schedule = {
     ["2026-12-03", "3.4 Interacting objects: systems and pulleys", "3.4 Practice · Study for Quiz 2", "3-3-3-4"],
     ["2026-12-04", "Quiz 2 (3.2–3.3, third law concepts)", "3.4 Practice", "quiz-2", true],
     ["2026-12-07", "3.4 Connected Carts Lab", "Finish the lab analysis", "carts-lab"],
-    ["2026-12-08", "To be announced", "Unit 3 Review Guide", ""],
+    ["2026-12-08", "Finish the 3.4 Connected Carts Lab · Begin reviewing", "Unit 3 Review Guide", "carts-lab"],
     ["2026-12-09", "Review: Unit 3 Review Guide", "Study for the unit test", "review"],
-    ["2026-12-10", "Unit 3 test", "Finish the review guide", "test", true],
-    ["2026-12-11", "To be announced", "Unit 3 Review Guide due", ""],
+    ["2026-12-10", "Review: Unit 3 Review Guide", "Finish the review guide · Study for the unit test", "review"],
+    ["2026-12-11", "Unit 3 test", "", "test", true],
   ],
 };
 Gn.schedule = {
@@ -138,8 +136,8 @@ Gn.schedule = {
   assess: [
     ["2026-11-24", "Quiz 1", "Full period", "3.1"],
     ["2026-12-04", "Quiz 2", "Full period", "3.2–3.3, third law concepts"],
-    ["2026-12-10", "Unit 3 test", "Full period", "Unit 3", true],
-    ["2026-12-10", "Test review guide", "Due at the test", "3.1–3.4"],
+    ["2026-12-11", "Unit 3 test", "Full period", "Unit 3", true],
+    ["2026-12-11", "Test review guide", "Due at the test", "3.1–3.4"],
   ],
   days: [
     ["2026-11-16", "Unit 2 Test: Second Attempt (full period)", ""],
@@ -156,10 +154,10 @@ Gn.schedule = {
     ["2026-12-03", "3.4 Interacting objects: third law pairs", "Study for Quiz 2", "3-3-3-4"],
     ["2026-12-04", "Quiz 2 (3.2–3.3, third law concepts)", "", "quiz-2", true],
     ["2026-12-07", "3.4 Connected Carts Lab", "Finish the lab analysis", "carts-lab"],
-    ["2026-12-08", "To be announced", "Unit 3 Review Guide", ""],
+    ["2026-12-08", "Finish the 3.4 Connected Carts Lab · Begin reviewing", "Unit 3 Review Guide", "carts-lab"],
     ["2026-12-09", "Review: Unit 3 Review Guide", "Study for the unit test", "review"],
-    ["2026-12-10", "Unit 3 test", "", "test", true],
-    ["2026-12-11", "Flex day", "", ""],
+    ["2026-12-10", "Review: Unit 3 Review Guide", "Finish the review guide · Study for the unit test", "review"],
+    ["2026-12-11", "Unit 3 test", "", "test", true],
   ],
 };
 })();
