@@ -208,9 +208,9 @@ ${u.dated ? unitSwitch(c, u, tab) : `<table class="seq">
         <td rowspan="${(g.secs || [0]).length}">${linkList(g.keys, "<br>")}</td>`;
       if (!g.secs) return `<tr class="grp"><td>${esc(g.label)}</td><td>${esc(g.title)}</td>${cells}<td></td></tr>`;
       return g.secs.map(([n, t], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${esc(n)}</td><td>${esc(t)}</td>
-        ${k === 0 ? cells : ""}<td>${linkList([g.more[k]].filter(Boolean))}</td></tr>`).join("");
+        ${k === 0 ? cells : ""}<td class="nowrap">${linkList([g.more[k]].filter(Boolean))}</td></tr>`).join("");
     }).join("");
-    return `<p>Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section.</p>
+    return `<p>Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section (answers are on the last page).</p>
       <table class="seq sched topics">
         <tr><th>Section</th><th>Topic</th><th>Notes</th><th>Practice</th><th>Answers</th><th>More practice</th></tr>
         ${rows}
