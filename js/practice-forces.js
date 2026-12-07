@@ -72,7 +72,29 @@
     ["Mr. Peck drags a bag of dog food", "a leash-style strap"], ["Mrs. Codding pulls a box of yarn", "a rope"],
     ["Mr. White drags a blocking sled", "a strap"], ["Mr. Madigan pulls a bucket of baseballs", "a rope"],
   ];
+  // Riley 12-07 (variety): sometimes it moves at constant speed, so the forces balance
+  function levelConstant() {
+    const [s] = pick(PULL), m = rnd(10, 60), mu = rnd(0.15, 0.45, 2), fk = mu * m * G;
+    return {
+      title: "Balanced forces: pulling at constant speed",
+      intro: `${s} (mass $m = ${m}\\text{ kg}$) across a level floor at a constant speed, pulling horizontally. The coefficient of kinetic friction is $\\mu_k = ${mu}$. ${DERIVE}`,
+      parts: [num("Normal force on the object", "F_N", U.N, m * G), num("Kinetic friction force", "F_{kf}", U.N, fk), num("Pulling force needed", "F_T", U.N, fk)],
+      diagram: D.pull({ m, F: "?", mu }),
+      steps: [
+        fig([D.fbd([[0, 50, sb("F", "T")], [180, 50, sb("F", "kf")], [90, 60, sb("F", "N")], [270, 60, sb("F", "g")]], { note: "Equal arrows: balanced forces" })]),
+        `<b>Set up.</b> Forces: $F_T$ (forward), $F_{kf}$ (backward), $F_N$ (up), $F_g$ (down). Constant speed means no acceleration, so the forces are balanced on both axes.`,
+        `<b>y equation.</b> No vertical acceleration:`,
+        lines([`\\Sigma F_y &= F_N - mg = 0`, `F_N &= mg = (${m})(9.8) = ${q(m * G, U.N)}`]),
+        `<b>Friction.</b>`,
+        lines([`F_{kf} &= \\mu_k F_N = \\mu_k mg = (${mu})(${sf(m * G)}) = ${q(fk, U.N)}`]),
+        `<b>x equation.</b> Balanced forces (constant speed): $\\Sigma F_x = 0$.`,
+        lines([`\\Sigma F_x &= F_T - F_{kf} = 0`, `F_T &= \\mu_k mg = ${q(fk, U.N)}`]),
+        `<b>Check.</b> Constant speed does not mean no force: you still have to pull as hard as friction pushes back.`,
+      ],
+    };
+  }
   function levelPull() {
+    if (Math.random() < 0.35) return levelConstant();
     const [s] = pick(PULL), m = rnd(10, 60), mu = rnd(0.15, 0.45, 2);
     const fk = mu * m * G, F = Math.ceil(fk + rnd(10, 90));
     const a = (F - fk) / m;
@@ -190,7 +212,31 @@
     };
   }
 
+  // Riley 12-07 (variety): shoved up a rough ramp; how far before it stops? (like test problem 3)
+  const UP = [["Mrs. Kraus shoves a box", "a ramp"], ["Mr. Madigan pushes a crate of baseballs", "a loading ramp"], ["Mr. Peck slides a bag of dog food", "a tilted board"]];
+  function rampUp() {
+    const [who, where] = pick(UP), m = rnd(2, 30), th = rnd(15, 35), mu = rnd(0.10, 0.40, 2), vi = rnd(3.0, 8.0, 1);
+    const k = Math.sin(th * D2R) + mu * Math.cos(th * D2R), a = -G * k, d = vi * vi / (2 * G * k);
+    return {
+      title: "Ramps: sliding up to a stop",
+      intro: `${who} (mass $m = ${m}\\text{ kg}$) up ${where} tilted at $\\theta = ${th}^\\circ$. It leaves the hands at $v_i = ${vi}\\text{ m/s}$ and slides up until it stops. The coefficient of kinetic friction is $\\mu_k = ${mu}$. ${DERIVE}`,
+      parts: [num("Acceleration (up the ramp is +)", "a", U.ms2, a), num("Distance it slides up the ramp", "d", U.m, d)],
+      diagram: D.ramp({ m, th, d: "d = ?", mu, vi, up: true }),
+      steps: [
+        fig([D.fbd([[90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], [180 + th, 35, sb("F", "kf"), false, 8]], { tilt: th, flipY: true, note: "Tilted axes: +x points up the slope" })]),
+        `<b>Set up.</b> x along the ramp (positive up the slope, the way it moves), y perpendicular. It slides up, so kinetic friction points down the slope. $F_{gx} = mg\\sin\\theta$ also points down the slope.`,
+        `<b>y equation.</b> No acceleration off the ramp:`,
+        lines([`\\Sigma F_y &= F_N - mg\\cos\\theta = 0`, `F_N &= mg\\cos\\theta`]),
+        `<b>Back to the x equation.</b> Both forces along the ramp point down the slope (negative):`,
+        lines([`\\Sigma F_x &= -mg\\sin\\theta - \\mu_k mg\\cos\\theta = ma`, `a &= -g(\\sin\\theta + \\mu_k\\cos\\theta)`, `a &= -(9.8)(\\sin ${th}^\\circ + (${mu})\\cos ${th}^\\circ) = ${q(a, U.ms2)}`]),
+        `<b>Kinematics.</b> It stops, so $v_f = 0$. No time given:`,
+        lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `0 &= v_i^2 + 2ad`, `d &= \\dfrac{-v_i^2}{2a} = \\dfrac{v_i^2}{2g(\\sin\\theta + \\mu_k\\cos\\theta)}`, `d &= \\dfrac{(${vi})^2}{2(9.8)(\\sin ${th}^\\circ + (${mu})\\cos ${th}^\\circ)} = ${q(d, U.m)}`]),
+        `<b>Check.</b> The mass cancels. Going up, friction and gravity both slow it, so it stops faster than it would going down.`,
+      ],
+    };
+  }
   function rampFriction() {
+    if (Math.random() < 0.35) return rampUp();
     const s = pick(RAMP), m = rnd(2, 30);
     let th, mu, a;
     do { th = rnd(20, 40); mu = rnd(0.10, 0.40, 2); a = G * (Math.sin(th * D2R) - mu * Math.cos(th * D2R)); } while (a < 0.8);
