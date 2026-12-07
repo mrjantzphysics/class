@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lewis Dot Diagrams</title>
+<style>
+/* Plain class-site look, black and white. Embedded in the Physical Science online practice (js/ps-practice.js),
+   or open alone: lewis-dots.html?f=CaBr2 (a list works too: ?f=CaBr2,PCl3,MgO). */
+@font-face { font-family: "Caladea"; src: url(../fonts/caladea-latin-400-normal.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Caladea"; src: url(../fonts/caladea-latin-700-normal.woff2) format("woff2"); font-weight: 700; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 8px 12px; font-family: Cambria, Caladea, "Times New Roman", serif; font-size: 16px; line-height: 1.4; color: #000; background: #fff; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+p { margin: 4px 0; }
+.small { font-size: 14px; color: #444; }
+.how { border: 1px solid #999; padding: 4px 10px; margin: 6px 0; }
+.how ul { margin: 2px 0; padding-left: 20px; }
+svg { display: block; border: 1px solid #888; background: #fff; max-width: 100%; height: auto; touch-action: manipulation; }
+.zone { fill: transparent; cursor: pointer; }
+.zone:hover { fill: rgba(0,0,0,0.06); }
+.bslot { fill: transparent; cursor: pointer; }
+.bslot:hover { fill: rgba(0,0,0,0.06); }
+.tile { fill: #fff; stroke: #bbb; stroke-dasharray: 3 3; }
+.tile.sel { stroke: #000; stroke-width: 3; stroke-dasharray: none; }
+.tile.pick { cursor: pointer; }
+.sym { font-size: 30px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.chg { font-size: 18px; font-weight: 700; pointer-events: none; }
+.brk { fill: none; stroke: #000; stroke-width: 2; pointer-events: none; }
+.dot { fill: #000; pointer-events: none; }
+.dot.moved { fill: #fff; stroke: #000; stroke-width: 1.5; }
+.bond { stroke: #000; stroke-width: 2.5; pointer-events: none; }
+.btns { margin: 8px 0 4px; }
+button { font: inherit; padding: 2px 10px; }
+.fb { margin: 6px 0; min-height: 1.4em; }
+.fb.ok { color: #070; font-weight: bold; }
+.fb.no { color: #b00; }
+.fb ul { margin: 2px 0; padding-left: 20px; }
+.charges { margin: 6px 0; }
+.charges label { margin-right: 14px; white-space: nowrap; }
+select { font: inherit; }
+.tabs { margin: 0 0 6px; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="tabs" class="tabs hidden"></div>
+<div id="app"></div>
+<script>
+(function () {
+  const VAL = { H: 1, Li: 1, Na: 1, K: 1, Rb: 1, Cs: 1, Be: 2, Mg: 2, Ca: 2, Sr: 2, Ba: 2, B: 3, Al: 3, Ga: 3,
+    C: 4, Si: 4, N: 5, P: 5, As: 5, O: 6, S: 6, Se: 6, F: 7, Cl: 7, Br: 7, I: 7 };
+  const METAL = new Set(["Li", "Na", "K", "Rb", "Cs", "Be", "Mg", "Ca", "Sr", "Ba", "Al", "Ga"]);
+  const NAME = { H: "hydrogen", Li: "lithium", Na: "sodium", K: "potassium", Rb: "rubidium", Cs: "cesium", Be: "beryllium", Mg: "magnesium",
+    Ca: "calcium", Sr: "strontium", Ba: "barium", B: "boron", Al: "aluminum", Ga: "gallium", C: "carbon", Si: "silicon", N: "nitrogen",
+    P: "phosphorus", As: "arsenic", O: "oxygen", S: "sulfur", Se: "selenium", F: "fluorine", Cl: "chlorine", Br: "bromine", I: "iodine" };
+  const SIDES = ["t", "r", "b", "l"];
+  const q = new URLSearchParams(location.search);
+  const list = (q.get("f") || "CaBr2,PCl3,MgO").split(",").map(s => s.trim()).filter(Boolean);
+  const embedId = q.get("id"); // set when embedded: results are posted to the page
+  const sub = f => f.replace(/(\d+)/g, "<sub>$1</sub>");
+  const parse = f => [...f.matchAll(/([A-Z][a-z]?)(\d*)/g)].map(m => [m[1], +(m[2] || 1)]);
+  const need = el => el === "H" ? 2 : 8;
+  const cs = n => n === 0 ? "none" : `${Math.abs(n)}${n > 0 ? "+" : "−"}`;
+
+  // ---------- one compound ----------
+  function Problem(f) {
+    const parts = parse(f);
+    const ionic = METAL.has(parts[0][0]);
+    const atoms = [];
+    let bonds = [];
+    if (ionic) {
+      const all = []; parts.forEach(([el, n]) => { for (let i = 0; i < n; i++) all.push(el); });
+      const gap = 140, w = Math.max(460, all.length * gap + 40);
+      all.forEach((el, i) => atoms.push({ el, x: w / 2 - (all.length - 1) * gap / 2 + i * gap, y: 120, d: { t: 0, r: 0, b: 0, l: 0 }, m: { t: 0, r: 0, b: 0, l: 0 }, chg: null }));
+      this.w = w; this.h = 240;
+    } else {
+      // central atom = the element with one atom that isn't hydrogen
+      let ci = parts.findIndex(([el, n]) => n === 1 && el !== "H"); if (ci < 0) ci = 0;
+      const others = []; parts.forEach(([el, n], i) => { for (let k = 0; k < (i === ci ? n - 1 : n); k++) others.push(el); });
+      const cx = 230, cy = 175, g = 120;
+      atoms.push({ el: parts[ci][0], x: cx, y: cy, d: { t: 0, r: 0, b: 0, l: 0 } });
+      const spots = others.length <= 1 ? [["r", 1, 0]] : others.length === 2 ? [["l", -1, 0], ["r", 1, 0]] : others.length === 3 ? [["l", -1, 0], ["r", 1, 0], ["b", 0, 1]] : [["l", -1, 0], ["r", 1, 0], ["b", 0, 1], ["t", 0, -1]];
+      const opp = { l: "r", r: "l", t: "b", b: "t" };
+      others.forEach((el, i) => { const [s, dx, dy] = spots[i]; atoms.push({ el, x: cx + dx * g, y: cy + dy * g, d: { t: 0, r: 0, b: 0, l: 0 } });
+        bonds.push({ a: 0, b: atoms.length - 1, sa: s, sb: opp[s], n: 0 }); });
+      this.w = 460; this.h = 350;
+    }
+    Object.assign(this, { f, ionic, atoms, bonds, step: 1, sel: null, hist: [], done: false, shown: false });
+  }
+  Problem.prototype.snap = function () { this.hist.push(JSON.stringify([this.atoms, this.bonds, this.step])); };
+  Problem.prototype.undo = function () { const s = this.hist.pop(); if (s) { const [a, b, st] = JSON.parse(s); this.atoms = a; this.bonds = b; this.step = st; } };
+  const dots = a => SIDES.reduce((t, s) => t + a.d[s] + (a.m ? a.m[s] : 0), 0);
+  const bondSides = (P, i) => P.bonds.filter(b => b.a === i || b.b === i).map(b => b.a === i ? b.sa : b.sb);
+  const bondE = (P, i) => P.bonds.filter(b => b.a === i || b.b === i).reduce((t, b) => t + 2 * b.n, 0);
+
+  // ---------- drawing ----------
+  function dotPos(a, s, k, n) {
+    const off = n === 1 ? 0 : (k ? 8 : -8), R = 27;
+    return s === "t" ? [a.x + off, a.y - R] : s === "b" ? [a.x + off, a.y + R] : s === "l" ? [a.x - R, a.y + off] : [a.x + R, a.y + off];
+  }
+  function svg(P) {
+    let h = "";
+    P.atoms.forEach((a, i) => {
+      const pickable = P.ionic && P.step === 2 && !P.shown;
+      h += `<rect class="tile${P.sel === i ? " sel" : ""}${pickable ? " pick" : ""}" x="${a.x - 42}" y="${a.y - 42}" width="84" height="84" rx="6" data-tile="${i}"/>`;
+      h += `<text class="sym" x="${a.x}" y="${a.y}">${a.el}</text>`;
+      SIDES.forEach(s => {
+        const n = a.d[s], mv = a.m ? a.m[s] : 0, tot = n + mv;
+        for (let k = 0; k < tot; k++) { const [x, y] = dotPos(a, s, k, tot); h += `<circle class="dot${k >= n ? " moved" : ""}" cx="${x}" cy="${y}" r="4.5"/>`; }
+      });
+      if (P.ionic && a.chg) {
+        h += `<path class="brk" d="M${a.x - 36} ${a.y - 40} h-6 v80 h6 M${a.x + 36} ${a.y - 40} h6 v80 h-6"/>`;
+        h += `<text class="chg" x="${a.x + 46}" y="${a.y - 34}">${a.chg === "0" ? "" : a.chg}</text>`;
+      }
+    });
+    P.bonds.forEach((b, j) => {
+      const A = P.atoms[b.a], B = P.atoms[b.b], hor = A.y === B.y;
+      const x1 = Math.min(A.x, B.x) + (hor ? 30 : 0), x2 = Math.max(A.x, B.x) - (hor ? 30 : 0);
+      const y1 = Math.min(A.y, B.y) + (hor ? 0 : 30), y2 = Math.max(A.y, B.y) - (hor ? 0 : 30);
+      for (let k = 0; k < b.n; k++) { const o = (k - (b.n - 1) / 2) * 8;
+        h += hor ? `<line class="bond" x1="${x1 + 6}" y1="${y1 + o}" x2="${x2 - 6}" y2="${y2 + o}"/>` : `<line class="bond" x1="${x1 + o}" y1="${y1 + 6}" x2="${x2 + o}" y2="${y2 - 6}"/>`; }
+      if (!P.shown) h += hor ? `<rect class="bslot" data-bond="${j}" x="${x1}" y="${y1 - 18}" width="${x2 - x1}" height="36"/>` : `<rect class="bslot" data-bond="${j}" x="${x1 - 18}" y="${y1}" width="36" height="${y2 - y1}"/>`;
+    });
+    // click zones for dots (not on a side that holds a bond; not during the transfer step)
+    if (!P.shown && !(P.ionic && P.step === 2)) P.atoms.forEach((a, i) => {
+      const bs = P.ionic ? [] : bondSides(P, i);
+      SIDES.filter(s => !bs.includes(s)).forEach(s => {
+        const z = s === "t" ? [a.x - 24, a.y - 42, 48, 22] : s === "b" ? [a.x - 24, a.y + 20, 48, 22] : s === "l" ? [a.x - 42, a.y - 24, 22, 48] : [a.x + 20, a.y - 24, 22, 48];
+        h += `<rect class="zone" data-a="${i}" data-s="${s}" x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}"/>`;
+      });
+    });
+    return `<svg viewBox="0 0 ${P.w} ${P.h}" width="${P.w}" height="${P.h}" role="img" aria-label="Lewis dot diagram for ${P.f}">${h}</svg>`;
+  }
+
+  // ---------- checking ----------
+  function check(P) {
+    const msgs = [];
+    if (P.ionic && P.step === 1) {
+      P.atoms.forEach(a => { const n = dots(a), v = VAL[a.el]; if (n !== v) msgs.push(`${a.el} has ${n} dot${n === 1 ? "" : "s"}. Check how many valence electrons ${NAME[a.el]} has.`); });
+      return msgs;
+    }
+    if (P.ionic) {
+      P.atoms.forEach(a => {
+        const n = dots(a), metal = METAL.has(a.el);
+        if (metal && n) msgs.push(`${a.el} still has ${n} valence electron${n === 1 ? "" : "s"}. A metal gives away all of its valence electrons.`);
+        if (!metal && n !== 8) msgs.push(`${a.el} has ${n} electrons. It needs 8.`);
+      });
+      if (!msgs.length) P.atoms.forEach(a => {
+        const want = METAL.has(a.el) ? VAL[a.el] : -(8 - VAL[a.el]);
+        if (!a.chg) msgs.push(`Give ${a.el} a charge.`); else if (a.chg !== cs(want)) msgs.push(`Check ${a.el}'s charge: count the electrons it ${METAL.has(a.el) ? "lost" : "gained"}.`);
+      });
+      return [...new Set(msgs)];
+    }
+    let total = 0, want = 0;
+    P.atoms.forEach((a, i) => {
+      const lone = dots(a), around = lone + bondE(P, i); total += lone; want += VAL[a.el];
+      if (around !== need(a.el)) msgs.push(`${a.el} has ${around} electrons around it. ${a.el === "H" ? "Hydrogen needs 2." : "It needs 8."}`);
+    });
+    P.bonds.forEach(b => { total += 2 * b.n; if (!b.n) msgs.push(`${P.atoms[b.b].el} isn't bonded to ${P.atoms[b.a].el}. Click between them to add a shared pair.`); });
+    if (total !== want) msgs.push(`Your drawing has ${total} electrons. Add up the valence electrons: the atoms in ${sub(P.f)} have ${want}.`);
+    return [...new Set(msgs)];
+  }
+
+  // ---------- the answer ----------
+  function fill(a, n) { a.d = { t: 0, r: 0, b: 0, l: 0 }; for (let k = 0; k < n; k++) a.d[SIDES[k % 4]]++; }
+  function showAnswer(P) {
+    if (P.ionic) {
+      P.atoms.forEach(a => { a.m = { t: 0, r: 0, b: 0, l: 0 };
+        if (METAL.has(a.el)) { a.d = { t: 0, r: 0, b: 0, l: 0 }; a.chg = cs(VAL[a.el]); }
+        else { fill(a, VAL[a.el]); let k = 8 - VAL[a.el]; for (const s of ["l", "b", "r", "t"]) while (k && a.d[s] + a.m[s] < 2) { a.m[s]++; k--; } a.chg = cs(-(8 - VAL[a.el])); } });
+      P.step = 2;
+    } else {
+      // bonds: start single, then add double/triple bonds until the electrons run out
+      const want = P.atoms.reduce((t, a) => t + VAL[a.el], 0);
+      P.bonds.forEach(b => b.n = 1);
+      const lonesNeeded = () => P.atoms.reduce((t, a, i) => t + Math.max(0, need(a.el) - bondE(P, i)), 0);
+      while (P.bonds.reduce((t, b) => t + 2 * b.n, 0) + lonesNeeded() > want) {
+        const ok = P.bonds.filter(b => P.atoms[b.b].el !== "H" && b.n < 3 && bondE(P, b.b) < 8 && bondE(P, 0) < 8).sort((x, y) => x.n - y.n); if (!ok.length) break; ok[0].n++;
+      }
+      P.atoms.forEach((a, i) => { a.d = { t: 0, r: 0, b: 0, l: 0 }; let k = need(a.el) - bondE(P, i); const bs = bondSides(P, i);
+        const opp = { l: "r", r: "l", t: "b", b: "t" }, pref = [...(bs.length ? [opp[bs[0]]] : []), "t", "b", "l", "r"];
+        for (const s of [...new Set(pref)].filter(s => !bs.includes(s))) { const x = Math.min(2, k); a.d[s] = x; k -= x; } });
+    }
+    P.shown = true;
+  }
+  function answerText(P) {
+    if (P.ionic) {
+      const m = P.atoms.filter(a => METAL.has(a.el)), n = P.atoms.filter(a => !METAL.has(a.el));
+      const per = VAL[n[0].el] && 8 - VAL[n[0].el];
+      return `${m.length > 1 ? `Each ${m[0].el}` : m[0].el} gives away ${VAL[m[0].el]} electron${VAL[m[0].el] > 1 ? "s" : ""}; ${n.length > 1 ? `each ${n[0].el}` : n[0].el} takes ${per}. Open dots show the electrons that moved.`;
+    }
+    return P.bonds.map(b => `${P.atoms[b.a].el}–${P.atoms[b.b].el}: ${["", "single", "double", "triple"][b.n]} bond`).join("; ") + ". Each line is a shared pair (2 electrons).";
+  }
+
+  // ---------- page ----------
+  const probs = list.map(f => new Problem(f));
+  let cur = 0;
+  const post = (P, ok) => { if (embedId && parent !== window) parent.postMessage({ type: "lewis", id: embedId, f: P.f, i: probs.indexOf(P), ok }, "*"); };
+  function render() {
+    const P = probs[cur], app = document.getElementById("app");
+    const tabs = document.getElementById("tabs");
+    if (probs.length > 1) { tabs.classList.remove("hidden"); tabs.innerHTML = probs.map((p, i) => i === cur ? `<b>${sub(p.f)}</b>` : `<a href="#" data-p="${i}">${sub(p.f)}</a>`).join(" | "); }
+    const how = P.shown ? "" : P.ionic
+      ? (P.step === 1 ? `<b>Step 1 of 2.</b> Draw the valence electrons. Click above, below, or beside an atom to add a dot (2 per side at most). Click a side with 2 dots to clear it.`
+        : `<b>Step 2 of 2.</b> Move the electrons: click the metal, then click the atom that takes an electron. Each click moves one electron. Then give each ion its charge.`)
+      : `Click between two atoms to add a shared pair (click again for a double or triple bond, a fourth time to clear it). Click above, below, or beside an atom to add lone-pair dots (2 per side at most).`;
+    app.innerHTML = `
+      ${embedId ? "" : `<h1>Lewis Dot Diagram: ${sub(P.f)}</h1>`}
+      <p><b>${sub(P.f)}</b> · ${P.ionic ? "Ionic" : "Covalent"} ${P.done ? " · <b>✓ Correct</b>" : ""}</p>
+      ${how ? `<div class="how small">${how}</div>` : ""}
+      ${svg(P)}
+      ${P.ionic && P.step === 2 ? `<p class="charges">${P.atoms.map((a, i) => `<label>${a.el}${P.atoms.filter(x => x.el === a.el).length > 1 ? ` #${P.atoms.slice(0, i + 1).filter(x => x.el === a.el).length}` : ""} charge: <select data-c="${i}" ${P.shown ? "disabled" : ""}>${["", "1+", "2+", "3+", "1−", "2−", "3−"].map(o => `<option ${a.chg === o ? "selected" : ""} value="${o}">${o || "choose"}</option>`).join("")}</select></label>`).join("")}</p>` : ""}
+      <p class="btns">${P.shown ? `<button data-x="again">Try it again</button>` : `<button data-x="check">Check${P.ionic ? ` step ${P.step}` : ""}</button> <button data-x="undo">Undo</button> <button data-x="reset">Start over</button> <button data-x="show">Show answer</button>`}</p>
+      <div class="fb" id="fb">${P.shown ? `<span class="small">${answerText(P)}</span>` : ""}</div>`;
+    app.querySelectorAll(".zone").forEach(z => z.onclick = () => { const a = P.atoms[+z.dataset.a], s = z.dataset.s; P.snap(); a.d[s] = (a.d[s] + 1) % 3; if (a.m) a.m[s] = 0; P.done = false; render(); });
+    app.querySelectorAll(".bslot").forEach(z => z.onclick = () => { const b = P.bonds[+z.dataset.bond]; P.snap(); b.n = (b.n + 1) % 4; P.done = false; render(); });
+    app.querySelectorAll("[data-tile]").forEach(t => t.onclick = () => {
+      if (!(P.ionic && P.step === 2) || P.shown) return; const i = +t.dataset.tile, a = P.atoms[i];
+      if (METAL.has(a.el)) { P.sel = i; render(); return; }
+      if (P.sel == null) { msg(`<span class="no">Click a metal first, then the atom that takes the electron.</span>`); return; }
+      const m = P.atoms[P.sel]; const s = ["t", "r", "b", "l"].find(s => m.d[s]); if (!s) { msg(`<span class="no">${m.el} has no electrons left to give.</span>`); return; }
+      const to = ["l", "b", "r", "t"].find(s => a.d[s] + a.m[s] < 2); if (!to) { msg(`<span class="no">${a.el} has no room for another electron.</span>`); return; }
+      P.snap(); m.d[s]--; a.m[to]++; P.done = false; render();
+    });
+    app.querySelectorAll("[data-c]").forEach(sl => sl.onchange = () => { P.snap(); P.atoms[+sl.dataset.c].chg = sl.value || null; P.done = false; render(); });
+    app.querySelectorAll("[data-x]").forEach(b => b.onclick = () => act(b.dataset.x));
+    if (embedId && parent !== window) requestAnimationFrame(() => parent.postMessage({ type: "lewis-h", id: embedId, h: Math.ceil(document.body.getBoundingClientRect().height) + 16 }, "*"));
+    tabs.querySelectorAll("[data-p]").forEach(a => a.onclick = e => { e.preventDefault(); cur = +a.dataset.p; render(); });
+  }
+  const msg = h => { document.getElementById("fb").innerHTML = h; if (embedId && parent !== window) parent.postMessage({ type: "lewis-h", id: embedId, h: Math.ceil(document.body.getBoundingClientRect().height) + 16 }, "*"); };
+  function act(x) {
+    const P = probs[cur];
+    if (x === "undo") { P.undo(); P.done = false; render(); }
+    if (x === "reset" || x === "again") { probs[cur] = new Problem(P.f); render(); post(probs[cur], false); }
+    if (x === "show") { showAnswer(P); P.done = false; render(); post(P, false); }
+    if (x === "check") {
+      const m = check(P);
+      if (m.length) { P.done = false; render(); msg(`<span class="no">Not yet:</span><ul class="no">${m.map(t => `<li>${t}</li>`).join("")}</ul>`); post(P, false); return; }
+      if (P.ionic && P.step === 1) { P.snap(); P.step = 2; P.atoms.forEach(a => a.m = { t: 0, r: 0, b: 0, l: 0 }); render(); msg(`<span class="ok">✓ Step 1 correct.</span> Now move the electrons.`); return; }
+      P.done = true; P.sel = null; render(); msg(`<span class="ok">✓ Correct!</span>`); post(P, true);
+    }
+  }
+  // the practice page can ask for the answers or a check
+  window.addEventListener("message", e => {
+    const d = e.data || {};
+    if (d.type === "lewis-show") { probs.forEach(showAnswer); render(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

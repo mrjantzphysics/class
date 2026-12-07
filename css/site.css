@@ -218,3 +218,8 @@ p.msub { margin: -6px 0 0; padding: 0 14px 8px; font-size: 13px; color: #666; }
 .psq table.pfx th, .psq table.pfx td { border: 1px solid #aaa; padding: 2px 6px; text-align: center; }
 .psp .score { margin-left: 10px; font-weight: bold; }
 .psq .tip { margin: 2px 0; }
+.psq .simbox { margin: 4px 0 6px; }
+.psq iframe.psim { width: 100%; max-width: 640px; height: 560px; border: 1px solid #888; display: block; }
+.psq input.fx { width: 9em; }
+.psq .st { font-size: 15px; }
+.psq table.ref td { padding: 2px 8px; }

@@ -27,7 +27,28 @@
     const g = gcd(m[2], a[2]), nm = a[2] / g, na = m[2] / g;
     return { f: m[0] + (nm > 1 ? nm : "") + a[0] + (na > 1 ? na : ""), name: `${m[1]} ${a[1]}` };
   }
-  const randIonic = () => ionic(pick(METALS), pick(ANIONS));
+  const randIonic = () => { const m = pick(METALS), a = pick(ANIONS); return { ...ionic(m, a), m: m[0], a: a[0] }; };
+  const uniq = xs => xs.filter((x, i, a) => a.findIndex(y => y.f === x.f) === i);
+  const atomCount = f => [...f.matchAll(/[A-Z][a-z]?(\d*)/g)].reduce((t, m) => t + +(m[1] || 1), 0);
+  // covalent compounds that fit the Lewis drawing tool (one central atom)
+  const LEWIS_COV = ["PCl3", "CCl4", "NH3", "H2O", "CO2", "CH4", "OF2", "NF3", "SiCl4", "PBr3", "CS2", "SCl2", "HCl", "CF4", "PF3", "H2S", "SiH4", "CBr4"];
+  // transition metals: symbol, name, charges used in class
+  const TM = [["Fe", "iron", [2, 3]], ["Cu", "copper", [1, 2]], ["Ni", "nickel", [2]], ["Co", "cobalt", [2, 3]], ["Mn", "manganese", [2]],
+    ["Cr", "chromium", [3]], ["Pb", "lead", [2, 4]], ["Sn", "tin", [2, 4]], ["Ti", "titanium", [4]], ["W", "tungsten", [4]]];
+  const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII"];
+  const sup = n => n > 0 ? (n === 1 ? "+" : n + "+") : (n === -1 ? "−" : -n + "−");
+  function tmCompound(t, a) {
+    const q = pick(t[2]), g = gcd(q, a[2]), nm = a[2] / g, na = q / g;
+    return { f: t[0] + (nm > 1 ? nm : "") + a[0] + (na > 1 ? na : ""), name: `${t[1]}(${ROMAN[q]}) ${a[1]}`, ion: `${t[0]}^${sup(q)}`, a: a[0] };
+  }
+  const POLY = [["NO3", "nitrate", -1], ["OH", "hydroxide", -1], ["HCO3", "hydrogen carbonate", -1], ["ClO3", "chlorate", -1], ["NO2", "nitrite", -1],
+    ["CO3", "carbonate", -2], ["SO4", "sulfate", -2], ["SO3", "sulfite", -2], ["PO4", "phosphate", -3]];
+  function polyCompound() {
+    const p = pick(POLY), nh4 = Math.random() < 0.2, m = nh4 ? ["NH4", "ammonium", 1] : pick(METALS);
+    const q = m[2], r = -p[2], g = gcd(q, r), nm = r / g, np = q / g;
+    const part = (s, n, multi) => n > 1 ? (multi ? `(${s})${n}` : `${s}${n}`) : s;
+    return { f: part(m[0], nm, nh4) + part(p[0], np, true), name: `${m[1]} ${p[1]}`, c: nh4 ? "NH4^+" : m[0], p: `${p[0]}^${sup(p[2])}` };
+  }
   // real covalent compounds: formula, [count1, element1], [count2, element2 root]
   const NONMETAL_NAME = { C: "carbon", N: "nitrogen", P: "phosphorus", S: "sulfur", Si: "silicon", B: "boron", Cl: "chlorine", Se: "selenium", H: "hydrogen", O: "oxygen", Xe: "xenon", I: "iodine", Br: "bromine" };
   const ROOT = { O: "oxide", F: "fluoride", Cl: "chloride", Br: "bromide", I: "iodide", S: "sulfide", H: "hydride", N: "nitride" };
@@ -69,7 +90,7 @@
           { q: "A bond formed between metals", a: "Metallic Bond" }], 6) },
     ],
     2: () => {
-      const ion = Array.from({ length: 30 }, randIonic).filter((x, i, a) => a.findIndex(y => y.f === x.f) === i);
+      const ion = uniq(Array.from({ length: 30 }, randIonic));
       const cov = sample(COVALENT, 8).map(covName);
       const sort = shuffle([...ion.slice(0, 3).map(x => ({ q: x.f, a: "Ionic" })), ...cov.slice(0, 2).map(x => ({ q: x.f, a: "Covalent" }))]);
       return [
@@ -88,6 +109,39 @@
           kind: "type", head: ["Compound", "Name"], rows: ion.slice(3, 7).map(x => ({ q: x.f, a: x.name })) },
       ];
     },
+    3: () => {
+      const ion = uniq(Array.from({ length: 40 }, randIonic));
+      const small = ion.filter(x => atomCount(x.f) <= 3);
+      const cov = sample(LEWIS_COV, 1);
+      const draw = shuffle([small[0].f, small[1].f, cov[0]]);
+      const rest = ion.filter(x => !draw.includes(x.f));
+      const names = shuffle([...rest.slice(0, 3).map(x => ({ f: x.f, t: "Ionic", name: x.name })), ...sample(COVALENT, 2).map(covName).map(x => ({ f: x.f, t: "Covalent", name: x.name, alt: x.alt }))]);
+      return [
+        { target: "Draw a model using Lewis dot diagrams for ionic or covalent bonding", how: "Create the Lewis dot diagram for each compound below. Use the drawing tool, then press Check for each one.",
+          kind: "sim", sim: "lewis-dots.html", items: draw },
+        { target: "Write a valid formula for an ionic compound formed between two elements on the periodic table", how: "Fill in the completed chemical formula for each.",
+          kind: "table", head: ["Elements", "Formula"], rows: rest.slice(3, 9).map(x => ({ q: `${x.m} + ${x.a}`, cells: [{ a: x.f, exact: 1 }] })),
+          tip: "Criss-cross the charges, then reduce. Type subscripts as plain numbers (Mg3N2)." },
+        { target: "Given a chemical formula, after identifying the type of bonding that occurs, name the compound", how: "Identify the type of bond and name each compound.",
+          kind: "table", prefixes: true, head: ["Compound", "Type of Bond", "Name"], rows: names.map(x => ({ q: x.f, cells: [{ opts: ["Ionic", "Covalent"], a: x.t }, { a: x.name, alt: x.alt }] })),
+          tip: "Prefixes are only for covalent compounds." },
+      ];
+    },
+    4: () => {
+      const tm = uniq(Array.from({ length: 40 }, () => tmCompound(pick(TM), pick(ANIONS))));
+      const rows = tm.slice(0, 4).map((x, i) => i % 3 === 0 ? { q: [`${x.ion} + ${x.a}`, "", ""], cells: [null, { a: x.f, exact: 1 }, { a: x.name }] }
+        : i % 3 === 1 ? { q: ["", "", x.name], cells: [null, { a: x.f, exact: 1 }, null], qn: 1 } : { q: ["", x.f, ""], cells: [null, null, { a: x.name }] });
+      const pa = uniq(Array.from({ length: 40 }, polyCompound)).slice(0, 4);
+      return [
+        { target: "Name and write formulas for ionic compounds with transition metals", how: "Given the information below, complete the table.",
+          kind: "grid3", head: ["Equation", "Formula", "Name"], rows: shuffle(rows),
+          tip: "Write the metal's charge as a Roman numeral in parentheses: iron(III). Use the reverse criss-cross to find the charge from a formula." },
+        { target: "Name and write formulas for ionic compounds containing polyatomic ions", how: "Using the polyatomic ion list, write the formula and the name for each.",
+          kind: "grid3", head: ["Equation", "Formula", "Name"], rows: pa.map(x => ({ q: [`${x.c} + ${x.p}`, "", ""], cells: [null, { a: x.f, exact: 1 }, { a: x.name }] })),
+          ref: POLY.map(p => [p[0] + "^" + sup(p[2]), p[1]]).concat([["NH4^+", "ammonium"]]),
+          tip: "Put parentheses around a polyatomic ion when you need more than one: Al2(SO4)3." },
+      ];
+    },
   };
 
   window.PS_PRACTICE = { 4: U4 };
@@ -95,32 +149,58 @@
   // ---------- page ----------
   const PREFIX_TABLE = `<table class="pfx"><tr><th>#</th>${PREFIX.slice(1).map((_, i) => `<td>${i + 1}</td>`).join("")}</tr>
     <tr><th>Prefix</th>${PREFIX.slice(1).map(p => `<td>${cap(p)}-</td>`).join("")}</tr></table>`;
+  const input = (c, label) => c.opts
+    ? `<select aria-label="${esc(label)}"><option value="">choose</option>${c.opts.map(o => `<option>${esc(o)}</option>`).join("")}</select>`
+    : `<input type="text" autocomplete="off" spellcheck="false" class="${c.exact ? "fx" : ""}" aria-label="${esc(label)}">`;
+  let simSeq = 0;
 
   function sectionHTML(s, n) {
     let body = "";
     if (s.kind === "match") {
       body = `<p class="bank">${s.bank.map(esc).join(" &nbsp;·&nbsp; ")}</p>
-        <table class="pq">${s.rows.map((r, i) => `<tr data-b><td class="ans"><select aria-label="Term"><option value="">choose a term</option>${s.bank.map(t => `<option>${esc(t)}</option>`).join("")}</select> <span class="fb"></span></td><td>${esc(r.q)}</td></tr>`).join("")}</table>`;
+        <table class="pq">${s.rows.map(r => `<tr data-b><td class="ans"><select aria-label="Term"><option value="">choose a term</option>${s.bank.map(t => `<option>${esc(t)}</option>`).join("")}</select> <span class="fb"></span></td><td>${esc(r.q)}</td></tr>`).join("")}</table>`;
     } else if (s.kind === "pick") {
       body = `<table class="pq pgrid"><tr>${s.items.map(r => `<th>${chem(r.q)}</th>`).join("")}</tr>
         <tr>${s.items.map((r, i) => `<td data-b>${s.options.map(o => `<label><input type="radio" name="p${n}-${i}" value="${esc(o)}"> ${esc(o)}</label>`).join("<br>")} <span class="fb"></span></td>`).join("")}</tr></table>`;
-    } else if (s.kind === "type") {
+    } else if (s.kind === "type" || s.kind === "table") {
       body = `${s.prefixes ? PREFIX_TABLE : ""}<table class="pq"><tr>${s.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr>
-        ${s.rows.map(r => `<tr data-b><td class="cmp">${chem(r.q)}</td><td><input type="text" autocomplete="off" spellcheck="false" aria-label="${esc(s.head[1])} for ${esc(r.q)}"> <span class="fb"></span></td></tr>`).join("")}</table>`;
+        ${s.rows.map(r => `<tr><td class="cmp">${chem(r.q)}</td>${r.cells.map((c, k) => `<td data-b>${input(c, s.head[k + 1] + " for " + r.q)} <span class="fb"></span></td>`).join("")}</tr>`).join("")}</table>`;
+    } else if (s.kind === "grid3") {
+      body = `<table class="pq"><tr>${s.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr>
+        ${s.rows.map(r => `<tr>${r.cells.map((c, k) => c ? `<td data-b>${input(c, s.head[k])} <span class="fb"></span></td>` : `<td class="cmp">${r.q[k] ? chem(r.q[k]) : "—"}</td>`).join("")}</tr>`).join("")}</table>`;
+    } else if (s.kind === "sim") {
+      s.id = "sim" + (++simSeq);
+      body = `<div class="simbox"><iframe class="psim" src="sims/${s.sim}?id=${s.id}&f=${encodeURIComponent(s.items.join(","))}" title="Drawing tool" data-sim="${s.id}"></iframe></div>
+        <table class="pq"><tr><th>Compound</th>${s.items.map(f => `<td class="cmp">${chem(f)}</td>`).join("")}</tr>
+        <tr><th>Your drawing</th>${s.items.map((f, i) => `<td data-b data-simi="${i}"><span class="st">not checked yet</span> <span class="fb"></span></td>`).join("")}</tr></table>`;
     }
+    if (s.ref) body = `<p class="small">Polyatomic ions (the list on the back of your periodic table):</p><table class="pfx ref"><tr>${s.ref.map(r => `<td>${chem(r[0])}</td>`).join("")}</tr><tr>${s.ref.map(r => `<td>${esc(r[1])}</td>`).join("")}</tr></table>` + body;
     return `<div class="psq" data-n="${n}"><p class="qh"><b>${n + 1}. ${esc(s.target)}.</b> <i>${esc(s.how)}</i></p>${body}${s.tip ? `<p class="tip hidden small">${esc(s.tip)}</p>` : ""}</div>`;
   }
 
-  // every blank in order, with its correct answer(s)
+  // every blank in order: { ans: [accepted answers], exact }
   function blanks(s) {
-    if (s.kind === "match") return s.rows.map(r => [r.a]);
-    if (s.kind === "pick") return s.items.map(r => [r.a]);
-    return s.rows.map(r => [r.a, ...(r.alt || [])]);
+    if (s.kind === "match") return s.rows.map(r => ({ ans: [r.a] }));
+    if (s.kind === "pick") return s.items.map(r => ({ ans: [r.a] }));
+    if (s.kind === "sim") return s.items.map((f, i) => ({ sim: i }));
+    return s.rows.flatMap(r => r.cells.filter(Boolean).map(c => ({ ans: [c.a, ...(c.alt || [])], exact: c.exact })));
   }
   const valueOf = el => { const i = el.querySelector("select, input[type=text]"); if (i) return i.value;
     const r = el.querySelector("input:checked"); return r ? r.value : ""; };
   function setValue(el, v) { const i = el.querySelector("select, input[type=text]"); if (i) { i.value = v; return; }
     el.querySelectorAll("input[type=radio]").forEach(r => r.checked = r.value === v); }
+  const same = (b, v) => b.exact ? b.ans.some(a => a.replace(/\s/g, "") === v.replace(/\s/g, "")) : b.ans.some(a => norm(a) === norm(v));
+
+  // drawing results posted by the embedded tools
+  const simRes = {};
+  window.addEventListener("message", e => {
+    const d = e.data || {};
+    if (d.type === "lewis-h" && d.id) { const f = document.querySelector(`iframe[data-sim="${d.id}"]`); if (f) f.style.height = Math.max(300, d.h + 8) + "px"; return; }
+    if (d.type !== "lewis" || !d.id) return;
+    (simRes[d.id] = simRes[d.id] || {})[d.i] = d.ok;
+    const td = document.querySelector(`.psq iframe[data-sim="${d.id}"]`)?.closest(".psq").querySelector(`[data-simi="${d.i}"] .st`);
+    if (td) td.textContent = d.ok ? "✓ drawn correctly" : "not correct yet";
+  });
 
   window.PS_PRACTICE_VIEW = function (app, c, u, lv) {
     const P = (window.PS_PRACTICE || {})[u.n] || {};
@@ -130,6 +210,7 @@
     let set = [];
     const draw = () => {
       set = P[lv]();
+      set.forEach(s => { if (s.kind === "type") { s.kind = "table"; s.rows = s.rows.map(r => ({ q: r.q, cells: [{ a: r.a, alt: r.alt }] })); } });
       app.innerHTML = `
         <div class="ps psp">
           <p class="crumb"><a href="#${c.id}-unit-${u.n}">Unit ${u.n}: ${esc(u.name)}</a> › Online practice</p>
@@ -145,13 +226,16 @@
       app.querySelector('[data-a="new"]').onclick = () => { draw(); window.scrollTo(0, 0); };
       app.querySelectorAll("input[type=text]").forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
     };
-    const each = f => set.forEach((s, n) => { const els = app.querySelectorAll(`.psq[data-n="${n}"] [data-b]`); blanks(s).forEach((ans, j) => f(els[j], ans, s)); });
+    const each = f => set.forEach((s, n) => { const els = app.querySelectorAll(`.psq[data-n="${n}"] [data-b]`); blanks(s).forEach((b, j) => f(els[j], b, s)); });
     function check() {
       let right = 0, total = 0;
-      each((el, ans) => {
-        const v = valueOf(el), fb = el.querySelector(".fb"); total++;
+      each((el, b, s) => {
+        const fb = el.querySelector(".fb"); total++;
+        if (b.sim != null) { const ok = (simRes[s.id] || {})[b.sim] === true; if (ok) right++;
+          fb.className = "fb " + (ok ? "ok" : "no"); fb.textContent = ok ? "✓" : "✗"; return; }
+        const v = valueOf(el);
         if (!v.trim()) { fb.className = "fb no"; fb.textContent = "(blank)"; return; }
-        const ok = ans.some(a => norm(a) === norm(v));
+        const ok = same(b, v);
         if (ok) right++;
         fb.className = "fb " + (ok ? "ok" : "no"); fb.textContent = ok ? "✓" : "✗";
       });
@@ -159,7 +243,12 @@
       app.querySelector(".score").textContent = `${right} of ${total} correct`;
     }
     function show() {
-      each((el, ans, s) => { setValue(el, s.kind === "type" ? cap(ans[0]) : ans[0]); const fb = el.querySelector(".fb"); fb.className = "fb"; fb.textContent = ""; });
+      each((el, b, s) => {
+        const fb = el.querySelector(".fb"); fb.className = "fb"; fb.textContent = "";
+        if (b.sim != null) { const st = el.querySelector(".st"); if (st) st.textContent = "answer shown"; (simRes[s.id] = simRes[s.id] || {})[b.sim] = false; return; }
+        setValue(el, el.querySelector("input[type=text]") && !b.exact ? cap(b.ans[0]) : b.ans[0]);
+      });
+      app.querySelectorAll("iframe.psim").forEach(f => f.contentWindow && f.contentWindow.postMessage({ type: "lewis-show" }, "*"));
       app.querySelectorAll(".tip").forEach(t => t.classList.remove("hidden"));
       app.querySelector(".score").textContent = "Answers filled in. Press New questions to try a fresh set.";
     }
