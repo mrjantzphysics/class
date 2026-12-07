@@ -52,6 +52,7 @@
         continue;
       }
       if (hash === `${c.id}-info`) return { view: "info", c };
+      if (hash === `${c.id}-midterm` && (window.MIDTERM || {})[c.id]) return { view: "midterm", c, tab };
       const dated = liveUnits(c).filter(u => u.dated);
       if (hash === `${c.id}-schedule` && dated.length) return { view: "unit", c, u: dated[dated.length - 1] };
       const topical = liveUnits(c).filter(u => u.topics && u.schedule);
@@ -116,6 +117,7 @@
       if (f.u && f.view !== "schedule") { const n = c.ps ? f.u.n : f.u.num, t = c.ps ? f.u.name : f.u.title;
         ls.push(f.view === "item" ? `<a href="#${c.id}-unit-${n}">Unit ${n}: ${esc(t)}</a>` : `<b>Unit ${n}: ${esc(t)}</b>`); }
       if (!c.ps && liveUnits(c).some(u => u.schedule || u.dated)) ls.push(f.view === "schedule" ? `<b>Schedule</b>` : `<a href="#${c.id}-schedule">Schedule</a>`);
+      if ((window.MIDTERM || {})[c.id]) ls.push(f.view === "midterm" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       if (!c.ps && !c.noInfo) ls.push(f.view === "info" ? `<b>Course info</b>` : `<a href="#${c.id}-info">Course info</a>`);
       row2 = `<div class="nav2">${ls.join('<span class="sep">|</span>')}</div>`;
     }
@@ -141,6 +143,7 @@
               ? `<tr${u === cur ? ' class="cur"' : ""}><td class="nowrap">Unit ${u.num}</td><td><a href="#${c.id}-unit-${u.num}"><b>${esc(u.title)}</b></a>${u === cur ? ' <span class="small">(current unit)</span>' : ""}${u.eq ? `<br><span class="small">${esc(u.eq)}</span>` : ""}</td></tr>`
               : `<tr class="gray"><td class="nowrap">Unit ${u.num}</td><td>${esc(u.title)} <span class="small">(coming later)</span></td></tr>`).join("")}
           </table>
+          ${(window.MIDTERM || {})[c.id] ? `<p class="mlink"><a href="#${c.id}-midterm"><b>Midterm Review</b></a> · Units 1 to 3: review guide, practice with answers, and online practice for every unit</p>` : ""}
         </div>
         <div>
           ${cu ? todayBox(c, cu) : ""}
@@ -381,6 +384,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-unit-${u.num}">Unit ${u.num}</a> › ${esc(label || it.title)}</p>
       <h1>${label ? esc(label) + ": " : ""}${esc(it.title)}</h1>
       ${it.summary ? `<p class="sub">${esc(it.summary)}</p>` : ""}
+      ${it.format ? `<div class="box fmt"><b class="t">Test format</b><ul>${it.format.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""}
       <div class="tabs" role="tablist">${tabs.map(([k, t]) => k === tab
         ? `<span class="on" role="tab" aria-selected="true">${t}</span>`
         : `<span role="tab"><a href="#${base}${k === "notes" ? "" : "-" + k}">${t}</a></span>`).join("")}</div>
@@ -549,12 +553,57 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     p.innerHTML = `<ul>${it.printables.map(f => `<li>${fileLink(f)}${f.note ? ` <span class="small">· ${esc(f.note)}</span>` : ""}</li>`).join("")}</ul>`;
   }
 
+
+  // ---------- midterm review ----------
+  function midtermView({ c, tab }) {
+    const M = MIDTERM[c.id];
+    const all = [...new Set(M.units.flatMap(u => u.practice))].filter(k => PRACTICE[k]);
+    const plink = k => ({ title: PRACTICE[k].name, url: `#${c.id}-midterm-practice.${k}` });
+    if (tab === "practice") {
+      document.title = `Midterm Review: Online Practice · ${c.name}`;
+      app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › Online Practice</p>
+        <h1>Midterm Review: Online Practice</h1>
+        <p class="sub">New numbers every time, with worked solutions. Pick a problem type from any unit.</p>
+        <div id="panel"></div>`;
+      practicePanel($("#panel"), { kind: "event", id: "midterm", title: "Midterm", practice: all }, c);
+      return;
+    }
+    document.title = `Midterm Review · ${c.name}`;
+    const every = (SITE.everyday || {})[c.id] || [];
+    app.innerHTML = `
+      <div class="cols">
+        <div>
+          <h2 class="first">Midterm Review: Units 1 to 3</h2>
+          <div class="box fmt"><b class="t">Midterm format</b><ul>${M.about.map(x => `<li>${x}</li>`).join("")}</ul></div>
+          <h3>Study materials</h3>
+          <table class="seq sched">
+            <tr><th>Material</th><th>What it is</th><th>Answers</th></tr>
+            ${M.files.map((f, k) => `<tr><td>${linkList([f])}</td><td>${esc(f.note || "")}</td><td>${k === M.files.length - 1 ? bullets(M.keys) : ""}</td></tr>`).join("")}
+          </table>
+          <h3>By unit</h3>
+          <table class="seq sched topics">
+            <tr><th>Unit</th><th>What to know</th><th>Slides</th><th>Review</th><th>Online practice</th></tr>
+            ${M.units.map(u => { const d = midtermDecks(c.id, u.n);
+              return `<tr><td class="nowrap">${unit(c.id, u.n) && isLive(unit(c.id, u.n)) ? `<a href="#${c.id}-unit-${u.n}">Unit ${u.n}</a>` : `Unit ${u.n}`}<br><span class="small">${esc(u.title)}</span></td>
+              <td>${esc(u.topics)}</td>
+              <td>${d.length ? d.map(x => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(", ") : '<span class="gray">Coming soon</span>'}</td>
+              <td>${u.review.length ? bullets(u.review) : '<span class="gray">Use the review guide above</span>'}</td>
+              <td>${bullets(u.practice.filter(k => PRACTICE[k]).map(plink))}</td></tr>`; }).join("")}
+          </table>
+        </div>
+        <div>
+          <div class="box"><b class="t">Online practice</b><a href="#${c.id}-midterm-practice">All midterm problem types</a></div>
+          ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
+        </div>
+      </div>`;
+  }
+
   // ---------- boot ----------
   function route() {
     const f = find(decodeURIComponent(location.hash.slice(1)));
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
-    ({ home, landing: landingView, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView })[f.view](f);
+    ({ home, landing: landingView, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView, midterm: midtermView })[f.view](f);
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);

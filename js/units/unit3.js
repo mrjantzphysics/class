@@ -55,7 +55,14 @@ H.items = [
   { kind: "event", id: "unit3-review", title: "Unit 3 Review", printables: [P.hReview],
     summary: "Four problem types like the test, plus quick Newton's-law multiple choice." },
   { kind: "event", id: "unit3-test", title: "Unit 3 Test", printables: [P.hReview],
-    summary: "Bring your equation sheet. Study with the Unit 3 Review Guide." },
+    summary: "Bring your equation sheet. Study with the Unit 3 Review Guide.",
+    format: [
+      "One class period (40 minutes), four pages. Bring your equation sheet and a calculator.",
+      "<b>Part 1: Multiple choice (2 pages).</b> 10 quick questions on Newton's laws. Plan on 10 to 15 minutes.",
+      "<b>Part 2: Problems (2 pages).</b> 4 problems with two parts each. (a) Derive an expression in symbols, then solve with numbers. (b) Use your expression from (a) to decide how a quantity changes when something is changed, and justify your answer.",
+      "The four problems match the four types on the review guide: pulling or pushing on a level floor, moving straight up or down with kinematics, a ramp with friction, and a cart on a track pulled by a hanging mass.",
+      "Show all work. Circle or box your answers and include units.",
+    ] },
 ];
 H.printables = [P.hP31, P.hP32, P.hP313, P.hP34, P.hReview];
 
@@ -78,7 +85,14 @@ Gn.items = [
   { kind: "event", id: "unit3-review", title: "Unit 3 Review", printables: [P.gReview],
     summary: "Practice problems and multiple choice for the unit test." },
   { kind: "event", id: "unit3-test", title: "Unit 3 Test", printables: [P.gReview],
-    summary: "Bring your equation sheet. Study with the Unit 3 Review Guide." },
+    summary: "Bring your equation sheet. Study with the Unit 3 Review Guide.",
+    format: [
+      "One class period (40 minutes). Bring your equation sheet and a calculator.",
+      "<b>Part 1: Multiple choice.</b> 8 quick questions on Newton's laws, including one on connected objects.",
+      "<b>Part 2: Problems.</b> 3 problems with two parts each. (a) Derive an expression in symbols, then solve with numbers. (b) Use your expression from (a) to decide how a quantity changes when something is changed, and justify your answer.",
+      "The problems cover the same ideas as the Unit 3 Review Guide: the second law on a level floor, moving up or down, and ramps. Connected objects are not in the problems.",
+      "Show all work. Circle or box your answers and include units.",
+    ] },
 ];
 Gn.printables = [P.gP31, P.gP32, P.gP313, P.gReview];
 

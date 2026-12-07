@@ -143,3 +143,6 @@ table.units tr.gray td { color: #888; }
 ul.cell { margin: 0; padding-left: 1.1em; }
 ul.cell li { margin: 0 0 3px; }
 ul.cell.sub { margin-top: 2px; padding-left: 1.2em; list-style: circle; }
+.box.fmt { max-width: 760px; }
+.box.fmt ul { margin: 4px 0 2px 18px; padding: 0; }
+.box.fmt li { margin: 3px 0; }
