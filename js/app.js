@@ -288,9 +288,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
   function topicTable(u) {
     const rows = u.topics.map(g => {
-      const cells = `<td rowspan="${(g.secs || [0]).length}">${linkList(g.notes, "<br>")}</td>
-        <td rowspan="${(g.secs || [0]).length}">${linkList(g.practice)}${g.extra ? `<br>${linkList(g.extra)}` : ""}</td>
-        <td rowspan="${(g.secs || [0]).length}">${linkList(g.keys, "<br>")}</td>`;
+      const cells = `<td rowspan="${(g.secs || [0]).length}">${bullets(g.notes)}</td>
+        <td rowspan="${(g.secs || [0]).length}">${bullets([...(g.practice || []), ...(g.extra || [])])}</td>
+        <td rowspan="${(g.secs || [0]).length}">${bullets(g.keys)}</td>`;
       if (!g.secs) return `<tr class="grp"><td>${esc(g.label)}</td><td>${g.href ? `<a class="topic" href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}</td>${cells}<td>${bullets(g.more || [])}</td></tr>`;
       return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${esc(n)}</td><td>${href ? `<a class="topic" href="${href}">${esc(t)}</a>` : esc(t)}</td>
         ${k === 0 ? cells : ""}<td${Array.isArray(g.more[k]) ? "" : ' class="nowrap"'}>${bullets([].concat(g.more[k] || []))}</td></tr>`).join("");
@@ -309,8 +309,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ? `<tr class="off"><td colspan="4">${esc(it.title)}</td></tr>`
           : `<tr><td class="nowrap">${esc(it.date)}</td>
               <td>${it.test ? `<b>${esc(it.title)}</b>` : esc(it.title)}</td>
-              <td>${linkList(it.links)}</td>
-              <td>${[it.hw ? esc(it.hw) : "", linkList(it.hwLinks)].filter(Boolean).join("<br>")}</td></tr>`).join("")}
+              <td>${bullets(it.links)}</td>
+              <td>${[it.hw ? esc(it.hw) : "", bullets(it.hwLinks)].filter(Boolean).join("<br>")}</td></tr>`).join("")}
       </table>`;
   }
 
@@ -323,8 +323,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         ${s.days.map(r => r[0] === "break" ? `<tr class="off"><td colspan="4">${esc(r[1])}</td></tr>`
           : `<tr class="${[r[0] === todayISO ? "now" : "", r[0] < todayISO ? "past" : ""].join(" ")}"><td class="nowrap">${fmtDate(r[0])}${r[0] === todayISO ? " <b>(today)</b>" : ""}</td>
               <td>${r[4] ? `<b>${schedLink(c, u, r)}</b>` : schedLink(c, u, r)}</td>
-              <td>${linkList(r[5])}</td>
-              <td>${[r[2] ? esc(r[2]) : "", linkList(r[6])].filter(Boolean).join("<br>")}</td></tr>`).join("")}
+              <td>${bullets(r[5])}</td>
+              <td>${[r[2] ? esc(r[2]) : "", bullets(r[6])].filter(Boolean).join("<br>")}</td></tr>`).join("")}
       </table>`;
   }
 
