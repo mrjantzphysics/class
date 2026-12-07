@@ -36,12 +36,12 @@
   const liveUnits = c => c.units.filter(u => u.items && u.items.length);
   function find(hash) {
     let tab = null;
-    const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables)$/);
+    const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics)$/);
     if (m) { hash = m[1]; tab = m[2]; }
     for (const c of CLASSES) {
-      if (hash === c.id) { const lu = liveUnits(c); return { view: "unit", c, u: lu[lu.length - 1], classPage: true }; }
+      if (hash === c.id) { const lu = liveUnits(c); return { view: "unit", c, u: lu[lu.length - 1], classPage: true, tab }; }
       for (const u of c.units) {
-        if (hash === `${c.id}-unit-${u.num}`) return { view: "unit", c, u };
+        if (hash === `${c.id}-unit-${u.num}`) return { view: "unit", c, u, tab };
         const items = u.items || [];
         for (let i = 0; i < items.length; i++)
           if (hash === `${c.id}-${itemId(items[i])}`) return { view: "item", c, u, it: items[i], i, tab };
@@ -66,7 +66,7 @@
   }
 
   // ---------- class / unit page (E1) ----------
-  function unitView({ c, u }) {
+  function unitView({ c, u, tab }) {
     document.title = `${c.name} · Unit ${u.num}`;
     const sims = [...new Set(u.items.flatMap(it => it.sims || []))];
     const ann = (SITE.announcements || {})[c.id] || [];
@@ -81,7 +81,7 @@
         <div>
           <h2 class="first">Unit ${u.num}: ${esc(u.title)}</h2>
           ${u.eq ? `<p class="eq">${esc(u.eq)}</p>` : ""}
-          ${u.schedule ? scheduleTable(u) : `<table class="seq">
+          ${u.schedule ? unitSwitch(c, u, tab) : `<table class="seq">
             <tr><th>Section</th><th>Topic</th><th>Materials</th></tr>
             ${u.items.map(it => `<tr class="${it.kind}">
               <td>${it.kind === "section" ? esc(it.sec) : ""}</td>
@@ -103,9 +103,33 @@
   }
 
   // ---------- dated schedule (AP units): every link goes straight to Drive ----------
-  const linkList = ls => (ls || []).map(l => l.soon
+  const linkList = (ls, sep = " · ") => (ls || []).map(l => l.soon
     ? `<span class="gray">${esc(l.title)}</span>`
-    : `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join(" · ");
+    : `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join(sep);
+  // "By topic" / "By day" switch for schedule units that also list topics.
+  function unitSwitch(c, u, tab) {
+    if (!u.topics) return scheduleTable(u);
+    const byTopic = tab === "topics", base = `#${c.id}-unit-${u.num}`;
+    return `<div class="tabs" role="tablist">
+        ${byTopic ? `<span class="on">By topic</span><span><a href="${base}">By day</a></span>`
+                  : `<span><a href="${base}-topics">By topic</a></span><span class="on">By day</span>`}</div>
+      ${byTopic ? topicTable(u) : scheduleTable(u)}`;
+  }
+  function topicTable(u) {
+    const rows = u.topics.map(g => {
+      const cells = `<td rowspan="${(g.secs || [0]).length}">${linkList(g.notes, "<br>")}</td>
+        <td rowspan="${(g.secs || [0]).length}">${linkList(g.practice)}${g.extra ? `<br>${linkList(g.extra)}` : ""}</td>
+        <td rowspan="${(g.secs || [0]).length}">${linkList(g.keys, "<br>")}</td>`;
+      if (!g.secs) return `<tr class="grp"><td>${esc(g.label)}</td><td>${esc(g.title)}</td>${cells}<td></td></tr>`;
+      return g.secs.map(([n, t], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${esc(n)}</td><td>${esc(t)}</td>
+        ${k === 0 ? cells : ""}<td>${linkList([g.more[k]].filter(Boolean))}</td></tr>`).join("");
+    }).join("");
+    return `<p>Everything for each topic in one place. Study from the slide PDFs, then work the problem set and check it with the key. Use More practice for extra problems on one section.</p>
+      <table class="seq sched topics">
+        <tr><th>Section</th><th>Topic</th><th>Notes</th><th>Practice</th><th>Keys</th><th>More practice</th></tr>
+        ${rows}
+      </table>`;
+  }
   function scheduleTable(u) {
     return `${u.intro ? `<p>${esc(u.intro)}</p>` : ""}
       <table class="seq sched">
