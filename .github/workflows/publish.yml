@@ -1,0 +1,31 @@
+# Auto-publish: a pull request labeled "publish" is merged into main right away,
+# then GitHub Pages is asked to rebuild, so approved material goes live in a minute or two.
+# Only branches in this repository count (never forks). Unlabeled PRs wait for Riley as usual.
+name: Publish approved material
+on:
+  pull_request:
+    types: [opened, labeled, synchronize, reopened, ready_for_review]
+permissions:
+  contents: write
+  pull-requests: write
+  pages: write
+jobs:
+  publish:
+    if: >-
+      contains(github.event.pull_request.labels.*.name, 'publish') &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge the pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X PUT "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/merge" \
+            -f merge_method=squash
+      - name: Rebuild the site
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sleep 5
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages build request failed; the next push to main will rebuild."

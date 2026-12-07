@@ -37,6 +37,8 @@ table.seq td, table.seq th { border: 1px solid #888; padding: 3px 9px; text-alig
 table.seq th { background: #eee; }
 table.seq a.topic { color: inherit; text-decoration: none; }
 table.seq a.topic:hover { text-decoration: underline; }
+table.sched tr.off td { background: #f3f3f3; font-style: italic; }
+table.topics tr.grp td { border-top: 2px solid #555; }
 
 /* Physical Science unit page */
 .ps h3 { font-size: 19px; margin: 16px 0 4px; border-bottom: 1px solid #ccc; }
@@ -103,3 +105,13 @@ table.xy tr.trow td { border-top: 2px solid #555; }
   .cols { grid-template-columns: 1fr; }
   table.seq { font-size: 15px; }
 }
+
+/* announcements, schedule */
+.ann { border: 1px solid #c9a227; background: #fff8dc; padding: 6px 12px; margin: 4px 0 12px; font-size: 15px; }
+.ann p { margin: 4px 0; }
+table.sched tr.bold td { font-weight: bold; }
+table.sched tr.now td { background: #fff3a8; }
+table.sched tr.past td { color: #555; }
+table.sched td.brk { text-align: center; font-style: italic; }
+.box.today { border: 2px solid #000; }
+.box.today p { margin: 4px 0; }
