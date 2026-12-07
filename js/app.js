@@ -47,6 +47,7 @@
       if (c.ps) {
         const us = window.PS_UNITS || [];
         if (hash === c.id) return { view: "landing", c };
+        if (hash === `${c.id}-midterm` && window.PS_MIDTERM) return { view: "psmid", c };
         const pu = us.find(u => hash === `${c.id}-unit-${u.n}`);
         if (pu) return { view: "ps", c, u: pu };
         continue;
@@ -115,6 +116,7 @@
       const ls = [f.view === "landing" ? `<b>All units</b>` : `<a href="#${c.id}">All units</a>`];
       if (f.u && f.view !== "schedule") { const n = c.ps ? f.u.n : f.u.num, t = c.ps ? f.u.name : f.u.title;
         ls.push(f.view === "item" ? `<a href="#${c.id}-unit-${n}">Unit ${n}: ${esc(t)}</a>` : `<b>Unit ${n}: ${esc(t)}</b>`); }
+      if (c.ps && window.PS_MIDTERM) ls.push(f.view === "psmid" ? `<b>Midterm Review</b>` : `<a href="#${c.id}-midterm">Midterm Review</a>`);
       if (!c.ps && liveUnits(c).some(u => u.schedule || u.dated)) ls.push(f.view === "schedule" ? `<b>Schedule</b>` : `<a href="#${c.id}-schedule">Schedule</a>`);
       if (!c.ps && !c.noInfo) ls.push(f.view === "info" ? `<b>Course info</b>` : `<a href="#${c.id}-info">Course info</a>`);
       row2 = `<div class="nav2">${ls.join('<span class="sep">|</span>')}</div>`;
@@ -143,6 +145,7 @@
           </table>
         </div>
         <div>
+          ${c.ps && window.PS_MIDTERM ? `<div class="box"><b class="t">Midterm</b><a href="#${c.id}-midterm"><b>${esc(window.PS_MIDTERM.title)}</b></a><p class="small">Study guide, answer key and review practice for Units 1-6.</p></div>` : ""}
           ${cu ? todayBox(c, cu) : ""}
           ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
         </div>
@@ -204,6 +207,31 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (!window.PS_TP) return "";
     if (u.tp === 0) return `<p><span class="gray">Target Practice: Unit ${u.n} (coming soon)</span></p>`;
     return `<p><a href="${window.PS_TP}?unit=${u.n}" target="_blank" rel="noopener"><b>Target Practice: Unit ${u.n}</b></a> (online practice for every level, saves your progress)</p>`;
+  }
+  function psMidView({ c }) {
+    const M = window.PS_MIDTERM, us = window.PS_UNITS;
+    document.title = `${c.name} · ${M.title}`;
+    const pick = (u, re) => (u.pr.m || []).filter(x => re.test(x.t));
+    const cell = xs => xs.length ? xs.map(dl).join("<br>") : "";
+    app.innerHTML = `
+      <div class="ps">
+        <h2 class="first">${esc(M.title)}</h2>
+        <p>${esc(M.about)}</p>
+        <h3>Study guide</h3>
+        <ul>${M.guide.map(x => `<li>${dl(x)}</li>`).join("")}</ul>
+        <p class="small">The study guide's last two pages have short answers to check your work. The answer key shows every answer in place.</p>
+        <h3>Answer key</h3>
+        <ul>${M.key.map(x => `<li>${dl(x)}</li>`).join("")}</ul>
+        <h3>Review by unit</h3>
+        <p class="small">Each Levels 1-4 Practice and Mixed Review has its answers on the last page. Target Practice saves your progress.</p>
+        <table class="seq">
+          <tr><th>Unit</th><th>Scale</th><th>Levels 1-4 Practice</th><th>Mixed Review</th><th>Target Practice</th></tr>
+          ${us.map(u => `<tr><td><a href="#${c.id}-unit-${u.n}">Unit ${u.n}: ${esc(u.name)}</a></td>
+            <td><a href="${DRIVE[u.scale[0]](u.scale[1])}" target="_blank" rel="noopener">Scale</a></td>
+            <td>${cell(pick(u, /Levels 1-4/))}</td><td>${cell(pick(u, /Mixed Review/))}</td>
+            <td>${!window.PS_TP ? "" : u.tp === 0 ? `<span class="gray">Coming soon</span>` : `<a href="${window.PS_TP}?unit=${u.n}" target="_blank" rel="noopener">Unit ${u.n}</a>`}</td></tr>`).join("")}
+        </table>
+      </div>`;
   }
   function psView({ c, u }) {
     document.title = `${c.name} · Unit ${u.n}`;
@@ -554,7 +582,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const f = find(decodeURIComponent(location.hash.slice(1)));
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
-    ({ home, landing: landingView, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView })[f.view](f);
+    ({ home, landing: landingView, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView, psmid: psMidView })[f.view](f);
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);

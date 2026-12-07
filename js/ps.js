@@ -5,6 +5,13 @@
 const L = (t, k, i, lv, x) => ({ t, k, i, lv, x });
 // Target Practice web app (the /exec link). ?unit=N opens that unit. tp: 0 on a unit = not in the app yet (shown gray).
 window.PS_TP = "https://script.google.com/macros/s/AKfycbwr-sO2xwW5sSQjx-wIXQ41fDnXb0jvB7slBxTenkRTFg40BFK4UJpTF3yl-MCfzGvXow/exec";
+// Semester 1 midterm review page (#ps-midterm). Files are the approved study guide + key (Physical Science > Semester & Final Exams).
+window.PS_MIDTERM = {
+  title: "Semester 1 Midterm Review",
+  about: "The midterm is 100 multiple-choice questions on the Level 1 and Level 2 targets from Units 1-6. You will have a full periodic table during the test.",
+  guide: [L("Midterm Study Guide (PDF)","f","1N3tm2_gb_GsWhFw0xiFjKBKvqeJ7KLRF"),L("Midterm Study Guide (Google Doc)","d","1A_cGHkv0Iv6jCvCGnAktNQELXIU95KYawpWDZ9RFes4")],
+  key: [L("Answer Key (PDF)","f","1PZmXuZKCNLhQGJ__oaWxGRP3Zy4GOWOz")]
+};
 window.PS_UNITS = [
 {n:1,name:"Measurement",scale:["d","1uvav9xCFqa12bcpO54rGnTpV4Jee2P1ar-fG6594_CI"],pk:L("Student Packet","d","1TX_ge0SsSZNLeLlBA2WYTJ8gSvYFkQutnR-DIdvSJCw"),pkKey:L("Answer Key","d","1GrrMlRW2qLDD0UknB4y0IYFoVQ3HUg6FHOWvzS8V9GY"),
 notes:[L("Measurement Vocabulary","s","18UxK1TpkioVLYKbEyO4ig2YQ8oXhFeW2oz2Np_NNRKA",[1,2]),L("Measurement","s","1MDI9BFCSHuOCBED1uyK-PLGSXPD6lah72NBnT_5gUFI",[1,2,3,4]),L("Metric and SI Units","s","1SnC9rdxKHKuYzmLzlslq-5D-YitJD97w06N-yrW_3OU",[1,2]),L("Units and Conversions","s","1v2P34jkO6qvqeqRfMllM12drFbjaToEPuy4wfXwlx5o",[2,4]),L("Significant Figures","s","1tSUhdKLQtL77LkUXpKVeBv5B7_2BVXoL74AH6770J-U",[4])],
