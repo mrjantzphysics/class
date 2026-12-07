@@ -11,15 +11,15 @@ const DRIVE = {
 };
 const D = DRIVE;
 // "Answers" = final answers only (the last page of each set, saved as its own PDF, 12-07).
-// "Full Solutions" = a worked key. 3.1–3.2 and 3.3–3.4 Answers pages are not in Drive yet.
+// "Full Solutions" = a worked key.
 const AP3 = {
   sched: D.pdf("Unit 3 Schedule", "1_K2BdcvZAWEnZ29JC4oThF-GFEP6bd8K"),
   sl12: [D.pdf("Slides", "1OU_D8EjgprBR2ZHcvfaw32ntaIZ-Ysd_")],
   sl34: [D.pdf("Slides", "1hxVAhq9_NQxenxm6dFeMwweTgwuLaRcr")],
   sl58: [D.pdf("Slides", "1b-8g_685m4-BhCFPq9JmLJ8CiWuttrF9")],
   sl79: [D.pdf("Slides", "1HCaLGW7JbHapwgZQuG_xJbgDoZWbpgUH")],
-  ps12: [D.pdf("Problem Set 3.1–3.2", "1wUCZ5Mn01Tuv_6fqwvEL2vjnOZ4lzkUp"), D.pdf("Full Solutions", "1DKyD1xQSL-Pp4jlKBuiSjHXWlalkSkvn")],
-  ps34: [D.pdf("Problem Set 3.3–3.4", "1ax7_QKZiMLNHm4iVtvNocOGALMyc34wC"), D.pdf("Full Solutions", "1byNg1COVA8ceLNK36IFBzBcbRKXSOzBF")],
+  ps12: [D.pdf("Problem Set 3.1–3.2", "1wUCZ5Mn01Tuv_6fqwvEL2vjnOZ4lzkUp"), D.pdf("Answers", "1xphLAt4p8u7Qy4BlhpafbR4pPJBlkoIG"), D.pdf("Full Solutions", "1DKyD1xQSL-Pp4jlKBuiSjHXWlalkSkvn")],
+  ps34: [D.pdf("Problem Set 3.3–3.4", "1ax7_QKZiMLNHm4iVtvNocOGALMyc34wC"), D.pdf("Answers", "170bJytqIx4OBmtRj5o6eMrHbNHYTXBk9"), D.pdf("Full Solutions", "1byNg1COVA8ceLNK36IFBzBcbRKXSOzBF")],
   ps58: [D.pdf("Problem Set 3.5–3.8", "19PP4y-O193JPkdUOpfJPOuNuGdpHY6i9"), D.pdf("Answers", "1rtR3hQ7SeQSuVzSgO-hCZgX_IJL3exyU"), D.pdf("Full Solutions", "1i4iFr_qGOZ1y39et8XnqGnPLVzeYPspq")],
   ps79: [D.pdf("Problem Set 3.7, 3.9", "1ZZ3AB5IS_81lYbNInhNki-BUnHvAN0if"), D.pdf("Answers", "1anjDz9mJ047h_kUbE-xm9K_o7lhfPUxP"), D.pdf("Full Solutions", "1X3DaoSJZEZba8wLfBfRL57YS6mjolQDm")],
   // Full Solutions are held until the set is due (Fri 12/11). Add then: D.pdf("Full Solutions", "16madkKSnpB0WqcbGByLOfF0KPRxmHKyp")
