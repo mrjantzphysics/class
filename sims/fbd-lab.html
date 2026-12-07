@@ -1,0 +1,1812 @@
+<title>Free-Body Diagram Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caladea:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<style>
+/* Layout: one screen on a Chromebook (1366x768). Header with tabs, then scene | free-body board | side panel.
+   Below 1000px wide it stacks and scrolls. Teal accent matches the Section 3.1 decks. */
+:root {
+  --bg: #eef2f1;
+  --surface: #ffffff;
+  --ink: #1a2422;
+  --muted: #59676a;
+  --line: #d2dbd9;
+  --soft: #f4f7f6;
+  --accent: #0e7c72;
+  --accent-ink: #ffffff;
+  --accent-soft: #dff0ed;
+  --arrow: #1a2422;
+  --sel: #0e7c72;
+  --ghost: #0e7c72;
+  --motion: #8a969a;
+  --grid: #e3e9e8;
+  --good: #2c7a45;
+  --bad: #b3261e;
+  --good-soft: #e2f2e6;
+  --bad-soft: #fbe6e3;
+  --warn-soft: #fbf0dc;
+  --honors: #7a3aa6;
+  --honors-soft: #f1e8f8;
+  --sky: #f3f8fb;
+  --ice: #d9ecf5;
+  --wood: #c9a77c;
+  --box: #e8dcc8;
+  --boxline: #6b5a43;
+  --serif: Cambria, Caladea, Georgia, "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1716; --surface: #172221; --ink: #e5eeec; --muted: #9db0ad; --line: #2b3b39; --soft: #1c2a28;
+    --accent: #4fc2b4; --accent-ink: #0f1716; --accent-soft: #173733;
+    --arrow: #e5eeec; --sel: #4fc2b4; --ghost: #4fc2b4; --motion: #7f908d; --grid: #213230;
+    --good: #66c98a; --bad: #ff8a80; --good-soft: #173022; --bad-soft: #3a1d1b; --warn-soft: #33291a;
+    --honors: #c99bf0; --honors-soft: #2a1f38; --sky: #13201f; --ice: #1d3440; --wood: #7a6345;
+    --box: #4a4234; --boxline: #c8b48f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1716; --surface: #172221; --ink: #e5eeec; --muted: #9db0ad; --line: #2b3b39; --soft: #1c2a28;
+  --accent: #4fc2b4; --accent-ink: #0f1716; --accent-soft: #173733;
+  --arrow: #e5eeec; --sel: #4fc2b4; --ghost: #4fc2b4; --motion: #7f908d; --grid: #213230;
+  --good: #66c98a; --bad: #ff8a80; --good-soft: #173022; --bad-soft: #3a1d1b; --warn-soft: #33291a;
+  --honors: #c99bf0; --honors-soft: #2a1f38; --sky: #13201f; --ice: #1d3440; --wood: #7a6345;
+  --box: #4a4234; --boxline: #c8b48f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--serif); font-size: 16px; line-height: 1.4;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 24px;
+}
+.wrap { max-width: 1440px; margin: 0 auto; display: grid; gap: 10px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; }
+.eyebrow { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin: 0; font-weight: 700; }
+h1 { font-size: 24px; line-height: 1.1; margin: 0; text-wrap: balance; }
+.nav { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.tab {
+  font: inherit; font-size: 15px; padding: 6px 15px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+}
+.tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.tab.hon { border-color: var(--honors); color: var(--honors); font-weight: 700; }
+.tab.hon[aria-pressed="true"] { background: var(--honors); color: var(--surface); }
+.tab.card-btn { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.view { display: grid; gap: 10px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1000px) {
+  .view { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr) minmax(280px, 330px); align-items: start; }
+}
+.pane { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.pane-h { padding: 8px 12px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; justify-content: space-between; }
+.pane-h h2 { margin: 0; font-size: 18px; line-height: 1.2; }
+.pane-h .sub { font-size: 14px; color: var(--muted); }
+.cv { position: relative; width: 100%; aspect-ratio: 4 / 3; max-width: 100%; }
+.cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.pane-f { padding: 8px 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card h3 { margin: 0; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+i.f { font-style: italic; white-space: nowrap; }
+i.f sub { font-size: 0.72em; }
+
+.tag { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.tag.adv { background: var(--honors-soft); color: var(--honors); }
+.tag.hon { background: var(--honors-soft); color: var(--honors); }
+body:not(.honors) .honly { display: none !important; }
+
+.btn {
+  font: inherit; font-size: 15px; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--soft); color: var(--ink);
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.row.between { justify-content: space-between; }
+
+/* force palette */
+.palette { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.chip {
+  font: inherit; font-size: 17px; padding: 6px 4px; border-radius: 8px; cursor: pointer; text-align: center;
+  border: 1px solid var(--line); background: var(--soft); color: var(--ink); line-height: 1.15;
+}
+.chip small { display: block; font-size: 11px; color: var(--muted); font-style: normal; letter-spacing: 0.02em; }
+.chip:hover { border-color: var(--accent); }
+.chip.used { border-color: var(--accent); background: var(--accent-soft); }
+
+/* feedback */
+.fb { display: flex; flex-direction: column; gap: 6px; }
+.fb .item { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; padding: 6px 8px; border-radius: 8px; font-size: 15px; }
+.fb .item .ic { font-weight: 700; text-align: center; }
+.fb .item.ok { background: var(--good-soft); }
+.fb .item.ok .ic { color: var(--good); }
+.fb .item.no { background: var(--bad-soft); }
+.fb .item.no .ic { color: var(--bad); }
+.fb .item.tip { background: var(--warn-soft); }
+.fb .head { font-weight: 700; font-size: 16px; }
+.fb .head.good { color: var(--good); }
+.fb .head.bad { color: var(--bad); }
+.src { width: 100%; border-collapse: collapse; font-size: 14px; }
+.src td { padding: 3px 4px; border-top: 1px solid var(--line); vertical-align: top; }
+.src td:first-child { white-space: nowrap; width: 1%; padding-right: 10px; }
+.q { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; border-top: 1px solid var(--line); }
+.q .opts { display: flex; flex-direction: column; gap: 5px; }
+.q .opts .btn { text-align: left; }
+.q .opts .btn.right { background: var(--good-soft); border-color: var(--good); }
+.q .opts .btn.wrong { background: var(--bad-soft); border-color: var(--bad); }
+
+.sel-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.desc { padding: 10px 12px; font-size: 16px; display: flex; flex-direction: column; gap: 4px; }
+select { font: inherit; font-size: 15px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); max-width: 100%; }
+.slider { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; font-size: 15px; }
+.slider input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+.slider output { font-variant-numeric: tabular-nums; font-weight: 700; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg .btn { font-size: 14px; padding: 4px 10px; }
+.state { padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); font-size: 15px; }
+.state b { color: var(--accent); }
+.reads { display: grid; grid-template-columns: auto auto; gap: 2px 12px; font-size: 15px; font-variant-numeric: tabular-nums; justify-content: start; }
+.fcard-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.fcard-info { font-size: 14px; display: flex; flex-direction: column; gap: 3px; }
+.fcard-info b.h { font-size: 16px; }
+
+.progress { font-size: 13px; color: var(--muted); }
+.dots { display: flex; flex-wrap: wrap; gap: 3px; }
+.dots span { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--line); background: var(--soft); }
+.dots span.done { background: var(--good); border-color: var(--good); }
+.dots span.cur { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* force card overlay */
+.overlay { position: fixed; inset: 0; background: rgba(10, 18, 17, 0.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
+.sheet { background: var(--surface); color: var(--ink); border-radius: 12px; max-width: 860px; width: 100%; max-height: 90vh; overflow: auto; padding: 16px 18px; border: 1px solid var(--line); }
+.sheet h2 { margin: 0 0 8px; font-size: 22px; }
+.table-wrap { overflow-x: auto; }
+.ftable { border-collapse: collapse; width: 100%; font-size: 15px; min-width: 560px; }
+.ftable th { text-align: left; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 6px; border-bottom: 2px solid var(--line); }
+.ftable td { padding: 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.rules { margin: 10px 0 0; padding-left: 22px; font-size: 15px; }
+.kbd { font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <p class="eyebrow">Physics · Unit 3 · Forces</p>
+      <h1>Free-Body Diagram Lab</h1>
+    </div>
+    <nav class="nav" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" id="t-explore" aria-selected="true" data-view="explore">1 · Explore forces</button>
+      <button class="tab" role="tab" id="t-build" aria-selected="false" data-view="build">2 · Build the FBD</button>
+      <button class="tab" role="tab" id="t-wrong" aria-selected="false" data-view="wrong">3 · What's wrong?</button>
+      <button class="tab card-btn" id="open-card" type="button">Force card</button>
+      <button class="tab hon" id="honors" type="button" aria-pressed="false" title="Adds honors scenarios and the static friction maximum">Honors</button>
+    </nav>
+  </header>
+
+  <!-- ============ EXPLORE ============ -->
+  <section class="view" id="v-explore">
+    <div class="pane">
+      <div class="pane-h">
+        <h2 id="ex-title">Box on a floor or ramp</h2>
+        <div class="seg" id="ex-scenes">
+          <button class="btn on" data-scene="box" type="button">Box</button>
+          <button class="btn" data-scene="spring" type="button">Spring</button>
+          <button class="btn" data-scene="air" type="button">Skydiver</button>
+        </div>
+      </div>
+      <div class="cv"><canvas id="ex-scene" aria-label="Scene"></canvas></div>
+      <div class="pane-f" id="ex-foot"></div>
+    </div>
+    <div class="pane">
+      <div class="pane-h"><h2>Free-body diagram</h2><span class="sub">Live. Arrow length = size of the force.</span></div>
+      <div class="cv"><canvas id="ex-fbd" aria-label="Live free-body diagram"></canvas></div>
+      <div class="pane-f"><span>Matching tick marks = equal forces.</span><span>Tap a force on the card below to learn about it.</span></div>
+    </div>
+    <div class="side">
+      <div class="card" id="ex-controls"></div>
+      <div class="card">
+        <h3>What is happening</h3>
+        <div class="state" id="ex-state"></div>
+        <div class="reads" id="ex-reads"></div>
+      </div>
+      <div class="card">
+        <h3>Try this</h3>
+        <ol class="small" id="ex-try" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px"></ol>
+      </div>
+    </div>
+    <div class="card" style="grid-column: 1 / -1">
+      <h3>The eight forces</h3>
+      <div class="row" style="align-items:flex-start;gap:12px">
+        <div class="fcard-list" id="ex-flist" style="flex:1 1 320px;min-width:0"></div>
+        <div class="fcard-info" id="ex-finfo" style="flex:2 1 320px;min-width:0"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BUILD ============ -->
+  <section class="view" id="v-build" hidden>
+    <div class="pane">
+      <div class="pane-h">
+        <div class="row" style="gap:8px"><h2 id="b-title"></h2><span class="tag" id="b-tag"></span></div>
+        <div class="row">
+          <button class="btn" id="b-prev" type="button" aria-label="Previous scenario">◀</button>
+          <select id="b-pick" aria-label="Pick a scenario"></select>
+          <button class="btn" id="b-next" type="button" aria-label="Next scenario">▶</button>
+        </div>
+      </div>
+      <div class="cv"><canvas id="b-scene" aria-label="Scenario picture"></canvas></div>
+      <div class="desc"><div id="b-text"></div><div class="progress row between"><span id="b-count"></span><span class="dots" id="b-dots"></span></div></div>
+    </div>
+    <div class="pane">
+      <div class="pane-h"><h2>Your free-body diagram</h2><span class="sub" id="b-obj"></span></div>
+      <div class="cv"><canvas id="b-fbd" aria-label="Free-body diagram board. Add forces, then drag the arrow tips."></canvas></div>
+      <div class="pane-f">
+        <div class="sel-tools" id="b-seltools">
+          <span id="b-selname" class="muted">Tap an arrow to select it.</span>
+          <button class="btn" id="b-tick" type="button">Tick marks: 0</button>
+          <button class="btn" id="b-del" type="button">Remove</button>
+        </div>
+        <span class="kbd" style="margin-left:auto">Drag a tip to aim and size it. Keys: ← → turn, ↑ ↓ size, T ticks, Delete.</span>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h3>Add a force</h3>
+        <div class="palette" id="b-palette"></div>
+        <div class="row">
+          <button class="btn primary" id="b-check" type="button">Check my FBD</button>
+          <button class="btn" id="b-clear" type="button">Start over</button>
+          <button class="btn" id="b-show" type="button" hidden>Show the answer</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Feedback</h3>
+        <div class="fb" id="b-fb"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WHAT'S WRONG ============ -->
+  <section class="view" id="v-wrong" hidden>
+    <div class="pane">
+      <div class="pane-h">
+        <div class="row" style="gap:8px"><h2 id="w-title"></h2><span class="tag" id="w-tag"></span></div>
+        <div class="row">
+          <button class="btn" id="w-prev" type="button" aria-label="Previous">◀</button>
+          <span id="w-count" class="small muted"></span>
+          <button class="btn" id="w-next" type="button" aria-label="Next">▶</button>
+        </div>
+      </div>
+      <div class="cv"><canvas id="w-scene" aria-label="Scenario picture"></canvas></div>
+      <div class="desc" id="w-text"></div>
+    </div>
+    <div class="pane">
+      <div class="pane-h"><h2>A student's FBD</h2><span class="sub">What, if anything, is wrong?</span></div>
+      <div class="cv"><canvas id="w-fbd" aria-label="A student's free-body diagram"></canvas></div>
+      <div class="pane-f">Tap the arrow you think is wrong, or pick below.</div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h3>Your call</h3>
+        <div class="q"><div class="opts" id="w-opts"></div></div>
+      </div>
+      <div class="card">
+        <h3>Feedback</h3>
+        <div class="fb" id="w-fb"><div class="muted small">Pick an answer to see the explanation.</div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="card-overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="card-h">
+    <div class="row between"><h2 id="card-h">The Force card</h2><button class="btn" id="close-card" type="button">Close</button></div>
+    <div class="table-wrap"><table class="ftable" id="card-table"></table></div>
+    <h3 style="margin:14px 0 0;font-size:16px">Free-body diagram rules</h3>
+    <ol class="rules" id="card-rules"></ol>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+const G = 9.8;
+const D2R = Math.PI / 180;
+const C = {};
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  ['bg','surface','ink','muted','line','soft','accent','accent-soft','arrow','sel','ghost','motion','grid','good','bad','honors','sky','ice','wood','box','boxline']
+    .forEach(k => C[k] = cs.getPropertyValue('--' + k).trim());
+}
+readColors();
+const SERIF = 'Cambria, Caladea, Georgia, "Times New Roman", serif';
+
+/* ---------------- forces ---------------- */
+const F = {
+  g:   { sub: 'g',   name: 'Weight',           dir: 'Straight down', size: 'F_g = mg (g = 9.8 m/s², always positive)', watch: 'g is always positive. A minus sign comes only from your axes: if up is +, F_g goes in as −mg.', src: 'Earth pulls on it' },
+  N:   { sub: 'N',   name: 'Normal',           dir: 'Perpendicular to the surface, pushing away from it', size: 'No formula. Find it from the other forces.', watch: 'F_N is not always equal to mg. Push down on a box, tilt the floor, or pull up on a rope and F_N changes.', src: 'a surface pushes on it' },
+  T:   { sub: 'T',   name: 'Tension',          dir: 'Along the rope, away from the object', size: 'No formula. Find it from the other forces.', watch: 'A rope can only pull, never push. A slack rope has F_T = 0.', src: 'a rope, chain, or cable pulls on it' },
+  sf:  { sub: 'sf',  name: 'Static friction',  dir: 'Opposite the way it would slide', size: 'F_sf ≤ μ_s F_N. Only as big as it needs to be.', watch: 'Use μ_s F_N only when it is about to slip. Before that, F_sf matches whatever it needs to.', src: 'a surface grips it without sliding' },
+  kf:  { sub: 'kf',  name: 'Kinetic friction', dir: 'Opposite the sliding', size: 'F_kf = μ_k F_N', watch: 'Kinetic friction does not depend on how hard you push or how fast it slides.', src: 'a surface rubs as it slides' },
+  s:   { sub: 's',   name: 'Spring',           dir: 'Back toward the relaxed length', size: 'F_s = kx (x = stretch or squish)', watch: 'A stretched spring pulls, a squished spring pushes. At the relaxed length, F_s = 0.', src: 'a spring pushes or pulls on it' },
+  app: { sub: 'app', name: 'Applied',          dir: 'The way the push or pull points', size: 'Given, or find it from the other forces.', watch: 'An applied force stops the moment contact ends. A thrown ball has no F_app in the air.', src: 'a person or thing pushes on it' },
+  air: { sub: 'air', name: 'Air resistance',   dir: 'Opposite the motion', size: 'F_air = ½CρAv², grows with speed', watch: 'An object at rest has no air resistance. Include it only when the problem says to.', src: 'air pushes back as it moves' }
+};
+const ORDER = ['g', 'N', 'T', 'sf', 'kf', 's', 'app', 'air'];
+const fh = (t, idx) => `<i class="f">F<sub>${F[t].sub}${idx ? idx : ''}</sub></i>`;
+// turn "F_g", "F_sf", "μ_s" etc. in plain strings into HTML
+function rich(s) {
+  return s.replace(/F_(sf,max|g|N|T1|T2|T|sf|kf|s|app|air)/g, (m, sub) => `<i class="f">F<sub>${sub}</sub></i>`)
+          .replace(/μ_(s|k)/g, (m, sub) => `<i class="f">μ<sub>${sub}</sub></i>`);
+}
+
+/* ---------------- canvas helpers ---------------- */
+function fit(cv) {
+  const r = cv.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, W: r.width, H: r.height };
+}
+// italic F with subscript (and optional value text) centered at x,y
+function drawLabel(ctx, t, idx, x, y, size, color, value) {
+  const sub = F[t].sub + (idx || '');
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.textBaseline = 'middle';
+  ctx.font = `italic ${size}px ${SERIF}`;
+  const w1 = ctx.measureText('F').width;
+  ctx.font = `italic ${Math.round(size * 0.7)}px ${SERIF}`;
+  const w2 = ctx.measureText(sub).width;
+  let w3 = 0;
+  if (value) { ctx.font = `${Math.round(size * 0.8)}px ${SERIF}`; w3 = ctx.measureText(value).width + 4; }
+  const tw = w1 + w2 + 1 + w3;
+  let x0 = x - tw / 2;
+  // halo
+  ctx.fillStyle = C.surface; ctx.globalAlpha = 0.85;
+  ctx.fillRect(x0 - 3, y - size * 0.62, tw + 6, size * 1.3);
+  ctx.globalAlpha = 1; ctx.fillStyle = color;
+  ctx.font = `italic ${size}px ${SERIF}`;
+  ctx.fillText('F', x0, y);
+  ctx.font = `italic ${Math.round(size * 0.7)}px ${SERIF}`;
+  ctx.fillText(sub, x0 + w1 + 1, y + size * 0.28);
+  if (value) { ctx.font = `${Math.round(size * 0.8)}px ${SERIF}`; ctx.fillText(value, x0 + w1 + w2 + 5, y); }
+  ctx.restore();
+}
+// arrow from (x0,y0) toward angle (deg, math convention) with pixel length
+function drawArrow(ctx, x0, y0, ang, len, o) {
+  o = o || {};
+  const c = Math.cos(ang * D2R), s = -Math.sin(ang * D2R);
+  const x1 = x0 + c * len, y1 = y0 + s * len;
+  const head = Math.min(14, Math.max(8, len * 0.28));
+  ctx.save();
+  ctx.strokeStyle = o.color; ctx.fillStyle = o.color;
+  ctx.lineWidth = o.width || 3; ctx.lineCap = 'round';
+  if (o.dash) ctx.setLineDash(o.dash);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - c * head * 0.7, y1 - s * head * 0.7); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - c * head - s * head * 0.45, y1 - s * head + c * head * 0.45);
+  ctx.lineTo(x1 - c * head + s * head * 0.45, y1 - s * head - c * head * 0.45);
+  ctx.closePath();
+  if (o.dash) { ctx.lineWidth = 1.5; ctx.stroke(); } else ctx.fill();
+  if (o.ticks) {
+    const n = o.ticks, mid = Math.max(len * 0.45, 10), gap = 5;
+    ctx.lineWidth = 2;
+    for (let i = 0; i < n; i++) {
+      const d = mid + (i - (n - 1) / 2) * gap;
+      const px = x0 + c * d, py = y0 + s * d;
+      ctx.beginPath(); ctx.moveTo(px - s * 7, py + c * 7); ctx.lineTo(px + s * 7, py - c * 7); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  return { x1, y1 };
+}
+// Offset for arrows pointing the same way (honors rule: side by side, not tip to tail)
+function sideOffsets(list) {
+  const off = list.map(() => 0);
+  for (let i = 0; i < list.length; i++) {
+    const same = [];
+    for (let j = 0; j < list.length; j++) if (angDiff(list[i].ang, list[j].ang) < 4) same.push(j);
+    if (same.length > 1) { const k = same.indexOf(i); off[i] = (k - (same.length - 1) / 2) * 12; }
+  }
+  return off;
+}
+function angDiff(a, b) { let d = Math.abs(((a - b) % 360 + 360) % 360); return d > 180 ? 360 - d : d; }
+// draw an FBD centered in canvas. arrows: [{t, idx, ang, len(units), ticks, color, dash, value}]
+function drawFBD(ctx, W, H, arrows, opts) {
+  opts = opts || {};
+  const cx = W / 2, cy = H / 2, u = Math.min(W, H) / 11;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = C.surface; ctx.fillRect(0, 0, W, H);
+  // faint guide
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  for (let r = 1; r <= 4; r++) { ctx.beginPath(); ctx.arc(cx, cy, r * u, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(cx - 4.6 * u, cy); ctx.lineTo(cx + 4.6 * u, cy); ctx.moveTo(cx, cy - 4.6 * u); ctx.lineTo(cx, cy + 4.6 * u); ctx.stroke();
+  if (opts.surface !== undefined && opts.surface !== null) {
+    // faint dashed line showing the surface direction, to help with perpendicular
+    const a = opts.surface * D2R;
+    ctx.save(); ctx.setLineDash([5, 6]); ctx.strokeStyle = C.motion; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(cx - Math.cos(a) * 4.4 * u, cy + Math.sin(a) * 4.4 * u); ctx.lineTo(cx + Math.cos(a) * 4.4 * u, cy - Math.sin(a) * 4.4 * u); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = C.muted; ctx.font = `13px ${SERIF}`; ctx.textAlign = 'left';
+    ctx.fillText('surface', cx + Math.cos(a) * 3.2 * u + 4, cy - Math.sin(a) * 3.2 * u - 8);
+  }
+  const offs = sideOffsets(arrows);
+  const tips = [];
+  arrows.forEach((a, i) => {
+    const s = Math.sin(a.ang * D2R), c = Math.cos(a.ang * D2R);
+    const ox = cx + (-s) * offs[i] * -1, oy = cy + (-c) * offs[i] * -1; // perpendicular offset
+    const px = cx + s * offs[i], py = cy + c * offs[i];
+    const tip = drawArrow(ctx, px, py, a.ang, a.len * u, { color: a.color || C.arrow, ticks: a.ticks, dash: a.dash, width: a.width });
+    tips.push({ x: tip.x1, y: tip.y1, x0: px, y0: py });
+    const lx = tip.x1 + c * 18 + s * (offs[i] ? offs[i] * 0.9 : 0);
+    const ly = tip.y1 - s * 18 + c * (offs[i] ? offs[i] * 0.9 : 0);
+    if (a.t) drawLabel(ctx, a.t, a.idx, lx, ly, opts.labelSize || 19, a.labelColor || a.color || C.arrow, a.value);
+  });
+  // the dot
+  ctx.fillStyle = C.ink;
+  ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
+  return { cx, cy, u, tips };
+}
+
+/* ---------------- scene drawing (virtual 400 x 300) ---------------- */
+function sceneBegin(cv) {
+  const { ctx, W, H } = fit(cv);
+  ctx.fillStyle = C.sky; ctx.fillRect(0, 0, W, H);
+  const k = Math.min(W / 400, H / 300);
+  ctx.translate((W - 400 * k) / 2, (H - 300 * k) / 2);
+  ctx.scale(k, k);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  return ctx;
+}
+const P = {
+  ground(ctx, x0, x1, y, kind) {
+    if (kind === 'ice') {
+      ctx.fillStyle = C.ice; ctx.fillRect(x0, y, x1 - x0, 300 - y);
+      ctx.strokeStyle = C.surface; ctx.lineWidth = 2;
+      for (let x = x0 + 30; x < x1; x += 70) { ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.lineTo(x + 22, y + 10); ctx.stroke(); }
+    } else if (kind === 'snow') {
+      ctx.fillStyle = C.surface; ctx.fillRect(x0, y, x1 - x0, 300 - y);
+    }
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    if (kind !== 'ice' && kind !== 'snow') {
+      ctx.lineWidth = 1; ctx.strokeStyle = C.muted;
+      for (let x = x0 + 6; x < x1; x += 12) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8, y + 8); ctx.stroke(); }
+    }
+    if (kind === 'rough') {
+      ctx.fillStyle = C.muted;
+      for (let x = x0 + 4; x < x1; x += 9) { ctx.fillRect(x, y - 2.5, 2, 2.5); }
+    }
+  },
+  ceiling(ctx, x0, x1, y) {
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    ctx.lineWidth = 1; ctx.strokeStyle = C.muted;
+    for (let x = x0 + 6; x < x1; x += 12) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 8, y - 8); ctx.stroke(); }
+  },
+  box(ctx, cx, cy, w, h, label, ang) {
+    ctx.save(); ctx.translate(cx, cy); if (ang) ctx.rotate(-ang * D2R);
+    ctx.fillStyle = C.box; ctx.strokeStyle = C.boxline; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.rect(-w / 2, -h / 2, w, h); ctx.fill(); ctx.stroke();
+    if (label) { ctx.fillStyle = C.ink; ctx.font = `14px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, 0, 1); }
+    ctx.restore();
+  },
+  motion(ctx, x, y, ang, len, label) {
+    const c = Math.cos(ang * D2R), s = -Math.sin(ang * D2R);
+    ctx.save(); ctx.strokeStyle = C.motion; ctx.fillStyle = C.motion; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + c * (len - 8), y + s * (len - 8)); ctx.stroke(); ctx.setLineDash([]);
+    const x1 = x + c * len, y1 = y + s * len;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - c * 9 - s * 5, y1 - s * 9 + c * 5); ctx.lineTo(x1 - c * 9 + s * 5, y1 - s * 9 - c * 5); ctx.closePath(); ctx.fill();
+    ctx.font = `italic 15px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label || 'v', x1 + c * 12 + (Math.abs(s) > 0.7 ? 10 : 0), y1 + s * 12 + (Math.abs(c) > 0.7 ? -9 : 0));
+    ctx.restore();
+  },
+  person(ctx, x, yFeet, h, armTo) {
+    const k = h / 90;
+    ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5;
+    const hip = yFeet - 40 * k, sh = yFeet - 68 * k;
+    ctx.beginPath(); ctx.moveTo(x - 10 * k, yFeet); ctx.lineTo(x, hip); ctx.lineTo(x + 10 * k, yFeet); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, hip); ctx.lineTo(x, sh); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, sh - 11 * k, 9 * k, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, sh + 6 * k);
+    if (armTo) ctx.lineTo(armTo[0], armTo[1]); else ctx.lineTo(x + 14 * k, hip);
+    ctx.moveTo(x, sh + 6 * k); ctx.lineTo(x - 13 * k, hip + 2 * k); ctx.stroke();
+    ctx.restore();
+  },
+  arm(ctx, x0, y0, x1, y1) {
+    ctx.save(); ctx.strokeStyle = C.boxline; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.fillStyle = C.box; ctx.strokeStyle = C.boxline; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x1, y1, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  },
+  rope(ctx, x0, y0, x1, y1) {
+    ctx.save(); ctx.strokeStyle = C.wood; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore();
+  },
+  spring(ctx, x, y0, y1, coils) {
+    coils = coils || 10;
+    ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+    const lead = 8, len = y1 - y0 - 2 * lead;
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + lead);
+    for (let i = 0; i < coils; i++) {
+      const ya = y0 + lead + (i + 0.25) * len / coils, yb = y0 + lead + (i + 0.75) * len / coils;
+      ctx.lineTo(x + 12, ya); ctx.lineTo(x - 12, yb);
+    }
+    ctx.lineTo(x, y1 - lead); ctx.lineTo(x, y1); ctx.stroke(); ctx.restore();
+  },
+  arc(ctx, x, y, r, a0, a1, label) {
+    ctx.save(); ctx.strokeStyle = C.muted; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(x, y, r, -a1 * D2R, -a0 * D2R); ctx.stroke();
+    const am = (a0 + a1) / 2 * D2R;
+    ctx.fillStyle = C.muted; ctx.font = `13px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, x + Math.cos(am) * (r + 14), y - Math.sin(am) * (r + 12));
+    ctx.restore();
+  },
+  caption(ctx, txt) {
+    ctx.save(); ctx.fillStyle = C.muted; ctx.font = `italic 14px ${SERIF}`; ctx.textAlign = 'center';
+    ctx.fillText(txt, 200, 290); ctx.restore();
+  },
+  skydiver(ctx, x, y, chute) {
+    ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.fillStyle = C.box;
+    if (chute) {
+      ctx.fillStyle = C.accent; ctx.globalAlpha = 0.85;
+      ctx.beginPath(); ctx.ellipse(x, y - 70, 58, 26, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.lineWidth = 1; ctx.strokeStyle = C.muted;
+      ctx.beginPath(); ctx.moveTo(x - 58, y - 70); ctx.lineTo(x - 6, y - 12); ctx.moveTo(x + 58, y - 70); ctx.lineTo(x + 6, y - 12);
+      ctx.moveTo(x - 20, y - 70); ctx.lineTo(x - 3, y - 12); ctx.moveTo(x + 20, y - 70); ctx.lineTo(x + 3, y - 12); ctx.stroke();
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 3;
+      // upright body
+      ctx.beginPath(); ctx.arc(x, y - 6, 7, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, y + 1); ctx.lineTo(x, y + 28); ctx.moveTo(x, y + 28); ctx.lineTo(x - 7, y + 46); ctx.moveTo(x, y + 28); ctx.lineTo(x + 7, y + 46);
+      ctx.moveTo(x, y + 6); ctx.lineTo(x - 8, y - 10); ctx.moveTo(x, y + 6); ctx.lineTo(x + 8, y - 10); ctx.stroke();
+    } else {
+      // belly-down spread position
+      ctx.beginPath(); ctx.ellipse(x, y, 26, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x - 34, y - 2, 7, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 14, y - 4); ctx.lineTo(x - 26, y - 22); ctx.moveTo(x - 10, y + 4); ctx.lineTo(x - 22, y + 20);
+      ctx.moveTo(x + 22, y - 4); ctx.lineTo(x + 42, y - 18); ctx.moveTo(x + 22, y + 4); ctx.lineTo(x + 42, y + 16); ctx.stroke();
+    }
+    ctx.restore();
+  },
+  wind(ctx, x, y, n) {
+    ctx.save(); ctx.strokeStyle = C.motion; ctx.lineWidth = 1.5;
+    for (let i = 0; i < n; i++) { const xx = x - 40 + i * 20; ctx.beginPath(); ctx.moveTo(xx, y + 40 + (i % 2) * 8); ctx.lineTo(xx, y + 70 + (i % 2) * 8); ctx.stroke(); }
+    ctx.restore();
+  },
+  car(ctx, x0, yRoad) {
+    ctx.save(); ctx.fillStyle = C.box; ctx.strokeStyle = C.boxline; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0, yRoad - 18); ctx.lineTo(x0, yRoad - 42); ctx.lineTo(x0 + 40, yRoad - 44); ctx.lineTo(x0 + 62, yRoad - 66);
+    ctx.lineTo(x0 + 120, yRoad - 66); ctx.lineTo(x0 + 142, yRoad - 44); ctx.lineTo(x0 + 168, yRoad - 40); ctx.lineTo(x0 + 168, yRoad - 18); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C.sky; ctx.beginPath(); ctx.moveTo(x0 + 68, yRoad - 60); ctx.lineTo(x0 + 116, yRoad - 60); ctx.lineTo(x0 + 132, yRoad - 45); ctx.lineTo(x0 + 52, yRoad - 45); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C.ink;
+    [x0 + 34, x0 + 134].forEach(wx => { ctx.beginPath(); ctx.arc(wx, yRoad - 16, 16, 0, Math.PI * 2); ctx.fill(); });
+    ctx.fillStyle = C.muted; [x0 + 34, x0 + 134].forEach(wx => { ctx.beginPath(); ctx.arc(wx, yRoad - 16, 6, 0, Math.PI * 2); ctx.fill(); });
+    ctx.restore();
+  }
+};
+
+/* ---------------- scenarios ---------------- */
+// angles: degrees, 0 = right, 90 = up. len: relative units (F_g is usually 3).
+const SC = [
+  { id: 'book', title: 'Book on a table', tag: { g: 'Basic', h: 'Basic' }, obj: 'the book',
+    text: 'A physics book sits at rest on a table.',
+    draw(ctx) {
+      ctx.fillStyle = C.wood; ctx.fillRect(90, 190, 220, 10); ctx.fillRect(105, 200, 9, 70); ctx.fillRect(286, 200, 9, 70);
+      P.ground(ctx, 20, 380, 270);
+      P.box(ctx, 200, 175, 90, 30, 'Physics');
+      P.caption(ctx, 'At rest');
+    },
+    forces: [{ t: 'g', ang: 270, len: 3, src: 'Earth pulls down on the book.' }, { t: 'N', ang: 90, len: 3, src: 'The table pushes up on the book.' }],
+    eq: [['g', 'N']], surface: 0,
+    q: { p: 'The book pushes down on the table. Does that force go on this FBD?', o: ['Yes. It is a force the book is part of.', 'No. It acts on the table, not on the book.', 'Only if the book is moving.'], a: 1,
+      e: 'An FBD shows forces ON the object. The book pushing on the table is a force on the table, so it goes on the table’s FBD.' } },
+
+  { id: 'lamp', title: 'Hanging lamp', tag: { g: 'Basic', h: 'Basic' }, obj: 'the lamp',
+    text: 'A lamp hangs at rest from a chain attached to the ceiling.',
+    draw(ctx) {
+      P.ceiling(ctx, 130, 270, 30);
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 2;
+      for (let y = 34; y < 150; y += 9) { ctx.beginPath(); ctx.ellipse(200, y + 4, 3, 5, 0, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.fillStyle = C.box; ctx.strokeStyle = C.boxline; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(185, 152); ctx.lineTo(215, 152); ctx.lineTo(245, 200); ctx.lineTo(155, 200); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = C.wood; ctx.beginPath(); ctx.arc(200, 205, 9, 0, Math.PI); ctx.fill();
+      P.caption(ctx, 'At rest');
+    },
+    forces: [{ t: 'g', ang: 270, len: 3, src: 'Earth pulls down on the lamp.' }, { t: 'T', ang: 90, len: 3, src: 'The chain pulls up on the lamp.' }],
+    eq: [['g', 'T']],
+    miss: { T: 'The chain is attached to the lamp. A chain or rope pulls with tension, along the chain.' },
+    extra: { N: 'Nothing pushes on the lamp from a surface. The chain pulls on it, and a pull from a chain is tension, F_T.', app: 'A chain pulling is tension (F_T), not an applied force.' } },
+
+  { id: 'toss', title: 'Softball toss', tag: { g: 'Basic', h: 'Basic' }, obj: 'the softball',
+    text: 'Mrs. Luksic tosses a softball straight up. Draw the FBD while the ball is on its way up, after it leaves her hand. Ignore air resistance.',
+    draw(ctx) {
+      P.ground(ctx, 20, 380, 270);
+      P.person(ctx, 150, 270, 100, [168, 190]);
+      ctx.save(); ctx.strokeStyle = C.motion; ctx.setLineDash([3, 5]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(172, 178); ctx.lineTo(172, 70); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = C.surface; ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(172, 110, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = C.bad; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(166, 110, 8, -1, 1); ctx.stroke();
+      P.motion(ctx, 196, 120, 90, 50);
+      P.caption(ctx, 'Moving up, slowing down. Ignore air resistance.');
+    },
+    forces: [{ t: 'g', ang: 270, len: 3, src: 'Earth pulls down on the ball. That is the only force.' }],
+    extra: { app: 'There is no “force of the throw.” Her hand pushed the ball only while they touched. Once it leaves her hand, the ball keeps moving up because of inertia, not a force.',
+      air: 'The problem says to ignore air resistance. A slow softball has almost none.', T: 'Nothing is attached to the ball.', N: 'Nothing is touching the ball.' },
+    q: { p: 'At the very top of the toss the ball stops for an instant. What force acts on it there?', o: ['No forces. It is stopped.', 'Only F_g', 'F_g and a small upward force'], a: 1,
+      e: 'Velocity is zero at the top, but Earth still pulls. F_g never turns off, which is why the ball comes back down.' } },
+
+  { id: 'puck', title: 'Puck on ice', tag: { g: 'Basic', h: 'Basic' }, obj: 'the puck',
+    text: 'A hockey puck slides to the right across frictionless ice at a constant speed. No one is touching it.',
+    draw(ctx) {
+      P.ground(ctx, 0, 400, 220, 'ice');
+      ctx.fillStyle = C.ink; ctx.beginPath(); ctx.ellipse(200, 212, 26, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(174, 204, 52, 8); ctx.beginPath(); ctx.ellipse(200, 204, 26, 8, 0, 0, Math.PI * 2); ctx.fillStyle = C.muted; ctx.fill();
+      P.motion(ctx, 240, 190, 0, 60);
+      P.caption(ctx, 'Constant speed. Frictionless ice.');
+    },
+    forces: [{ t: 'g', ang: 270, len: 3, src: 'Earth pulls down on the puck.' }, { t: 'N', ang: 90, len: 3, src: 'The ice pushes up on the puck.' }],
+    eq: [['g', 'N']], surface: 0,
+    extra: { app: 'There is no “force of motion.” Nothing pushes the puck forward. It keeps sliding because of inertia: with no friction, nothing slows it down.',
+      kf: 'The ice is frictionless, so there is no friction.', sf: 'The ice is frictionless, so there is no friction.', air: 'Ignore air resistance for a slow puck.' },
+    q: { p: 'What would it take to make the puck slow down?', o: ['A force opposite its motion, like friction', 'Nothing. It will slow down on its own.', 'Removing the force that keeps it moving'], a: 0,
+      e: 'Newton’s first law: with zero net force, it keeps the same velocity forever. Only an unbalanced force (like friction) changes that.' } },
+
+  { id: 'spring', title: 'Mass on a spring', tag: { g: 'Basic', h: 'Basic' }, obj: 'the mass',
+    text: 'A 2.0 kg mass hangs at rest from a spring attached to the ceiling.',
+    draw(ctx) {
+      P.ceiling(ctx, 140, 260, 30);
+      P.spring(ctx, 200, 30, 160, 9);
+      P.box(ctx, 200, 182, 54, 44, '2.0 kg');
+      P.caption(ctx, 'At rest');
+    },
+    forces: [{ t: 'g', ang: 270, len: 3, src: 'Earth pulls down on the mass.' }, { t: 's', ang: 90, len: 3, src: 'The stretched spring pulls up on the mass.' }],
+    eq: [['g', 's']],
+    extra: { T: 'A spring pulls with a spring force, F_s, not tension. Use F_s whenever a spring does the pulling.', app: 'A spring pulling is a spring force, F_s.' },
+    miss: { s: 'The spring is attached and stretched. A stretched spring pulls back toward its relaxed length.' },
+    q: { p: 'Hang a heavier mass on the same spring. What happens to the spring constant k?', o: ['k gets bigger', 'k stays the same; the spring stretches more', 'k gets smaller'], a: 1,
+      e: 'k belongs to the spring. A heavier mass stretches it more, so x and F_s = kx both grow, but k does not change.' } },
+
+  { id: 'pushRough', title: 'Pushing a box', tag: { g: 'Target', h: 'Basic' }, obj: 'the box',
+    text: 'Mr. Jantz pushes a box to the right across a rough floor at a constant speed.',
+    draw(ctx) {
+      P.ground(ctx, 10, 390, 230, 'rough');
+      P.box(ctx, 230, 195, 90, 70, 'box');
+      P.person(ctx, 120, 230, 100, [178, 186]);
+      P.arm(ctx, 150, 186, 178, 186);
+      P.motion(ctx, 205, 140, 0, 60);
+      P.caption(ctx, 'Constant speed. Rough floor.');
+    },
+    forces: [{ t: 'g', ang: 270, len: 3, src: 'Earth pulls down on the box.' }, { t: 'N', ang: 90, len: 3, src: 'The floor pushes up on the box.' },
+      { t: 'app', ang: 0, len: 2, src: 'Mr. Jantz pushes the box to the right.' }, { t: 'kf', ang: 180, len: 2, src: 'The rough floor rubs against the sliding box, to the left.' }],
+    eq: [['g', 'N'], ['app', 'kf']], surface: 0,
+    miss: { kf: 'The box slides across a rough floor. Sliding on a rough surface means kinetic friction, opposite the sliding.' },
+    extra: { sf: 'The box is sliding, so friction is kinetic (F_kf), not static.' },
+    gtWhy: {},
+    eqWhy: { 'app,kf': 'Constant speed means the forces balance. The push must be exactly as big as friction, not bigger.' },
+    q: { p: 'He pushes harder and the box speeds up. Which arrow gets longer?', o: ['F_app only', 'F_kf only', 'Both F_app and F_kf'], a: 0,
+      e: 'F_kf = μ_k F_N. It depends on the surfaces and F_N, not on how hard he pushes. So F_app grows and F_kf stays the same, and the box speeds up.' } },
+
+  { id: 'slideStop', title: 'Sliding to a stop', tag: { g: 'Target', h: 'Basic' }, obj: 'the box',
+    text: 'The box gets a shove and then slides to the right across the rough floor, slowing down. No one is touching it now.',
+    draw(ctx) {
+      P.ground(ctx, 10, 390, 230, 'rough');
+      P.box(ctx, 230, 195, 90, 70, 'box');
+      P.motion(ctx, 205, 140, 0, 40);
+      ctx.save(); ctx.globalAlpha = 0.35; P.box(ctx, 120, 195, 90, 70); ctx.restore();
+      P.caption(ctx, 'Moving right, slowing down. No one is pushing.');
+    },
+    forces: [{ t: 'g', ang: 270, len: 3, src: 'Earth pulls down on the box.' }, { t: 'N', ang: 90, len: 3, src: 'The floor pushes up on the box.' },
+      { t: 'kf', ang: 180, len: 1.5, src: 'The rough floor rubs against the sliding box, opposite its motion.' }],
+    eq: [['g', 'N']], surface: 0,
+    extra: { app: 'No one is pushing anymore. The shove ended when the hand let go. The box keeps sliding because of inertia, not because of a force.', sf: 'The box is sliding, so friction is kinetic (F_kf), not static.' },
+    dir: { kf: 'The box slides to the right, so kinetic friction points left, opposite the sliding.' },
+    miss: { kf: 'Something is slowing the box down. A rough floor rubs on a sliding object with kinetic friction.' },
+    q: { p: 'Which way is the net force on the box?', o: ['Right, the way it moves', 'Left, opposite its motion', 'Zero, it is still moving'], a: 1,
+      e: 'Only F_kf is unbalanced, and it points left. A net force opposite the velocity slows the object down.' } },
+
+  { id: 'ice', title: 'Pulling on ice', tag: { g: 'Basic', h: 'Basic' }, obj: 'the box',
+    text: 'Ivy (Mr. Jantz’s dog) pulls a box to the right across frictionless ice with a horizontal leash. The box speeds up.',
+    draw(ctx) {
+      P.ground(ctx, 0, 400, 230, 'ice');
+      P.box(ctx, 150, 200, 76, 60, 'box');
+      P.rope(ctx, 188, 200, 290, 200);
+      // dog
+      ctx.save(); ctx.fillStyle = C.wood; ctx.strokeStyle = C.boxline; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(320, 200, 32, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(356, 186, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); [298, 310, 332, 344].forEach(x => { ctx.moveTo(x, 210); ctx.lineTo(x, 230); }); ctx.stroke();
+      ctx.restore();
+      P.motion(ctx, 130, 150, 0, 50, 'a');
+      P.caption(ctx, 'Frictionless ice. Speeding up to the right.');
+    },
+    forces: [{ t: 'g', ang: 270, len: 3, src: 'Earth pulls down on the box.' }, { t: 'N', ang: 90, len: 3, src: 'The ice pushes up on the box.' },
+      { t: 'T', ang: 0, len: 2, src: 'The leash pulls the box to the right.' }],
+    eq: [['g', 'N']], surface: 0,
+    extra: { kf: 'The ice is frictionless.', sf: 'The ice is frictionless.', app: 'Ivy pulls through a leash, so the force on the box is tension, F_T.' },
+    miss: { T: 'The leash is attached to the box and pulled tight. A tight rope or leash pulls with tension.' } },
+
+  { id: 'pushDown', title: 'Pushing down on a box', tag: { g: 'Target', h: 'Target' }, obj: 'the box',
+    text: 'Dr. Shafer pushes straight down on a box that sits at rest on the floor.',
+    draw(ctx) {
+      P.ground(ctx, 10, 390, 240);
+      P.box(ctx, 200, 205, 100, 70, 'box');
+      P.arm(ctx, 200, 60, 200, 160);
+      P.caption(ctx, 'At rest. Pushed straight down.');
+    },
+    forces: [{ t: 'g', ang: 270, len: 3, src: 'Earth pulls down on the box.' }, { t: 'app', ang: 270, len: 1.5, src: 'Dr. Shafer pushes down on the box.' },
+      { t: 'N', ang: 90, len: 4.5, src: 'The floor pushes up on the box, hard enough to hold up the weight AND the push.' }],
+    gt: [['N', 'g', 'The floor has to hold up the box’s weight AND the push. F_N = F_g + F_app, so F_N is longer than F_g.'],
+         ['N', 'app', 'F_N balances both downward forces, so it is longer than F_app too.']],
+    surface: 0,
+    q: { p: 'She pushes down harder. What happens to F_N?', o: ['It gets bigger', 'It stays equal to mg', 'It gets smaller'], a: 0,
+      e: 'F_N is only as big as it needs to be. A harder push means the floor must push back harder. F_N is not always mg.' } },
+
+  { id: 'skyStart', title: 'Skydiver just after jumping', tag: { g: 'Basic', h: 'Basic' }, obj: 'Mr. Lehman',
+    text: 'Mr. Lehman has just jumped out of the plane. He is falling slowly but speeding up. Include air resistance.',
+    draw(ctx) {
+      ctx.fillStyle = C.surface; [[70, 60, 40], [320, 230, 55], [300, 70, 30]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.4, 0, 0, Math.PI * 2); ctx.fill(); });
+      P.skydiver(ctx, 200, 130);
+      P.motion(ctx, 250, 150, 270, 32);
+      P.caption(ctx, 'Falling, speeding up. Include air resistance.');
+    },
+    forces: [{ t: 'g', ang: 270, len: 3, src: 'Earth pulls down on him.' }, { t: 'air', ang: 90, len: 1, src: 'Air pushes up on him as he falls. Small, because he is still slow.' }],
+    gt: [['g', 'air', 'He is speeding up, so the forces are NOT balanced. F_g must be longer than F_air.']],
+    miss: { air: 'The problem says to include air resistance. He is moving down, so air pushes opposite his motion.' },
+    dir: { air: 'He moves down, so air resistance points up, opposite the motion.' },
+    q: { p: 'As he keeps falling faster, what happens to F_air?', o: ['It stays the same', 'It grows until it equals F_g', 'It shrinks to zero'], a: 1,
+      e: 'Air resistance grows with speed. When F_air grows to equal F_g, the forces balance and he stops speeding up: terminal speed.' } },
+
+  { id: 'skyTerminal', title: 'Skydiver at terminal speed', tag: { g: 'Basic', h: 'Basic' }, obj: 'Mr. Lehman',
+    text: 'Later, Mr. Lehman falls at a constant 55 m/s (terminal speed). Include air resistance.',
+    draw(ctx) {
+      ctx.fillStyle = C.surface; [[70, 60, 40], [320, 230, 55], [300, 70, 30]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.4, 0, 0, Math.PI * 2); ctx.fill(); });
+      P.wind(ctx, 200, 120, 5);
+      P.skydiver(ctx, 200, 130);
+      P.motion(ctx, 250, 150, 270, 70);
+      P.caption(ctx, 'Falling at a constant 55 m/s.');
+    },
+    forces: [{ t: 'g', ang: 270, len: 3, src: 'Earth pulls down on him.' }, { t: 'air', ang: 90, len: 3, src: 'Air pushes up on him, now as big as his weight.' }],
+    eq: [['g', 'air']],
+    eqWhy: { 'g,air': 'Constant velocity means zero net force. F_air must be exactly as big as F_g.' },
+    miss: { air: 'The problem says to include air resistance. At 55 m/s, air pushes up on him hard.' },
+    q: { p: 'He is still moving down fast. Why doesn’t he speed up?', o: ['Gravity turns off at high speed', 'F_air = F_g, so the net force is zero', 'F_air is bigger than F_g'], a: 1,
+      e: 'Zero net force means constant velocity, not zero velocity. He keeps falling at 55 m/s.' } },
+
+  { id: 'ramp', title: 'Cat carrier on a ramp', tag: { g: 'Target', h: 'Target' }, obj: 'the carrier',
+    text: 'Phoebe’s cat carrier sits at rest on a rough ramp tilted 30° above horizontal.',
+    draw(ctx) {
+      const th = 30, L = 340, x0 = 30, y0 = 250;
+      ctx.fillStyle = C.soft; ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + L * Math.cos(th * D2R), y0); ctx.lineTo(x0 + L * Math.cos(th * D2R), y0 - L * Math.sin(th * D2R)); ctx.closePath(); ctx.fill(); ctx.stroke();
+      P.arc(ctx, x0, y0, 46, 0, th, '30°');
+      const d = 180, cx = x0 + d * Math.cos(th * D2R) - 22 * Math.sin(th * D2R), cy = y0 - d * Math.sin(th * D2R) - 22 * Math.cos(th * D2R);
+      P.box(ctx, cx, cy, 70, 44, 'Phoebe', th);
+      P.caption(ctx, 'At rest on a rough 30° ramp.');
+    },
+    forces: [{ t: 'g', ang: 270, len: 3, src: 'Earth pulls straight down on the carrier.' }, { t: 'N', ang: 120, len: 2.6, src: 'The ramp pushes on the carrier, perpendicular to the ramp.' },
+      { t: 'sf', ang: 30, len: 1.5, src: 'The ramp grips the carrier, up the ramp, so it doesn’t slide down.' }],
+    gt: [['g', 'N', 'On a ramp only part of the weight presses into the surface, so F_N is shorter than F_g.'],
+         ['g', 'sf', 'Static friction only has to hold back the part of the weight that pulls along the ramp, so it is shorter than F_g.']],
+    surface: 30,
+    dir: { N: 'The ramp’s surface is tilted 30°, so F_N tilts too. It is perpendicular to the ramp surface, tilted 30° from straight up.',
+      sf: 'Without friction the carrier would slide DOWN the ramp. Static friction points the other way: up the ramp, parallel to its surface.',
+      g: 'Weight is always straight down, even on a ramp. Do not tilt F_g.' },
+    extra: { kf: 'The carrier is not sliding, so friction is static (F_sf), not kinetic.' },
+    miss: { sf: 'Something keeps the carrier from sliding down the rough ramp. A surface that grips without sliding gives static friction.' },
+    q: { p: 'How does F_N compare to F_g here?', o: ['F_N is smaller than F_g', 'F_N equals F_g', 'F_N is bigger than F_g'], a: 0,
+      e: 'Part of the weight pulls along the ramp and only part presses into it. The steeper the ramp, the smaller F_N gets.' } },
+
+  { id: 'sled', title: 'Pulling a sled', tag: { g: 'Target', h: 'Target' }, obj: 'the sled',
+    text: 'Mr. White pulls a sled to the right across rough snow at a constant speed. The rope is 30° above horizontal.',
+    draw(ctx) {
+      P.ground(ctx, 0, 400, 240, 'snow');
+      ctx.save(); ctx.strokeStyle = C.boxline; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(110, 240); ctx.lineTo(205, 240); ctx.quadraticCurveTo(222, 240, 222, 226); ctx.stroke(); ctx.restore();
+      P.box(ctx, 160, 222, 90, 28, 'sled');
+      const x0 = 205, y0 = 215, x1 = x0 + 95 * Math.cos(30 * D2R), y1 = y0 - 95 * Math.sin(30 * D2R);
+      P.rope(ctx, x0, y0, x1, y1);
+      P.arc(ctx, x0, y0, 36, 0, 30, '30°');
+      ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = C.muted; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + 60, y0); ctx.stroke(); ctx.restore();
+      P.person(ctx, x1 + 18, 240, 110, [x1, y1]);
+      P.motion(ctx, 120, 175, 0, 50);
+      P.caption(ctx, 'Constant speed. Rough snow. Rope at 30°.');
+    },
+    forces: [{ t: 'g', ang: 270, len: 3, src: 'Earth pulls down on the sled.' }, { t: 'N', ang: 90, len: 2.25, src: 'The snow pushes up on the sled.' },
+      { t: 'T', ang: 30, len: 1.5, src: 'The rope pulls the sled at 30° above horizontal.' }, { t: 'kf', ang: 180, len: 1.3, src: 'The rough snow rubs against the sliding sled, to the left.' }],
+    gt: [['g', 'N', 'The rope pulls partly upward, so the snow doesn’t have to push up as hard. F_N is shorter than F_g.'],
+         ['T', 'kf', 'Only the horizontal part of F_T balances F_kf, so the whole F_T arrow must be longer than F_kf.']],
+    surface: 0,
+    dir: { T: 'Tension pulls along the rope. The rope is 30° above horizontal, so F_T points 30° above the +x direction. Draw it as one angled arrow, no components.' },
+    extra: { sf: 'The sled is sliding, so friction is kinetic (F_kf).', app: 'He pulls through a rope, so the force on the sled is tension, F_T.' },
+    q: { p: 'He pulls the rope at a steeper angle with the same tension. F_N gets…', o: ['bigger', 'smaller', 'stays the same'], a: 1,
+      e: 'A steeper rope lifts more, so the snow pushes up less. F_N is not always mg.' } },
+
+  { id: 'frame', title: 'Holding a book against a wall', tag: { g: '★ Advanced', h: 'Target' }, obj: 'the book',
+    text: 'Mrs. Kraus presses a book flat against a wall with her hand, pushing straight left. The book stays at rest.',
+    draw(ctx) {
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(120, 30); ctx.lineTo(120, 270); ctx.stroke();
+      ctx.lineWidth = 1; ctx.strokeStyle = C.muted;
+      for (let y = 36; y < 270; y += 12) { ctx.beginPath(); ctx.moveTo(120, y); ctx.lineTo(112, y + 8); ctx.stroke(); }
+      P.box(ctx, 138, 150, 36, 90, '');
+      ctx.save(); ctx.translate(138, 150); ctx.rotate(-Math.PI / 2); ctx.fillStyle = C.ink; ctx.font = `13px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('book', 0, 0); ctx.restore();
+      P.arm(ctx, 300, 150, 166, 150);
+      P.caption(ctx, 'At rest, pressed against the wall.');
+    },
+    forces: [{ t: 'g', ang: 270, len: 1.5, src: 'Earth pulls down on the book.' }, { t: 'app', ang: 180, len: 2.5, src: 'Her hand pushes the book left, into the wall.' },
+      { t: 'N', ang: 0, len: 2.5, src: 'The wall pushes the book right, perpendicular to the wall.' }, { t: 'sf', ang: 90, len: 1.5, src: 'The wall grips the book, upward, so it doesn’t slide down.' }],
+    eq: [['app', 'N'], ['g', 'sf']], surface: 90,
+    dir: { N: 'The wall’s surface is vertical, so F_N is horizontal: perpendicular to the wall, pushing away from it (to the right).',
+      sf: 'Without friction the book would slide DOWN the wall. Static friction points up, along the wall.' },
+    miss: { sf: 'Something holds the book up. Her hand pushes sideways, and the wall can’t hold it up with F_N (that’s sideways too). The wall grips it with static friction.',
+      N: 'The book touches the wall. A surface pushes with a normal force, perpendicular to the surface.' },
+    extra: { kf: 'The book is not sliding, so friction is static.' },
+    eqWhy: { 'g,sf': 'At rest: the only upward force is F_sf, so it must equal F_g.', 'app,N': 'At rest: the wall pushes back exactly as hard as she pushes.' },
+    q: { p: 'She pushes harder. Which forces change?', o: ['F_app and F_N only', 'F_app, F_N, and F_sf', 'All four, including F_g'], a: 0,
+      e: 'F_sf only has to hold up the weight, so it stays equal to F_g. Pushing harder raises the MAXIMUM static friction (μ_s F_N), which makes slipping less likely.' } },
+
+  /* ---------- honors only ---------- */
+  { id: 'cables', honors: true, title: 'Traffic light on two cables', tag: { h: '★ Advanced' }, obj: 'the light',
+    text: 'A traffic light hangs at rest from two cables. Each cable is 30° above horizontal.',
+    draw(ctx) {
+      ctx.fillStyle = C.muted; ctx.fillRect(48, 70, 10, 200); ctx.fillRect(342, 70, 10, 200);
+      P.ground(ctx, 10, 390, 270);
+      const yA = 90, yL = yA + 147 * Math.tan(30 * D2R);
+      P.rope(ctx, 58, yA, 200, yL - 2); P.rope(ctx, 342, yA, 200, yL - 2);
+      ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = C.muted; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(200, yL); ctx.lineTo(140, yL); ctx.moveTo(200, yL); ctx.lineTo(260, yL); ctx.stroke(); ctx.restore();
+      P.arc(ctx, 200, yL, 44, 150, 180, '30°'); P.arc(ctx, 200, yL, 44, 0, 30, '30°');
+      ctx.fillStyle = C.ink; ctx.fillRect(186, yL, 28, 70);
+      ['#d33', '#e5b000', '#2a9d4b'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(200, yL + 13 + i * 22, 7, 0, Math.PI * 2); ctx.fill(); });
+      P.caption(ctx, 'At rest. Each cable is 30° above horizontal.');
+    },
+    forces: [{ t: 'g', ang: 270, len: 3, src: 'Earth pulls down on the light.' },
+      { t: 'T', k: 'T1', idx: 1, ang: 150, len: 3, src: 'The left cable pulls up and to the left, along the cable.' },
+      { t: 'T', k: 'T2', idx: 2, ang: 30, len: 3, src: 'The right cable pulls up and to the right, along the cable.' }],
+    eq: [['T1', 'T2', 'g']],
+    eqWhy: { 'T1,T2,g': 'Each cable’s vertical part is F_T sin 30° = ½F_T. Two halves hold up F_g, so each F_T = F_g. At 30°, all three are equal.' },
+    dir: { T: 'Each cable pulls along its own length, away from the light: one at 30° above the −x direction, one at 30° above the +x direction.' },
+    miss: { T: 'There are two cables, so there are two tension forces, one along each cable. Add F_T twice.' },
+    q: { p: 'Make the cables more horizontal (smaller angle). The tensions get…', o: ['bigger', 'smaller', 'stay the same'], a: 0,
+      e: 'Flatter cables have smaller vertical parts, so each must pull harder to hold up the same weight. That’s why cables are never perfectly flat.' } },
+
+  { id: 'car', honors: true, title: 'Car at constant speed', tag: { h: 'Target' }, obj: 'the car',
+    text: 'A car drives to the right on a level road at a constant speed. Include air resistance. The tires roll without slipping.',
+    draw(ctx) {
+      P.ground(ctx, 0, 400, 240);
+      P.car(ctx, 110, 240);
+      P.motion(ctx, 170, 150, 0, 70);
+      P.caption(ctx, 'Constant speed, level road. Include air resistance.');
+    },
+    forces: [{ t: 'g', ang: 270, len: 3, src: 'Earth pulls down on the car.' }, { t: 'N', ang: 90, len: 3, src: 'The road pushes up on the tires.' },
+      { t: 'sf', ang: 0, len: 1.5, src: 'The road grips the tires and pushes the car forward. The engine turns the wheels, the road does the pushing.' },
+      { t: 'air', ang: 180, len: 1.5, src: 'Air pushes back on the moving car.' }],
+    eq: [['g', 'N'], ['sf', 'air']], surface: 0,
+    extra: { app: 'There is no outside “engine force” on the car. The engine turns the wheels, and the road pushes the car forward with static friction.',
+      kf: 'The tires roll without slipping, so the road’s friction on them is static, F_sf.' },
+    miss: { sf: 'Something outside the car pushes it forward. The tires push back on the road, and the road pushes the car forward with static friction.' },
+    dir: { sf: 'The tires push backward on the road, so the road’s static friction on the car points forward (right).' } },
+
+  { id: 'truck', honors: true, title: 'Crate in a truck', tag: { h: '★ Advanced' }, obj: 'the crate',
+    text: 'A crate rides in the bed of a truck. The truck speeds up to the right, and the crate does not slide.',
+    draw(ctx) {
+      P.ground(ctx, 0, 400, 260);
+      ctx.fillStyle = C.muted; ctx.fillRect(50, 204, 250, 12);
+      ctx.fillStyle = C.box; ctx.strokeStyle = C.boxline; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(300, 216); ctx.lineTo(300, 140); ctx.lineTo(345, 140); ctx.lineTo(370, 180); ctx.lineTo(370, 216); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = C.ink; [100, 320].forEach(x => { ctx.beginPath(); ctx.arc(x, 240, 20, 0, Math.PI * 2); ctx.fill(); });
+      P.box(ctx, 160, 178, 70, 52, 'crate');
+      P.motion(ctx, 140, 120, 0, 60, 'a');
+      P.caption(ctx, 'The truck speeds up. The crate does not slide.');
+    },
+    forces: [{ t: 'g', ang: 270, len: 3, src: 'Earth pulls down on the crate.' }, { t: 'N', ang: 90, len: 3, src: 'The truck bed pushes up on the crate.' },
+      { t: 'sf', ang: 0, len: 1.5, src: 'The truck bed grips the crate and pulls it forward with the truck.' }],
+    eq: [['g', 'N']], surface: 0,
+    extra: { kf: 'The crate does not slide on the truck bed, so friction is static.', app: 'Nothing pushes the crate except the truck bed, through friction (F_sf).' },
+    miss: { sf: 'The crate speeds up with the truck, so some force must push it forward. Only the truck bed touches it: static friction.' },
+    dir: { sf: 'Without friction the crate would slide back relative to the truck. Static friction points forward (right), the way the crate speeds up.' },
+    q: { p: 'The truck speeds up faster and faster. What happens first?', o: ['F_sf grows until it reaches μ_s F_N, then the crate slips', 'F_N grows', 'F_sf stays the same'], a: 0,
+      e: 'F_sf is only as big as it needs to be. A bigger acceleration needs a bigger F_sf, up to F_sf,max = μ_s F_N. Past that, the crate slides.' } },
+
+  { id: 'elevator', honors: true, title: 'Elevator starting up', tag: { h: '★ Advanced' }, obj: 'Mr. Jantz',
+    text: 'Mr. Jantz stands in an elevator that is starting to go up, speeding up.',
+    draw(ctx) {
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.fillStyle = C.surface;
+      ctx.beginPath(); ctx.rect(130, 70, 140, 180); ctx.fill(); ctx.stroke();
+      P.rope(ctx, 200, 0, 200, 70);
+      P.person(ctx, 200, 248, 140);
+      P.motion(ctx, 300, 190, 90, 60, 'a');
+      P.motion(ctx, 335, 190, 90, 40, 'v');
+      P.caption(ctx, 'Going up and speeding up.');
+    },
+    forces: [{ t: 'g', ang: 270, len: 3, src: 'Earth pulls down on him.' }, { t: 'N', ang: 90, len: 3.75, src: 'The elevator floor pushes up on him, harder than usual.' }],
+    gt: [['N', 'g', 'He speeds up upward, so the net force must point up. F_N must be longer than F_g.']],
+    surface: 0,
+    extra: { T: 'The cable pulls on the elevator, not on him. Only things touching him go on his FBD.' },
+    q: { p: 'Later the elevator moves up at a constant speed. Then F_N is…', o: ['bigger than F_g', 'equal to F_g', 'smaller than F_g'], a: 1,
+      e: 'Constant velocity means zero net force, so F_N = F_g, even while moving up.' } }
+];
+SC.forEach(s => s.forces.forEach(f => { f.k = f.k || f.t; }));
+
+/* ---------------- honors toggle ---------------- */
+let honors = store.get('fbdlab-honors') === '1';
+function applyHonors() {
+  document.body.classList.toggle('honors', honors);
+  $('#honors').setAttribute('aria-pressed', String(honors));
+}
+$('#honors').addEventListener('click', () => {
+  honors = !honors; store.set('fbdlab-honors', honors ? '1' : '0'); applyHonors();
+  B.rebuildList(); W.rebuild(); EX.update();
+});
+applyHonors();
+
+/* ---------------- tabs ---------------- */
+let view = 'explore';
+function showView(v) {
+  view = v;
+  $$('.tab[role=tab]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.view === v)));
+  ['explore', 'build', 'wrong'].forEach(k => { $('#v-' + k).hidden = k !== v; });
+  store.set('fbdlab-view', v);
+  requestAnimationFrame(redrawAll);
+}
+$$('.tab[role=tab]').forEach(t => t.addEventListener('click', () => showView(t.dataset.view)));
+
+/* ---------------- force card overlay ---------------- */
+(function () {
+  const rows = ORDER.map(t => `<tr><td>${F[t].name}</td><td>${fh(t)}</td><td>${F[t].dir}</td><td>${rich(F[t].size)}</td></tr>`).join('');
+  $('#card-table').innerHTML = `<thead><tr><th>Force</th><th>Symbol</th><th>Direction</th><th>How big</th></tr></thead><tbody>${rows}</tbody>`;
+  const rules = ['Pick <b>one</b> object. Draw it as a dot.', 'Draw every force acting <b>on</b> it as an arrow pointing away from the dot.',
+    'Label every arrow. Every arrow needs a source you can name.', 'Longer arrow = larger force. Equal forces: same length, with matching tick marks.',
+    '<span class="honly">Forces in the same direction: side by side, not tip to tail. </span>No components: draw an angled force as one arrow at its angle.',
+    '<b>Not on an FBD:</b> velocity, a “force of motion,” or forces the object exerts on something else.'];
+  $('#card-rules').innerHTML = rules.map(r => `<li>${r}</li>`).join('');
+  const ov = $('#card-overlay');
+  $('#open-card').addEventListener('click', () => { ov.hidden = false; $('#close-card').focus(); });
+  $('#close-card').addEventListener('click', () => { ov.hidden = true; });
+  ov.addEventListener('click', e => { if (e.target === ov) ov.hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) ov.hidden = true; });
+})();
+
+/* =====================================================================
+   1 · EXPLORE
+   ===================================================================== */
+const EX = (() => {
+  const st = {
+    scene: 'box', sel: 'N',
+    box: { m: 10, th: 0, surf: 'wood', T: 0, phi: 0, P: 0, push: 0, s: 0, v: 0 },
+    spr: { m: 1.0, k: 20, y: null, v: 0, drag: false },
+    air: { m: 85, chute: false, run: false, t: 0, v: 0, y: 0, hist: [] }
+  };
+  const SURF = { ice: { n: 'Ice', ms: 0, mk: 0 }, wood: { n: 'Wood', ms: 0.5, mk: 0.3 }, rubber: { n: 'Rubber mat', ms: 0.9, mk: 0.7 } };
+  const sceneCv = $('#ex-scene'), fbdCv = $('#ex-fbd');
+  const TRY = {
+    box: ['Pull with a small horizontal rope force. Does the box move? Compare <i class="f">F<sub>sf</sub></i> with your pull.',
+      'Slowly raise the pull until the box slips. What happens to friction the moment it starts sliding?',
+      'Push down with your hand. Watch <i class="f">F<sub>N</sub></i>. Is it still equal to <i class="f">F<sub>g</sub></i>?',
+      'Tilt the ramp with no rope. Which way does static friction point? How steep before it slides?',
+      'Angle the rope upward. Why does <i class="f">F<sub>N</sub></i> shrink?'],
+    spring: ['Change the mass. The spring stretches until <i class="f">F<sub>s</sub></i> = <i class="f">F<sub>g</sub></i>. Watch the tick marks.',
+      'Drag the mass down and let go. When are the arrows equal? When is <i class="f">F<sub>s</sub></i> bigger?',
+      'Push the mass up above the relaxed length. Which way does <i class="f">F<sub>s</sub></i> point now?',
+      'Double <i class="f">k</i>. What happens to the stretch?'],
+    air: ['Press Jump. Watch <i class="f">F<sub>air</sub></i> grow as he speeds up.',
+      'When does he stop speeding up? Compare the two arrows then.',
+      'Open the parachute at top speed. He is still moving down, so why is <i class="f">F<sub>air</sub></i> bigger than <i class="f">F<sub>g</sub></i>?',
+      'Try a heavier diver. Does terminal speed go up or down?']
+  };
+
+  function controls() {
+    const el = $('#ex-controls');
+    if (st.scene === 'box') {
+      const b = st.box;
+      el.innerHTML = `<h3>Settings</h3>
+        <div class="seg" id="ex-surf">${Object.keys(SURF).map(k => `<button class="btn ${b.surf === k ? 'on' : ''}" data-s="${k}" type="button">${SURF[k].n}</button>`).join('')}</div>
+        ${sl('ex-th', 'Ramp angle', 0, 40, 1, b.th, '°')}
+        ${sl('ex-T', 'Rope pull (tension)', 0, 120, 1, b.T, ' N')}
+        ${sl('ex-phi', 'Rope angle above the surface', 0, 60, 5, b.phi, '°')}
+        ${sl('ex-P', 'Hand pushes down on the box', 0, 100, 1, b.P, ' N')}
+        <div class="row"><button class="btn" id="ex-stop" type="button">Stop the box</button><button class="btn" id="ex-zero" type="button">Reset</button></div>`;
+      $$('#ex-surf .btn').forEach(x => x.addEventListener('click', () => { b.surf = x.dataset.s; controls(); }));
+      bind('ex-th', v => { b.th = v; }); bind('ex-T', v => { b.T = v; }); bind('ex-phi', v => { b.phi = v; }); bind('ex-P', v => { b.P = v; });
+      $('#ex-stop').addEventListener('click', () => { b.v = 0; });
+      $('#ex-zero').addEventListener('click', () => { Object.assign(b, { th: 0, T: 0, phi: 0, P: 0, v: 0, s: 0 }); controls(); });
+    } else if (st.scene === 'spring') {
+      const s = st.spr;
+      el.innerHTML = `<h3>Settings</h3>
+        ${sl('ex-m', 'Mass', 0.2, 2.0, 0.1, s.m, ' kg')}
+        ${sl('ex-k', 'Spring constant k', 10, 100, 1, s.k, ' N/m')}
+        <div class="row"><button class="btn" id="ex-rest" type="button">Let it settle</button></div>
+        <div class="small muted">Drag the mass up or down, then let go.</div>`;
+      bind('ex-m', v => { s.m = v; }); bind('ex-k', v => { s.k = v; });
+      $('#ex-rest').addEventListener('click', () => { s.y = s.m * G / s.k; s.v = 0; });
+    } else {
+      const a = st.air;
+      el.innerHTML = `<h3>Settings</h3>
+        ${sl('ex-am', 'Mass of the diver', 50, 120, 1, a.m, ' kg')}
+        <div class="row"><button class="btn primary" id="ex-jump" type="button">${a.run ? 'Pause' : (a.t > 0 ? 'Resume' : 'Jump')}</button>
+        <button class="btn ${a.chute ? 'on' : ''}" id="ex-chute" type="button">${a.chute ? 'Parachute open' : 'Open parachute'}</button>
+        <button class="btn" id="ex-areset" type="button">Reset</button></div>`;
+      bind('ex-am', v => { a.m = v; });
+      $('#ex-jump').addEventListener('click', () => { a.run = !a.run; controls(); });
+      $('#ex-chute').addEventListener('click', () => { a.chute = !a.chute; controls(); });
+      $('#ex-areset').addEventListener('click', () => { Object.assign(a, { run: false, t: 0, v: 0, y: 0, hist: [], chute: false }); controls(); });
+    }
+    $('#ex-try').innerHTML = TRY[st.scene].map(t => `<li>${t}</li>`).join('');
+    $('#ex-title').textContent = { box: 'Box on a floor or ramp', spring: 'Mass on a spring', air: 'Skydiver (Mr. Lehman)' }[st.scene];
+  }
+  function sl(id, label, min, max, step, val, unit) {
+    return `<label class="slider" for="${id}"><span>${label}</span><output id="${id}-o">${fmt(val, step)}${unit}</output>
+      <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" data-unit="${unit}"></label>`;
+  }
+  function fmt(v, step) { return step < 1 ? (+v).toFixed(1) : String(Math.round(v)); }
+  function bind(id, fn) {
+    const inp = $('#' + id);
+    inp.addEventListener('input', () => { const v = +inp.value; fn(v); $('#' + id + '-o').textContent = fmt(v, +inp.step) + inp.dataset.unit; });
+  }
+  $$('#ex-scenes .btn').forEach(bn => bn.addEventListener('click', () => {
+    st.scene = bn.dataset.scene;
+    $$('#ex-scenes .btn').forEach(x => x.classList.toggle('on', x === bn));
+    st.sel = { box: 'N', spring: 's', air: 'air' }[st.scene];
+    controls(); flist();
+  }));
+
+  /* ---- physics ---- */
+  function boxForces() {
+    const b = st.box, S = SURF[b.surf];
+    const th = b.th * D2R, phi = b.phi * D2R;
+    const Fg = b.m * G;
+    let N = Fg * Math.cos(th) + b.P - b.T * Math.sin(phi);
+    let lifted = false;
+    if (N < 0) { N = 0; lifted = true; }
+    const drive = b.T * Math.cos(phi) - Fg * Math.sin(th); // along the surface, + = up the ramp / right
+    const fmax = S.ms * N;
+    let fs = 0, fk = 0, state;
+    if (Math.abs(b.v) < 1e-6) {
+      if (Math.abs(drive) <= fmax + 1e-9) { fs = -drive; state = 'static'; }
+      else { fk = -Math.sign(drive) * S.mk * N; state = 'start'; }
+    } else { fk = -Math.sign(b.v) * S.mk * N; state = 'slide'; }
+    const net = state === 'static' ? 0 : drive + fk;
+    return { Fg, N, drive, fmax, fs, fk, state, net, lifted, S };
+  }
+  function stepBox(dt) {
+    const b = st.box, r = boxForces();
+    if (r.state === 'static') { b.v = 0; return; }
+    const a = r.net / b.m;
+    const v0 = b.v; b.v += a * dt;
+    if (v0 !== 0 && Math.sign(b.v) !== Math.sign(v0)) {
+      // friction would reverse it: stop, then static check next frame
+      b.v = 0;
+    }
+    b.s += b.v * dt;
+  }
+  function stepSpring(dt) {
+    const s = st.spr;
+    if (s.y === null) s.y = s.m * G / s.k;
+    if (s.drag) { s.v = 0; return; }
+    const b = 2 * 0.06 * Math.sqrt(s.k * s.m);
+    const a = (s.m * G - s.k * s.y - b * s.v) / s.m;
+    s.v += a * dt; s.y += s.v * dt;
+  }
+  function airC() { const a = st.air; return a.m * G / Math.pow(a.chute ? 6 : 55, 2); }
+  function stepAir(dt) {
+    const a = st.air;
+    if (!a.run) return;
+    const sub = 4;
+    for (let i = 0; i < sub; i++) {
+      const h = dt / sub, Fa = airC() * a.v * a.v;
+      a.v += (G - Fa / a.m) * h; a.t += h; a.y += a.v * h;
+    }
+    if (!a.hist.length || a.t - a.hist[a.hist.length - 1][0] > 0.2) a.hist.push([a.t, a.v]);
+    if (a.t > 60) { a.run = false; controls(); }
+  }
+
+  /* ---- drawing ---- */
+  let lastFBD = [];
+  function drawScene() {
+    const ctx = sceneBegin(sceneCv);
+    if (st.scene === 'box') drawBoxScene(ctx);
+    else if (st.scene === 'spring') drawSpringScene(ctx);
+    else drawAirScene(ctx);
+  }
+  function drawBoxScene(ctx) {
+    const b = st.box, r = boxForces();
+    const th = b.th * D2R, L = 360, x0 = 20, y0 = 250;
+    const ux = Math.cos(th), uy = -Math.sin(th), nx = -uy, ny = -ux; // along and outward normal (canvas)
+    const x1 = x0 + L * ux, y1 = y0 + L * uy;
+    ctx.fillStyle = b.surf === 'ice' ? C.ice : (b.surf === 'rubber' ? C.muted : C.wood);
+    ctx.globalAlpha = b.surf === 'rubber' ? 0.35 : 0.6;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x1, y0); ctx.closePath(); ctx.fill();
+    if (b.th < 0.5) ctx.fillRect(x0, y0, L, 14);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    if (b.th >= 1) P.arc(ctx, x0, y0, 40, 0, b.th, Math.round(b.th) + '°');
+    // box position along surface: 60..300 px, wrap
+    const span = 220, base = 100;
+    let sp = base + ((b.s * 40) % span + span) % span;
+    const cx = x0 + sp * ux + nx * 20, cy = y0 + sp * uy + ny * 20;
+    const boxColorAlpha = 1;
+    ctx.globalAlpha = boxColorAlpha;
+    P.box(ctx, cx, cy, 56, 40, b.m + ' kg', b.th);
+    // rope
+    if (b.T > 0) {
+      const ra = th + b.phi * D2R;
+      const fx = cx + ux * 28, fy = cy + uy * 28;
+      const tx = fx + Math.cos(ra) * 80, ty = fy - Math.sin(ra) * 80;
+      P.rope(ctx, fx, fy, tx, ty);
+      ctx.fillStyle = C.boxline; ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI * 2); ctx.fill();
+    }
+    if (b.P > 0) {
+      const tx = cx + nx * 20, ty = cy + ny * 20;
+      P.arm(ctx, tx + nx * 70, ty + ny * 70, tx + nx * 8, ty + ny * 8);
+    }
+    if (Math.abs(b.v) > 0.01) P.motion(ctx, cx - 20 * ux + nx * 46, cy - 20 * uy + ny * 46, (b.v > 0 ? b.th : b.th + 180), 30 + Math.min(40, Math.abs(b.v) * 10));
+    $('#ex-foot').innerHTML = `<span>Speed: <b>${Math.abs(b.v).toFixed(2)} m/s</b></span><span>Surface: <b>${r.S.n}</b>${r.S.ms ? ` (<i class="f">μ<sub>s</sub></i> = ${r.S.ms}, <i class="f">μ<sub>k</sub></i> = ${r.S.mk})` : ' (no friction)'}</span>`;
+  }
+  function drawSpringScene(ctx) {
+    const s = st.spr; if (s.y === null) s.y = s.m * G / s.k;
+    const K = 60, top = 30, L0 = 80;
+    P.ceiling(ctx, 140, 260, top);
+    const yb = top + L0 + s.y * K;
+    P.spring(ctx, 200, top, yb, 10);
+    const bh = 24 + s.m * 10;
+    P.box(ctx, 200, yb + bh / 2, 40 + s.m * 10, bh, s.m.toFixed(1) + ' kg');
+    // relaxed length marker
+    ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = C.accent; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(150, top + L0); ctx.lineTo(320, top + L0); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = C.accent; ctx.font = `13px ${SERIF}`; ctx.textAlign = 'left'; ctx.fillText('relaxed length', 262, top + L0 - 6);
+    // x bracket
+    if (Math.abs(s.y) > 0.02) {
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 1.5; ctx.beginPath();
+      ctx.moveTo(300, top + L0); ctx.lineTo(300, yb); ctx.moveTo(294, yb); ctx.lineTo(306, yb); ctx.stroke();
+      ctx.fillStyle = C.ink; ctx.font = `italic 15px ${SERIF}`; ctx.fillText('x = ' + Math.abs(s.y).toFixed(2) + ' m ' + (s.y > 0 ? '(stretched)' : '(squished)'), 308, (top + L0 + yb) / 2 + 5);
+    }
+    st.spr._hit = { y0: yb, y1: yb + bh, K, top, L0 };
+    $('#ex-foot').innerHTML = `<span>Speed: <b>${Math.abs(s.v).toFixed(2)} m/s</b></span><span>Drag the mass to stretch or squish the spring.</span>`;
+  }
+  function drawAirScene(ctx) {
+    const a = st.air;
+    // clouds scroll up with distance fallen
+    ctx.fillStyle = C.surface;
+    const off = (a.y * 6) % 400;
+    [[60, 80, 40], [300, 200, 55], [280, 40, 30], [130, 300, 45]].forEach(([x, y, r]) => {
+      const yy = ((y - off) % 400 + 400) % 400 - 50;
+      ctx.beginPath(); ctx.ellipse(x, yy, r, r * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    if (a.v > 3) P.wind(ctx, 200, 120 + (a.chute ? 30 : 0), Math.min(5, Math.round(a.v / 10) + 1));
+    P.skydiver(ctx, 200, a.chute ? 150 : 130, a.chute);
+    // v-t graph
+    const gx = 14, gy = 196, gw = 120, gh = 70;
+    ctx.fillStyle = C.surface; ctx.globalAlpha = 0.9; ctx.fillRect(gx - 4, gy - 16, gw + 12, gh + 30); ctx.globalAlpha = 1;
+    ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
+    ctx.fillStyle = C.muted; ctx.font = `italic 12px ${SERIF}`; ctx.textAlign = 'left'; ctx.fillText('speed vs. time', gx + 4, gy - 4);
+    const tMax = Math.max(20, a.t), vMax = 80;
+    ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath();
+    a.hist.forEach(([t, v], i) => { const X = gx + t / tMax * gw, Y = gy + gh - Math.min(v, vMax) / vMax * gh; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+    ctx.stroke();
+    const st8 = a.run || a.t > 0;
+    $('#ex-foot').innerHTML = `<span>Time: <b>${a.t.toFixed(1)} s</b></span><span>Speed: <b>${a.v.toFixed(1)} m/s</b> down</span>${st8 ? '' : '<span>Press Jump to start.</span>'}`;
+  }
+  function fbdArrows() {
+    const out = [];
+    if (st.scene === 'box') {
+      const b = st.box, r = boxForces(), th = b.th;
+      out.push({ t: 'g', ang: 270, mag: r.Fg });
+      if (r.N > 0.01) out.push({ t: 'N', ang: th + 90, mag: r.N });
+      if (b.T > 0) out.push({ t: 'T', ang: th + b.phi, mag: b.T });
+      if (b.P > 0 && r.N > 0) out.push({ t: 'app', ang: th + 270, mag: b.P });
+      if (Math.abs(r.fs) > 0.05) out.push({ t: 'sf', ang: r.fs > 0 ? th : th + 180, mag: Math.abs(r.fs) });
+      if (Math.abs(r.fk) > 0.05) out.push({ t: 'kf', ang: r.fk > 0 ? th : th + 180, mag: Math.abs(r.fk) });
+    } else if (st.scene === 'spring') {
+      const s = st.spr, Fs = s.k * s.y;
+      out.push({ t: 'g', ang: 270, mag: s.m * G });
+      if (Math.abs(Fs) > 0.02) out.push({ t: 's', ang: Fs > 0 ? 90 : 270, mag: Math.abs(Fs) });
+    } else {
+      const a = st.air, Fa = airC() * a.v * a.v;
+      out.push({ t: 'g', ang: 270, mag: a.m * G });
+      if (Fa > 0.5) out.push({ t: 'air', ang: 90, mag: Fa });
+    }
+    return out;
+  }
+  function drawFbd() {
+    const { ctx, W, H } = fit(fbdCv);
+    const list = fbdArrows();
+    const max = Math.max(...list.map(a => a.mag), 1);
+    const scale = 3.9 / Math.max(max, st.scene === 'box' ? st.box.m * G : 0);
+    // tick marks for equal magnitudes
+    let tick = 0; const groups = [];
+    list.forEach(a => {
+      const g = groups.find(g => Math.abs(g.mag - a.mag) <= Math.max(0.6, 0.012 * a.mag));
+      if (g) g.items.push(a); else groups.push({ mag: a.mag, items: [a] });
+    });
+    groups.filter(g => g.items.length > 1).forEach(g => { tick++; g.items.forEach(a => a.ticks = tick); });
+    const arrows = list.map(a => ({ t: a.t, ang: ((a.ang % 360) + 360) % 360, len: Math.max(0.35, a.mag * scale), ticks: a.ticks,
+      color: a.t === st.sel ? C.accent : C.arrow, value: ` = ${a.mag >= 100 ? Math.round(a.mag) : a.mag.toFixed(a.mag < 10 ? 1 : 0)} N` }));
+    drawFBD(ctx, W, H, arrows, { labelSize: 17 });
+    lastFBD = list;
+  }
+  function stateText() {
+    const el = $('#ex-state'), rd = $('#ex-reads');
+    const N = v => `${v >= 100 ? Math.round(v) : v.toFixed(1)} N`;
+    if (st.scene === 'box') {
+      const b = st.box, r = boxForces();
+      let t;
+      if (r.lifted) t = '<b>The rope lifts the box off the surface.</b> No contact, so no normal force and no friction.';
+      else if (r.state === 'static') {
+        if (Math.abs(r.drive) < 0.05) t = `<b>At rest.</b> Nothing tries to slide the box, so there is no friction. ${rich('F_N')} ${Math.abs(r.N - r.Fg) < 0.05 ? 'equals' : (r.N > r.Fg ? 'is bigger than' : 'is smaller than')} ${rich('F_g')}.`;
+        else t = `<b>At rest.</b> Static friction (${N(Math.abs(r.fs))}) matches exactly what it needs to, ${r.fs > 0 ? 'up the ramp' : (b.th > 0 ? 'down the ramp' : 'opposite the pull')}. It could go up to ${N(r.fmax)} before slipping.`;
+      } else {
+        const dir = b.v > 0 || (b.v === 0 && r.drive > 0) ? 'speeding up' : 'speeding up';
+        const slowing = b.v !== 0 && Math.sign(r.net) !== Math.sign(b.v);
+        t = `<b>Sliding${slowing ? ', slowing down' : (Math.abs(r.net) < 0.05 ? ' at constant speed' : ', ' + dir)}.</b> Kinetic friction is ${N(Math.abs(r.fk))}${r.S.mk ? `, smaller than the ${N(r.fmax)} static maximum` : ' (ice: no friction)'}.`;
+      }
+      el.innerHTML = t;
+      rd.innerHTML = `<span>${rich('F_g')} = mg</span><b>${N(r.Fg)}</b><span>${rich('F_N')}</span><b>${N(r.N)}</b>` +
+        `<span class="honly">${rich('F_sf,max')} = ${rich('μ_s')}${rich('F_N')}</span><b class="honly">${N(r.fmax)}</b>` +
+        `<span>Net force</span><b>${N(Math.abs(r.net))}</b>`;
+    } else if (st.scene === 'spring') {
+      const s = st.spr, Fs = s.k * s.y, Fg = s.m * G;
+      let t;
+      if (Math.abs(s.v) < 0.02 && Math.abs(Fs - Fg) < 0.05 * Fg) t = `<b>At rest.</b> The spring stretched until ${rich('F_s')} = ${rich('F_g')}. Equal arrows, matching tick marks.`;
+      else if (s.y < 0) t = `<b>Squished.</b> The spring is shorter than its relaxed length, so it pushes the mass down, back toward the relaxed length.`;
+      else if (Fs > Fg) t = `<b>Stretched extra.</b> ${rich('F_s')} is bigger than ${rich('F_g')}, so the net force is up.`;
+      else t = `<b>Not stretched enough.</b> ${rich('F_s')} is smaller than ${rich('F_g')}, so the net force is down.`;
+      el.innerHTML = t;
+      rd.innerHTML = `<span>${rich('F_g')} = mg</span><b>${N(Fg)}</b><span>${rich('F_s')} = kx</span><b>${N(Math.abs(Fs))}</b><span>Stretch x</span><b>${s.y.toFixed(2)} m</b>`;
+    } else {
+      const a = st.air, Fa = airC() * a.v * a.v, Fg = a.m * G;
+      let t;
+      if (!a.run && a.t === 0) t = '<b>Ready.</b> At rest in the plane door, so no air resistance yet.';
+      else if (Math.abs(Fa - Fg) < 0.01 * Fg) t = `<b>Terminal speed.</b> ${rich('F_air')} = ${rich('F_g')}: zero net force, so constant velocity (still moving down!).`;
+      else if (Fa < Fg) t = `<b>Speeding up.</b> ${rich('F_air')} < ${rich('F_g')}, so the net force is down. As he speeds up, ${rich('F_air')} grows.`;
+      else t = `<b>Slowing down.</b> The parachute makes ${rich('F_air')} > ${rich('F_g')}. He still moves down, but the net force is up.`;
+      el.innerHTML = t;
+      rd.innerHTML = `<span>${rich('F_g')} = mg</span><b>${N(Fg)}</b><span>${rich('F_air')}</span><b>${N(Fa)}</b><span>Terminal speed</span><b>${a.chute ? 6 : 55} m/s</b>`;
+    }
+  }
+  function flist() {
+    const present = new Set(fbdArrows().map(a => a.t));
+    $('#ex-flist').innerHTML = ORDER.map(t => `<button class="chip ${t === st.sel ? 'used' : ''}" data-t="${t}" type="button" title="${F[t].name}">${fh(t)}<small>${F[t].name}${present.has(t) ? '' : ''}</small></button>`).join('');
+    $$('#ex-flist .chip').forEach(c => c.addEventListener('click', () => { st.sel = c.dataset.t; flist(); }));
+    const f = F[st.sel];
+    const where = { box: ['g', 'N', 'T', 'sf', 'kf', 'app'], spring: ['g', 's'], air: ['g', 'air'] };
+    const other = st.sel === 's' ? 'Spring' : (st.sel === 'air' ? 'Skydiver' : 'Box');
+    $('#ex-finfo').innerHTML = `<b class="h">${f.name} ${fh(st.sel)}</b>
+      <span><b>Direction:</b> ${f.dir}</span><span><b>How big:</b> ${rich(f.size)}</span><span><b>Watch for:</b> ${rich(f.watch)}</span>
+      ${where[st.scene].includes(st.sel) ? '<span class="muted">Highlighted in teal on the live FBD when it acts.</span>' : `<span class="muted">Not in this scene. Try the ${other} scene.</span>`}`;
+  }
+  // spring drag
+  (function () {
+    let dragging = false;
+    function toV(e) {
+      const r = sceneCv.getBoundingClientRect();
+      const k = Math.min(r.width / 400, r.height / 300);
+      return { x: (e.clientX - r.left - (r.width - 400 * k) / 2) / k, y: (e.clientY - r.top - (r.height - 300 * k) / 2) / k };
+    }
+    sceneCv.addEventListener('pointerdown', e => {
+      if (st.scene !== 'spring' || !st.spr._hit) return;
+      const p = toV(e), h = st.spr._hit;
+      if (p.y > h.y0 - 20 && p.y < h.y1 + 20 && Math.abs(p.x - 200) < 60) { dragging = true; st.spr.drag = true; sceneCv.setPointerCapture(e.pointerId); e.preventDefault(); }
+    });
+    sceneCv.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const p = toV(e), h = st.spr._hit;
+      const y = (p.y - (h.top + h.L0)) / h.K;
+      st.spr.y = Math.max(-0.6, Math.min(2.4, y));
+    });
+    const end = () => { if (dragging) { dragging = false; st.spr.drag = false; } };
+    sceneCv.addEventListener('pointerup', end); sceneCv.addEventListener('pointercancel', end);
+  })();
+
+  let last = 0, flTimer = 0;
+  function tick(ts) {
+    const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016); last = ts;
+    if (view === 'explore') {
+      if (st.scene === 'box') stepBox(dt); else if (st.scene === 'spring') stepSpring(dt); else stepAir(dt);
+      drawScene(); drawFbd();
+      if ((flTimer += dt) > 0.1) { flTimer = 0; stateText(); }
+    }
+    requestAnimationFrame(tick);
+  }
+  controls(); flist();
+  requestAnimationFrame(tick);
+  return { update() { controls(); flist(); }, redraw() { drawScene(); drawFbd(); } };
+})();
+
+/* =====================================================================
+   2 · BUILD THE FBD
+   ===================================================================== */
+const B = (() => {
+  const st = { list: [], i: 0, arrows: [], sel: -1, checks: 0, done: {}, ghost: false, result: null, nextId: 1 };
+  try { st.done = JSON.parse(store.get('fbdlab-done') || '{}') || {}; } catch (e) { st.done = {}; }
+  const fbdCv = $('#b-fbd'), sceneCv = $('#b-scene');
+  let lastGeo = null;
+
+  function rebuildList() {
+    const cur = st.list[st.i] && st.list[st.i].id;
+    st.list = SC.filter(s => honors || !s.honors);
+    const ni = st.list.findIndex(s => s.id === cur);
+    $('#b-pick').innerHTML = st.list.map((s, i) => `<option value="${i}">${i + 1}. ${s.title}${s.honors ? ' (honors)' : ''}</option>`).join('');
+    load(ni >= 0 ? ni : 0, ni >= 0);
+  }
+  function tagFor(s) { return honors ? (s.tag.h || s.tag.g) : (s.tag.g || s.tag.h); }
+  function load(i, keep) {
+    st.i = Math.max(0, Math.min(st.list.length - 1, i));
+    const s = st.list[st.i];
+    if (!keep) { st.arrows = []; st.sel = -1; st.checks = 0; st.ghost = false; st.result = null; }
+    $('#b-pick').value = String(st.i);
+    $('#b-title').textContent = s.title;
+    const tg = tagFor(s); const tEl = $('#b-tag'); tEl.textContent = tg; tEl.className = 'tag' + (tg.includes('★') ? ' adv' : '');
+    $('#b-text').innerHTML = rich(s.text);
+    $('#b-obj').innerHTML = 'Object: ' + s.obj;
+    $('#b-count').textContent = `Scenario ${st.i + 1} of ${st.list.length} · ${Object.keys(st.done).filter(k => st.list.some(s => s.id === k)).length} done`;
+    $('#b-dots').innerHTML = st.list.map((x, j) => `<span class="${st.done[x.id] ? 'done' : ''} ${j === st.i ? 'cur' : ''}" title="${x.title}"></span>`).join('');
+    $('#b-prev').disabled = st.i === 0; $('#b-next').disabled = st.i === st.list.length - 1;
+    palette(); renderFb(); selTools(); draw();
+  }
+  function palette() {
+    const used = new Set(st.arrows.map(a => a.t));
+    $('#b-palette').innerHTML = ORDER.map(t => `<button class="chip ${used.has(t) ? 'used' : ''}" data-t="${t}" type="button" title="Add ${F[t].name}">${fh(t)}<small>${F[t].name}</small></button>`).join('');
+    $$('#b-palette .chip').forEach(c => c.addEventListener('click', () => add(c.dataset.t)));
+  }
+  function add(t) {
+    const n = st.arrows.filter(a => a.t === t).length;
+    if (n >= 2) { flash(`You already have two ${F[t].name.toLowerCase()} arrows. That's the most any scenario here needs.`); return; }
+    // spread new arrows out so they don't sit on top of each other
+    const base = [45, 135, 315, 225, 60, 120];
+    const ang = base[st.arrows.length % base.length];
+    st.arrows.push({ id: st.nextId++, t, ang, len: 2, ticks: 0 });
+    st.sel = st.arrows.length - 1; st.ghost = false;
+    markStale(); palette(); selTools(); draw();
+  }
+  function flash(msg) {
+    $('#b-fb').innerHTML = `<div class="item tip"><span class="ic">!</span><span>${msg}</span></div>`;
+  }
+  function idxLabel(a) {
+    const same = st.arrows.filter(x => x.t === a.t);
+    return same.length > 1 ? String(same.indexOf(a) + 1) : '';
+  }
+  function draw() {
+    const s = st.list[st.i];
+    const ctx = sceneBegin(sceneCv); s.draw(ctx);
+    const { ctx: c2, W, H } = fit(fbdCv);
+    const res = st.result;
+    const arrows = st.arrows.map((a, i) => {
+      let color = C.arrow;
+      if (res && res.bad.has(a.id)) color = C.bad; else if (res && res.good.has(a.id)) color = C.good;
+      if (i === st.sel) color = C.sel;
+      return { t: a.t, idx: idxLabel(a), ang: a.ang, len: a.len, ticks: a.ticks, color, width: i === st.sel ? 4 : 3 };
+    });
+    lastGeo = drawFBD(c2, W, H, arrows, { surface: s.surface !== undefined ? s.surface : null });
+    // ghost answer
+    if (st.ghost) {
+      const scale = ghostScale();
+      const g = s.forces.map(f => ({ t: f.t, idx: f.idx, ang: f.ang, len: f.len * scale, color: C.ghost, dash: [6, 5], width: 2,
+        ticks: tickFor(s, f.k) }));
+      const geo = lastGeo, u = geo.u, offs = sideOffsets(g);
+      g.forEach((a, i) => {
+        const sn = Math.sin(a.ang * D2R), cs = Math.cos(a.ang * D2R);
+        const px = geo.cx + sn * offs[i], py = geo.cy + cs * offs[i];
+        const tip = drawArrow(c2, px, py, a.ang, a.len * u, a);
+        drawLabel(c2, a.t, a.idx, tip.x1 + cs * 16, tip.y1 - sn * 16, 15, C.ghost);
+      });
+      c2.fillStyle = C.ghost; c2.font = `italic 14px ${SERIF}`; c2.textAlign = 'left'; c2.fillText('dashed = correct FBD', 10, H - 12);
+    }
+    if (!st.arrows.length && !st.ghost) {
+      c2.fillStyle = C.muted; c2.font = `16px ${SERIF}`; c2.textAlign = 'center';
+      c2.fillText('Add a force from the list, then drag its tip.', W / 2, H - 18);
+    }
+  }
+  function ghostScale() {
+    // match the student's scale when F_g is present, so the comparison is fair
+    const s = st.list[st.i];
+    const g = st.arrows.find(a => a.t === 'g'), gf = s.forces.find(f => f.t === 'g');
+    if (g && gf && angDiff(g.ang, 270) < 8) return Math.min(1.4, Math.max(0.8, g.len / gf.len));
+    return 1;
+  }
+  function tickFor(s, k) {
+    if (!s.eq) return 0;
+    const gi = s.eq.findIndex(gr => gr.includes(k));
+    return gi >= 0 ? gi + 1 : 0;
+  }
+  function selTools() {
+    const a = st.arrows[st.sel];
+    $('#b-tick').disabled = !a; $('#b-del').disabled = !a;
+    if (a) {
+      $('#b-selname').innerHTML = `Selected: ${fh(a.t, idxLabel(a))}, ${Math.round(((a.ang % 360) + 360) % 360)}°`;
+      $('#b-tick').textContent = `Tick marks: ${a.ticks}`;
+    } else { $('#b-selname').textContent = 'Tap an arrow to select it.'; $('#b-tick').textContent = 'Tick marks: 0'; }
+  }
+  function markStale() { if (st.result) { st.result = null; } }
+
+  /* ---- pointer ---- */
+  let drag = null;
+  function pt(e) { const r = fbdCv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function hitTest(p) {
+    if (!lastGeo) return -1;
+    let best = -1, bd = 1e9;
+    lastGeo.tips.forEach((t, i) => {
+      const d = Math.hypot(p.x - t.x, p.y - t.y);
+      if (d < 26 && d < bd) { bd = d; best = i; }
+    });
+    if (best >= 0) return best;
+    // along a shaft
+    lastGeo.tips.forEach((t, i) => {
+      const vx = t.x - t.x0, vy = t.y - t.y0, L2 = vx * vx + vy * vy;
+      const k = Math.max(0, Math.min(1, ((p.x - t.x0) * vx + (p.y - t.y0) * vy) / L2));
+      const d = Math.hypot(p.x - (t.x0 + vx * k), p.y - (t.y0 + vy * k));
+      if (k > 0.25 && d < 12 && d < bd) { bd = d; best = i; }
+    });
+    return best;
+  }
+  fbdCv.addEventListener('pointerdown', e => {
+    const p = pt(e), i = hitTest(p);
+    if (i >= 0) { st.sel = i; drag = { i }; fbdCv.setPointerCapture(e.pointerId); e.preventDefault(); }
+    else st.sel = -1;
+    selTools(); draw();
+  });
+  fbdCv.addEventListener('pointermove', e => {
+    if (!drag) { const i = hitTest(pt(e)); fbdCv.style.cursor = i >= 0 ? 'grab' : 'default'; return; }
+    const p = pt(e), a = st.arrows[drag.i], g = lastGeo;
+    const dx = p.x - g.cx, dy = g.cy - p.y;
+    let ang = Math.atan2(dy, dx) / D2R; ang = (Math.round(ang / 15) * 15 + 360) % 360;
+    let len = Math.hypot(dx, dy) / g.u; len = Math.max(0.5, Math.min(4.75, Math.round(len * 4) / 4));
+    if (ang !== a.ang || len !== a.len) { a.ang = ang; a.len = len; markStale(); selTools(); draw(); }
+  });
+  const endDrag = () => { drag = null; };
+  fbdCv.addEventListener('pointerup', endDrag); fbdCv.addEventListener('pointercancel', endDrag);
+  fbdCv.tabIndex = 0;
+  fbdCv.addEventListener('keydown', e => {
+    const a = st.arrows[st.sel];
+    if (e.key === 'Tab') return;
+    if (!a) { if (st.arrows.length && (e.key.startsWith('Arrow'))) { st.sel = 0; selTools(); draw(); e.preventDefault(); } return; }
+    let used = true;
+    if (e.key === 'ArrowLeft') a.ang = (a.ang + 15) % 360;
+    else if (e.key === 'ArrowRight') a.ang = (a.ang + 345) % 360;
+    else if (e.key === 'ArrowUp') a.len = Math.min(4.75, a.len + 0.25);
+    else if (e.key === 'ArrowDown') a.len = Math.max(0.5, a.len - 0.25);
+    else if (e.key === 't' || e.key === 'T') a.ticks = (a.ticks + 1) % 4;
+    else if (e.key === 'Delete' || e.key === 'Backspace') { remove(); }
+    else if (e.key === 'n' || e.key === 'N') { st.sel = (st.sel + 1) % st.arrows.length; }
+    else used = false;
+    if (used) { e.preventDefault(); markStale(); selTools(); draw(); }
+  });
+  function remove() {
+    if (st.sel < 0) return;
+    st.arrows.splice(st.sel, 1); st.sel = -1; markStale(); palette(); selTools(); draw();
+  }
+  $('#b-tick').addEventListener('click', () => { const a = st.arrows[st.sel]; if (!a) return; a.ticks = (a.ticks + 1) % 4; markStale(); selTools(); draw(); });
+  $('#b-del').addEventListener('click', remove);
+  $('#b-clear').addEventListener('click', () => { st.arrows = []; st.sel = -1; st.result = null; st.ghost = false; palette(); selTools(); renderFb(); draw(); });
+  $('#b-prev').addEventListener('click', () => load(st.i - 1));
+  $('#b-next').addEventListener('click', () => load(st.i + 1));
+  $('#b-pick').addEventListener('change', () => load(+$('#b-pick').value));
+  $('#b-show').addEventListener('click', () => { st.ghost = !st.ghost; renderFb(); draw(); });
+  $('#b-check').addEventListener('click', check);
+
+  /* ---- checking ---- */
+  const DIR = {
+    g: 'Weight always points straight down, toward Earth, no matter what the object is doing.',
+    N: 'The normal force is perpendicular to the surface, pushing away from it.',
+    T: 'Tension pulls along the rope, away from the object.',
+    sf: 'Static friction is parallel to the surface, opposite the way the object would slide without it.',
+    kf: 'Kinetic friction is parallel to the surface, opposite the sliding.',
+    s: 'A spring force points back toward the spring’s relaxed length. A stretched spring pulls.',
+    app: 'An applied force points the way the push or pull points.',
+    air: 'Air resistance points opposite the motion.'
+  };
+  const MISS = {
+    g: 'Every object near Earth has weight. Start every FBD with F_g.',
+    N: 'A surface touches this object. Surfaces push with a normal force.',
+    T: 'A rope or cable is attached and pulling. That is tension.',
+    sf: 'A surface grips this object without sliding. That is static friction.',
+    kf: 'The object slides on a rough surface. That is kinetic friction.',
+    s: 'A spring is attached. It pushes or pulls with a spring force.',
+    app: 'Someone pushes directly on this object. That is an applied force.',
+    air: 'The problem says to include air resistance.'
+  };
+  function lab(k, s) {
+    const f = s.forces.find(f => f.k === k);
+    return f ? fh(f.t, f.idx) : fh(k);
+  }
+  function check() {
+    const s = st.list[st.i];
+    st.checks++;
+    const items = [];  // {ok, html}
+    const good = new Set(), bad = new Set();
+    const map = {};    // correct key -> student arrow
+    // group by type and match
+    const types = new Set([...s.forces.map(f => f.t), ...st.arrows.map(a => a.t)]);
+    types.forEach(t => {
+      const cf = s.forces.filter(f => f.t === t), sa = st.arrows.filter(a => a.t === t);
+      if (!cf.length) {
+        sa.forEach(a => bad.add(a.id));
+        const msg = (s.extra && s.extra[t]) || `Nothing in this picture gives ${/^[aeiou]/i.test(F[t].name) ? 'an' : 'a'} ${F[t].name.toLowerCase()} force. Every arrow needs a source you can name. Remove ${fh(t)}.`;
+        items.push({ ok: false, html: `<b>Remove ${fh(t)}.</b> ${rich(msg)}` });
+        return;
+      }
+      if (!sa.length) {
+        const msg = (s.miss && s.miss[t]) || MISS[t];
+        items.push({ ok: false, html: `<b>Missing a force.</b> ${rich(msg)}` });
+        return;
+      }
+      // best pairing (at most 2 of each)
+      let pairs = [];
+      if (cf.length === 1) { const best = sa.slice().sort((a, b) => angDiff(a.ang, cf[0].ang) - angDiff(b.ang, cf[0].ang))[0]; pairs = [[cf[0], best]]; }
+      else if (sa.length === 1) { const best = cf.slice().sort((a, b) => angDiff(a.ang, sa[0].ang) - angDiff(b.ang, sa[0].ang))[0]; pairs = [[best, sa[0]]]; }
+      else {
+        const p1 = angDiff(cf[0].ang, sa[0].ang) + angDiff(cf[1].ang, sa[1].ang), p2 = angDiff(cf[0].ang, sa[1].ang) + angDiff(cf[1].ang, sa[0].ang);
+        pairs = p1 <= p2 ? [[cf[0], sa[0]], [cf[1], sa[1]]] : [[cf[0], sa[1]], [cf[1], sa[0]]];
+      }
+      const usedS = new Set(pairs.map(p => p[1].id)), usedC = new Set(pairs.map(p => p[0].k));
+      sa.filter(a => !usedS.has(a.id)).forEach(a => {
+        bad.add(a.id);
+        items.push({ ok: false, html: `<b>Too many ${fh(t)} arrows.</b> ${t === 'g' ? 'An object has only one weight.' : `Only ${cf.length} thing${cf.length > 1 ? 's' : ''} in the picture give${cf.length > 1 ? '' : 's'} ${fh(t)}.`} Remove the extra one.` });
+      });
+      cf.filter(f => !usedC.has(f.k)).forEach(f => {
+        items.push({ ok: false, html: `<b>Missing a force.</b> ${rich((s.miss && s.miss[t]) || MISS[t])}` });
+      });
+      pairs.forEach(([f, a]) => {
+        map[f.k] = a;
+        if (angDiff(a.ang, f.ang) > 8) {
+          bad.add(a.id);
+          const msg = (s.dir && s.dir[t]) || DIR[t];
+          items.push({ ok: false, html: `<b>Check the direction of ${fh(t, idxLabel(a))}.</b> ${rich(msg)}` });
+        } else {
+          good.add(a.id);
+        }
+      });
+    });
+    const dirOK = items.length === 0;
+    // sizes: only judge once every arrow is present and aimed right
+    const sizeItems = [];
+    if (dirOK) {
+      (s.eq || []).forEach(gr => {
+        const ls = gr.map(k => map[k].len), mx = Math.max(...ls), mn = Math.min(...ls);
+        if (mx - mn > 0.1 * mx + 0.01) {
+          gr.forEach(k => bad.add(map[k].id));
+          const why = (s.eqWhy && s.eqWhy[gr.join(',')]) || 'The forces in this direction balance, so these arrows must be the same length.';
+          sizeItems.push({ ok: false, html: `<b>${gr.map(k => lab(k, s)).join(' and ')} should be the same length.</b> ${rich(why)}` });
+        }
+      });
+      (s.gt || []).forEach(([a, b, why]) => {
+        if (!(map[a].len > map[b].len * 1.04)) {
+          bad.add(map[a].id); bad.add(map[b].id);
+          sizeItems.push({ ok: false, html: `<b>${lab(a, s)} should be longer than ${lab(b, s)}.</b> ${rich(why)}` });
+        }
+      });
+      // also catch equal-length claims that aren't true: ticks
+      const eqGroups = s.eq || [];
+      if (!sizeItems.length) {
+        eqGroups.forEach(gr => {
+          const tk = gr.map(k => map[k].ticks);
+          if (tk.some(x => x === 0) || tk.some(x => x !== tk[0])) {
+            gr.forEach(k => bad.add(map[k].id));
+            sizeItems.push({ ok: false, html: `<b>Add matching tick marks.</b> ${gr.map(k => lab(k, s)).join(' and ')} are equal. Give ${gr.length > 2 ? 'all of them' : 'both'} the same number of tick marks (select an arrow, then press Tick marks).` });
+          }
+        });
+        // different groups need different tick counts; unequal arrows shouldn't share ticks
+        const keys = s.forces.map(f => f.k);
+        for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) {
+          const A = map[keys[i]], Bq = map[keys[j]];
+          const sameGroup = eqGroups.some(gr => gr.includes(keys[i]) && gr.includes(keys[j]));
+          if (!sameGroup && A.ticks > 0 && A.ticks === Bq.ticks) {
+            bad.add(A.id); bad.add(Bq.id);
+            sizeItems.push({ ok: false, html: `<b>${lab(keys[i], s)} and ${lab(keys[j], s)} have the same tick marks, but they are not equal.</b> Matching tick marks mean “equal forces.” ${eqGroups.length > 1 ? 'Use a different number of ticks for each equal pair.' : 'Change or remove one set.'}` });
+          }
+        }
+        if (!eqGroups.length && st.arrows.some(a => a.ticks > 0) && !sizeItems.length) {
+          sizeItems.push({ ok: false, html: `<b>Remove the tick marks.</b> No two forces here are equal, and tick marks mean “equal.”` });
+          st.arrows.forEach(a => { if (a.ticks) bad.add(a.id); });
+        }
+      }
+    }
+    const all = items.concat(sizeItems);
+    const ok = all.length === 0;
+    if (ok) { st.done[s.id] = true; store.set('fbdlab-done', JSON.stringify(st.done)); }
+    bad.forEach(id => good.delete(id));
+    st.result = { ok, items: all, good, bad, dirOK };
+    st.sel = -1;
+    renderFb(); selTools(); draw();
+    $('#b-dots').innerHTML = st.list.map((x, j) => `<span class="${st.done[x.id] ? 'done' : ''} ${j === st.i ? 'cur' : ''}" title="${x.title}"></span>`).join('');
+    $('#b-count').textContent = `Scenario ${st.i + 1} of ${st.list.length} · ${Object.keys(st.done).filter(k => st.list.some(s => s.id === k)).length} done`;
+  }
+  function renderFb() {
+    const s = st.list[st.i], r = st.result, el = $('#b-fb');
+    $('#b-show').hidden = !(st.checks >= 2 || (r && r.ok) || st.ghost);
+    $('#b-show').textContent = st.ghost ? 'Hide the answer' : 'Show the answer';
+    if (!r && !st.ghost) {
+      el.innerHTML = `<div class="small muted">Draw every force acting on ${s.obj}, aim each one, and make the lengths show which forces are bigger. Then press <b>Check my FBD</b>.</div>`;
+      return;
+    }
+    let html = '';
+    if (r) {
+      if (r.ok) {
+        html += `<div class="head good">Correct! Every force, direction, and size checks out.</div>`;
+        html += `<table class="src"><tbody>${s.forces.map(f => `<tr><td>${fh(f.t, f.idx)}</td><td>${rich(f.src)}</td></tr>`).join('')}</tbody></table>`;
+        if (s.q) html += questionHtml(s.q);
+        if (st.i < st.list.length - 1) html += `<div class="row"><button class="btn primary" id="b-go" type="button">Next scenario ▶</button></div>`;
+      } else {
+        const n = r.items.length;
+        html += `<div class="head bad">${r.dirOK ? 'Almost. The forces and directions are right.' : `Not yet. ${n} thing${n > 1 ? 's' : ''} to fix:`}</div>`;
+        html += r.items.map(it => `<div class="item no"><span class="ic">✗</span><span>${it.html}</span></div>`).join('');
+        if (r.good.size) html += `<div class="item ok"><span class="ic">✓</span><span>Green arrows are right. Red arrows need work.</span></div>`;
+        if (!r.dirOK) html += `<div class="small muted">Once every force is there and aimed right, I’ll check the lengths and tick marks.</div>`;
+        if (st.checks >= 2 && !st.ghost) html += `<div class="small muted">Stuck? Press <b>Show the answer</b> to see the correct FBD dashed behind yours.</div>`;
+      }
+    }
+    if (st.ghost && !(r && r.ok)) {
+      html += `<div class="item tip"><span class="ic">i</span><span><b>Correct FBD (dashed):</b></span></div>`;
+      html += `<table class="src"><tbody>${s.forces.map(f => `<tr><td>${fh(f.t, f.idx)}</td><td>${rich(f.src)}</td></tr>`).join('')}</tbody></table>`;
+      const notes = [];
+      (s.eq || []).forEach(gr => notes.push(`${gr.map(k => lab(k, s)).join(' = ')}`));
+      (s.gt || []).forEach(([a, b]) => notes.push(`${lab(a, s)} > ${lab(b, s)}`));
+      if (notes.length) html += `<div class="small"><b>Sizes:</b> ${notes.join(';  ')}</div>`;
+    }
+    el.innerHTML = html;
+    const go = $('#b-go'); if (go) go.addEventListener('click', () => load(st.i + 1));
+    bindQuestion(el, s.q);
+  }
+  return { rebuildList, draw, load };
+})();
+
+function questionHtml(q) {
+  return `<div class="q"><b>Then: ${rich(q.p)}</b><div class="opts">${q.o.map((o, i) => `<button class="btn" data-i="${i}" type="button">${rich(o)}</button>`).join('')}</div><div class="qe small"></div></div>`;
+}
+function bindQuestion(el, q) {
+  if (!q) return;
+  $$('.q .opts .btn').forEach(bn => {
+    if (!el.contains(bn)) return;
+    bn.addEventListener('click', () => {
+      const i = +bn.dataset.i;
+      el.querySelectorAll('.q .opts .btn').forEach(x => x.classList.remove('right', 'wrong'));
+      bn.classList.add(i === q.a ? 'right' : 'wrong');
+      el.querySelector('.qe').innerHTML = (i === q.a ? '<b style="color:var(--good)">Yes.</b> ' : '<b style="color:var(--bad)">Not quite.</b> ') + rich(q.e);
+      if (i !== q.a) el.querySelector('.qe').innerHTML = '<b style="color:var(--bad)">Not quite. Try another.</b>';
+    });
+  });
+}
+
+/* =====================================================================
+   3 · WHAT'S WRONG?
+   ===================================================================== */
+const W = (() => {
+  const byId = id => SC.find(s => s.id === id);
+  // each: scenario, the student's arrows, which arrow is wrong (index) or -1 for nothing wrong, explanation
+  const ITEMS = [
+    { sc: 'toss', arrows: [{ t: 'g', ang: 270, len: 3 }, { t: 'app', ang: 90, len: 2 }], wrong: 1,
+      why: 'F_app should not be there. Her hand stopped pushing the moment the ball left it. The ball keeps rising because of inertia. The only force is F_g.' },
+    { sc: 'ramp', arrows: [{ t: 'g', ang: 270, len: 3 }, { t: 'N', ang: 90, len: 2.6 }, { t: 'sf', ang: 30, len: 1.5 }], wrong: 1,
+      why: 'F_N points straight up, but the ramp is tilted. The normal force must be perpendicular to the ramp’s surface, tilted 30° from vertical.' },
+    { sc: 'book', arrows: [{ t: 'g', ang: 270, len: 3, ticks: 1 }, { t: 'N', ang: 90, len: 3, ticks: 1 }], wrong: -1,
+      why: 'Nothing is wrong. Two forces, both with sources, aimed right, equal length, matching tick marks.' },
+    { sc: 'sled', arrows: [{ t: 'g', ang: 270, len: 3 }, { t: 'N', ang: 90, len: 2.25 }, { t: 'T', ang: 0, len: 1.5 }, { t: 'kf', ang: 180, len: 1.3 }], wrong: 2,
+      why: 'F_T is drawn horizontal, but the rope is 30° above horizontal. Tension points along the rope.' },
+    { sc: 'slideStop', arrows: [{ t: 'g', ang: 270, len: 3, ticks: 1 }, { t: 'N', ang: 90, len: 3, ticks: 1 }, { t: 'kf', ang: 0, len: 1.5 }], wrong: 2,
+      why: 'F_kf points the same way the box moves. Kinetic friction opposes the sliding, so it should point left.' },
+    { sc: 'skyTerminal', arrows: [{ t: 'g', ang: 270, len: 3 }, { t: 'air', ang: 90, len: 1.5 }], wrong: 1,
+      why: 'F_air is too short. At terminal speed his velocity is constant, so the net force is zero: F_air = F_g, same length with matching tick marks.' },
+    { sc: 'pushDown', arrows: [{ t: 'g', ang: 270, len: 3 }, { t: 'app', ang: 270, len: 1.5 }, { t: 'N', ang: 90, len: 3, ticks: 1 }], wrong: 2,
+      why: 'F_N is the same length as F_g, but the floor holds up the weight AND the push. F_N = F_g + F_app, so it should be longer.' },
+    { sc: 'puck', arrows: [{ t: 'g', ang: 270, len: 3, ticks: 1 }, { t: 'N', ang: 90, len: 3, ticks: 1 }, { t: 'app', ang: 0, len: 1.5 }], wrong: 2,
+      why: 'There is no “force of motion.” Nothing touches the puck from the side. It keeps sliding because of inertia.' },
+    { sc: 'spring', arrows: [{ t: 'g', ang: 270, len: 3, ticks: 1 }, { t: 's', ang: 90, len: 3, ticks: 1 }], wrong: -1,
+      why: 'Nothing is wrong. The spring pulls up (F_s) and equals F_g because the mass is at rest.' },
+    { sc: 'truck', honors: true, arrows: [{ t: 'g', ang: 270, len: 3, ticks: 1 }, { t: 'N', ang: 90, len: 3, ticks: 1 }, { t: 'sf', ang: 180, len: 1.5 }], wrong: 2,
+      why: 'F_sf points backward. The crate speeds up forward with the truck, so the net force (and the only horizontal force) must point forward.' },
+    { sc: 'elevator', honors: true, arrows: [{ t: 'g', ang: 270, len: 3, ticks: 1 }, { t: 'N', ang: 90, len: 3, ticks: 1 }], wrong: 1,
+      why: 'F_N equals F_g here, which means zero net force. He is speeding up upward, so F_N must be longer than F_g.' }
+  ];
+  const st = { list: [], i: 0, pick: null };
+  const fbdCv = $('#w-fbd'), sceneCv = $('#w-scene');
+  let geo = null;
+  function rebuild() { st.list = ITEMS.filter(x => honors || !x.honors); st.i = Math.min(st.i, st.list.length - 1); load(st.i); }
+  function load(i) {
+    st.i = Math.max(0, Math.min(st.list.length - 1, i)); st.pick = null;
+    const it = st.list[st.i], s = byId(it.sc);
+    $('#w-title').textContent = s.title;
+    const tg = honors ? (s.tag.h || s.tag.g) : (s.tag.g || s.tag.h); $('#w-tag').textContent = tg; $('#w-tag').className = 'tag' + (tg.includes('★') ? ' adv' : '');
+    $('#w-text').innerHTML = rich(s.text);
+    $('#w-count').textContent = `${st.i + 1} of ${st.list.length}`;
+    $('#w-prev').disabled = st.i === 0; $('#w-next').disabled = st.i === st.list.length - 1;
+    const sameT = t => it.arrows.filter(a => a.t === t).length;
+    $('#w-opts').innerHTML = it.arrows.map((a, j) => `<button class="btn" data-i="${j}" type="button">${fh(a.t)} is wrong</button>`).join('') +
+      `<button class="btn" data-i="-1" type="button">Nothing is wrong</button>`;
+    $$('#w-opts .btn').forEach(bn => bn.addEventListener('click', () => choose(+bn.dataset.i)));
+    $('#w-fb').innerHTML = '<div class="muted small">Pick an answer to see the explanation.</div>';
+    draw();
+  }
+  function choose(i) {
+    const it = st.list[st.i]; st.pick = i;
+    $$('#w-opts .btn').forEach(bn => { bn.classList.remove('right', 'wrong'); if (+bn.dataset.i === i) bn.classList.add(i === it.wrong ? 'right' : 'wrong'); });
+    let html;
+    if (i === it.wrong) {
+      html = `<div class="head good">Yes!</div><div>${rich(it.why)}</div>`;
+      if (st.i < st.list.length - 1) html += `<div class="row"><button class="btn primary" id="w-go" type="button">Next ▶</button></div>`;
+    } else if (i === -1) {
+      html = `<div class="head bad">Look again.</div><div>Something on this FBD breaks a rule. Check each arrow: does it have a source? Is it aimed the right way? Is its length right compared to the others?</div>`;
+    } else {
+      const a = it.arrows[i];
+      html = `<div class="head bad">${fh(a.t)} is fine.</div><div>${rich(F[a.t].src[0].toUpperCase() + F[a.t].src.slice(1))}, and it is aimed and sized correctly here. ${it.wrong === -1 ? 'Could the whole FBD be correct?' : 'Something else is wrong.'}</div>`;
+    }
+    $('#w-fb').innerHTML = html;
+    const go = $('#w-go'); if (go) go.addEventListener('click', () => load(st.i + 1));
+    draw();
+  }
+  function draw() {
+    if (!st.list.length) return;
+    const it = st.list[st.i], s = byId(it.sc);
+    const ctx = sceneBegin(sceneCv); s.draw(ctx);
+    const { ctx: c2, W: Wd, H } = fit(fbdCv);
+    const arrows = it.arrows.map((a, j) => ({ ...a, ticks: a.ticks || 0,
+      color: st.pick === null ? C.arrow : (j === it.wrong ? C.bad : (j === st.pick ? C.accent : C.arrow)) }));
+    geo = drawFBD(c2, Wd, H, arrows, {});
+    if (st.pick === it.wrong && it.wrong >= 0) {
+      // show the fix, dashed
+      const f = s.forces.find(f => f.t === it.arrows[it.wrong].t);
+      if (f) {
+        const g = s.forces.find(x => x.t === 'g'), sa = it.arrows.find(x => x.t === 'g');
+        const k = g && sa ? sa.len / g.len : 1;
+        drawArrow(c2, geo.cx, geo.cy, f.ang, f.len * k * geo.u, { color: C.good, dash: [6, 5], width: 2 });
+        c2.fillStyle = C.good; c2.font = `italic 14px ${SERIF}`; c2.textAlign = 'left'; c2.fillText('dashed = fixed arrow', 10, H - 12);
+      } else {
+        c2.fillStyle = C.good; c2.font = `italic 14px ${SERIF}`; c2.textAlign = 'left'; c2.fillText('That arrow should be removed.', 10, H - 12);
+      }
+    } else if (st.pick === it.wrong && it.wrong === -1) {
+      c2.fillStyle = C.good; c2.font = `italic 14px ${SERIF}`; c2.textAlign = 'left'; c2.fillText('This FBD is correct.', 10, H - 12);
+    }
+  }
+  fbdCv.addEventListener('pointerdown', e => {
+    if (!geo) return;
+    const r = fbdCv.getBoundingClientRect(), p = { x: e.clientX - r.left, y: e.clientY - r.top };
+    let best = -1, bd = 30;
+    geo.tips.forEach((t, i) => {
+      const vx = t.x - t.x0, vy = t.y - t.y0, L2 = vx * vx + vy * vy || 1;
+      const k = Math.max(0, Math.min(1, ((p.x - t.x0) * vx + (p.y - t.y0) * vy) / L2));
+      const d = Math.hypot(p.x - (t.x0 + vx * k), p.y - (t.y0 + vy * k));
+      if (k > 0.2 && d < bd) { bd = d; best = i; }
+    });
+    if (best >= 0) choose(best);
+  });
+  $('#w-prev').addEventListener('click', () => load(st.i - 1));
+  $('#w-next').addEventListener('click', () => load(st.i + 1));
+  return { rebuild, draw };
+})();
+
+/* ---------------- init ---------------- */
+function redrawAll() { readColors(); if (view === 'build') B.draw(); if (view === 'wrong') W.draw(); }
+B.rebuildList(); W.rebuild();
+const saved = store.get('fbdlab-view');
+if (saved && ['explore', 'build', 'wrong'].includes(saved) && location.hash === '') showView(saved);
+if (['explore', 'build', 'wrong'].includes(location.hash.slice(1))) showView(location.hash.slice(1));
+window.addEventListener('resize', () => requestAnimationFrame(redrawAll));
+const mq = window.matchMedia('(prefers-color-scheme: dark)');
+if (mq.addEventListener) mq.addEventListener('change', () => requestAnimationFrame(redrawAll));
+new MutationObserver(() => requestAnimationFrame(redrawAll)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(redrawAll));
+})();
+</script>
