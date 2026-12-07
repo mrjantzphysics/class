@@ -92,12 +92,12 @@ const AP3 = {
   sl34: [D.pdf("Slides (PDF)", "1hxVAhq9_NQxenxm6dFeMwweTgwuLaRcr"), D.slides("Google Slides", "1ubpdd_nI3CT5bnaMyR2B3DR70pS5Ue_MU2cm_gd8ZZI")],
   sl58: [D.pdf("Slides (PDF)", "1b-8g_685m4-BhCFPq9JmLJ8CiWuttrF9"), D.slides("Google Slides", "1W180DHfjwwcJokCDw1a70c9gg7ANM7FAlM5x7m3b8bE")],
   sl79: [D.pdf("Slides (PDF)", "1HCaLGW7JbHapwgZQuG_xJbgDoZWbpgUH"), D.slides("Google Slides", "1HMYWmxrX4DFFIx-qbQbuBkY8aJRQl0nw0EfINCjj1J4")],
-  ps12: [D.pdf("Problem Set 3.1–3.2", "1wUCZ5Mn01Tuv_6fqwvEL2vjnOZ4lzkUp"), D.pdf("key", "1DKyD1xQSL-Pp4jlKBuiSjHXWlalkSkvn")],
-  ps34: [D.pdf("Problem Set 3.3–3.4", "1ax7_QKZiMLNHm4iVtvNocOGALMyc34wC"), D.pdf("key", "1byNg1COVA8ceLNK36IFBzBcbRKXSOzBF")],
-  ps58: [D.pdf("Problem Set 3.5–3.8", "19PP4y-O193JPkdUOpfJPOuNuGdpHY6i9"), D.pdf("key", "1F0_vYg5T4ooD4wpcv5iqFNfUJ7olJype"), D.pdf("worked key", "1i4iFr_qGOZ1y39et8XnqGnPLVzeYPspq")],
-  ps79: [D.pdf("Problem Set 3.7, 3.9", "1ZZ3AB5IS_81lYbNInhNki-BUnHvAN0if"), D.pdf("key", "1Vva59AYh5fKAlEuCf_mbTRHw2Hs9I_w5"), D.pdf("worked key", "1X3DaoSJZEZba8wLfBfRL57YS6mjolQDm")],
+  ps12: [D.pdf("Problem Set 3.1–3.2", "1wUCZ5Mn01Tuv_6fqwvEL2vjnOZ4lzkUp"), D.pdf("Answers", "1DKyD1xQSL-Pp4jlKBuiSjHXWlalkSkvn")],
+  ps34: [D.pdf("Problem Set 3.3–3.4", "1ax7_QKZiMLNHm4iVtvNocOGALMyc34wC"), D.pdf("Answers", "1byNg1COVA8ceLNK36IFBzBcbRKXSOzBF")],
+  ps58: [D.pdf("Problem Set 3.5–3.8", "19PP4y-O193JPkdUOpfJPOuNuGdpHY6i9"), D.pdf("Answers", "1F0_vYg5T4ooD4wpcv5iqFNfUJ7olJype"), D.pdf("Full Solutions", "1i4iFr_qGOZ1y39et8XnqGnPLVzeYPspq")],
+  ps79: [D.pdf("Problem Set 3.7, 3.9", "1ZZ3AB5IS_81lYbNInhNki-BUnHvAN0if"), D.pdf("Answers", "1Vva59AYh5fKAlEuCf_mbTRHw2Hs9I_w5"), D.pdf("Full Solutions", "1X3DaoSJZEZba8wLfBfRL57YS6mjolQDm")],
   // Keys are held until the set is due (Fri 12/11). Add them back then:
-  // D.pdf("key", "1867b6JX5F-0rE8cYP5nH1aVk7uo96w9y"), D.pdf("worked key", "16madkKSnpB0WqcbGByLOfF0KPRxmHKyp")
+  // D.pdf("Answers", "1867b6JX5F-0rE8cYP5nH1aVk7uo96w9y"), D.pdf("Full Solutions", "16madkKSnpB0WqcbGByLOfF0KPRxmHKyp")
   u3ps: [D.pdf("Unit 3 Problem Set", "1Al9EWQbgjwVn0un5tlh6KTzP2-20T6Pb"), D.soon("posted after it's due 12/11")],
   lab33: [D.pdf("Spring lab handout", "10Qd1NQF3I7Cjcd_PKcXdTlMlncjErSzr")],
   labE: [D.soon("Energy lab handout (coming soon)")],
@@ -112,7 +112,7 @@ CLASSES.push({
     { num: 1, title: "Kinematics" },
     { num: 2, title: "Force and Translational Dynamics" },
     { num: 3, title: "Work, Energy, and Power", schedule: true,
-      intro: "Each class day links to its slides. Study from the slide PDFs: every deck ends with More examples that match the problem set. Each problem set has a key so you can check your work.",
+      intro: "Each class day links to its slides. Study from the slide PDFs: every deck ends with More examples that match the problem set. Each problem set has answers and solutions so you can check your work.",
       printables: [AP3.sched] },
     { num: 4, title: "Linear Momentum" },
     { num: 5, title: "Torque and Rotational Dynamics" },
