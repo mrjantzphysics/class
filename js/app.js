@@ -631,11 +631,18 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <div class="mid">
         <h1>Midterm Review</h1>
         <p class="sub">Units 1 to 3 · about 1.5 hours: multiple choice first, then lab practical stations. Bring your equation sheet and a calculator.</p>
-        <div class="mstart">
-          <a class="mbtn" href="${M.files[0].url}" target="_blank" rel="noopener">Review Guide</a>
-          <a class="mbtn" href="${M.files[1].url}" target="_blank" rel="noopener">Midterm Practice</a>
-          <span class="small">Check your work: <a href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a> · <a href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></span>
+        <h2 class="mh">Start here</h2>
+        <div class="mtiles">
+          <div class="mtile"><span class="mnum">1</span><div>
+            <h3>Midterm Review Guide</h3><p>One page: what to know for each unit. Read it first and mark anything that looks new.</p>
+            <a class="mbtn" href="${M.files[0].url}" target="_blank" rel="noopener">Open the Review Guide</a></div></div>
+          <div class="mtile"><span class="mnum">2</span><div>
+            <h3>Midterm Practice</h3><p>Warm-up by unit, then mixed practice like the real midterm. Check your work as you go.</p>
+            <a class="mbtn" href="${M.files[1].url}" target="_blank" rel="noopener">Open the Midterm Practice</a>
+            <div class="mkeys"><a class="mbtn2" href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a><a class="mbtn2" href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></div></div></div>
         </div>
+        <h2 class="mh">Extra help by unit</h2>
+        <p class="small">Stuck on a unit? Reread its slides, use its review sheet, or try online practice with new numbers every time.</p>
         <div class="mcards">${M.units.map(u => `<div class="mcard">
           <div class="mhead u${u.n}"><span>Unit ${u.n}</span>${esc(u.title)}</div>
           ${row("Slides", unitPage(u.n) && midtermDecks(c.id, u.n).length ? unitPage(u.n) : null, unitPage(u.n) && midtermDecks(c.id, u.n).length ? "On the unit page" : "Coming soon")}
