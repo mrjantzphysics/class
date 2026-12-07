@@ -165,7 +165,8 @@ Gn.schedule = {
 const F = (title, path) => ({ title, url: "files/" + path });
 function build(U, cls, P, d, hasBoard, has34) {
   const S = id => ({ title: "Slides", url: `#${cls}-${id}` });
-  const MP = id => ({ title: "Practice problems", url: `#${cls}-${id}-practice` });
+  const sid = it => it.kind === "section" ? it.sec.replace(/[.–]/g, "-").replace(/-+/g, "-") : it.id;
+  const MP = id => { const it = U.items.find(x => sid(x) === id); return practiceLinks(cls, id, it && it.practice); };
   const key = (x, t) => ({ title: t, url: "files/" + x.key });
   U.topics = [
     { secs: [["3.1", "Forces and free-body diagrams", `#${cls}-3-1`]],
@@ -180,10 +181,10 @@ function build(U, cls, P, d, hasBoard, has34) {
       notes: [S("3-3-3-4"), F("Slides (PDF)", d + "3.3-3.4_Slides.pdf")],
       practice: [F("3.1–3.3 Practice", P.P313.file), ...(has34 ? [F("3.4 Practice", P.P34.file)] : [])],
       keys: [key(P.P313, "3.1–3.3 Full Solutions"), ...(has34 ? [key(P.P34, "3.4 Full Solutions")] : [])],
-      more: [MP("3-3-3-4"), MP("3-3-3-4")] },
+      more: [MP("3-3-3-4").filter(l => /ramp/i.test(l.title)), MP("3-3-3-4").filter(l => !/ramp/i.test(l.title))] },
     { label: "Lab", title: "3.4 Connected Carts Lab", href: `#${cls}-carts-lab`, notes: [], practice: [F("Lab handout", P.Lab.file)], keys: [], more: [] },
     { label: "Review", title: "Unit 3 review", href: `#${cls}-review`, notes: [], practice: [F("Unit 3 Review Guide", P.Review.file)],
-      keys: [key(P.Review, "Full Solutions")], more: [MP("review")] },
+      keys: [key(P.Review, "Full Solutions")], more: MP("review") },
   ];
   U.topicIntro = "Everything for each section in one place. Study from the slides, work the practice set, then check it with the answers. Practice problems give you new numbers every time, with worked solutions.";
   U.intro = "Each class day links to its slides and homework. Answers for every practice set are on the By topic tab.";

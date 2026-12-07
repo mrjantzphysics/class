@@ -79,3 +79,7 @@ SITE.info = [
   { h: "Equation sheet", p: ["The same one-page equation sheet is used all year, on quizzes and tests."] },
   { h: "Calculators", p: ["Bring a scientific calculator. Desmos is linked in the side column of every class page."] },
 ];
+
+// Links to a section's built-in practice problems, one per problem type (for the By topic "More practice" column).
+window.practiceLinks = (cls, id, types) => (types || []).filter(k => window.PRACTICE ? PRACTICE[k] : true)
+  .map(k => ({ title: (window.PRACTICE && PRACTICE[k] ? PRACTICE[k].name : k), url: `#${cls}-${id}-practice.${k}` }));

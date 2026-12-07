@@ -166,25 +166,21 @@ function topics(U, cls, wb) {
   U.items.forEach(it => {
     const id = it.kind === "section" ? it.sec.replace(/[.–]/g, "-").replace(/-+/g, "-") : it.id;
     const href = `#${cls}-${id}`;
-    const more = [
-      ...(it.practice && it.practice.length ? [{ title: "Practice problems", url: href + "-practice" }] : []),
-      ...(it.videos && it.videos.length ? [{ title: "Video", url: href + "-videos" }] : []),
-      ...(it.sims && it.sims.length ? [{ title: "Simulation", url: href + "-sims" }] : []),
-    ];
+    const gens = practiceLinks(cls, id, it.practice);
     const practice = (it.printables || []).map(f => ({ title: f.title, url: "files/" + f.file }));
     if (it.kind === "section") {
       const last = out[out.length - 1];
       if (last && last.deck && last.deck === it.deck) {   // same deck: add the section to that group
-        last.secs.push([it.sec, it.title, href]); last.more.push(more[0]);
+        last.secs.push([it.sec, it.title, href]); last.more.push(gens);
         practice.forEach(x => { if (!last.practice.some(y => y.url === x.url)) last.practice.push(x); });
         return;
       }
       out.push({ deck: it.deck, secs: [[it.sec, it.title, href]],
         notes: it.deck ? [{ title: "Slides", url: href }, ...(PDF[it.deck] ? [{ title: "Slides (PDF)", url: "files/" + PDF[it.deck] }] : [])] : [],
-        practice: practice.length ? practice : [wb], keys: [], more: [more[0]].filter(Boolean) });
+        practice: practice.length ? practice : [wb], keys: [], more: [gens] });
     } else {
       out.push({ label: it.id.startsWith("quiz") ? "Quiz" : it.id === "test" ? "Test" : it.id === "review" ? "Review" : it.id === "project" ? "Project" : "Lab",
-        title: it.title, href, notes: it.deck ? [{ title: "Slides", url: href }] : [], practice, keys: [], more: more.slice(0, 1) });
+        title: it.title, href, notes: it.deck ? [{ title: "Slides", url: href }] : [], practice, keys: [], more: gens.length ? gens : (it.sims || []).map(x => ({ title: x.title, url: x.file })) });
     }
   });
   U.topics = out;

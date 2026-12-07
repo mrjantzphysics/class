@@ -34,8 +34,12 @@
     ["printables", "Printables", it => it.printables && it.printables.length],
   ];
   const liveUnits = c => c.units.filter(u => u.items && u.items.length);
+  let pendingType = null;
   function find(hash) {
     let tab = null;
+    pendingType = null;
+    const pm = hash.match(/^(.*-practice)\.(\w+)$/);   // #honors-3-2-practice.levelPull opens that problem type
+    if (pm) { hash = pm[1]; pendingType = pm[2]; }
     const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics)$/);
     if (m) { hash = m[1]; tab = m[2]; }
     for (const c of CLASSES) {
@@ -212,9 +216,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const cells = `<td rowspan="${(g.secs || [0]).length}">${linkList(g.notes, "<br>")}</td>
         <td rowspan="${(g.secs || [0]).length}">${linkList(g.practice)}${g.extra ? `<br>${linkList(g.extra)}` : ""}</td>
         <td rowspan="${(g.secs || [0]).length}">${linkList(g.keys, "<br>")}</td>`;
-      if (!g.secs) return `<tr class="grp"><td>${esc(g.label)}</td><td>${g.href ? `<a class="topic" href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}</td>${cells}<td>${linkList(g.more || [])}</td></tr>`;
+      if (!g.secs) return `<tr class="grp"><td>${esc(g.label)}</td><td>${g.href ? `<a class="topic" href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}</td>${cells}<td>${linkList(g.more || [], "<br>")}</td></tr>`;
       return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${esc(n)}</td><td>${href ? `<a class="topic" href="${href}">${esc(t)}</a>` : esc(t)}</td>
-        ${k === 0 ? cells : ""}<td>${linkList([g.more[k]].filter(Boolean))}</td></tr>`).join("");
+        ${k === 0 ? cells : ""}<td>${linkList([].concat(g.more[k] || []), "<br>")}</td></tr>`).join("");
     }).join("");
     return `<p>${esc(u.topicIntro || "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section.")}</p>
       <table class="seq sched topics">
@@ -346,7 +350,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   function practicePanel(p, it, c) {
     const types = it.practice.filter(k => PRACTICE[k]);
     const statsKey = `stats:${c.id}-${itemId(it)}`;
-    let type = types[0], prob = null;
+    let type = types.includes(pendingType) ? pendingType : types[0], prob = null;
     p.innerHTML = `<p class="ptypes"></p><div id="prob"></div>`;
     const header = () => {
       const s = store.get(statsKey, { right: 0, tried: 0 });
