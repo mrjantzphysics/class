@@ -199,3 +199,37 @@ p.msub { margin: -6px 0 0; padding: 0 14px 8px; font-size: 13px; color: #666; }
 .mmenu a.mrow { align-items: center; }
 .mmenu a.mrow span { flex: 0 0 230px; }
 .mmenu a.mrow small { font-size: 15px; color: #333; }
+/* Physical Science online practice (js/ps-practice.js): laid out like the unit assessment */
+.psp .lvnav { font-size: 17px; margin: 4px 0 8px; }
+.psq { border-top: 1px solid #ccc; padding: 8px 0 6px; }
+.psq .qh { margin: 4px 0 8px; }
+.psq .bank { border: 1px solid #888; padding: 6px 10px; display: inline-block; margin: 0 0 8px; }
+.psq table.pq { border-collapse: collapse; margin: 4px 0 6px; }
+.psq table.pq th, .psq table.pq td { border: 1px solid #888; padding: 5px 10px; text-align: left; vertical-align: middle; }
+.psq table.pq th { background: #f2f2f2; }
+.psq table.pq.pgrid th, .psq table.pq.pgrid td { text-align: center; min-width: 7em; }
+.psq table.pq.pgrid label { white-space: nowrap; }
+.psq table.pq.pgrid .fb { display: block; margin: 2px 0 0; min-height: 1.2em; }
+.psq td.cmp { font-size: 17px; min-width: 6em; }
+.psq td.ans { white-space: nowrap; }
+.psq input[type=text] { font: inherit; width: 16em; padding: 2px 4px; }
+.psq select { font: inherit; }
+.psq table.pfx { border-collapse: collapse; font-size: 13px; margin: 0 0 6px; }
+.psq table.pfx th, .psq table.pfx td { border: 1px solid #aaa; padding: 2px 6px; text-align: center; }
+.psp .score { margin-left: 10px; font-weight: bold; }
+.psq .tip { margin: 2px 0; }
+.psq .simbox { margin: 4px 0 6px; }
+.psq iframe.psim { width: 100%; max-width: 640px; height: 560px; border: 1px solid #888; display: block; }
+.psq input.fx { width: 9em; }
+.psq .st { font-size: 15px; }
+.psq table.ref td { padding: 2px 8px; }
+.psp .prt { max-width: 640px; }
+.ps p.onl { margin: 2px 0 2px 24px; }
+.psq .intro { margin: 2px 0 8px; }
+.psq .intro p { margin: 4px 0; }
+.psq svg.fig { display: block; }
+.psq th svg.fig { margin: 0 auto; }
+.psq input.nm { width: 6em; }
+.nuc { display: inline-flex; align-items: center; font-size: 22px; font-weight: bold; }
+.nuc .nz { display: inline-flex; flex-direction: column; font-size: 13px; line-height: 1.1; text-align: right; margin-right: 1px; font-weight: normal; }
+.nuc sup { font-size: 13px; font-weight: normal; align-self: flex-start; }
