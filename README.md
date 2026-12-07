@@ -36,7 +36,7 @@ The site is the class hub (it replaced Canvas, 12-07). When Riley approves a stu
    (`U.schedule.days`, materials and HW links filled in by `build()` in unit3.js). Unit 2 builds its topics from `items` (topics() in unit2.js);
    a restyled deck replaces the old one by pointing its decks.js entry at the new PDF. Keys are labeled "Answers" (short key) or "Full Solutions" (worked key).
    Schedule: edit `X.schedule` in the unit file (ISO dates). Announcements: add a line to `js/announcements.js`.
-6. A new unit: copy `js/units/unit3.js` to `unitN.js`, change the unit number, add a `<script>` line in index.html.
+6. Event ids must be unique across a class's units (use "unit4-test", not "test"). A new unit: copy `js/units/unit3.js` to `unitN.js`, change the unit number, add a `<script>` line in index.html.
 7. Check: `node tools/test_gen.js` (if practice changed) and open index.html through `python3 -m http.server` (add `?today=YYYY-MM-DD` to test the schedule).
 8. Commit, push the branch, open a PR, then add the `publish` label:
    `gh api repos/mrjantzphysics/class/issues/<PR>/labels -f "labels[]=publish"`.

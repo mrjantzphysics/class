@@ -52,9 +52,9 @@ H.items = [
     summary: "Full-period quiz on the second law, ramps and third-law concepts." },
   { kind: "event", id: "carts-lab", title: "3.4 Connected Carts Lab", printables: [P.hLab], practice: ["cartHanger"],
     summary: "Predict the acceleration and tension for a Smart Cart pulled by a hanging mass, then measure them." },
-  { kind: "event", id: "review", title: "Unit 3 Review", printables: [P.hReview],
+  { kind: "event", id: "unit3-review", title: "Unit 3 Review", printables: [P.hReview],
     summary: "Four problem types like the test, plus quick Newton's-law multiple choice." },
-  { kind: "event", id: "test", title: "Unit 3 Test", printables: [P.hReview],
+  { kind: "event", id: "unit3-test", title: "Unit 3 Test", printables: [P.hReview],
     summary: "Bring your equation sheet. Study with the Unit 3 Review Guide." },
 ];
 H.printables = [P.hP31, P.hP32, P.hP313, P.hP34, P.hReview];
@@ -75,9 +75,9 @@ Gn.items = [
     summary: "Full-period quiz on the second law, ramps and third-law concepts." },
   { kind: "event", id: "carts-lab", title: "3.4 Connected Carts Lab", printables: [P.gLab], practice: ["cartHanger"],
     summary: "Predict the acceleration and tension for a Smart Cart pulled by a hanging mass, then measure them." },
-  { kind: "event", id: "review", title: "Unit 3 Review", printables: [P.gReview],
+  { kind: "event", id: "unit3-review", title: "Unit 3 Review", printables: [P.gReview],
     summary: "Practice problems and multiple choice for the unit test." },
-  { kind: "event", id: "test", title: "Unit 3 Test", printables: [P.gReview],
+  { kind: "event", id: "unit3-test", title: "Unit 3 Test", printables: [P.gReview],
     summary: "Bring your equation sheet. Study with the Unit 3 Review Guide." },
 ];
 Gn.printables = [P.gP31, P.gP32, P.gP313, P.gReview];
@@ -111,9 +111,9 @@ H.schedule = {
     ["2026-12-04", "Quiz 2 (3.2–3.3, third law concepts)", "3.4 Practice", "quiz-2", true],
     ["2026-12-07", "3.4 Connected Carts Lab", "Finish the lab analysis", "carts-lab"],
     ["2026-12-08", "Finish the 3.4 Connected Carts Lab · Begin reviewing", "Unit 3 Review Guide", "carts-lab"],
-    ["2026-12-09", "Review: Unit 3 Review Guide", "Study for the unit test", "review"],
-    ["2026-12-10", "Review: Unit 3 Review Guide", "Finish the review guide · Study for the unit test", "review"],
-    ["2026-12-11", "Unit 3 test", "", "test", true],
+    ["2026-12-09", "Review: Unit 3 Review Guide", "Study for the unit test", "unit3-review"],
+    ["2026-12-10", "Review: Unit 3 Review Guide", "Finish the review guide · Study for the unit test", "unit3-review"],
+    ["2026-12-11", "Unit 3 test", "", "unit3-test", true],
   ],
 };
 Gn.schedule = {
@@ -140,9 +140,9 @@ Gn.schedule = {
     ["2026-12-04", "Quiz 2 (3.2–3.3, third law concepts)", "", "quiz-2", true],
     ["2026-12-07", "3.4 Connected Carts Lab", "Finish the lab analysis", "carts-lab"],
     ["2026-12-08", "Finish the 3.4 Connected Carts Lab · Begin reviewing", "Unit 3 Review Guide", "carts-lab"],
-    ["2026-12-09", "Review: Unit 3 Review Guide", "Study for the unit test", "review"],
-    ["2026-12-10", "Review: Unit 3 Review Guide", "Finish the review guide · Study for the unit test", "review"],
-    ["2026-12-11", "Unit 3 test", "", "test", true],
+    ["2026-12-09", "Review: Unit 3 Review Guide", "Study for the unit test", "unit3-review"],
+    ["2026-12-10", "Review: Unit 3 Review Guide", "Finish the review guide · Study for the unit test", "unit3-review"],
+    ["2026-12-11", "Unit 3 test", "", "unit3-test", true],
   ],
 };
 
@@ -168,14 +168,14 @@ function build(U, cls, P, d, hasBoard, has34) {
       keys: [key(P.P313, "3.1–3.3 Full Solutions"), ...(has34 ? [key(P.P34, "3.4 Full Solutions")] : [])],
       more: [MP("3-3-3-4").filter(l => /ramp/i.test(l.title)), MP("3-3-3-4").filter(l => !/ramp/i.test(l.title))] },
     { label: "Lab", title: "3.4 Connected Carts Lab", href: `#${cls}-carts-lab`, notes: [], practice: [F("Lab handout", P.Lab.file)], keys: [], more: [] },
-    { label: "Review", title: "Unit 3 review", href: `#${cls}-review`, notes: [], practice: [F("Unit 3 Review Guide", P.Review.file)],
+    { label: "Review", title: "Unit 3 review", href: `#${cls}-unit3-review`, notes: [], practice: [F("Unit 3 Review Guide", P.Review.file)],
       keys: [key(P.Review, "Full Solutions")], more: [] },
   ];
   U.topicIntro = "Everything for each section in one place. Study from the slides, work the practice set, then check it with the answers. Practice problems give you new numbers every time, with worked solutions.";
   U.intro = "Each class day links to its slides and homework. Answers for every practice set are on the By topic tab.";
   // By day: materials come from the day's section, homework links from the HW text.
   const MAT = { "3-1": [S("3-1")], "3-2": [S("3-2")], "board-examples": [F("Board examples", hasBoard ? "honors/unit3/3.1-3.2_Board_Examples.pdf" : d + "3.1-3.2_Board_Examples_Solutions.pdf"), F("Solutions", d + "3.1-3.2_Board_Examples_Solutions.pdf")],
-    "3-3-3-4": [S("3-3-3-4")], "carts-lab": [F("Lab handout", P.Lab.file)], "review": [F("Review guide", P.Review.file)] };
+    "3-3-3-4": [S("3-3-3-4")], "carts-lab": [F("Lab handout", P.Lab.file)], "unit3-review": [F("Review guide", P.Review.file)] };
   const HW = [[/3\.1–3\.3 Practice/, F("3.1–3.3 Practice", P.P313.file)], [/3\.4 Practice/, has34 ? F("3.4 Practice", P.P34.file) : null],
     [/3\.2 Practice/, F("3.2 Practice", P.P32.file)], [/3\.1 Practice/, F("3.1 Practice", P.P31.file)], [/[Rr]eview [Gg]uide/, F("Review guide", P.Review.file)]];
   U.schedule.days.forEach(r => {
