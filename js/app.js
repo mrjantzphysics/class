@@ -80,11 +80,6 @@
   const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
   // the schedule row for today, or the next class day
   const todayRow = sch => (sch.days || []).filter(r => r[0] !== "break").find(r => r[0] >= todayISO);
-  const navBar = (c, here) => {
-    const links = [["", "Home", "#home"], ["class", c.name, `#${c.id}`], ["schedule", "Schedule", `#${c.id}-schedule`],
-      ...(c.noInfo ? [] : [["info", "Course info", `#${c.id}-info`]]), ...otherClasses(c).map(o => ["", o.name, `#${o.id}`])];
-    return `<p class="sub">Mr. Jantz &nbsp;|&nbsp; ${links.filter(l => l[1] !== c.name || here !== "class").map(([k, t, h]) => k && k === here ? `<b>${esc(t)}</b>` : `<a href="${h}">${esc(t)}</a>`).join(" &nbsp;|&nbsp; ")}</p>`;
-  };
   const annBox = c => {
     const ann = ((SITE.announcements || {})[c.id] || []).filter(a => !a.date || daysBetween(a.date, todayISO) <= 14);
     return ann.length ? `<div class="ann"><b>Announcements</b>${ann.map(a => `<p>${a.date && daysBetween(a.date, todayISO) <= 3 ? '<span class="new">NEW</span> ' : ""}${a.date ? `<span class="small">${fmtDate(a.date)}:</span> ` : ""}${esc(a.text)}</p>`).join("")}</div>` : "";
@@ -105,13 +100,32 @@
       <p>${schedLink(c, u, r)}</p>${r[2] ? `<p><b>HW:</b> ${esc(r[2])}</p>` : ""}<a href="#${c.id}-${u.topics ? "unit-" + u.num : "unit-" + u.num + "-schedule"}">Full schedule</a></div>`;
   }
 
+  // ---------- site menu (every page) ----------
+  // Row 1: one tab per class. Row 2: the current class's units, then Schedule and Course info.
+  const navEl = document.getElementById("sitenav");
+  function classLinks(c) {
+    if (c.ps) return (window.PS_UNITS || []).map(u => ({ key: "u" + u.n, t: `Unit ${u.n}: ${u.name}`, h: `#${c.id}-unit-${u.n}` }));
+    const ls = liveUnits(c).map(u => ({ key: "u" + u.num, t: `Unit ${u.num}: ${u.title}`, h: `#${c.id}-unit-${u.num}` }));
+    if (liveUnits(c).some(u => u.schedule || u.dated)) ls.push({ key: "schedule", t: "Schedule", h: `#${c.id}-schedule` });
+    if (!c.noInfo) ls.push({ key: "info", t: "Course info", h: `#${c.id}-info` });
+    return ls;
+  }
+  function siteNav(f) {
+    if (!navEl) return;
+    const c = f.c;
+    const here = !c ? "" : f.view === "schedule" ? "schedule" : f.view === "info" ? "info"
+      : f.u ? "u" + (c.ps ? f.u.n : f.u.num) : "";
+    navEl.innerHTML = `
+      <div class="nav1"><a class="brand" href="#home">${esc(SITE.title)}</a>
+        ${CLASSES.map(x => x === c ? `<span class="cls on">${esc(x.name)}</span>` : `<a class="cls" href="#${x.id}">${esc(x.name)}</a>`).join("")}</div>
+      ${c ? `<div class="nav2">${classLinks(c).map(l => l.key === here ? `<b>${esc(l.t)}</b>` : `<a href="${l.h}">${esc(l.t)}</a>`).join('<span class="sep">|</span>')}</div>` : ""}`;
+  }
+
   // ---------- home ----------
   function home() {
     document.title = SITE.title;
     app.innerHTML = `
-      <h1>${esc(SITE.title)}</h1>
       <p class="sub">${esc(SITE.tagline)}</p>
-      <hr>
       <ul class="big">
         ${CLASSES.map(c => `<li><a href="#${c.id}">${esc(c.name)}</a> · ${esc(c.blurb)} ${c.ps ? "" : `<span class="small">(<a href="#${c.id}-schedule">schedule</a>${c.noInfo ? "" : `, <a href="#${c.id}-info">course info</a>`})</span>`}</li>`).join("")}
       </ul>`;
@@ -125,9 +139,6 @@
     const mats = it => TABS.filter(([, , ok]) => ok(it))
       .map(([k, t]) => `<a href="#${c.id}-${itemId(it)}${k === "notes" ? "" : "-" + k}">${t.toLowerCase()}</a>`).join(", ");
     app.innerHTML = `
-      <h1>${esc(c.name)}</h1>
-      ${navBar(c, "class")}
-      <hr>
       <div class="cols">
         <div>
           ${annBox(c)}
@@ -150,9 +161,6 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
           ${sims.length ? `<div class="box"><b class="t">Simulations</b>${sims.map(s => `<a href="${s.file}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("<br>")}</div>` : ""}
           ${(!u.topics || u.dated) && u.printables && u.printables.filter(p => !every.includes(p)).length ? `<div class="box"><b class="t">Unit printables</b>${u.printables.filter(p => !every.includes(p)).map(fileLink).join("<br>")}</div>` : ""}
-          <div class="box"><b class="t">Units</b>${liveUnits(c).map(x => x === u
-            ? `<b>Unit ${x.num}: ${esc(x.title)}</b>` : `<a href="#${c.id}-unit-${x.num}">Unit ${x.num}: ${esc(x.title)}</a>`).join("<br>")}
-            <p class="small">More units are added as the year goes.</p></div>
         </div>
       </div>`;
   }
@@ -168,9 +176,6 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     document.title = `${c.name} · Unit ${u.n}`;
     const us = window.PS_UNITS;
     app.innerHTML = `
-      <h1>${esc(c.name)}</h1>
-      <p class="sub">Mr. Jantz &nbsp;|&nbsp; <a href="#home">Home</a>${otherClasses(c).map(o => ` &nbsp;|&nbsp; <a href="#${o.id}">${esc(o.name)}</a>`).join("")}</p>
-      <hr>
       <div class="cols">
         <div class="ps">
           <h2 class="first">Unit ${u.n}: ${esc(u.name)}</h2>
@@ -184,23 +189,18 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         </div>
         <div>
           ${annBox(c)}
-          <div class="box"><b class="t">Units</b>${us.map(x => x === u
-            ? `<b>Unit ${x.n}: ${esc(x.name)}</b>` : `<a href="#${c.id}-unit-${x.n}">Unit ${x.n}: ${esc(x.name)}</a>`).join("<br>")}
-            <p class="small">More units are added as the year goes.</p></div>
         </div>
       </div>`;
   }
 
   // ---------- schedule page ----------
   function scheduleView({ c, u }) {
-    if (!u) { app.innerHTML = `${navBar(c, "schedule")}<hr><p>No schedule is posted yet.</p>`; return; }
+    if (!u) { app.innerHTML = `<p>No schedule is posted yet.</p>`; return; }
     document.title = `${c.name} · Unit ${u.num} schedule`;
     const s = u.schedule;
     const others = liveUnits(c).filter(x => x.schedule && x !== u);
     app.innerHTML = `
       <h1>Unit ${u.num}: ${esc(u.title)} · Schedule</h1>
-      ${navBar(c, "schedule")}
-      <hr>
       <h2 class="first">Assignments and assessments</h2>
       <p class="small">${esc(s.note || "")}</p>
       ${assessTable(u)}
@@ -221,8 +221,6 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const sims = [...new Set(liveUnits(c).flatMap(u => u.items.flatMap(it => it.sims || [])))];
     app.innerHTML = `
       <h1>${esc(c.name)} · Course Info</h1>
-      ${navBar(c, "info")}
-      <hr>
       <div class="cols">
         <div>
           ${(SITE.info || []).map((s, k) => `<h2${k ? "" : ' class="first"'}>${esc(s.h)}</h2>${s.p.map(t => `<p>${esc(t)}</p>`).join("")}`).join("")}
@@ -494,6 +492,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   function route() {
     const f = find(decodeURIComponent(location.hash.slice(1)));
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
+    siteNav(f);
     ({ home, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView })[f.view](f);
     window.scrollTo(0, 0);
   }
