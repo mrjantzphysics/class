@@ -76,7 +76,7 @@
 
   // ---------- Unit 2 ----------
   // launch from a height h with speed v at angle th (0 = horizontal); landing marked "?" unless given
-  D.launch = ({ h = 0, v, th = 0, x = null, vLabel = null }) => {
+  D.launch = ({ h = 0, hl = null, v, th = 0, x = null, vLabel = null }) => {
     const gx = h ? 90 : 30, gy = 160, top = h ? Math.max(40, gy - Math.min(110, 30 + h * 2.5)) : gy;
     const r = th * Math.PI / 180;
     let path = "";
@@ -85,7 +85,7 @@
       path += `${k ? "L" : "M"}${X.toFixed(1)},${Math.min(gy, Y).toFixed(1)} `;
     }
     return svg((h ? `<rect x="10" y="${top}" width="${gx - 10}" height="${gy - top}" fill="#e6e6e6" stroke="#000" stroke-width="1.5"/>` +
-        arrow(22, top + 4, 22, gy - 2, { w: 1.2 }) + arrow(22, gy - 4, 22, top + 2, { w: 1.2 }) + t(40, (top + gy) / 2 + 4, `${h} m`, { a: "start", s: 12 }) : "") +
+        arrow(22, top + 4, 22, gy - 2, { w: 1.2 }) + arrow(22, gy - 4, 22, top + 2, { w: 1.2 }) + t(40, (top + gy) / 2 + 4, hl === "?" ? "h = ?" : `${hl || h} m`, { a: "start", s: 12 }) : "") +
       ground(0, 280, gy) + `<path d="${path}" fill="none" stroke="#888" stroke-width="1.3" stroke-dasharray="5 4"/>` +
       `<circle cx="${gx}" cy="${top}" r="5" fill="#000"/>` +
       arrow(gx, top, gx + 50 * Math.cos(r), top - 50 * Math.sin(r), { c: "#1a4fb0" }) +

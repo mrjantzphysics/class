@@ -103,6 +103,7 @@
     const D1 = d1[0].toUpperCase(), D2 = d2[0].toUpperCase();
     return {
       title: "Two perpendicular moves",
+      diagram: DIAG.tipTail({ aLabel: `${As} ${ctx.u} ${d1}`, bLabel: `${Bs} ${ctx.u} ${d2}`, aDir: D1, bDir: D2 }),
       intro: `${ctx.who} ${ctx.verb} ${As} ${ctx.u} ${d1}, then ${Bs} ${ctx.u} ${d2}.`,
       parts: [
         num("Total distance traveled", "d", u, A + B),
@@ -128,6 +129,7 @@
       const x = d * Math.cos(th * D2R), y = d * Math.sin(th * D2R);
       return {
         title: "Resolve a displacement",
+        diagram: DIAG.vector({ th, label: `${ds} km` }),
         intro: `A hiker's displacement is ${ds} km at ${th}° north of east. How far east and how far north did the hiker end up?`,
         parts: [num("East part", "d_x", U.km, x), num("North part", "d_y", U.km, y)],
         steps: [
@@ -147,6 +149,7 @@
     const x = v * Math.cos(thp * D2R), y = v * Math.sin(thp * D2R);
     return {
       title: "Resolve a velocity",
+      diagram: DIAG.vector({ th: thp, label: `${vs} m/s` }),
       intro: `${who} at ${vs} m/s, ${thp}° above the horizontal. Find the horizontal and vertical parts of the velocity.`,
       parts: [num("Horizontal part", "v_{ix}", U.ms, x), num("Vertical part", "v_{iy}", U.ms, y)],
       steps: [
@@ -164,6 +167,7 @@
       const v = Math.hypot(x, y), th = Math.atan(y / x) / D2R;
       return {
         title: "Put the parts back together",
+        diagram: DIAG.tipTail({ aLabel: `${g3(x)} m/s`, bLabel: `${g3(y)} m/s`, aDir: "E", bDir: "N" }),
         intro: `A ball leaves the ground with $v_{ix} = ${g3(x)}${U.ms}$ and $v_{iy} = ${g3(y)}${U.ms}$. Find its launch speed and launch angle above the horizontal.`,
         parts: [num("Launch speed", "v_i", U.ms, v), num("Launch angle above horizontal", "\\theta", U.deg, th, { abs: 0.6 })],
         steps: [
@@ -178,6 +182,7 @@
     const R = Math.hypot(x, y), th = Math.atan(y / x) / D2R;
     return {
       title: "Put the parts back together",
+      diagram: DIAG.tipTail({ aLabel: `${x} m ${dx}`, bLabel: `${y} m ${dy}`, aDir: dx[0].toUpperCase(), bDir: dy[0].toUpperCase() }),
       intro: `A drone ends up ${x} m ${dx} and ${y} m ${dy} of where it took off. Find the size of its displacement and the angle measured from ${dx} toward ${dy}.`,
       parts: [num("Size of the displacement", "R", U.m, R), num(`Angle from ${dx} toward ${dy}`, "\\theta", U.deg, th, { abs: 0.6 })],
       steps: [
@@ -289,6 +294,7 @@
       const v = Math.hypot(vb, vc), th = Math.atan(vc / vb) / D2R, t = d / vb, x = vc * t;
       return {
         title: "Crossing a river",
+        diagram: DIAG.river({ vb: g3(vb), vr: g3(vc), w: d }),
         intro: `${who} straight across a ${d} m wide river at ${g3(vb)} m/s relative to the water. The current flows downstream at ${g3(vc)} m/s.`,
         parts: [
           num("Speed relative to the shore", "v", U.ms, v),
@@ -308,6 +314,7 @@
     const v = Math.hypot(vp, vw), th = Math.atan(vw / vp) / D2R, x = vw * T;
     return {
       title: "Plane in a crosswind",
+      diagram: DIAG.tipTail({ aLabel: `wind ${vw} km/h`, bLabel: `plane ${vp} km/h`, aDir: "E", bDir: "N" }),
       intro: `A plane points due north with an airspeed of ${vp} km/h. A wind blows toward the east at ${vw} km/h.`,
       parts: [
         num("Speed relative to the ground", "v", U.kmh, v),
@@ -378,6 +385,7 @@
     const t = Math.sqrt(2 * h / G), x = v * t;
     return {
       title: "Horizontal launch",
+      diagram: DIAG.launch({ h, hl: hs, v: vs }),
       intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}.`,
       parts: [num("Time in the air", "t", U.s, t), num("Horizontal distance from the edge to where it lands", "x_f", U.m, x)],
       steps: [
@@ -402,6 +410,7 @@
       const xv = Number(xs), tt = Math.sqrt(2 * h / G), vv = xv / tt;
       return {
         title: "Horizontal launch: find the launch speed",
+        diagram: DIAG.launch({ h, hl: hs, vLabel: "v = ?", x: `${xs} m` }),
         intro: `${c.s}. It starts ${hs} m above ${c.end} and lands ${xs} m from the edge. How fast was it moving when it left?`,
         parts: [num("Time in the air", "t", U.s, tt), num("Launch speed", "v_{ix}", U.ms, vv)],
         steps: [
@@ -418,6 +427,7 @@
     const xs = sf(x), xv = Number(xs), tt = xv / v, hh = -0.5 * AY * tt * tt;
     return {
       title: "Horizontal launch: how high was it?",
+      diagram: DIAG.launch({ h: 25, hl: "?", v: vs, x: `${xs} m` }),
       intro: `${c.s} at ${vs} m/s and lands ${xs} m from the edge. How high above ${c.end} did it start?`,
       parts: [num("Time in the air", "t", U.s, tt), num("Launch height", "y_i", U.m, hh)],
       steps: [
@@ -443,6 +453,7 @@
     if (general) {
       return {
         title: "Velocity at impact",
+        diagram: DIAG.launch({ h, hl: hs, v: vs }),
         intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}. Find the time in the air and the velocity parts just before it lands.`,
         parts: [num("Time in the air", "t", U.s, t), num("Horizontal velocity at impact", "v_{fx}", U.ms, v), num("Vertical velocity at impact (down is −)", "v_{fy}", U.ms, vfy)],
         steps: [
@@ -455,6 +466,7 @@
     }
     return {
       title: "Velocity at impact",
+      diagram: DIAG.launch({ h, hl: hs, v: vs }),
       intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}. Find its velocity just before it lands.`,
       parts: [
         num("Horizontal velocity at impact", "v_{fx}", U.ms, v),
@@ -493,6 +505,7 @@
     const t = -2 * viy / AY, ymax = -viy * viy / (2 * AY), x = vix * t;
     return {
       title: "Angled launch on level ground",
+      diagram: DIAG.launch({ v: vs, th }),
       intro: `${c.s} at ${vs} m/s, ${th}° above the horizontal. It lands at the same height it started.`,
       parts: [
         num("Horizontal part of the launch velocity", "v_{ix}", U.ms, vix),
@@ -502,6 +515,7 @@
         num("Range (horizontal distance)", "x_f", U.m, x),
       ],
       steps: [
+        `<div class="sfig"><figure>${DIAG.vector({ th, label: `${vs} m/s` })}<figcaption>Split the launch velocity: v<sub>ix</sub> = v<sub>i</sub> cos θ, v<sub>iy</sub> = v<sub>i</sub> sin θ</figcaption></figure></div>`,
         splitSteps(vs, th, vix, viy),
         xyTable(
           [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", q(vix, U.ms), "q"], ["a_x", "0", "a"]],
@@ -519,6 +533,7 @@
     const tup = -viy / AY, t = 2 * tup;
     return {
       title: "Split and symmetry",
+      diagram: DIAG.launch({ v: vs, th }),
       intro: `${c.s} at ${vs} m/s, ${th}° above the horizontal, and it lands at the same height it started.`,
       parts: [
         num("Horizontal part of the launch velocity", "v_{ix}", U.ms, vix),
@@ -527,6 +542,7 @@
         num("Total time in the air", "t", U.s, t),
       ],
       steps: [
+        `<div class="sfig"><figure>${DIAG.vector({ th, label: `${vs} m/s` })}<figcaption>Split the launch velocity: v<sub>ix</sub> = v<sub>i</sub> cos θ, v<sub>iy</sub> = v<sub>i</sub> sin θ</figcaption></figure></div>`,
         splitSteps(vs, th, vix, viy),
         `<b>Time to the top:</b> at the top the vertical velocity is zero, $v_{fy} = 0$. $$v_{fy} = a_y t + v_{iy} \\;\\Rightarrow\\; 0 = (-9.8)t_{\\text{top}} + ${sf(viy)} \\;\\Rightarrow\\; t_{\\text{top}} = \\frac{${sf(viy)}}{9.8} = ${q(tup, U.s)}$$`,
         `<b>Symmetry:</b> on level ground the way down takes as long as the way up. $$t = 2t_{\\text{top}} = 2(${sf(tup)}) = ${q(t, U.s)}$$`,
@@ -549,6 +565,7 @@
     const x = vix * t, vfy = AY * t + viy, sp = Math.hypot(vix, vfy), ang = Math.atan(-vfy / vix) / D2R;
     return {
       title: "Angled launch from a height",
+      diagram: DIAG.launch({ h, hl: hs, v: vs, th }),
       intro: `${c.s} at ${vs} m/s, ${th}° above the horizontal. The launch point is ${hs} m above ${c.end}.`,
       parts: [
         num("Time in the air", "t", U.s, t),
@@ -557,6 +574,7 @@
         num("Angle below the horizontal at impact", "\\theta", U.deg, ang, { abs: 0.6 }),
       ],
       steps: [
+        `<div class="sfig"><figure>${DIAG.vector({ th, label: `${vs} m/s` })}<figcaption>Split the launch velocity: v<sub>ix</sub> = v<sub>i</sub> cos θ, v<sub>iy</sub> = v<sub>i</sub> sin θ</figcaption></figure></div>`,
         splitSteps(vs, th, vix, viy),
         xyTable(
           [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", q(vix, U.ms), "q"], ["a_x", "0", "a"]],
@@ -578,6 +596,7 @@
       const who = pick(["Mr. White wants to punt a football", "Mrs. Luksic wants to throw a softball", "A launcher in the Projectile Launch Project needs to send a ball"]);
       return {
         title: "Work backward: launch speed for a target",
+        diagram: DIAG.launch({ th, vLabel: "v = ?", x: `${Rs} m` }),
         intro: `${who} ${Rs} m across level ground, launching at ${th}° above the horizontal. What launch speed is needed?`,
         parts: [num("Launch speed", "v_i", U.ms, v), num("Time in the air", "t", U.s, t)],
         steps: [
@@ -594,6 +613,7 @@
     const t = -2 * viy / AY, x = vix * t;
     return {
       title: "Work backward from the top",
+      diagram: DIAG.launch({ th, vLabel: "v = ?" }),
       intro: `Phoebe leaps at ${th}° above the horizontal and reaches a maximum height of ${Hs} m above the ground. She lands at the height she started.`,
       parts: [num("Vertical launch velocity", "v_{iy}", U.ms, viy), num("Launch speed", "v_i", U.ms, v), num("How far she travels horizontally", "x_f", U.m, x)],
       steps: [
