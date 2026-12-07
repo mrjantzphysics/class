@@ -236,10 +236,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   // x: 1 = draft Riley hasn't approved yet: shown gray, not linked (same rule as D.soon)
   const dl = x => x.x ? `<span class="gray">${esc(x.t)} (coming soon)</span>` : `<a href="${DRIVE[x.k](x.i)}" target="_blank" rel="noopener">${esc(x.t)}</a>`;
   const dlist = xs => xs && xs.length ? `<ul>${xs.map(x => `<li>${dl(x)}</li>`).join("")}</ul>` : `<p class="gray"><i>Coming soon</i></p>`;
+  const isLP = x => /Levels 1-4/.test(x.t);
   function tpLine(u) {
-    if (!window.PS_TP) return "";
-    if (u.tp === 0) return `<p><span class="gray">Target Practice: Unit ${u.n} (coming soon)</span></p>`;
-    return `<p><a href="${window.PS_TP}?unit=${u.n}" target="_blank" rel="noopener"><b>Target Practice: Unit ${u.n}</b></a> (online practice for every level, saves your progress)</p>`;
+    const lp = (u.pr.m || []).filter(isLP);
+    const tp = !window.PS_TP ? "" : u.tp === 0 ? `<li><span class="gray">Target Practice: Unit ${u.n} (coming soon)</span></li>`
+      : `<li><a href="${window.PS_TP}?unit=${u.n}" target="_blank" rel="noopener"><b>Target Practice: Unit ${u.n}</b></a> (online practice for every level, saves your progress)</li>`;
+    return `<div class="box"><b class="t">Start here to review</b><ul>${lp.map(x => `<li>${dl(x)} (every level, answers on the last page)</li>`).join("")}${tp}</ul></div>`;
   }
   function psMidView({ c }) {
     const M = window.PS_MIDTERM, us = window.PS_UNITS;
@@ -250,6 +252,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <div class="ps">
         <h2 class="first">${esc(M.title)}</h2>
         <p>${esc(M.about)}</p>
+        <h3>How to study</h3>
+        <ol><li>Work through the study guide one unit at a time.</li>
+          <li>Check your answers with the answer key and circle what you missed.</li>
+          <li>For each unit you missed things in, do its Levels 1-4 Practice (Level 1 and 2 pages) and check it with the last page.</li>
+          <li>Use Target Practice for that unit to keep practicing the targets you missed.</li></ol>
         <h3>Study guide</h3>
         <ul>${M.guide.map(x => `<li>${dl(x)}</li>`).join("")}</ul>
         <p class="small">The study guide's last two pages have short answers to check your work. The answer key shows every answer in place.</p>
@@ -280,7 +287,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <h3>Practice</h3>
           ${tpLine(u)}
           ${[1, 2, 3, 4].map(l => `<h4>Level ${l}</h4>${dlist(u.pr[l])}`).join("")}
-          <h4>Mixed Review</h4>${dlist(u.pr.m)}
+          <h4>Mixed Review</h4>${dlist((u.pr.m || []).filter(x => !isLP(x)))}
         </div>
         <div>
           ${annBox(c)}
