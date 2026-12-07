@@ -45,7 +45,7 @@
     for (const c of CLASSES) {
       if (c.ps) {
         const us = window.PS_UNITS || [];
-        if (hash === c.id && us.length) return { view: "ps", c, u: us[us.length - 1], classPage: true };
+        if (hash === c.id) return { view: "landing", c };
         const pu = us.find(u => hash === `${c.id}-unit-${u.n}`);
         if (pu) return { view: "ps", c, u: pu };
         continue;
@@ -56,7 +56,7 @@
       const topical = liveUnits(c).filter(u => u.topics && u.schedule);
       if (hash === `${c.id}-schedule` && topical.length) return { view: "unit", c, u: topical[topical.length - 1] };
       if (hash === `${c.id}-schedule`) { const su = liveUnits(c).filter(u => u.schedule); return { view: "schedule", c, u: su[su.length - 1] }; }
-      if (hash === c.id) { const lu = liveUnits(c); return { view: "unit", c, u: lu[lu.length - 1], classPage: true, tab }; }
+      if (hash === c.id) return { view: "landing", c };
       for (const u of c.units) {
         if (hash === `${c.id}-unit-${u.num}`) return { view: "unit", c, u, tab };
         if (hash === `${c.id}-unit-${u.num}-schedule`) return { view: "schedule", c, u };
@@ -101,24 +101,51 @@
   }
 
   // ---------- site menu (every page) ----------
-  // Row 1: one tab per class. Row 2: the current class's units, then Schedule and Course info.
+  // Row 1: one tab per class (each opens that class's landing page, where students pick a unit).
+  // Row 2: a short fixed bar for the current class: All units, the unit you're in, Schedule, Course info.
   const navEl = document.getElementById("sitenav");
-  function classLinks(c) {
-    if (c.ps) return (window.PS_UNITS || []).map(u => ({ key: "u" + u.n, t: `Unit ${u.n}: ${u.name}`, h: `#${c.id}-unit-${u.n}` }));
-    const ls = liveUnits(c).map(u => ({ key: "u" + u.num, t: `Unit ${u.num}: ${u.title}`, h: `#${c.id}-unit-${u.num}` }));
-    if (liveUnits(c).some(u => u.schedule || u.dated)) ls.push({ key: "schedule", t: "Schedule", h: `#${c.id}-schedule` });
-    if (!c.noInfo) ls.push({ key: "info", t: "Course info", h: `#${c.id}-info` });
-    return ls;
-  }
+  const unitsOf = c => c.ps ? (window.PS_UNITS || []).map(u => ({ num: u.n, title: u.name, live: true, ref: u }))
+    : c.units.map(u => ({ num: u.num, title: u.title, eq: u.eq, live: !!(u.items && u.items.length), ref: u }));
   function siteNav(f) {
     if (!navEl) return;
     const c = f.c;
-    const here = !c ? "" : f.view === "schedule" ? "schedule" : f.view === "info" ? "info"
-      : f.u ? "u" + (c.ps ? f.u.n : f.u.num) : "";
+    let row2 = "";
+    if (c) {
+      const ls = [f.view === "landing" ? `<b>All units</b>` : `<a href="#${c.id}">All units</a>`];
+      if (f.u && f.view !== "schedule") { const n = c.ps ? f.u.n : f.u.num, t = c.ps ? f.u.name : f.u.title;
+        ls.push(f.view === "item" ? `<a href="#${c.id}-unit-${n}">Unit ${n}: ${esc(t)}</a>` : `<b>Unit ${n}: ${esc(t)}</b>`); }
+      if (!c.ps && liveUnits(c).some(u => u.schedule || u.dated)) ls.push(f.view === "schedule" ? `<b>Schedule</b>` : `<a href="#${c.id}-schedule">Schedule</a>`);
+      if (!c.ps && !c.noInfo) ls.push(f.view === "info" ? `<b>Course info</b>` : `<a href="#${c.id}-info">Course info</a>`);
+      row2 = `<div class="nav2">${ls.join('<span class="sep">|</span>')}</div>`;
+    }
     navEl.innerHTML = `
       <div class="nav1"><a class="brand" href="#home">${esc(SITE.title)}</a>
-        ${CLASSES.map(x => x === c ? `<span class="cls on">${esc(x.name)}</span>` : `<a class="cls" href="#${x.id}">${esc(x.name)}</a>`).join("")}</div>
-      ${c ? `<div class="nav2">${classLinks(c).map(l => l.key === here ? `<b>${esc(l.t)}</b>` : `<a href="${l.h}">${esc(l.t)}</a>`).join('<span class="sep">|</span>')}</div>` : ""}`;
+        ${CLASSES.map(x => x === c ? `<a class="cls on" href="#${x.id}">${esc(x.name)}</a>` : `<a class="cls" href="#${x.id}">${esc(x.name)}</a>`).join("")}</div>
+      ${row2}`;
+  }
+
+  // ---------- class landing page: pick a unit ----------
+  function landingView({ c }) {
+    document.title = c.name;
+    const us = unitsOf(c), live = us.filter(u => u.live), cur = live[live.length - 1];
+    const lu = c.ps ? [] : liveUnits(c), cu = lu[lu.length - 1];
+    const every = cu ? everyFor(c, cu) : ((SITE.everyday || {})[c.id] || []);
+    app.innerHTML = `
+      <div class="cols">
+        <div>
+          ${annBox(c)}
+          <h2 class="first">${esc(c.name)}: choose a unit</h2>
+          <table class="seq units">
+            ${us.map(u => u.live
+              ? `<tr${u === cur ? ' class="cur"' : ""}><td class="nowrap">Unit ${u.num}</td><td><a href="#${c.id}-unit-${u.num}"><b>${esc(u.title)}</b></a>${u === cur ? ' <span class="small">(current unit)</span>' : ""}${u.eq ? `<br><span class="small">${esc(u.eq)}</span>` : ""}</td></tr>`
+              : `<tr class="gray"><td class="nowrap">Unit ${u.num}</td><td>${esc(u.title)} <span class="small">(coming later)</span></td></tr>`).join("")}
+          </table>
+        </div>
+        <div>
+          ${cu ? todayBox(c, cu) : ""}
+          ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
+        </div>
+      </div>`;
   }
 
   // ---------- home ----------
@@ -493,7 +520,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const f = find(decodeURIComponent(location.hash.slice(1)));
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
-    ({ home, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView })[f.view](f);
+    ({ home, landing: landingView, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView })[f.view](f);
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
