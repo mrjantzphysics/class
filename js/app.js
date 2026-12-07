@@ -54,6 +54,8 @@
       }
       if (hash === `${c.id}-info`) return { view: "info", c };
       if (hash === `${c.id}-midterm` && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab };
+      const mu = hash.match(new RegExp(`^${c.id}-midterm-u(\\d)$`));
+      if (mu && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab: "practice", un: +mu[1] };
       if (hash === `${c.id}-midterm` && c.midterm) return { view: "midterm", c };
       const dated = liveUnits(c).filter(u => u.dated);
       if (hash === `${c.id}-schedule` && dated.length) return { view: "unit", c, u: dated[dated.length - 1] };
@@ -604,88 +606,44 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
 
 
   // ---------- midterm review (honors + general, js/midterm.js) ----------
-  function hgMidView({ c, tab }) {
+  // Simple page (Riley 12-07): start-here buttons, then one card per unit with three links.
+  function hgMidView({ c, tab, un }) {
     const M = MIDTERM[c.id];
-    const all = [...new Set(M.units.flatMap(u => u.practice))].filter(k => PRACTICE[k]);
-    const plink = k => ({ title: PRACTICE[k].name, url: `#${c.id}-midterm-practice.${k}` });
+    const U = un ? M.units.find(u => u.n === un) : null;
+    const types = [...new Set((U ? [U] : M.units).flatMap(u => u.practice))].filter(k => PRACTICE[k]);
     if (tab === "practice") {
+      const name = U ? `Unit ${U.n}: ${U.title}` : "Units 1 to 3";
       document.title = `Midterm Review: Online Practice · ${c.name}`;
-      app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › Online Practice</p>
-        <h1>Midterm Review: Online Practice</h1>
-        <p class="sub">New numbers every time, with worked solutions. Pick a problem type from any unit.</p>
+      app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › Online practice</p>
+        <h1>Online practice: ${esc(name)}</h1>
+        <p class="sub">New numbers every time, with worked solutions.</p>
         <div id="panel"></div>`;
-      practicePanel($("#panel"), { kind: "event", id: "midterm", title: "Midterm", practice: all }, c);
+      practicePanel($("#panel"), { kind: "event", id: U ? `midterm-u${U.n}` : "midterm", title: "Midterm", practice: types }, c);
       return;
     }
     document.title = `Midterm Review · ${c.name}`;
-    const mock = new URLSearchParams(location.search).get("mock");
-    if (mock) return midtermMock(c, M, mock, plink);
-    const every = (SITE.everyday || {})[c.id] || [];
+    const ext = u => /^#/.test(u) ? "" : ' target="_blank" rel="noopener"';
+    const row = (label, href, note) => href
+      ? `<a class="mrow" href="${href}"${ext(href)}><span>${esc(label)}</span>${note ? `<small>${esc(note)}</small>` : ""}<b>›</b></a>`
+      : `<div class="mrow off"><span>${esc(label)}</span><small>${esc(note || "Coming soon")}</small></div>`;
+    const unitPage = n => { const u = unit(c.id, n); return u && isLive(u) ? `#${c.id}-unit-${n}${u.topics ? "-topics" : ""}` : null; };
     app.innerHTML = `
-      <div class="cols">
-        <div>
-          <h2 class="first">Midterm Review: Units 1 to 3</h2>
-          <div class="box fmt"><b class="t">Midterm format</b><ul>${M.about.map(x => `<li>${x}</li>`).join("")}</ul></div>
-          <h3>Study materials</h3>
-          <table class="seq sched">
-            <tr><th>Material</th><th>What it is</th><th>Answers</th></tr>
-            ${M.files.map((f, k) => `<tr><td>${linkList([f])}</td><td>${esc(f.note || "")}</td><td>${k === M.files.length - 1 ? bullets(M.keys) : ""}</td></tr>`).join("")}
-          </table>
-          <h3>By unit</h3>
-          <table class="seq sched topics">
-            <tr><th>Unit</th><th>What to know</th><th>Slides</th><th>Review</th><th>Online practice</th></tr>
-            ${M.units.map(u => { const d = midtermDecks(c.id, u.n);
-              return `<tr><td class="nowrap">${unit(c.id, u.n) && isLive(unit(c.id, u.n)) ? `<a href="#${c.id}-unit-${u.n}">Unit ${u.n}</a>` : `Unit ${u.n}`}<br><span class="small">${esc(u.title)}</span></td>
-              <td>${esc(u.topics)}</td>
-              <td>${d.length ? d.map(x => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(", ") : '<span class="gray">Coming soon</span>'}</td>
-              <td>${u.review.length ? bullets(u.review) : '<span class="gray">Use the review guide above</span>'}</td>
-              <td>${bullets(u.practice.filter(k => PRACTICE[k]).map(plink))}</td></tr>`; }).join("")}
-          </table>
+      <div class="mid">
+        <h1>Midterm Review</h1>
+        <p class="sub">Units 1 to 3 · about 1.5 hours: multiple choice first, then lab practical stations. Bring your equation sheet and a calculator.</p>
+        <div class="mstart">
+          <a class="mbtn" href="${M.files[0].url}" target="_blank" rel="noopener">Review Guide</a>
+          <a class="mbtn" href="${M.files[1].url}" target="_blank" rel="noopener">Midterm Practice</a>
+          <span class="small">Check your work: <a href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a> · <a href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></span>
         </div>
-        <div>
-          <div class="box"><b class="t">Online practice</b><a href="#${c.id}-midterm-practice">All midterm problem types</a></div>
-          ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
-        </div>
+        <div class="mcards">${M.units.map(u => `<div class="mcard">
+          <div class="mhead u${u.n}"><span>Unit ${u.n}</span>${esc(u.title)}</div>
+          ${row("Slides", unitPage(u.n) && midtermDecks(c.id, u.n).length ? unitPage(u.n) : null, unitPage(u.n) && midtermDecks(c.id, u.n).length ? "On the unit page" : "Coming soon")}
+          ${u.review.length ? row(u.review[0].title, u.review[0].url, u.review[1] ? null : "") : ""}
+          ${u.review[1] ? `<p class="msub">Answers: <a href="${u.review[1].url}" target="_blank" rel="noopener">${esc(u.review[1].title)}</a></p>` : ""}
+          ${row("Online practice", `#${c.id}-midterm-u${u.n}-practice`, `${u.practice.filter(k => PRACTICE[k]).length} problem types`)}
+        </div>`).join("")}</div>
       </div>`;
-  }
-
-
-  function midtermMock(c, M, mock, plink) {
-    const guide = M.files[0], prac = M.files[1];
-    const btn = (l, cls = "") => `<a class="mbtn ${cls}" href="${l.url}"${l.url.startsWith("#") ? "" : ' target="_blank" rel="noopener"'}>${esc(l.title)}</a>`;
-    const decks = n => midtermDecks(c.id, n);
-    const fmtLine = `<p class="mfmt"><b>About 1.5 hours.</b> Part 1: multiple choice (concepts, graphs, diagrams, short calculations). Part 2: lab practical stations (derive, measure, solve, predict, check). Bring your equation sheet and a calculator.</p>`;
-    let body = "";
-    if (mock === "A") {
-      body = `<div class="mhero"><h1>Midterm Review</h1><p class="sub">Units 1 to 3 · ${esc(c.name)}</p>${fmtLine}
-          <div class="mbtns">${btn(guide, "big")}${btn(prac, "big")}${btn(M.keys[0])}${btn(M.keys[1])}</div></div>
-        <div class="mcards">${M.units.map(u => `<div class="mcard"><div class="mhead u${u.n}"><span>Unit ${u.n}</span>${esc(u.title)}</div>
-          <p class="small">Know how to</p><ul>${u.skills.map(([t]) => `<li>${esc(t)}</li>`).join("")}</ul>
-          <p class="small">Slides</p><p>${decks(u.n).length ? decks(u.n).map(x => `<a class="chip" href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(" ") : '<span class="gray">Coming soon</span>'}</p>
-          ${u.review.length ? `<p class="small">Review</p><p>${u.review.map(x => `<a class="chip" href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(" ")}</p>` : ""}
-          <p class="small">Online practice</p><p>${u.practice.filter(k => PRACTICE[k]).map(k => `<a class="chip p" href="${plink(k).url}">${esc(PRACTICE[k].name)}</a>`).join(" ")}</p></div>`).join("")}</div>`;
-    } else if (mock === "B") {
-      const steps = [
-        ["Read the review guide", "One page. Mark anything that looks unfamiliar.", [guide]],
-        ["Do the warm-up for each unit", "First part of the Midterm Practice. Check with the answers at the end.", [prac, M.keys[0]]],
-        ["Fix your weak spots", "Pick the unit you missed the most. Reread its slides, then do online practice until you get three right in a row.", []],
-        ["Do the mixed practice", "Second part of the Midterm Practice. Questions from all three units, like the real midterm.", [M.keys[1]]],
-        ["Get ready for the lab practical", "At each station: derive in symbols, measure, solve, predict, then check with a measurement.", []],
-      ];
-      body = `<h1>Midterm Review: your study plan</h1><p class="sub">Units 1 to 3 · ${esc(c.name)}</p>${fmtLine}
-        <ol class="mplan">${steps.map(([h, t, ls], k) => `<li><label><input type="checkbox"> <b>${esc(h)}</b></label><p>${esc(t)}</p>
-          ${ls.length ? `<p>${ls.map(l => btn(l)).join(" ")}</p>` : ""}
-          ${k === 2 ? `<div class="mfix">${M.units.map(u => `<div><b>Unit ${u.n}: ${esc(u.title)}</b><br><span class="small">Slides:</span> ${decks(u.n).map(x => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(", ") || '<span class="gray">coming soon</span>'}<br><span class="small">Practice:</span> ${u.practice.filter(k => PRACTICE[k]).slice(0, 5).map(k => `<a href="${plink(k).url}">${esc(PRACTICE[k].name)}</a>`).join(", ")}</div>`).join("")}</div>` : ""}</li>`).join("")}</ol>`;
-    } else {
-      body = `<h1>Midterm Review: skills check</h1><p class="sub">Units 1 to 3 · ${esc(c.name)}</p>${fmtLine}
-        <div class="mbtns">${btn(guide)}${btn(prac)}${btn(M.keys[0])}${btn(M.keys[1])}</div>
-        <p>Rate yourself on each skill. Your ratings stay on this device. Anything you mark <b>Not yet</b> has a practice link right next to it.</p>
-        ${M.units.map(u => `<h3 class="mu u${u.n}">Unit ${u.n}: ${esc(u.title)} <span class="small">${decks(u.n).length ? "Slides: " + decks(u.n).map(x => `<a href="${x.url}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(", ") : ""}</span></h3>
-          <table class="mskills">${u.skills.map(([t, k]) => `<tr><td>I can ${esc(t[0].toLowerCase() + t.slice(1))}</td>
-            <td class="nowrap"><span class="rate"><button>Got it</button><button>Shaky</button><button class="on">Not yet</button></span></td>
-            <td class="nowrap">${k && PRACTICE[k] ? `<a href="${plink(k).url}">Practice: ${esc(PRACTICE[k].name)}</a>` : ""}</td></tr>`).join("")}</table>`).join("")}`;
-    }
-    app.innerHTML = `<div class="mid">${body}</div>`;
   }
 
   // ---------- boot ----------
