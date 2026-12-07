@@ -128,6 +128,44 @@
     (w ? arrow(20, 138, 20, 42, { w: 1 }) + arrow(20, 42, 20, 138, { w: 1 }) + t(30, 30, `${w} m wide`, { a: "start", s: 12 }) : ""));
 
 
+  // ---------- Unit 1 (1D motion) ----------
+  // car or runner on a straight road: start and end positions, v_i arrow, a arrow
+  D.road = ({ who = "car", vi = null, vf = null, a = null, dx = null, tm = null }) => {
+    const car = x => `<rect x="${x - 22}" y="98" width="44" height="18" rx="4" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/><circle cx="${x - 12}" cy="118" r="5" fill="#000"/><circle cx="${x + 12}" cy="118" r="5" fill="#000"/>`;
+    return svg(line(0, 123, 280, 123, { w: 2 }) + car(45) + car(235) + t(45, 140, "start", { s: 11 }) + t(235, 140, "end", { s: 11 }) +
+      (vi !== null ? arrow(45, 80, 95, 80, { c: "#1a4fb0" }) + t(45, 70, `v<tspan baseline-shift="sub" font-size="9">i</tspan> = ${vi}`, { a: "start", c: "#1a4fb0", s: 12 }) : "") +
+      (vf !== null ? arrow(235, 80, vf === 0 ? 236 : 275, 80, { c: "#1a4fb0" }) + t(270, 70, `v<tspan baseline-shift="sub" font-size="9">f</tspan> = ${vf}`, { a: "end", c: "#1a4fb0", s: 12 }) : "") +
+      (a !== null ? t(140, 40, `a = ${a}`, { s: 12 }) : "") + (tm !== null ? t(140, 60, `t = ${tm}`, { s: 12 }) : "") +
+      (dx !== null ? arrow(45, 158, 235, 158, { w: 1.2 }) + arrow(235, 158, 45, 158, { w: 1.2 }) + t(140, 175, dx, { s: 12 }) : ""), W, 185);
+  };
+  // dropped (v = 0) or thrown straight up from a height; up is +
+  D.vertical = ({ h = 0, v = null, up = false, label = null }) => {
+    const gy = 165, top = h ? 45 : 120;
+    return svg(ground(0, 280, gy) + (h ? `<rect x="20" y="${top + 6}" width="80" height="${gy - top - 6}" fill="#e6e6e6" stroke="#000" stroke-width="1.5"/>` +
+        arrow(110, top + 6, 110, gy - 2, { w: 1.2 }) + arrow(110, gy - 2, 110, top + 8, { w: 1.2 }) + t(118, (top + gy) / 2 + 4, `${h} m`, { a: "start", s: 12 }) : "") +
+      `<circle cx="${h ? 70 : 140}" cy="${top}" r="6" fill="#000"/>` +
+      (up ? arrow(h ? 70 : 140, top - 8, h ? 70 : 140, top - 42, { c: "#1a4fb0" }) + t((h ? 70 : 140) + 10, top - 28, label || `${v} m/s`, { a: "start", c: "#1a4fb0", s: 12 })
+          : t((h ? 70 : 140) + 12, top - 6, label || "dropped from rest", { a: "start", s: 11 })) +
+      arrow(250, 60, 250, 25, { w: 1.2 }) + t(258, 40, "+", { a: "start", s: 13 }), W, 185);
+  };
+  // velocity-time graph through the points pts [[t, v], ...]
+  D.vt = ({ pts }) => {
+    const tMax = pts[pts.length - 1][0], vMax = Math.max(...pts.map(p => p[1])), ox = 45, oy = 150, wpx = 210, hpx = 120;
+    const X = tt => ox + tt / tMax * wpx, Y = v => oy - v / vMax * hpx * 0.9;
+    const grid = pts.map(([tt, v]) => line(X(tt), oy, X(tt), Y(v), { d: 1, w: 0.8, c: "#999" }) + t(X(tt), oy + 15, tt, { s: 11 }) +
+      (v ? line(ox, Y(v), X(tt), Y(v), { d: 1, w: 0.8, c: "#999" }) + t(ox - 6, Y(v) + 4, v, { a: "end", s: 11 }) : "")).join("");
+    return svg(grid + arrow(ox, oy, ox + wpx + 15, oy, { w: 1.2 }) + arrow(ox, oy, ox, 15, { w: 1.2 }) +
+      `<polyline points="${pts.map(([tt, v]) => `${X(tt)},${Y(v)}`).join(" ")}" fill="none" stroke="#1a4fb0" stroke-width="2.5"/>` +
+      t(ox + wpx + 10, oy + 28, "t (s)", { a: "end", s: 11 }) + t(ox + 6, 14, "v (m/s)", { a: "start", s: 11 }), W, 185);
+  };
+  // out-and-back trip on a number line: east d1, then west d2
+  D.walk = ({ d1, d2 }) => {
+    const s = 200 / Math.max(d1, 1), x0 = 40, xa = x0 + d1 * s, xb = xa - d2 * s;
+    return svg(arrow(10, 140, 275, 140, { w: 1.2 }) + t(272, 158, "+ (east)", { a: "end", s: 11 }) + line(x0, 134, x0, 146) + t(x0, 160, "start", { s: 11 }) +
+      arrow(x0, 90, xa, 90) + t((x0 + xa) / 2, 80, `${d1} m east`, { s: 12 }) +
+      arrow(xa, 115, xb, 115, { c: "#1a4fb0" }) + t((xa + xb) / 2, 108, `${d2} m west`, { c: "#1a4fb0", s: 12 }), W, 175);
+  };
+
   // free-body diagram: dot with force arrows. forces: [angle deg (0 = right, 90 = up), length px, label, dashed?]
   // axes: optional tilt (deg) to draw tilted dashed x/y axes with + marks (ramps).
   D.fbd = (forces, o = {}) => {

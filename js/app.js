@@ -53,6 +53,9 @@
         continue;
       }
       if (hash === `${c.id}-info`) return { view: "info", c };
+      if (hash === `${c.id}-midterm` && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab };
+      const mu = hash.match(new RegExp(`^${c.id}-midterm-u(\\d)$`));
+      if (mu && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab: tab === "practice" ? "practice" : "menu", un: +mu[1] };
       if (hash === `${c.id}-midterm` && c.midterm) return { view: "midterm", c };
       const dated = liveUnits(c).filter(u => u.dated);
       if (hash === `${c.id}-schedule` && dated.length) return { view: "unit", c, u: dated[dated.length - 1], sched: true };
@@ -132,7 +135,8 @@
         ls.push(f.view === "item" ? `<a href="#${c.id}-unit-${n}">Unit ${n}: ${esc(t)}</a>` : `<b>Unit ${n}: ${esc(t)}</b>`); }
       if (c.ps && window.PS_MIDTERM) ls.push(f.view === "psmid" ? `<b>Midterm Review</b>` : `<a href="#${c.id}-midterm">Midterm Review</a>`);
       if (!c.ps && liveUnits(c).some(u => u.schedule || u.dated)) ls.push(f.view === "schedule" || f.sched ? `<b>Schedule</b>` : `<a href="#${c.id}-schedule">Schedule</a>`);
-      if (c.midterm) ls.push(f.view === "midterm" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
+      if ((window.MIDTERM || {})[c.id]) ls.push(f.view === "hgmid" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
+      else if (c.midterm) ls.push(f.view === "midterm" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       if (!c.ps && !c.noInfo) ls.push(f.view === "info" ? `<b>Course info</b>` : `<a href="#${c.id}-info">Course info</a>`);
       row2 = `<div class="nav2">${ls.join('<span class="sep">|</span>')}</div>`;
     }
@@ -177,6 +181,7 @@
               ? `<tr${u === cur ? ' class="cur"' : ""}><td class="nowrap">Unit ${u.num}</td><td><a href="#${c.id}-unit-${u.num}"><b>${esc(u.title)}</b></a>${u === cur ? ' <span class="small">(current unit)</span>' : ""}${u.eq ? `<br><span class="small">${esc(u.eq)}</span>` : ""}</td></tr>`
               : `<tr class="gray"><td class="nowrap">Unit ${u.num}</td><td>${esc(u.title)} <span class="small">(coming later)</span></td></tr>`).join("")}
           </table>
+          ${(window.MIDTERM || {})[c.id] ? `<p class="mlink"><a href="#${c.id}-midterm"><b>Midterm Review</b></a> · Units 1 to 3: review guide, practice with answers, and online practice for every unit</p>` : ""}
         </div>
         <div>
           ${c.ps && window.PS_MIDTERM ? `<div class="box"><b class="t">Midterm</b><a href="#${c.id}-midterm"><b>${esc(window.PS_MIDTERM.title)}</b></a><p class="small">Study guide, answer key and review practice for Units 1-6.</p></div>` : ""}
@@ -449,6 +454,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-unit-${u.num}">Unit ${u.num}</a> › ${esc(label || it.title)}</p>
       <h1>${label ? esc(label) + ": " : ""}${esc(it.title)}</h1>
       ${it.summary ? `<p class="sub">${esc(it.summary)}</p>` : ""}
+      ${it.format ? `<div class="box fmt"><b class="t">Test format</b><ul>${it.format.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""}
       <div class="tabs" role="tablist">${tabs.map(([k, t]) => k === tab
         ? `<span class="on" role="tab" aria-selected="true">${t}</span>`
         : `<span role="tab"><a href="#${base}${k === "notes" ? "" : "-" + k}">${t}</a></span>`).join("")}</div>
@@ -617,13 +623,71 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     p.innerHTML = `<ul>${it.printables.map(f => `<li>${fileLink(f)}${f.note ? ` <span class="small">· ${esc(f.note)}</span>` : ""}</li>`).join("")}</ul>`;
   }
 
+
+  // ---------- midterm review (honors + general, js/midterm.js) ----------
+  // Simple page (Riley 12-07): start-here buttons, then one card per unit with three links.
+  function hgMidView({ c, tab, un }) {
+    const M = MIDTERM[c.id];
+    const U = un ? M.units.find(u => u.n === un) : null;
+    const types = [...new Set((U ? [U] : M.units).flatMap(u => u.practice))].filter(k => PRACTICE[k]);
+    if (tab === "menu" && U) {
+      document.title = `Unit ${U.n} Online Practice · ${c.name}`;
+      app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › Unit ${U.n} online practice</p>
+        <h1>Online practice: Unit ${U.n}, ${esc(U.title)}</h1>
+        <p class="sub">Pick a problem type. Each one gives you new numbers every time, a diagram, a Check button, and a worked solution.</p>
+        <div class="mmenu">${types.map(k => `<a class="mrow" href="#${c.id}-midterm-u${U.n}-practice.${k}"><span>${esc(PRACTICE[k].name)}</span><small>${esc((window.PRACTICE_BLURB || {})[k] || "")}</small><b>›</b></a>`).join("")}</div>
+        <p><a href="#${c.id}-midterm">‹ Back to Midterm Review</a></p>`;
+      return;
+    }
+    if (tab === "practice") {
+      const name = U ? `Unit ${U.n}: ${U.title}` : "Units 1 to 3";
+      document.title = `Midterm Review: Online Practice · ${c.name}`;
+      app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › ${U ? `<a href="#${c.id}-midterm-u${U.n}">Unit ${U.n} online practice</a>` : "Online practice"}</p>
+        <h1>Online practice: ${esc(name)}</h1>
+        <p class="sub">New numbers every time, with worked solutions.</p>
+        <div id="panel"></div>`;
+      practicePanel($("#panel"), { kind: "event", id: U ? `midterm-u${U.n}` : "midterm", title: "Midterm", practice: types }, c);
+      return;
+    }
+    document.title = `Midterm Review · ${c.name}`;
+    const ext = u => /^#/.test(u) ? "" : ' target="_blank" rel="noopener"';
+    const row = (label, href, note) => href
+      ? `<a class="mrow" href="${href}"${ext(href)}><span>${esc(label)}</span>${note ? `<small>${esc(note)}</small>` : ""}<b>›</b></a>`
+      : `<div class="mrow off"><span>${esc(label)}</span><small>${esc(note || "Coming soon")}</small></div>`;
+    const unitPage = n => { const u = unit(c.id, n); return u && isLive(u) ? `#${c.id}-unit-${n}${u.topics ? "-topics" : ""}` : null; };
+    app.innerHTML = `
+      <div class="mid">
+        <h1>Midterm Review</h1>
+        <p class="sub">Units 1 to 3 · about 1.5 hours: multiple choice first, then lab practical stations. Bring your equation sheet and a calculator.</p>
+        <h2 class="mh">Start here</h2>
+        <div class="mtiles">
+          <div class="mtile"><span class="mnum">1</span><div>
+            <h3>Midterm Review Guide</h3><p>One page: what to know for each unit. Read it first and mark anything that looks new.</p>
+            <a class="mbtn" href="${M.files[0].url}" target="_blank" rel="noopener">Open the Review Guide</a></div></div>
+          <div class="mtile"><span class="mnum">2</span><div>
+            <h3>Midterm Practice</h3><p>Warm-up by unit, then mixed practice like the real midterm. Check your work as you go.</p>
+            <a class="mbtn" href="${M.files[1].url}" target="_blank" rel="noopener">Open the Midterm Practice</a>
+            <div class="mkeys"><a class="mbtn2" href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a><a class="mbtn2" href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></div></div></div>
+        </div>
+        <h2 class="mh">Extra help by unit</h2>
+        <p class="small">Stuck on a unit? Reread its slides, use its review sheet, or try online practice with new numbers every time.</p>
+        <div class="mcards">${M.units.map(u => `<div class="mcard">
+          <div class="mhead u${u.n}"><span>Unit ${u.n}</span>${esc(u.title)}</div>
+          ${row("Slides", unitPage(u.n) && midtermDecks(c.id, u.n).length ? unitPage(u.n) : null, unitPage(u.n) && midtermDecks(c.id, u.n).length ? "On the unit page" : "Coming soon")}
+          ${u.review.length ? row(u.review[0].title, u.review[0].url, u.review[1] ? null : "") : ""}
+          ${u.review[1] ? `<p class="msub">Answers: <a href="${u.review[1].url}" target="_blank" rel="noopener">${esc(u.review[1].title)}</a></p>` : ""}
+          ${row("Online practice", `#${c.id}-midterm-u${u.n}`, `${u.practice.filter(k => PRACTICE[k]).length} problem types`)}
+        </div>`).join("")}</div>
+      </div>`;
+  }
+
   // ---------- boot ----------
   function route() {
     const f = find(decodeURIComponent(location.hash.slice(1)));
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
     document.body.dataset.cls = f.c ? f.c.id : "";
-    ({ home, midterm: midtermView, landing: landingView, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView, psmid: psMidView })[f.view](f);
+    ({ home, midterm: midtermView, landing: landingView, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView })[f.view](f);
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
