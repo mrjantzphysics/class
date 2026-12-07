@@ -115,3 +115,14 @@ table.sched tr.past td { color: #555; }
 table.sched td.brk { text-align: center; font-style: italic; }
 .box.today { border: 2px solid #000; }
 .box.today p { margin: 4px 0; }
+
+/* site menu: class tabs, then the class's units and pages */
+nav.site { max-width: 1100px; padding: 14px 28px 0; }
+.nav1 { display: flex; flex-wrap: wrap; align-items: flex-end; border-bottom: 1px solid #888; }
+.nav1 a.brand { font-weight: bold; font-size: 21px; color: #000; text-decoration: none; margin: 0 22px 5px 0; }
+.nav1 .cls { padding: 4px 14px; border: 1px solid transparent; border-bottom: none; margin-bottom: -1px; }
+.nav1 .cls.on { border-color: #888; background: #f3f3f3; font-weight: bold; }
+.nav2 { background: #f3f3f3; border: 1px solid #888; border-top: none; padding: 5px 12px; font-size: 15px; }
+.nav2 .sep { color: #999; margin: 0 9px; }
+nav.site + main { padding-top: 12px; }
+@media (max-width: 760px) { nav.site { padding: 10px 16px 0; } .nav1 a.brand { width: 100%; } }
