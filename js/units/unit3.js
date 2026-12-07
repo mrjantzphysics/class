@@ -160,4 +160,45 @@ Gn.schedule = {
     ["2026-12-11", "Unit 3 test", "", "test", true],
   ],
 };
+
+// ---------- By topic / By day (modeled on the AP Physics C pages, Riley 12-07) ----------
+const F = (title, path) => ({ title, url: "files/" + path });
+function build(U, cls, P, d, hasBoard, has34) {
+  const S = id => ({ title: "Slides", url: `#${cls}-${id}` });
+  const MP = id => ({ title: "Practice problems", url: `#${cls}-${id}-practice` });
+  const key = (x, t) => ({ title: t, url: "files/" + x.key });
+  U.topics = [
+    { secs: [["3.1", "Forces and free-body diagrams", `#${cls}-3-1`]],
+      notes: [S("3-1"), F("Slides (PDF)", d + "3.1_Slides.pdf"), F("Student notes", d + "3.1_Student_Notes.pdf")],
+      practice: [F("3.1 Practice", P.P31.file)], extra: [F("3.1 Preview", P.Preview.file), F("Hover Pucks", P.Pucks.file), { title: "FBD Lab sim", url: "sims/fbd-lab.html" }],
+      keys: [key(P.P31, "3.1 Answers"), key(P.Preview, "Preview answers")], more: [MP("3-1")] },
+    { secs: [["3.2", "Newton's second law", `#${cls}-3-2`]],
+      notes: [S("3-2"), F("Slides (PDF)", d + "3.2_Slides.pdf"), ...(hasBoard ? [{ title: "Board examples", url: `#${cls}-board-examples` }] : [])],
+      practice: [F("3.2 Practice", P.P32.file)], extra: [F("3.1–3.2 Group Practice", P.Group.file)],
+      keys: [F("3.2 Answers", d + "3.2_Practice_Answers.pdf"), key(P.P32, "3.2 Full Solutions")], more: [MP("3-2")] },
+    { secs: [["3.3", "Ramps and friction", `#${cls}-3-3-3-4`], ["3.4", "Interacting objects", `#${cls}-3-3-3-4`]],
+      notes: [S("3-3-3-4"), F("Slides (PDF)", d + "3.3-3.4_Slides.pdf")],
+      practice: [F("3.1–3.3 Practice", P.P313.file), ...(has34 ? [F("3.4 Practice", P.P34.file)] : [])],
+      keys: [key(P.P313, "3.1–3.3 Full Solutions"), ...(has34 ? [key(P.P34, "3.4 Full Solutions")] : [])],
+      more: [MP("3-3-3-4"), MP("3-3-3-4")] },
+    { label: "Lab", title: "3.4 Connected Carts Lab", href: `#${cls}-carts-lab`, notes: [], practice: [F("Lab handout", P.Lab.file)], keys: [], more: [] },
+    { label: "Review", title: "Unit 3 review", href: `#${cls}-review`, notes: [], practice: [F("Unit 3 Review Guide", P.Review.file)],
+      keys: [key(P.Review, "Full Solutions")], more: [MP("review")] },
+  ];
+  U.topicIntro = "Everything for each section in one place. Study from the slides, work the practice set, then check it with the answers. Practice problems give you new numbers every time, with worked solutions.";
+  U.intro = "Each class day links to its slides and homework. Answers for every practice set are on the By topic tab.";
+  // By day: materials come from the day's section, homework links from the HW text.
+  const MAT = { "3-1": [S("3-1")], "3-2": [S("3-2")], "board-examples": [{ title: "Board examples", url: `#${cls}-board-examples` }],
+    "3-3-3-4": [S("3-3-3-4")], "carts-lab": [F("Lab handout", P.Lab.file)], "review": [F("Review guide", P.Review.file)] };
+  const HW = [[/3\.1–3\.3 Practice/, F("3.1–3.3 Practice", P.P313.file)], [/3\.4 Practice/, has34 ? F("3.4 Practice", P.P34.file) : null],
+    [/3\.2 Practice/, F("3.2 Practice", P.P32.file)], [/3\.1 Practice/, F("3.1 Practice", P.P31.file)], [/[Rr]eview [Gg]uide/, F("Review guide", P.Review.file)]];
+  U.schedule.days.forEach(r => {
+    if (r[0] === "break") return;
+    r[5] = MAT[r[3]] || [];
+    r[6] = HW.filter(([re, l]) => l && re.test(r[2] || "")).map(([, l]) => l).filter((l, i, a) => a.findIndex(x => x.url === l.url) === i);
+  });
+}
+const pick = (pre) => Object.fromEntries(Object.entries(P).filter(([k]) => k[0] === pre).map(([k, v]) => [k.slice(1), v]));
+build(H, "honors", pick("h"), h, true, true);
+build(Gn, "general", pick("g"), g, false, false);
 })();

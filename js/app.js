@@ -42,6 +42,8 @@
       if (hash === `${c.id}-info`) return { view: "info", c };
       const dated = liveUnits(c).filter(u => u.dated);
       if (hash === `${c.id}-schedule` && dated.length) return { view: "unit", c, u: dated[dated.length - 1] };
+      const topical = liveUnits(c).filter(u => u.topics && u.schedule);
+      if (hash === `${c.id}-schedule` && topical.length) return { view: "unit", c, u: topical[topical.length - 1] };
       if (hash === `${c.id}-schedule`) { const su = liveUnits(c).filter(u => u.schedule); return { view: "schedule", c, u: su[su.length - 1] }; }
       if (hash === c.id) { const lu = liveUnits(c); return { view: "unit", c, u: lu[lu.length - 1], classPage: true, tab }; }
       for (const u of c.units) {
@@ -89,7 +91,7 @@
     if (!r) return "";
     const isToday = r[0] === todayISO;
     return `<div class="box today"><b class="t">${isToday ? "Today" : "Next class"} · ${fmtDate(r[0])}</b>
-      <p>${schedLink(c, u, r)}</p>${r[2] ? `<p><b>HW:</b> ${esc(r[2])}</p>` : ""}<a href="#${c.id}-unit-${u.num}-schedule">Full schedule</a></div>`;
+      <p>${schedLink(c, u, r)}</p>${r[2] ? `<p><b>HW:</b> ${esc(r[2])}</p>` : ""}<a href="#${c.id}-${u.topics ? "unit-" + u.num : "unit-" + u.num + "-schedule"}">Full schedule</a></div>`;
   }
 
   // ---------- home ----------
@@ -120,22 +122,23 @@
           ${annBox(c)}
           <h2 class="first">Unit ${u.num}: ${esc(u.title)}</h2>
           ${u.eq ? `<p class="eq">${esc(u.eq)}</p>` : ""}
-${u.dated ? unitSwitch(c, u, tab) : `<table class="seq">
+${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
             <tr><th>Section</th><th>Topic</th><th>Materials</th></tr>
             ${u.items.map(it => `<tr class="${it.kind}">
               <td>${it.kind === "section" ? esc(it.sec) : ""}</td>
               <td><a class="topic" href="#${c.id}-${itemId(it)}">${it.kind === "section" ? esc(it.title) : `<b>${esc(it.title)}</b>`}</a></td>
               <td>${mats(it)}</td></tr>`).join("")}
           </table>`}
-          ${u.schedule ? `<h2>Assignments and assessments</h2><p class="small">${esc(u.schedule.note || "")}</p>${assessTable(u)}
+          ${u.schedule && !u.topics ? `<h2>Assignments and assessments</h2><p class="small">${esc(u.schedule.note || "")}</p>${assessTable(u)}
             <p><a href="#${c.id}-unit-${u.num}-schedule">Day-by-day schedule for Unit ${u.num}</a></p>` : ""}
         </div>
         <div>
           ${todayBox(c, u)}
           ${u.due ? `<div class="box"><b class="t">Due dates and assessments</b>${u.due.map(([d, t]) => `<p><b>${esc(d)}</b> ${esc(t)}</p>`).join("")}</div>` : ""}
+          ${!u.due && u.topics && u.schedule ? `<div class="box"><b class="t">Due dates and assessments</b>${u.schedule.assess.map(r => `<p><b>${fmtDate(r[0])}</b> ${esc(r[1])}${r[3] ? ` (${esc(r[3])})` : ""}</p>`).join("")}<p class="small">${esc(u.schedule.note || "")}</p></div>` : ""}
           ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
           ${sims.length ? `<div class="box"><b class="t">Simulations</b>${sims.map(s => `<a href="${s.file}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("<br>")}</div>` : ""}
-          ${u.printables && u.printables.filter(p => !every.includes(p)).length ? `<div class="box"><b class="t">Unit printables</b>${u.printables.filter(p => !every.includes(p)).map(fileLink).join("<br>")}</div>` : ""}
+          ${!u.topics && u.printables && u.printables.filter(p => !every.includes(p)).length ? `<div class="box"><b class="t">Unit printables</b>${u.printables.filter(p => !every.includes(p)).map(fileLink).join("<br>")}</div>` : ""}
           <div class="box"><b class="t">Units</b>${liveUnits(c).map(x => x === u
             ? `<b>Unit ${x.num}: ${esc(x.title)}</b>` : `<a href="#${c.id}-unit-${x.num}">Unit ${x.num}: ${esc(x.title)}</a>`).join("<br>")}
             <p class="small">More units are added as the year goes.</p></div>
@@ -191,26 +194,29 @@ ${u.dated ? unitSwitch(c, u, tab) : `<table class="seq">
   // ---------- dated schedule (AP units): every link goes straight to Drive ----------
   const linkList = (ls, sep = " · ") => (ls || []).map(l => l.soon
     ? `<span class="gray">${esc(l.title)}</span>`
+    : l.url.startsWith("#") ? `<a href="${l.url}">${esc(l.title)}</a>`
     : `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join(sep);
   // "By topic" / "By day" switch for schedule units that also list topics.
   function unitSwitch(c, u, tab) {
-    if (!u.topics) return scheduleTable(u);
+    const byDay = () => u.dated ? scheduleTable(u) : dayTable(c, u);
+    if (!u.topics) return byDay();
+    if (!u.dated && !u.schedule) return topicTable(u);   // no dates yet: topics only
     const byTopic = tab === "topics", base = `#${c.id}-unit-${u.num}`;
     return `<div class="tabs" role="tablist">
         ${byTopic ? `<span class="on">By topic</span><span><a href="${base}">By day</a></span>`
                   : `<span><a href="${base}-topics">By topic</a></span><span class="on">By day</span>`}</div>
-      ${byTopic ? topicTable(u) : scheduleTable(u)}`;
+      ${byTopic ? topicTable(u) : byDay()}`;
   }
   function topicTable(u) {
     const rows = u.topics.map(g => {
       const cells = `<td rowspan="${(g.secs || [0]).length}">${linkList(g.notes, "<br>")}</td>
         <td rowspan="${(g.secs || [0]).length}">${linkList(g.practice)}${g.extra ? `<br>${linkList(g.extra)}` : ""}</td>
         <td rowspan="${(g.secs || [0]).length}">${linkList(g.keys, "<br>")}</td>`;
-      if (!g.secs) return `<tr class="grp"><td>${esc(g.label)}</td><td>${esc(g.title)}</td>${cells}<td></td></tr>`;
-      return g.secs.map(([n, t], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${esc(n)}</td><td>${esc(t)}</td>
+      if (!g.secs) return `<tr class="grp"><td>${esc(g.label)}</td><td>${g.href ? `<a class="topic" href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}</td>${cells}<td>${linkList(g.more || [])}</td></tr>`;
+      return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${esc(n)}</td><td>${href ? `<a class="topic" href="${href}">${esc(t)}</a>` : esc(t)}</td>
         ${k === 0 ? cells : ""}<td>${linkList([g.more[k]].filter(Boolean))}</td></tr>`).join("");
     }).join("");
-    return `<p>Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section.</p>
+    return `<p>${esc(u.topicIntro || "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section.")}</p>
       <table class="seq sched topics">
         <tr><th>Section</th><th>Topic</th><th>Notes</th><th>Practice</th><th>Answers</th><th>More practice</th></tr>
         ${rows}
@@ -226,6 +232,20 @@ ${u.dated ? unitSwitch(c, u, tab) : `<table class="seq">
               <td>${it.test ? `<b>${esc(it.title)}</b>` : esc(it.title)}</td>
               <td>${linkList(it.links)}</td>
               <td>${[it.hw ? esc(it.hw) : "", linkList(it.hwLinks)].filter(Boolean).join("<br>")}</td></tr>`).join("")}
+      </table>`;
+  }
+
+  // By day for Honors/General: schedule.days rows [date, in class, HW, item id, bold, materials links, HW links]
+  function dayTable(c, u) {
+    const s = u.schedule;
+    return `${u.intro ? `<p>${esc(u.intro)}</p>` : ""}
+      <table class="seq sched">
+        <tr><th>Date</th><th>In class</th><th>Materials</th><th>Homework</th></tr>
+        ${s.days.map(r => r[0] === "break" ? `<tr class="off"><td colspan="4">${esc(r[1])}</td></tr>`
+          : `<tr class="${[r[0] === todayISO ? "now" : "", r[0] < todayISO ? "past" : ""].join(" ")}"><td class="nowrap">${fmtDate(r[0])}${r[0] === todayISO ? " <b>(today)</b>" : ""}</td>
+              <td>${r[4] ? `<b>${schedLink(c, u, r)}</b>` : schedLink(c, u, r)}</td>
+              <td>${linkList(r[5])}</td>
+              <td>${[r[2] ? esc(r[2]) : "", linkList(r[6])].filter(Boolean).join("<br>")}</td></tr>`).join("")}
       </table>`;
   }
 

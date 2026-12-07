@@ -157,4 +157,39 @@ Object.assign(SITE.workbook, {
 // Unit 2 side-column links (the workbook, plus the general Unit 2 equation sheet).
 H.everyday = [P.hWorkbook];
 Gn.everyday = [P.gWorkbook, P.gEqSheet];
+
+// ---------- By topic (modeled on the AP Physics C pages, Riley 12-07). Unit 2 has no dated schedule. ----------
+// One row group per slide deck; sections that share a deck are grouped. PDFs of restyled decks go in PDF below.
+const PDF = { h79: "honors/2.7-2.9_Horizontal_Launches_Slides.pdf" };
+function topics(U, cls, wb) {
+  const out = [];
+  U.items.forEach(it => {
+    const id = it.kind === "section" ? it.sec.replace(/[.–]/g, "-").replace(/-+/g, "-") : it.id;
+    const href = `#${cls}-${id}`;
+    const more = [
+      ...(it.practice && it.practice.length ? [{ title: "Practice problems", url: href + "-practice" }] : []),
+      ...(it.videos && it.videos.length ? [{ title: "Video", url: href + "-videos" }] : []),
+      ...(it.sims && it.sims.length ? [{ title: "Simulation", url: href + "-sims" }] : []),
+    ];
+    const practice = (it.printables || []).map(f => ({ title: f.title, url: "files/" + f.file }));
+    if (it.kind === "section") {
+      const last = out[out.length - 1];
+      if (last && last.deck && last.deck === it.deck) {   // same deck: add the section to that group
+        last.secs.push([it.sec, it.title, href]); last.more.push(more[0]);
+        practice.forEach(x => { if (!last.practice.some(y => y.url === x.url)) last.practice.push(x); });
+        return;
+      }
+      out.push({ deck: it.deck, secs: [[it.sec, it.title, href]],
+        notes: it.deck ? [{ title: "Slides", url: href }, ...(PDF[it.deck] ? [{ title: "Slides (PDF)", url: "files/" + PDF[it.deck] }] : [])] : [],
+        practice: practice.length ? practice : [wb], keys: [], more: [more[0]].filter(Boolean) });
+    } else {
+      out.push({ label: it.id.startsWith("quiz") ? "Quiz" : it.id === "test" ? "Test" : it.id === "review" ? "Review" : it.id === "project" ? "Project" : "Lab",
+        title: it.title, href, notes: it.deck ? [{ title: "Slides", url: href }] : [], practice, keys: [], more: more.slice(0, 1) });
+    }
+  });
+  U.topics = out;
+  U.topicIntro = "Everything for each section in one place. Study from the slides, then work that section's workbook problems (listed on each section page). Practice problems give you new numbers every time, with worked solutions.";
+}
+topics(H, "honors", { title: "Workbook", url: "files/" + P.hWorkbook.file });
+topics(Gn, "general", { title: "Workbook", url: "files/" + P.gWorkbook.file });
 })();
