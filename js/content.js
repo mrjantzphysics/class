@@ -95,9 +95,8 @@ const AP3 = {
   ps34: [D.pdf("Problem Set 3.3–3.4", "1ax7_QKZiMLNHm4iVtvNocOGALMyc34wC"), D.pdf("Answers", "1byNg1COVA8ceLNK36IFBzBcbRKXSOzBF")],
   ps58: [D.pdf("Problem Set 3.5–3.8", "19PP4y-O193JPkdUOpfJPOuNuGdpHY6i9"), D.pdf("Answers", "1F0_vYg5T4ooD4wpcv5iqFNfUJ7olJype"), D.pdf("Full Solutions", "1i4iFr_qGOZ1y39et8XnqGnPLVzeYPspq")],
   ps79: [D.pdf("Problem Set 3.7, 3.9", "1ZZ3AB5IS_81lYbNInhNki-BUnHvAN0if"), D.pdf("Answers", "1Vva59AYh5fKAlEuCf_mbTRHw2Hs9I_w5"), D.pdf("Full Solutions", "1X3DaoSJZEZba8wLfBfRL57YS6mjolQDm")],
-  // Keys are held until the set is due (Fri 12/11). Add them back then:
-  // D.pdf("Answers", "1867b6JX5F-0rE8cYP5nH1aVk7uo96w9y"), D.pdf("Full Solutions", "16madkKSnpB0WqcbGByLOfF0KPRxmHKyp")
-  u3ps: [D.pdf("Unit 3 Problem Set", "1Al9EWQbgjwVn0un5tlh6KTzP2-20T6Pb"), D.soon("posted after it's due 12/11")],
+  // Full Solutions are held until the set is due (Fri 12/11). Add then: D.pdf("Full Solutions", "16madkKSnpB0WqcbGByLOfF0KPRxmHKyp")
+  u3ps: [D.pdf("Unit 3 Problem Set", "1Al9EWQbgjwVn0un5tlh6KTzP2-20T6Pb"), D.pdf("Answers", "1867b6JX5F-0rE8cYP5nH1aVk7uo96w9y"), D.soon("Full Solutions after it's due 12/11")],
   lab33: [D.pdf("Spring lab handout", "10Qd1NQF3I7Cjcd_PKcXdTlMlncjErSzr")],
   labE: [D.soon("Energy lab handout (coming soon)")],
   more: [D.soon("More practice for 3.5–3.9 (coming soon)")],
@@ -157,7 +156,7 @@ CLASSES[2].units[2].topics = [
   { secs: [["3.7", "Energy graphs and equilibrium"], ["3.9", "Power"]],
     notes: AP3.sl79, practice: [AP3.ps79[0]], keys: AP3.ps79.slice(1), more: [MP(), MP()] },
   { label: "Lab", title: "Energy lab", notes: [], practice: AP3.labE, keys: [], more: [] },
-  { label: "Review", title: "Unit 3 review", notes: [], practice: [AP3.u3ps[0]], keys: [AP3.u3ps[1]], more: [] },
+  { label: "Review", title: "Unit 3 review", notes: [], practice: [AP3.u3ps[0]], keys: AP3.u3ps.slice(1), more: [] },
 ];
 // Due dates and assessments, shown in the side column.
 CLASSES[2].units[2].due = [
