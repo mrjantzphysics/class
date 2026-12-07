@@ -99,24 +99,37 @@
     "Mr. Graham pulls a tackling sled", "Mrs. Luksic drags an equipment bag", "Mr. Jantz pulls Margot in a wagon-sled",
     "Mrs. Codding pulls a crate of beakers",
   ];
+  const PUSHERS = ["Mr. White pushes a blocking sled", "Mrs. McCarthy pushes a cart of bridge models", "Mr. Madigan pushes a crate of baseballs", "Mr. Peck pushes a bin of dog food"];
+  // Riley 12-07: the angle is sometimes above the horizontal (pull) and sometimes below (push)
   function angledPull() {
-    const s = pick(ANG), m = rnd(15, 45), th = rnd(20, 40), mu = rnd(0.15, 0.45, 2);
+    const push = Math.random() < 0.5, sg = push ? 1 : -1;   // push down adds to F_N
+    const s = pick(push ? PUSHERS : ANG), m = rnd(15, 45), th = rnd(20, 40), mu = rnd(0.15, 0.45, 2);
     const c = Math.cos(th * D2R), sn = Math.sin(th * D2R);
-    let F, FN, a;
-    do { F = rnd(80, 300); FN = m * G - F * sn; a = (F * c - mu * FN) / m; } while (FN <= 0 || a <= 0.2);
+    let F, FN, a, n = 0;
+    do { F = rnd(80, 300); FN = m * G + sg * F * sn; a = (F * c - mu * FN) / m; n++; } while ((FN <= 0 || a <= 0.2) && n < 500);
+    const Fsub = `F<tspan baseline-shift="sub" font-size="9">${push ? "P" : "T"}</tspan>`;
+    const Fs = push ? "F_P" : "F_T";
     return {
-      title: "Second law: pulling at an angle",
-      intro: `${s} (mass $m = ${m}\\text{ kg}$) across a level floor with a rope at $\\theta = ${th}^\\circ$ above the horizontal. The tension in the rope is $F_T = ${F}\\text{ N}$ and $\\mu_k = ${mu}$. ${DERIVE}`,
+      title: push ? "Second law: pushing at an angle" : "Second law: pulling at an angle",
+      intro: push
+        ? `${s} (mass $m = ${m}\\text{ kg}$) across a level floor. The push is $F_P = ${F}\\text{ N}$, directed $\\theta = ${th}^\\circ$ below the horizontal, and $\\mu_k = ${mu}$. ${DERIVE}`
+        : `${s} (mass $m = ${m}\\text{ kg}$) across a level floor with a rope at $\\theta = ${th}^\\circ$ above the horizontal. The tension in the rope is $F_T = ${F}\\text{ N}$ and $\\mu_k = ${mu}$. ${DERIVE}`,
       parts: [num("Normal force on the object", "F_N", U.N, FN), num("Acceleration", "a", U.ms2, a)],
-      diagram: D.pull({ m, F, th, mu }),
+      diagram: D.pull({ m, F, th, mu, push }),
       steps: [
-        fig([D.fbd([[th, 80, sb("F", "T")], [0, 80 * c, "F<tspan baseline-shift=\"sub\" font-size=\"9\">T</tspan> cos θ", true], [90, 80 * sn, "F<tspan baseline-shift=\"sub\" font-size=\"9\">T</tspan> sin θ", true, 7], [180, 40, sb("F", "kf")], [90, 45, sb("F", "N"), false, -7], [270, 65, sb("F", "g")]], { note: "Dashed arrows are the components of " + sb("F", "T") })]),
-        `<b>Set up.</b> Forces: $F_T$ at $\\theta$ above horizontal, $F_{kf}$ (backward), $F_N$ (up), $F_g$ (down). Split $F_T$: $F_{Tx} = F_T\\cos\\theta$ is next to the angle, $F_{Ty} = F_T\\sin\\theta$ is across from it.`,
+        fig([D.fbd([[push ? -th : th, 80, Fsub], [0, 80 * c, `${Fsub} cos θ`, true], [push ? 270 : 90, 80 * sn, `${Fsub} sin θ`, true, 7], [180, 40, sb("F", "kf")], [90, push ? 75 : 45, sb("F", "N"), false, -7], [270, 65, sb("F", "g"), false, push ? -7 : 0]], { note: `Dashed arrows are the components of ${Fsub}` })]),
+        push
+          ? `<b>Set up.</b> Forces: $F_P$ at $\\theta$ below horizontal, $F_{kf}$ (backward), $F_N$ (up), $F_g$ (down). Split $F_P$: $F_{Px} = F_P\\cos\\theta$ is next to the angle (forward), $F_{Py} = F_P\\sin\\theta$ is across from it (down, into the floor).`
+          : `<b>Set up.</b> Forces: $F_T$ at $\\theta$ above horizontal, $F_{kf}$ (backward), $F_N$ (up), $F_g$ (down). Split $F_T$: $F_{Tx} = F_T\\cos\\theta$ is next to the angle, $F_{Ty} = F_T\\sin\\theta$ is across from it.`,
         `<b>y equation.</b> No vertical acceleration:`,
-        lines([`\\Sigma F_y &= F_N + F_T\\sin\\theta - mg = 0`, `F_N &= mg - F_T\\sin\\theta`, `F_N &= (${m})(9.8) - (${F})\\sin ${th}^\\circ = ${q(FN, U.N)}`]),
+        lines(push
+          ? [`\\Sigma F_y &= F_N - F_P\\sin\\theta - mg = 0`, `F_N &= mg + F_P\\sin\\theta`, `F_N &= (${m})(9.8) + (${F})\\sin ${th}^\\circ = ${q(FN, U.N)}`]
+          : [`\\Sigma F_y &= F_N + F_T\\sin\\theta - mg = 0`, `F_N &= mg - F_T\\sin\\theta`, `F_N &= (${m})(9.8) - (${F})\\sin ${th}^\\circ = ${q(FN, U.N)}`]),
         `<b>Back to the x equation.</b> Substitute $F_{kf} = \\mu_k F_N$:`,
-        lines([`\\Sigma F_x &= F_T\\cos\\theta - \\mu_k F_N = ma`, `a &= \\dfrac{F_T\\cos\\theta - \\mu_k(mg - F_T\\sin\\theta)}{m}`, `a &= \\dfrac{(${F})\\cos ${th}^\\circ - (${mu})(${sf(FN)})}{${m}} = ${q(a, U.ms2)}`]),
-        `<b>Check.</b> Pulling upward lifts some weight off the floor, so $F_N$ is less than $mg$ and friction is smaller than on a horizontal pull.`,
+        lines([`\\Sigma F_x &= ${Fs}\\cos\\theta - \\mu_k F_N = ma`, `a &= \\dfrac{${Fs}\\cos\\theta - \\mu_k(mg ${push ? "+" : "-"} ${Fs}\\sin\\theta)}{m}`, `a &= \\dfrac{(${F})\\cos ${th}^\\circ - (${mu})(${sf(FN)})}{${m}} = ${q(a, U.ms2)}`]),
+        push
+          ? `<b>Check.</b> Pushing downward presses the object into the floor, so $F_N$ is more than $mg$ and friction is larger than on a horizontal push.`
+          : `<b>Check.</b> Pulling upward lifts some weight off the floor, so $F_N$ is less than $mg$ and friction is smaller than on a horizontal pull.`,
       ],
     };
   }
@@ -148,15 +161,22 @@
 
   // ---------- 3.3 ramp ----------
   const RAMP = [["Margot's sled", "a snowy hill"], ["Mrs. Kraus's gym bag", "a ramp"], ["A box of Mr. Madigan's baseballs", "a loading ramp"], ["Ivy's toy cart", "a tilted board"]];
-  const rampIntro = (s, m, th) => `${s[0]} (mass $m = ${m}\\text{ kg}$) starts from rest and slides down ${s[1]} tilted at $\\theta = ${th}^\\circ$`;
+  // Riley 12-07: sometimes from rest, sometimes already moving down the slope
+  const rampVi = () => Math.random() < 0.5 ? 0 : rnd(1.0, 5.0, 1);
+  const rampIntro = (s, m, th, vi) => `${s[0]} (mass $m = ${m}\\text{ kg}$) ${vi ? `is moving down ${s[1]} at $v_i = ${vi}\\text{ m/s}$. The slope is` : `starts from rest and slides down ${s[1]}`} tilted at $\\theta = ${th}^\\circ$`;
+  const rampKin = (a, d, vi) => vi
+    ? [`<b>Kinematics.</b> We know $a$, the distance and $v_i = ${vi}\\text{ m/s}$, with no time given, so use:`,
+       lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `v_f &= \\sqrt{v_i^2 + 2ad} = \\sqrt{(${vi})^2 + 2(${sf(a)})(${d})} = ${q(Math.sqrt(vi * vi + 2 * a * d), U.ms)}`])]
+    : [`<b>Kinematics.</b> We know $a$, the distance and $v_i = 0$ (from rest), with no time given, so use:`,
+       lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `v_f &= \\sqrt{2ad} = \\sqrt{2(${sf(a)})(${d})} = ${q(Math.sqrt(2 * a * d), U.ms)}`])];
   function rampFrictionless() {
-    const s = pick(RAMP), th = rnd(10, 40), d = rnd(2, 12, 1), m = rnd(2, 30);
-    const a = G * Math.sin(th * D2R), v = Math.sqrt(2 * a * d);
+    const s = pick(RAMP), th = rnd(10, 40), d = rnd(2, 12, 1), m = rnd(2, 30), vi = rampVi();
+    const a = G * Math.sin(th * D2R), v = Math.sqrt(vi * vi + 2 * a * d);
     return {
       title: "Ramps: sliding down with no friction",
-      intro: `${rampIntro(s, m, th)}. Ignore friction. It travels ${d} m along the ramp. ${DERIVE}`,
+      intro: `${rampIntro(s, m, th, vi)}. Ignore friction. It travels ${d} m along the ramp. ${DERIVE}`,
       parts: [num("Normal force", "F_N", U.N, m * G * Math.cos(th * D2R)), num("Acceleration down the ramp", "a", U.ms2, a), num("Speed after it travels the distance", "v_f", U.ms, v)],
-      diagram: D.ramp({ m, th, d }),
+      diagram: D.ramp({ m, th, d, vi }),
       steps: [
         fig([D.fbd([[90 + th, 60, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true]], { tilt: 180 + th, note: "Tilted axes: +x points down the slope" })]),
         `<b>Set up.</b> Tilt the axes: x along the ramp (positive down the slope), y perpendicular. Split $F_g$: $F_{gx} = mg\\sin\\theta$ (down the slope), $F_{gy} = mg\\cos\\theta$ (into the ramp).`,
@@ -164,8 +184,7 @@
         lines([`\\Sigma F_y &= F_N - mg\\cos\\theta = 0`, `F_N &= mg\\cos\\theta = (${m})(9.8)\\cos ${th}^\\circ = ${q(m * G * Math.cos(th * D2R), U.N)}`]),
         `<b>x equation.</b>`,
         lines([`\\Sigma F_x &= mg\\sin\\theta = ma`, `a &= g\\sin\\theta = (9.8)\\sin ${th}^\\circ = ${q(a, U.ms2)}`]),
-        `<b>Kinematics.</b> We know $a$, the distance and $v_i = 0$, with no time given, so use:`,
-        lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `v_f &= \\sqrt{2ad} = \\sqrt{2(${sf(a)})(${d})} = ${q(v, U.ms)}`]),
+        ...rampKin(a, d, vi),
         `<b>Check.</b> The mass cancels, so $a$ is less than $g$ and does not depend on $m$.`,
       ],
     };
@@ -175,12 +194,12 @@
     const s = pick(RAMP), m = rnd(2, 30);
     let th, mu, a;
     do { th = rnd(20, 40); mu = rnd(0.10, 0.40, 2); a = G * (Math.sin(th * D2R) - mu * Math.cos(th * D2R)); } while (a < 0.8);
-    const d = rnd(2, 12, 1), v = Math.sqrt(2 * a * d);
+    const d = rnd(2, 12, 1), vi = rampVi(), v = Math.sqrt(vi * vi + 2 * a * d);
     return {
       title: "Ramps: sliding down with friction",
-      intro: `${rampIntro(s, m, th)}, with $\\mu_k = ${mu}$. It travels ${d} m along the ramp. ${DERIVE}`,
+      intro: `${rampIntro(s, m, th, vi)}, with $\\mu_k = ${mu}$. It travels ${d} m along the ramp. ${DERIVE}`,
       parts: [num("Acceleration down the ramp", "a", U.ms2, a), num("Speed after it travels the distance", "v_f", U.ms, v)],
-      diagram: D.ramp({ m, th, d, mu }),
+      diagram: D.ramp({ m, th, d, mu, vi }),
       steps: [
         fig([D.fbd([[90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], [th, 35, sb('F', 'kf')]], { tilt: 180 + th, note: "Tilted axes: +x points down the slope" })]),
         `<b>Set up.</b> x along the ramp (positive down the slope), y perpendicular. $F_{gx} = mg\\sin\\theta$ down the slope, $F_{gy} = mg\\cos\\theta$ into the ramp, $F_{kf}$ up the slope.`,
@@ -188,8 +207,7 @@
         lines([`\\Sigma F_y &= F_N - mg\\cos\\theta = 0`, `F_N &= mg\\cos\\theta`]),
         `<b>Back to the x equation.</b> Substitute $F_{kf} = \\mu_k F_N = \\mu_k mg\\cos\\theta$:`,
         lines([`\\Sigma F_x &= mg\\sin\\theta - \\mu_k mg\\cos\\theta = ma`, `a &= g(\\sin\\theta - \\mu_k\\cos\\theta)`, `a &= (9.8)(\\sin ${th}^\\circ - (${mu})\\cos ${th}^\\circ) = ${q(a, U.ms2)}`]),
-        `<b>Kinematics.</b> $v_i = 0$ and no time given:`,
-        lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `v_f &= \\sqrt{2ad} = \\sqrt{2(${sf(a)})(${d})} = ${q(v, U.ms)}`]),
+        ...rampKin(a, d, vi),
         `<b>Check.</b> The mass cancels. Friction makes $a$ smaller than $g\\sin\\theta = ${q(G * Math.sin(th * D2R), U.ms2)}$.`,
       ],
     };
@@ -223,7 +241,7 @@
     normalForce: { name: "Normal force", gen: normalForce },
     thirdLaw: { name: "Third-law pairs", gen: thirdLaw },
     levelPull: { name: "Level floor with friction", gen: levelPull },
-    angledPull: { name: "Pulling at an angle", gen: angledPull },
+    angledPull: { name: "Pulling or pushing at an angle", gen: angledPull },
     elevator: { name: "Elevator scale", gen: elevator },
     rampFrictionless: { name: "Ramp, no friction", gen: rampFrictionless },
     rampFriction: { name: "Ramp with friction", gen: rampFriction },

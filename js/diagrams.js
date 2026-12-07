@@ -29,7 +29,14 @@
     t(140, 165, "at rest", { s: 12 }));
 
   // box pulled by a rope, horizontal (th = 0) or at an angle above the horizontal
-  D.pull = ({ m, F, th = 0, mu }) => {
+  D.pull = ({ m, F, th = 0, mu, push = false }) => {
+    if (push) {   // handle pushing on the back of the box, angled th below the horizontal
+      const r = th * Math.PI / 180, xe = 70, ye = 112, L = 85, xs = xe - L * Math.cos(r), ys = ye - L * Math.sin(r);
+      return svg(ground(10, 270, 150) + box(70, 100, 90, 50, `${m} kg`) +
+        arrow(xs, ys, xe - 1, ye - 1) + t(Math.max(xs, 40), ys - 8, `F<tspan baseline-shift="sub" font-size="9">P</tspan> = ${F} N`) +
+        line(xe, ye, xe - 70, ye, { d: 1, w: 1 }) + arc(xe, ye, 30, 180 - th, 180) + t(xe - 46, ye - 4, `${th}°`, { s: 11 }) +
+        t(115, 172, `<tspan font-style="italic">μ</tspan><tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}`));
+    }
     const x0 = 160, y0 = th ? 112 : 125, len = 85, r = th * Math.PI / 180;
     const x1 = x0 + len * Math.cos(r), y1 = y0 - len * Math.sin(r);
     return svg(ground(10, 270, 150) + box(70, 100, 90, 50, `${m} kg`) +
@@ -49,7 +56,7 @@
     t(235, 145, `moving ${moving}`, { s: 11, c: "#1a4fb0" }));
 
   // ramp at angle th with a block near the top; d along the slope; optional mu
-  D.ramp = ({ m, th, d, mu }) => {
+  D.ramp = ({ m, th, d, mu, vi = 0 }) => {
     const r = th * Math.PI / 180, x0 = 25, y0 = 155;
     const Ls = Math.min(240 / Math.cos(r), 130 / Math.sin(r));   // slope length that fits
     const xt = x0 + Ls * Math.cos(r), yt = y0 - Ls * Math.sin(r);
@@ -58,6 +65,7 @@
     const onSlope = `<g transform="rotate(${-th} ${x0} ${y0})">
       <rect x="${x0 + bpos}" y="${y0 - 26}" width="34" height="26" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/>
       ${d ? arrow(x0 + bpos - 4, y0 - 34, x0 + bpos - 90, y0 - 34, { c: "#1a4fb0" }) + `<text x="${x0 + bpos - 47}" y="${y0 - 40}" text-anchor="middle" fill="#1a4fb0" font-size="12">${d} m</text>` : ""}
+      ${vi ? arrow(x0 + bpos - 3, y0 - 10, x0 + bpos - 40, y0 - 10) + `<text x="${x0 + bpos - 44}" y="${y0 - 6}" text-anchor="end" font-size="11">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${vi} m/s</text>` : ""}
     </g>`;
     const mx = x0 + (bpos + 17) * Math.cos(r) - 40 * Math.sin(r), my = y0 - (bpos + 17) * Math.sin(r) - 40 * Math.cos(r);
     return svg(`<path d="M${x0},${y0} L${xt},${y0} L${xt},${yt} z" fill="#eee" stroke="#000" stroke-width="1.5"/>` + onSlope +
