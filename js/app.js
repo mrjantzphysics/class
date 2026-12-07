@@ -124,7 +124,7 @@
       return g.secs.map(([n, t], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${esc(n)}</td><td>${esc(t)}</td>
         ${k === 0 ? cells : ""}<td>${linkList([g.more[k]].filter(Boolean))}</td></tr>`).join("");
     }).join("");
-    return `<p>Everything for each topic in one place. Study from the slide PDFs, then work the problem set and check it with the answers. Use More practice for extra problems on one section.</p>
+    return `<p>Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section.</p>
       <table class="seq sched topics">
         <tr><th>Section</th><th>Topic</th><th>Notes</th><th>Practice</th><th>Answers</th><th>More practice</th></tr>
         ${rows}

@@ -82,16 +82,15 @@ window.CLASSES = [
 // Only student materials go here: problem-set keys yes; quizzes, quiz keys, tests and teacher guides never.
 const DRIVE = {
   pdf: (title, id) => ({ title, url: `https://drive.google.com/file/d/${id}/view?usp=sharing` }),
-  slides: (title, id) => ({ title, url: `https://docs.google.com/presentation/d/${id}/edit?usp=sharing` }),
   soon: title => ({ title, soon: true }),   // not approved or not in Drive yet: shown gray, no link
 };
 const D = DRIVE;
 const AP3 = {
   sched: D.pdf("Unit 3 Schedule", "1_K2BdcvZAWEnZ29JC4oThF-GFEP6bd8K"),
-  sl12: [D.pdf("Slides (PDF)", "1OU_D8EjgprBR2ZHcvfaw32ntaIZ-Ysd_"), D.slides("Google Slides", "15Z9o0mcG8Jyo5dI-RDZSkWuVi9bLahRNJlULbFRMt-c")],
-  sl34: [D.pdf("Slides (PDF)", "1hxVAhq9_NQxenxm6dFeMwweTgwuLaRcr"), D.slides("Google Slides", "1ubpdd_nI3CT5bnaMyR2B3DR70pS5Ue_MU2cm_gd8ZZI")],
-  sl58: [D.pdf("Slides (PDF)", "1b-8g_685m4-BhCFPq9JmLJ8CiWuttrF9"), D.slides("Google Slides", "1W180DHfjwwcJokCDw1a70c9gg7ANM7FAlM5x7m3b8bE")],
-  sl79: [D.pdf("Slides (PDF)", "1HCaLGW7JbHapwgZQuG_xJbgDoZWbpgUH"), D.slides("Google Slides", "1HMYWmxrX4DFFIx-qbQbuBkY8aJRQl0nw0EfINCjj1J4")],
+  sl12: [D.pdf("Slides", "1OU_D8EjgprBR2ZHcvfaw32ntaIZ-Ysd_")],
+  sl34: [D.pdf("Slides", "1hxVAhq9_NQxenxm6dFeMwweTgwuLaRcr")],
+  sl58: [D.pdf("Slides", "1b-8g_685m4-BhCFPq9JmLJ8CiWuttrF9")],
+  sl79: [D.pdf("Slides", "1HCaLGW7JbHapwgZQuG_xJbgDoZWbpgUH")],
   ps12: [D.pdf("Problem Set 3.1–3.2", "1wUCZ5Mn01Tuv_6fqwvEL2vjnOZ4lzkUp"), D.pdf("Answers", "1DKyD1xQSL-Pp4jlKBuiSjHXWlalkSkvn")],
   ps34: [D.pdf("Problem Set 3.3–3.4", "1ax7_QKZiMLNHm4iVtvNocOGALMyc34wC"), D.pdf("Answers", "1byNg1COVA8ceLNK36IFBzBcbRKXSOzBF")],
   ps58: [D.pdf("Problem Set 3.5–3.8", "19PP4y-O193JPkdUOpfJPOuNuGdpHY6i9"), D.pdf("Answers", "1F0_vYg5T4ooD4wpcv5iqFNfUJ7olJype"), D.pdf("Full Solutions", "1i4iFr_qGOZ1y39et8XnqGnPLVzeYPspq")],
@@ -107,12 +106,12 @@ const AP3 = {
 CLASSES.push({
   id: "apc",
   name: "AP Physics C: Mechanics",
-  blurb: "Calculus-based mechanics. Slides, problem sets and keys for each unit.",
+  blurb: "Calculus-based mechanics. Slides, problem sets and answers for each unit.",
   units: [
     { num: 1, title: "Kinematics" },
     { num: 2, title: "Force and Translational Dynamics" },
     { num: 3, title: "Work, Energy, and Power", schedule: true,
-      intro: "Each class day links to its slides. Study from the slide PDFs: every deck ends with More examples that match the problem set. Each problem set has answers and solutions so you can check your work.",
+      intro: "Each class day links to its slides. Study from the slides: every deck ends with More examples that match the problem set. Each problem set has answers and solutions so you can check your work.",
       printables: [AP3.sched] },
     { num: 4, title: "Linear Momentum" },
     { num: 5, title: "Torque and Rotational Dynamics" },
