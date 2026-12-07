@@ -39,9 +39,14 @@
     const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics)$/);
     if (m) { hash = m[1]; tab = m[2]; }
     for (const c of CLASSES) {
+      if (hash === `${c.id}-info`) return { view: "info", c };
+      const dated = liveUnits(c).filter(u => u.dated);
+      if (hash === `${c.id}-schedule` && dated.length) return { view: "unit", c, u: dated[dated.length - 1] };
+      if (hash === `${c.id}-schedule`) { const su = liveUnits(c).filter(u => u.schedule); return { view: "schedule", c, u: su[su.length - 1] }; }
       if (hash === c.id) { const lu = liveUnits(c); return { view: "unit", c, u: lu[lu.length - 1], classPage: true, tab }; }
       for (const u of c.units) {
         if (hash === `${c.id}-unit-${u.num}`) return { view: "unit", c, u, tab };
+        if (hash === `${c.id}-unit-${u.num}-schedule`) return { view: "schedule", c, u };
         const items = u.items || [];
         for (let i = 0; i < items.length; i++)
           if (hash === `${c.id}-${itemId(items[i])}`) return { view: "item", c, u, it: items[i], i, tab };
@@ -51,7 +56,41 @@
   }
   const otherClasses = c => CLASSES.filter(x => x.id !== c.id);
   const fileHref = f => f.url || `files/${f.file}`;
-  const fileLink = f => `<a href="${fileHref(f)}" target="_blank" rel="noopener">${esc(f.title)}${f.file ? " (PDF)" : ""}</a>`;
+  const fileLink = f => `<a href="${fileHref(f)}" target="_blank" rel="noopener">${esc(f.title)}${f.file ? " (PDF)" : ""}</a>` +
+    (f.key ? ` · <a href="files/${f.key}" target="_blank" rel="noopener">answer key</a>` : "");
+
+  // ---------- dates ----------
+  const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const pad = n => String(n).padStart(2, "0");
+  const todayISO = (() => { const q = new URLSearchParams(location.search).get("today"); if (q) return q; const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; })();
+  const fmtDate = iso => { const [y, m, d] = iso.split("-").map(Number); return `${DAYS[new Date(y, m - 1, d).getDay()]} ${m}/${d}`; };
+  const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+  // the schedule row for today, or the next class day
+  const todayRow = sch => (sch.days || []).filter(r => r[0] !== "break").find(r => r[0] >= todayISO);
+  const navBar = (c, here) => {
+    const links = [["", "Home", "#home"], ["class", c.name, `#${c.id}`], ["schedule", "Schedule", `#${c.id}-schedule`],
+      ...(c.noInfo ? [] : [["info", "Course info", `#${c.id}-info`]]), ...otherClasses(c).map(o => ["", o.name, `#${o.id}`])];
+    return `<p class="sub">Mr. Jantz &nbsp;|&nbsp; ${links.filter(l => l[1] !== c.name || here !== "class").map(([k, t, h]) => k && k === here ? `<b>${esc(t)}</b>` : `<a href="${h}">${esc(t)}</a>`).join(" &nbsp;|&nbsp; ")}</p>`;
+  };
+  const annBox = c => {
+    const ann = ((SITE.announcements || {})[c.id] || []).filter(a => !a.date || daysBetween(a.date, todayISO) <= 14);
+    return ann.length ? `<div class="ann"><b>Announcements</b>${ann.map(a => `<p>${a.date && daysBetween(a.date, todayISO) <= 3 ? '<span class="new">NEW</span> ' : ""}${a.date ? `<span class="small">${fmtDate(a.date)}:</span> ` : ""}${esc(a.text)}</p>`).join("")}</div>` : "";
+  };
+  const everyFor = (c, u) => [...((SITE.everyday || {})[c.id] || []), ...(u.everyday || [])];
+  const schedLink = (c, u, r) => r[3] && u.items.find(it => itemId(it) === r[3]) ? `<a href="#${c.id}-${r[3]}">${esc(r[1])}</a>` : esc(r[1]);
+  function assessTable(u) {
+    const s = u.schedule;
+    return `<table class="seq sched"><tr><th>Date</th><th>Item</th><th>Information</th><th>Content</th></tr>
+      ${s.assess.map(r => `<tr class="${r[4] ? "bold" : ""}"><td class="nowrap">${fmtDate(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("")}</table>`;
+  }
+  function todayBox(c, u) {
+    if (!u.schedule) return "";
+    const r = todayRow(u.schedule);
+    if (!r) return "";
+    const isToday = r[0] === todayISO;
+    return `<div class="box today"><b class="t">${isToday ? "Today" : "Next class"} · ${fmtDate(r[0])}</b>
+      <p>${schedLink(c, u, r)}</p>${r[2] ? `<p><b>HW:</b> ${esc(r[2])}</p>` : ""}<a href="#${c.id}-unit-${u.num}-schedule">Full schedule</a></div>`;
+  }
 
   // ---------- home ----------
   function home() {
@@ -61,7 +100,7 @@
       <p class="sub">${esc(SITE.tagline)}</p>
       <hr>
       <ul class="big">
-        ${CLASSES.map(c => `<li><a href="#${c.id}">${esc(c.name)}</a> · ${esc(c.blurb)}</li>`).join("")}
+        ${CLASSES.map(c => `<li><a href="#${c.id}">${esc(c.name)}</a> · ${esc(c.blurb)} <span class="small">(<a href="#${c.id}-schedule">schedule</a>${c.noInfo ? "" : `, <a href="#${c.id}-info">course info</a>`})</span></li>`).join("")}
       </ul>`;
   }
 
@@ -69,35 +108,82 @@
   function unitView({ c, u, tab }) {
     document.title = `${c.name} · Unit ${u.num}`;
     const sims = [...new Set(u.items.flatMap(it => it.sims || []))];
-    const ann = (SITE.announcements || {})[c.id] || [];
-    const every = (SITE.everyday || {})[c.id] || u.printables || [];
+    const every = everyFor(c, u);
     const mats = it => TABS.filter(([, , ok]) => ok(it))
       .map(([k, t]) => `<a href="#${c.id}-${itemId(it)}${k === "notes" ? "" : "-" + k}">${t.toLowerCase()}</a>`).join(", ");
     app.innerHTML = `
       <h1>${esc(c.name)}</h1>
-      <p class="sub">Mr. Jantz &nbsp;|&nbsp; <a href="#home">Home</a>${otherClasses(c).map(o => ` &nbsp;|&nbsp; <a href="#${o.id}">${esc(o.name)}</a>`).join("")}</p>
+      ${navBar(c, "class")}
       <hr>
       <div class="cols">
         <div>
+          ${annBox(c)}
           <h2 class="first">Unit ${u.num}: ${esc(u.title)}</h2>
           ${u.eq ? `<p class="eq">${esc(u.eq)}</p>` : ""}
-          ${u.schedule ? unitSwitch(c, u, tab) : `<table class="seq">
+${u.dated ? unitSwitch(c, u, tab) : `<table class="seq">
             <tr><th>Section</th><th>Topic</th><th>Materials</th></tr>
             ${u.items.map(it => `<tr class="${it.kind}">
               <td>${it.kind === "section" ? esc(it.sec) : ""}</td>
               <td><a class="topic" href="#${c.id}-${itemId(it)}">${it.kind === "section" ? esc(it.title) : `<b>${esc(it.title)}</b>`}</a></td>
               <td>${mats(it)}</td></tr>`).join("")}
           </table>`}
+          ${u.schedule ? `<h2>Assignments and assessments</h2><p class="small">${esc(u.schedule.note || "")}</p>${assessTable(u)}
+            <p><a href="#${c.id}-unit-${u.num}-schedule">Day-by-day schedule for Unit ${u.num}</a></p>` : ""}
         </div>
         <div>
-          ${ann.length ? `<div class="box"><b class="t">Announcements</b>${ann.map(a => `<p>${a.isNew ? '<span class="new">NEW</span> ' : ""}${esc(a.text)}</p>`).join("")}</div>` : ""}
+          ${todayBox(c, u)}
           ${u.due ? `<div class="box"><b class="t">Due dates and assessments</b>${u.due.map(([d, t]) => `<p><b>${esc(d)}</b> ${esc(t)}</p>`).join("")}</div>` : ""}
-          ${every.length ? `<div class="box"><b class="t">${SITE.everyday && SITE.everyday[c.id] ? "Every day" : "Unit files"}</b>${every.map(fileLink).join("<br>")}</div>` : ""}
+          ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
           ${sims.length ? `<div class="box"><b class="t">Simulations</b>${sims.map(s => `<a href="${s.file}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("<br>")}</div>` : ""}
-          ${u.printables && u.printables.length > every.length ? `<div class="box"><b class="t">Unit printables</b>${u.printables.filter(p => !every.includes(p)).map(fileLink).join("<br>")}</div>` : ""}
+          ${u.printables && u.printables.filter(p => !every.includes(p)).length ? `<div class="box"><b class="t">Unit printables</b>${u.printables.filter(p => !every.includes(p)).map(fileLink).join("<br>")}</div>` : ""}
           <div class="box"><b class="t">Units</b>${liveUnits(c).map(x => x === u
             ? `<b>Unit ${x.num}: ${esc(x.title)}</b>` : `<a href="#${c.id}-unit-${x.num}">Unit ${x.num}: ${esc(x.title)}</a>`).join("<br>")}
             <p class="small">More units are added as the year goes.</p></div>
+        </div>
+      </div>`;
+  }
+
+  // ---------- schedule page ----------
+  function scheduleView({ c, u }) {
+    if (!u) { app.innerHTML = `${navBar(c, "schedule")}<hr><p>No schedule is posted yet.</p>`; return; }
+    document.title = `${c.name} · Unit ${u.num} schedule`;
+    const s = u.schedule;
+    const others = liveUnits(c).filter(x => x.schedule && x !== u);
+    app.innerHTML = `
+      <h1>Unit ${u.num}: ${esc(u.title)} · Schedule</h1>
+      ${navBar(c, "schedule")}
+      <hr>
+      <h2 class="first">Assignments and assessments</h2>
+      <p class="small">${esc(s.note || "")}</p>
+      ${assessTable(u)}
+      <h2>Daily schedule</h2>
+      <table class="seq sched">
+        <tr><th>Date</th><th>In class</th><th>HW</th></tr>
+        ${s.days.map(r => r[0] === "break" ? `<tr><td colspan="3" class="brk">${esc(r[1])}</td></tr>`
+          : `<tr class="${[r[4] ? "bold" : "", r[0] === todayISO ? "now" : "", r[0] < todayISO ? "past" : ""].join(" ")}"><td class="nowrap">${fmtDate(r[0])}${r[0] === todayISO ? " <b>(today)</b>" : ""}</td><td>${schedLink(c, u, r)}</td><td>${esc(r[2] || "")}</td></tr>`).join("")}
+      </table>
+      <p class="small">HW means finishing that day's practice set (about 25 minutes). Practice sets and keys are on each section's Printables tab.</p>
+      ${others.length ? `<p>Other units: ${others.map(x => `<a href="#${c.id}-unit-${x.num}-schedule">Unit ${x.num}</a>`).join(", ")}</p>` : ""}`;
+  }
+
+  // ---------- course info ----------
+  function infoView({ c }) {
+    document.title = `${c.name} · Course info`;
+    const every = (SITE.everyday || {})[c.id] || [];
+    const sims = [...new Set(liveUnits(c).flatMap(u => u.items.flatMap(it => it.sims || [])))];
+    app.innerHTML = `
+      <h1>${esc(c.name)} · Course Info</h1>
+      ${navBar(c, "info")}
+      <hr>
+      <div class="cols">
+        <div>
+          ${(SITE.info || []).map((s, k) => `<h2${k ? "" : ' class="first"'}>${esc(s.h)}</h2>${s.p.map(t => `<p>${esc(t)}</p>`).join("")}`).join("")}
+          <h2>Units</h2>
+          <ul>${c.units.map(u => u.items && u.items.length ? `<li><a href="#${c.id}-unit-${u.num}">Unit ${u.num}: ${esc(u.title)}</a></li>` : `<li class="gray">Unit ${u.num}: ${esc(u.title)}</li>`).join("")}</ul>
+        </div>
+        <div>
+          ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
+          ${sims.length ? `<div class="box"><b class="t">All simulations</b>${sims.map(s => `<a href="${s.file}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("<br>")}</div>` : ""}
         </div>
       </div>`;
   }
@@ -343,7 +429,7 @@
   function route() {
     const f = find(decodeURIComponent(location.hash.slice(1)));
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
-    ({ home, unit: unitView, item: itemView })[f.view](f);
+    ({ home, unit: unitView, item: itemView, schedule: scheduleView, info: infoView })[f.view](f);
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);

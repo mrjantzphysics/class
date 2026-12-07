@@ -4,12 +4,39 @@ Plain static site: no build step, works on GitHub Pages (upload this folder as t
 Live site: https://mrjantzphysics.github.io/class/ (GitHub Pages, deploys from main). Claude preview copy: https://claude.ai/artifact/JHRdoA2TqVtgDZUFZGx6hg
 
 - index.html + js/app.js: plain class-page look (Riley picked mockups E1 + S3, 2026-11-01). Hash router: #honors (current unit table + side column), #honors-unit-2, #honors-2-7-2-8 (section page with folder tabs); add -practice, -videos, -sims or -printables for a tab.
-- js/content.js: ALL site content (units, sections, videos, sims, printables, practice set ids, SITE.announcements, SITE.everyday links, SITE.workbook = workbook problem marks per section). Edit this to add a unit or an announcement.
+- js/content.js: site-wide content (year of units, classes, shared sims, Every day links, Course Info text).
+- js/units/unitN.js: ONE FILE PER UNIT, both classes: decks, printables (with answer keys), sections/events, schedule. Wrapped in an IIFE so names don't collide.
+- js/announcements.js: announcements per class, newest first, with a date (hide after 14 days, NEW for 3 days).
+- js/practice-forces.js: Unit 3 practice generators (added to window.PRACTICE).
 - js/practice.js: 16 random-number problem generators with checked answers (2% tolerance, sign hint) and worked solutions in course notation (x/y-world tables, Riley's equation forms, y_i = h, y_f = 0).
 - js/decks.js + slides/<deck>/NN.jpg: slide images from the PowerPoints (tools/build_slides.py, paths point at the Claude project folder: soffice -> PDF -> pdftoppm 1000px).
   Honors 2.7-2.8 and 2.10-2.12 use the merged decks in unit2/slides/drafts/.
 - js/config.js: embedVideos/thumbnails true for the real site. The artifact preview sets them false and slideBundles true
   (slides packed one JS file per deck as data URIs, because an artifact upload is capped at 256 files).
-- AP Physics C (class id apc, added 2026-12-07): units with `schedule: true` show a dated table (kind "day"/"off") whose links go straight to Google Drive (DRIVE helpers in content.js), plus a `due` box. No slide images or practice generators. Problem-set keys are linked; quizzes, quiz/test keys and teacher guides never are. Drive files must be shared with students for the links to open.
-- files/: student PDFs only. No answer keys, quizzes or tests on the site.
+- files/: student PDFs. files/<class>/unitN/ for each unit; files/Physics_Equation_Sheet.pdf is the year-long sheet.
+  PUBLIC SITE RULE (Riley 12-07): practice-set keys and review-guide keys ARE posted (as `key:` on the printable).
+  Quizzes, tests, their keys, lab keys and teacher schedules are NEVER posted.
+- AP Physics C (class id apc): js/units/apc-unitN.js. Units marked `dated: true` show two tabs: By topic (`topics`: Notes | Practice | Answers | More practice)
+  and By day (`items` of kind "day"/"off"), plus a `due` side box. Every link goes straight to Google Drive (D.pdf(title, id); D.soon(title) for
+  unapproved items). Labels: slide PDFs only, "Answers" (key), "Full Solutions" (worked key). An in-place Drive update keeps the id, so no site change.
 - tools/test_gen.js: `node tools/test_gen.js` checks that every generator gives finite answers and valid KaTeX.
+
+## Adding material (any Claude thread, after Riley approves it)
+
+The site is the class hub (it replaced Canvas, 12-07). When Riley approves a student-facing file, add it here too, like Drive.
+
+1. Branch from main: `git checkout -B claude/<topic> origin/main`.
+2. PDFs: copy to `files/honors/unitN/` or `files/general/unitN/` with a short name (`3.2_Practice.pdf`, `3.2_Practice_Key.pdf`).
+   Add it to `P` in `js/units/unitN.js`: `{ file: "honors/unit3/3.2_Practice.pdf", title: "3.2 Practice", key: "honors/unit3/3.2_Practice_Key.pdf" }`
+   and list it in the section's `printables` (and the unit's `printables` for the side box). Replacing a file: overwrite it, same name.
+3. Slide decks: `sh tools/add_deck.sh h34 /path/to/deck.pdf` (h = honors, g = general), then add `h34: { n: <count>, src: "<name>" }`
+   to the `Object.assign(DECKS, ...)` at the top of the unit file and set `deck: "h34"` on the section.
+4. Sims: copy the HTML to `sims/`, add `SIM.name = { file, title, blurb }` in the unit file, list it in `sims`.
+5. Schedule: edit `X.schedule` in the unit file (ISO dates). Announcements: add a line to `js/announcements.js`.
+6. A new unit: copy `js/units/unit3.js` to `unitN.js`, change the unit number, add a `<script>` line in index.html.
+7. Check: `node tools/test_gen.js` (if practice changed) and open index.html through `python3 -m http.server` (add `?today=YYYY-MM-DD` to test the schedule).
+8. Commit, push the branch, open a PR, then add the `publish` label:
+   `gh api repos/mrjantzphysics/class/issues/<PR>/labels -f "labels[]=publish"`.
+   The "Publish approved material" workflow merges it into main and rebuilds the site. Check `gh api repos/mrjantzphysics/class/pulls/<PR> --jq .merged`
+   after a minute; if it is false (usually a merge conflict), merge origin/main into the branch and push again.
+   Leave the label off for changes Riley hasn't approved; those wait for Riley to merge.
