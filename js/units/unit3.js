@@ -64,6 +64,14 @@ const G_TYPES = [
 ];
 const typeList = (cls, T) => "<ul>" + T.map((t, i) => `<li><a href="#${cls}-unit3-test-t${i + 1}">${t.name} ›</a></li>`).join("") + "</ul>";
 
+// Riley 12-08: one box, test format with the matching practice and links under each part.
+const FL = (cls) => { const f = cls + "/unit3/", x = (h, t) => `<a href="files/${h}" target="_blank" rel="noopener">${t}</a>`;
+  return { rg: (nums) => `${x(f + "Unit3_Review_Guide.pdf", "Unit 3 Review Guide")}: ${nums} (${x(f + "Unit3_Review_Guide_Key.pdf", "Full Solutions")})`,
+    eq: x("Physics_Equation_Sheet.pdf", "equation sheet"), mc: `<a href="#${cls}-midterm-test-u3">Unit 3 Multiple Choice Practice</a>`,
+    mix: `<a href="#${cls}-unit-3-practice">Online Practice: Practice a Mix</a>` }; };
+const sub = xs => `<ul>${xs.map(x => `<li>${x}</li>`).join("")}</ul>`;
+const typeLinks = (cls, T) => T.map((t, i) => `<a href="#${cls}-unit3-test-t${i + 1}">${t.name} ›</a>`);
+
 H.items = [
   { kind: "section", sec: "3.1", title: "Forces and Free-Body Diagrams", deck: "h31", sims: [SIM.fbd],
     printables: [P.hP31, P.hPucks], practice: ["drawFBD", "normalForce"],
@@ -91,12 +99,11 @@ H.items = [
   { kind: "event", id: "unit3-test", title: "Unit 3 Test", printables: [P.hReview],
     summary: "Bring your equation sheet. Study with the Unit 3 Review Guide.",
     format: [
-      "One class period (40 minutes), four pages. Bring your equation sheet and a calculator.",
-      "<b>Part 1: Multiple choice (2 pages).</b> 10 quick questions on Newton's laws. Plan on 10 to 15 minutes.",
-      "<b>Part 2: Problems (2 pages).</b> 4 problems with two parts each. (a) Derive an expression in symbols, then solve with numbers. (b) Use your expression from (a) to decide how a quantity changes when something is changed, and justify your answer.",
-      "The four problems match the four types on the review guide:" + typeList("honors", H_TYPES),
-      "Show all work. Circle or box your answers and include units.",
-    ], study: "honors", types: H_TYPES },
+      `40 minutes. Bring your ${FL("honors").eq} and a calculator.`,
+      "<b>Part 1:</b> 10 multiple choice on Newton's laws" + sub([FL("honors").mc, FL("honors").rg("multiple choice 17–30")]),
+      "<b>Part 2:</b> 4 problems: (a) derive, then solve; (b) use your expression to decide how a quantity changes" +
+        sub([...typeLinks("honors", H_TYPES), FL("honors").rg("problems 1–16"), FL("honors").mix]),
+    ], types: H_TYPES },
 ];
 H.printables = [P.hP31, P.hP32, P.hP313, P.hReview];
 
@@ -124,12 +131,11 @@ Gn.items = [
   { kind: "event", id: "unit3-test", title: "Unit 3 Test", printables: [P.gReview],
     summary: "Bring your equation sheet. Study with the Unit 3 Review Guide.",
     format: [
-      "One class period (40 minutes). Bring your equation sheet and a calculator.",
-      "<b>Part 1: Multiple choice.</b> 8 quick questions on Newton's laws, including one on connected objects.",
-      "<b>Part 2: Problems.</b> 3 problems with two parts each. (a) Draw the free-body diagram and calculate. (b) A follow-up question on the same situation.",
-      "The three problems cover the same ideas as the Unit 3 Review Guide:" + typeList("general", G_TYPES) + "Connected objects are not in the problems.",
-      "Show all work. Circle or box your answers and include units.",
-    ], study: "general", types: G_TYPES },
+      `40 minutes. Bring your ${FL("general").eq} and a calculator.`,
+      "<b>Part 1:</b> 8 multiple choice on Newton's laws (one on connected objects)" + sub([FL("general").mc, FL("general").rg("multiple choice 7–20")]),
+      "<b>Part 2:</b> 3 problems: (a) draw the free-body diagram and calculate; (b) a follow-up question" +
+        sub([...typeLinks("general", G_TYPES), FL("general").rg("problems 1–6"), FL("general").mix]),
+    ], types: G_TYPES },
 ];
 Gn.printables = [P.gP31, P.gP32, P.gP313, P.gReview];
 
@@ -140,12 +146,10 @@ window.STUDY = (cls) => {
   const f = cls + "/unit3/", a = (h, t) => `<a href="${h}">${t}</a>`, x = (h, t) => `<a href="files/${h}" target="_blank" rel="noopener">${t}</a>`;
   const hon = cls === "honors";
   return [
-    `<b>Start with the review guide.</b> Work the ${x(f + "Unit3_Review_Guide.pdf", "Unit 3 Review Guide")} without notes, check with the answers at the end, then compare your work to the ${x(f + "Unit3_Review_Guide_Key.pdf", "Full Solutions")}.`,
-    `<b>Take a multiple choice practice test.</b> ${a(`#${cls}-midterm-test-u3`, "Unit 3 Multiple Choice Practice")}: 10 questions on forces, new ones each time you take it.`,
-    `<b>Practice online.</b> ${a(`#${cls}-unit-3-online`, "Unit 3 Online Practice")} checks your answers as you go. Use ${a(`#${cls}-unit-3-practice`, "Practice a Mix")} to get the types in random order like a test.`,
-    `<b>Review the worked examples.</b> ${["3.1", "3.2", "3.3", "3.4"].map(s => x(f + s + "_Slides.pdf", s + " slides")).join(" · ")}${hon ? " · " + x(f + "3.1-3.2_Board_Examples_Solutions.pdf", "Board Examples Full Solutions") : ""}`,
-    `<b>Redo the practice sets, then check with the keys.</b> ${[["3.1_Practice", "3.1 Practice"], ["3.2_Practice", "3.2 Practice"], ["3.1-3.3_Practice", "3.1–3.3 Practice"]].map(([n, t]) => `${x(f + n + ".pdf", t)} (${x(f + n + "_Key.pdf", "key")})`).join(" · ")}`,
-    `<b>Study with your ${x("Physics_Equation_Sheet.pdf", "equation sheet")}.</b> It is the same sheet you get on the test, so know where each equation is.`,
+    `${x(f + "Unit3_Review_Guide.pdf", "Unit 3 Review Guide")} (${x(f + "Unit3_Review_Guide_Key.pdf", "Full Solutions")})`,
+    `${a(`#${cls}-midterm-test-u3`, "Unit 3 Multiple Choice Practice")}`,
+    `${a(`#${cls}-unit-3-practice`, "Online Practice: Practice a Mix")}`,
+    `${x("Physics_Equation_Sheet.pdf", "Equation Sheet")}`,
   ];
 };
 

@@ -461,3 +461,5 @@ details.ex ol { margin: 4px 0; }
 .tlist .n { width: 64px; }
 .tlist a.mr.gap { border-top: 2px solid var(--acc); }
 .tlist .t { flex: 1; }
+
+.box.fmt p.fsub { margin: 10px 0 0; }
