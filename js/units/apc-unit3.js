@@ -1,5 +1,5 @@
 // AP Physics C: Mechanics, Unit 3: Work, Energy, and Power.
-// AP units are "dated": a By topic table and a By day schedule whose links go straight to Google Drive
+// AP units are "dated": a By Topic table and a By day schedule whose links go straight to Google Drive
 // (no slide images or practice generators). Labels (Riley 12-07): slide PDFs only, "Answers" (key),
 // "Full Solutions" (worked key). Quizzes, tests, their keys and teacher guides never go here.
 // Unapproved items use D.soon(...). An in-place Drive update keeps its id, so it needs no change here.
@@ -45,7 +45,7 @@ U.items = [
   { kind: "day", date: "Thu 12/3", title: "Work day: 3.5–3.9", hw: "Study for Quiz 2" },
   { kind: "day", date: "Fri 12/4", title: "Quiz 2 (3.5–3.9) · Then start the Unit 3 Problem Set", test: true, hwLinks: AP3.u3ps },
   { kind: "day", date: "Mon 12/7", title: "Review: work on the Unit 3 Problem Set", hw: "Unit 3 Problem Set" },
-  { kind: "day", date: "Tue 12/8", title: "Review: work on the Unit 3 Problem Set. Skill Checks for each section are on the By topic tab.", hw: "Study for the unit test" },
+  { kind: "day", date: "Tue 12/8", title: "Review: work on the Unit 3 Problem Set. Skill Checks for each section are on the By Topic tab.", hw: "Study for the unit test" },
   { kind: "day", date: "Wed 12/9", title: "Review stations", hw: "Study for the unit test" },
   { kind: "day", date: "Thu 12/10", title: "Unit test, day 1: multiple choice", test: true, hw: "Finish the Unit 3 Problem Set" },
   { kind: "day", date: "Fri 12/11", title: "Unit test, day 2: free response", test: true },
