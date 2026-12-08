@@ -29,6 +29,7 @@ const P = {
   gP32: { file: g + "3.2_Practice.pdf", title: "3.2 Practice", key: g + "3.2_Practice_Key.pdf" },
   gGroup: { file: g + "3.1-3.2_Group_Practice.pdf", title: "3.1–3.2 Group Practice", note: "In-class partner sheet" },
   gP313: { file: g + "3.1-3.3_Practice.pdf", title: "3.1–3.3 Practice", key: g + "3.1-3.3_Practice_Key.pdf" },
+  gP34: { file: g + "3.4_Practice.pdf", title: "3.4 Practice: Interacting Objects", key: g + "3.4_Practice_Key.pdf" },
   gLab: { file: g + "3.4_Connected_Carts_Lab.pdf", title: "3.4 Connected Carts Lab" },
   gReview: { file: g + "Unit3_Review_Guide.pdf", title: "Unit 3 Review Guide", key: g + "Unit3_Review_Guide_Key.pdf", note: "Answers at the end; worked key linked" },
 };
@@ -49,7 +50,7 @@ H.items = [
     printables: [P.hP313], practice: ["rampFrictionless", "rampFriction", "staticKinetic", "rampPushConst", "deriveRamp"],
     summary: "Tilt the axes on a ramp." },
   { kind: "section", sec: "3.4", title: "Interacting Objects", deck: "h34", videos: [V.pairs], sims: [SIM.fbd],
-    printables: [], practice: ["thirdLaw", "cartHanger", "twoBlocks", "deriveCart"],   // Riley 12-08: 3.4 Practice not handed out
+    printables: [P.hP34], practice: ["thirdLaw", "cartHanger", "twoBlocks", "deriveCart"],
     summary: "Third-law pairs. For connected objects, use the system for acceleration and one object for the internal forces." },
   { kind: "event", id: "quiz-2", title: "Quiz 2: Sections 3.2–3.3", printables: [P.hP313], practice: ["levelPull", "angledPull", "rampFriction", "thirdLaw"],
     summary: "Full-period quiz on the second law, ramps and third-law concepts." },
@@ -82,7 +83,7 @@ Gn.items = [
     printables: [P.gP313], practice: ["rampFrictionless", "staticKinetic", "rampPushConst"],
     summary: "Split gravity on a ramp into parts." },
   { kind: "section", sec: "3.4", title: "Interacting Objects", deck: "g34", videos: [V.pairs], sims: [SIM.fbd],
-    printables: [], practice: ["thirdLaw", "cartHanger", "twoBlocks"],
+    printables: [P.gP34], practice: ["thirdLaw", "cartHanger", "twoBlocks"],
     summary: "Third-law pairs, and objects that move together." },
   { kind: "event", id: "quiz-2", title: "Quiz 2: Sections 3.2–3.3", printables: [P.gP313], practice: ["levelPull", "elevator", "rampFrictionless", "thirdLaw"],
     summary: "Full-period quiz on the second law, ramps and third-law concepts." },
@@ -215,6 +216,6 @@ function build(U, cls, P, d, hasBoard, has34) {
   });
 }
 const pick = (pre) => Object.fromEntries(Object.entries(P).filter(([k]) => k[0] === pre).map(([k, v]) => [k.slice(1), v]));
-build(H, "honors", pick("h"), h, true, false);   // Riley 12-08: no 3.4 Practice
-build(Gn, "general", pick("g"), g, false, false);
+build(H, "honors", pick("h"), h, true, true);   // Riley 12-08 (later): 3.4 Practice back on the site, both classes
+build(Gn, "general", pick("g"), g, false, true);
 })();
