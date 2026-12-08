@@ -705,6 +705,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     draw();
   }
   const PTYPE_GROUPS = [
+    ["Units and measurement", ["metricConvert", "sciNotation", "sigFigs"]],
+    ["Algebra", ["solveFor", "solveSystem"]],
+    ["Trig", ["trigSides", "trigAngle"]],
+    ["Graphs", ["graphFit", "propReason"]],
     ["Describing motion", ["outBack", "speedUp"]],
     ["Motion graphs", ["readGraph", "matchGraphs", "predictGraphs", "xtGraph", "vtGraph", "atGraph"]],
     ["Free fall", ["dropped", "thrownDown", "tossUp", "tossCliff"]],
@@ -731,8 +735,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     let drag = -1, focus = -1;
     const draw = () => {
       const v = vals(); let b = "";
-      for (let y = lo; y <= hi + 1e-9; y += pt.step) b += `<line x1="${SK.ox}" y1="${Y(y)}" x2="${SK.ox + SK.wpx}" y2="${Y(y)}" stroke="${y === 0 ? "#000" : "#e3e3e3"}" stroke-width="${y === 0 ? 1.4 : 1}"/>` + (Math.abs(y % (pt.step * 2)) < 1e-9 ? `<text x="${SK.ox - 5}" y="${Y(y) + 4}" text-anchor="end" font-size="10">${y}</text>` : "");
-      pt.times.forEach(tt => { b += `<line x1="${X(tt)}" y1="${SK.top}" x2="${X(tt)}" y2="${SK.bot}" stroke="#ccc" stroke-dasharray="3 3"/><text x="${X(tt)}" y="${Y(0) + 13}" text-anchor="middle" font-size="10">${tt}</text>`; });
+      for (let y = lo; y <= hi + 1e-9; y += pt.step) if (!pt.shape || Math.abs(y) < 1e-9) b += `<line x1="${SK.ox}" y1="${Y(y)}" x2="${SK.ox + SK.wpx}" y2="${Y(y)}" stroke="${y === 0 ? "#000" : "#e3e3e3"}" stroke-width="${y === 0 ? 1.4 : 1}"/>` + (!pt.shape && Math.abs(y % (pt.step * 2)) < 1e-9 ? `<text x="${SK.ox - 5}" y="${Y(y) + 4}" text-anchor="end" font-size="10">${y}</text>` : "");
+      pt.times.forEach(tt => { b += `<line x1="${X(tt)}" y1="${SK.top}" x2="${X(tt)}" y2="${SK.bot}" stroke="#ccc" stroke-dasharray="3 3"/>${pt.shape ? "" : `<text x="${X(tt)}" y="${Y(0) + 13}" text-anchor="middle" font-size="10">${tt}</text>`}`; });
       b += `<line x1="${SK.ox}" y1="${SK.top}" x2="${SK.ox}" y2="${SK.bot}" stroke="#000"/><text x="${SK.ox + 4}" y="${SK.top - 2 + 10}" font-size="10">${esc(pt.ylab)}</text><text x="${SK.ox + SK.wpx + 4}" y="${Y(0) + 4}" text-anchor="start" font-size="10">t (s)</text>`;
       const line = pt.kind === "v" ? pt.times.map((tt, i) => `${X(tt)},${Y(v[i])}`).join(" ") : v.map((a, i) => `${X(pt.times[i])},${Y(a)} ${X(pt.times[i + 1])},${Y(a)}`).join(" ");
       b += `<polyline points="${line}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
@@ -761,8 +765,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     let dots = [], raf = 0;
     const draw = tt => {
       const x = a.xAt(tt); let b = `<line x1="${L - 10}" y1="62" x2="${R + 10}" y2="62" stroke="#555" stroke-width="2"/>`;
-      for (let v = a.lo; v <= a.hi; v += 2) b += `<line x1="${X(v)}" y1="62" x2="${X(v)}" y2="68" stroke="#555"/><text x="${X(v)}" y="82" text-anchor="middle" font-size="11">${v}</text>`;
-      b += `<text x="${R + 10}" y="56" text-anchor="end" font-size="11">x (m)</text>`;
+      if (!a.noScale) { for (let v = a.lo; v <= a.hi; v += 2) b += `<line x1="${X(v)}" y1="62" x2="${X(v)}" y2="68" stroke="#555"/><text x="${X(v)}" y="82" text-anchor="middle" font-size="11">${v}</text>`;
+        b += `<text x="${R + 10}" y="56" text-anchor="end" font-size="11">x (m)</text>`; } else b += `<line x1="${R - 60}" y1="78" x2="${R}" y2="78" stroke="#555" stroke-width="1.5"/><path d="M${R},78 l-7,-4 v8 z" fill="#555"/><text x="${R - 66}" y="82" text-anchor="end" font-size="11">forward (+)</text>`;
       b += dots.map(d => `<circle cx="${X(d)}" cy="52" r="3.2" fill="#a23b16"/>`).join("");
       b += `<g transform="translate(${X(x) - 16},24)"><rect width="32" height="20" rx="3" fill="var(--acc)"/><circle cx="8" cy="22" r="4" fill="#333"/><circle cx="24" cy="22" r="4" fill="#333"/></g>`;
       svg.innerHTML = b; el.querySelector("[data-clock]").textContent = `t = ${tt.toFixed(1)} s`;
@@ -808,7 +812,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
             ${pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
               ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}</span>`
               : pt.type === "sketch" ? sketchBuilder(pt)
-              : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : esc(o)}</span></label>`).join("")}</div>`}
+              : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : pt.math ? renderMath(o) : esc(o)}</span></label>`).join("")}</div>`}
             ${pt.type !== "choice" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
           <p class="btns"><button data-a="check">Check</button> <button data-a="sol">Show solution</button> <button data-a="new">New problem</button></p>
           <div class="sol hidden"></div>
@@ -825,7 +829,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (s.classList.toggle("hidden")) { e.target.textContent = "Show solution"; return; }
         e.target.textContent = "Hide solution";
         s.innerHTML = prob.steps.map(st => `<div class="step">${renderMath(st)}</div>`).join("") +
-          `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}: ${esc(pt.options[pt.answer])}`).join("; ")}</p>`;
+          `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}: ${esc(pt.options[pt.answer])}`).join("; ")}</p>`;
       };
     }
     function check(only) {
@@ -846,9 +850,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           } else for (let k = 0; k < n && bad < 0; k++) if (sg(got[k]) !== sg(want[k])) bad = k;
           const exact = got.every((v, i) => Math.abs(v - want[i]) < 1e-6);
           ok = bad < 0;
-          msg = `Piece ${"ABC"[bad]} (${pt.times[bad]} to ${pt.times[bad + 1]} s) isn't right yet. ${pt.kind === "v" ? "Is it moving forward or backward, and is the speed changing?" : "Is the velocity increasing, decreasing or steady?"}`;
+          msg = `Piece ${"ABC"[bad]}${pt.shape ? ` (the ${["first", "second", "third"][bad]} part)` : ` (${pt.times[bad]} to ${pt.times[bad + 1]} s)`} isn't right yet. ${pt.kind === "v" ? "Is it moving forward or backward, and is the speed changing?" : "Is the velocity increasing, decreasing or steady?"}`;
           el.classList.toggle("done", ok);
-          if (ok) { fb.className = "fb ok"; fb.textContent = exact ? "✓ Correct, values too" : "✓ Correct shape. Check the values in the solution."; if (row.dataset.done !== "1") { bump(true); row.dataset.done = "1"; } return; }
+          if (ok) { fb.className = "fb ok"; fb.textContent = pt.shape ? "✓ Correct" : exact ? "✓ Correct, values too" : "✓ Correct shape. Check the values in the solution."; if (row.dataset.done !== "1") { bump(true); row.dataset.done = "1"; } return; }
         } else if (pt.type === "fbd") {
           if (typeof only === "number") return;
           const got = JSON.parse(row.querySelector(".fbdb").dataset.state || "{}"), want = pt.forces;
