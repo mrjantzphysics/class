@@ -378,10 +378,17 @@
           num("How far downstream it lands", "x_f", U.m, x),
         ],
         steps: [
-          `The two velocities are perpendicular: ${g3(vb)} m/s across and ${g3(vc)} m/s downstream. Add them tip-to-tail.`,
-          `$$v = \\sqrt{(${g3(vb)})^2 + (${g3(vc)})^2} = ${q(v, U.ms)} \\qquad \\theta = \\tan^{-1}\\!\\left(\\dfrac{${g3(vc)}}{${g3(vb)}}\\right) = ${q(th, U.deg)}$$`,
-          `Crossing only depends on the across part, and the current can't help or hurt it: $$t = \\dfrac{\\text{width}}{v_{\\text{across}}} = \\dfrac{${d}}{${g3(vb)}} = ${q(t, U.s)}$$`,
-          `During that same time the current carries it downstream: $$x_f = v_{\\text{current}}\\,t = (${g3(vc)})(${sf(t)}) = ${q(x, U.m)}$$`,
+          S.say(`The two velocities are perpendicular: ${g3(vb)} m/s across and ${g3(vc)} m/s downstream. Add them tip-to-tail.`),
+          S.part(0, "Speed relative to the shore"),
+          S.lines([`v = \\sqrt{v_{\\text{boat}}^2 + v_{\\text{current}}^2}`, `v = \\sqrt{(${g3(vb)})^2 + (${g3(vc)})^2}`, `v = ${q(v, U.ms)}`]),
+          S.part(1, "Angle downstream"),
+          S.lines([`\\theta = \\tan^{-1}\\left(\\dfrac{v_{\\text{current}}}{v_{\\text{boat}}}\\right)`, `\\theta = \\tan^{-1}\\left(\\dfrac{${g3(vc)}}{${g3(vb)}}\\right)`, `\\theta = ${q(th, U.deg)}`]),
+          S.part(2, "Time to cross"),
+          S.say("Crossing only depends on the across part. The current can't help or hurt it."),
+          S.lines([`t = \\dfrac{\\text{width}}{v_{\\text{boat}}}`, `t = \\dfrac{${d}}{${g3(vb)}}`, `t = ${q(t, U.s)}`]),
+          S.part(3, "How far downstream"),
+          S.say("During that same time the current carries it downstream."),
+          S.lines([`x_f = v_{\\text{current}}\\,t`, `x_f = (${g3(vc)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
         ],
       };
     }
@@ -397,9 +404,14 @@
         num(`How far east the wind pushes it in ${fx(T, 1)} h`, "x_f", U.km, x),
       ],
       steps: [
-        `North (the plane) and east (the wind) are perpendicular. Add them tip-to-tail.`,
-        `$$v = \\sqrt{(${vp})^2 + (${vw})^2} = ${q(v, U.kmh)} \\qquad \\theta = \\tan^{-1}\\!\\left(\\dfrac{${vw}}{${vp}}\\right) = ${q(th, U.deg)}$$`,
-        `East drift: $$x_f = v_{\\text{wind}}\\,t = (${vw})(${fx(T, 1)}) = ${q(x, U.km)}$$`,
+        S.say("North (the plane) and east (the wind) are perpendicular. Add them tip-to-tail."),
+        S.part(0, "Speed relative to the ground"),
+        S.lines([`v = \\sqrt{v_{\\text{plane}}^2 + v_{\\text{wind}}^2}`, `v = \\sqrt{(${vp})^2 + (${vw})^2}`, `v = ${q(v, U.kmh)}`]),
+        S.part(1, "Angle east of north"),
+        S.lines([`\\theta = \\tan^{-1}\\left(\\dfrac{v_{\\text{wind}}}{v_{\\text{plane}}}\\right)`, `\\theta = \\tan^{-1}\\left(\\dfrac{${vw}}{${vp}}\\right)`, `\\theta = ${q(th, U.deg)}`]),
+        S.part(2, "East drift"),
+        S.say("Only the wind moves the plane east."),
+        S.lines([`x_f = v_{\\text{wind}}\\,t`, `x_f = (${vw})(${fx(T, 1)})`, `x_f = ${q(x, U.km)}`]),
       ],
     };
   }
@@ -414,9 +426,12 @@
       intro: `${who} straight across a ${d} m wide river at ${g3(vb)} m/s relative to the water and lands ${xs} m downstream. Derive an expression for each quantity first, then solve.`,
       parts: [num("Time to cross", "t", U.s, t), num("Speed of the current", "v_c", U.ms, Number(xs) / t)],
       steps: [
-        `The across motion and the downstream motion are separate. The current does not change the crossing time.`,
-        `$$t = \\dfrac{\\text{width}}{v_{\\text{across}}} = \\dfrac{${d}}{${g3(vb)}} = ${q(t, U.s)}$$`,
-        `In that same time the current carries it ${xs} m downstream: $$v_c = \\dfrac{x_f}{t} = \\dfrac{${xs}}{${sf(t)}} = ${q(Number(xs) / t, U.ms)}$$`,
+        S.say("The across motion and the downstream motion are separate. The current does not change the crossing time."),
+        S.part(0, "Time to cross"),
+        S.lines([`t = \\dfrac{\\text{width}}{v_{\\text{boat}}}`, `t = \\dfrac{${d}}{${g3(vb)}}`, `t = ${q(t, U.s)}`]),
+        S.part(1, "Speed of the current"),
+        S.say(`In that same time the current carries it ${xs} m downstream.`),
+        S.lines([`v_c = \\dfrac{x_f}{t}`, `v_c = \\dfrac{${xs}}{${sf(t)}}`, `v_c = ${q(Number(xs) / t, U.ms)}`]),
       ],
     };
   }
@@ -434,10 +449,15 @@
           num("Time to cross", "t", U.s, t),
         ],
         steps: [
-          `To land straight across, the boat's upstream part must cancel the current. Draw it: the boat's ${g3(vb)} m/s is the <b>hypotenuse</b>, the current is the side opposite $\\theta$, and the resultant points straight across.`,
-          `$$\\begin{gathered}\\sin\\theta = \\dfrac{\\text{opp}}{\\text{hyp}} = \\dfrac{${g3(vc)}}{${g3(vb)}} \\\\[2pt] \\theta = \\sin^{-1}\\!\\left(\\dfrac{${g3(vc)}}{${g3(vb)}}\\right) = ${q(th, U.deg)}\\end{gathered}$$`,
-          `The leftover leg is the speed across: $$v = \\sqrt{(${g3(vb)})^2 - (${g3(vc)})^2} = ${q(v, U.ms)}$$`,
-          `$$t = \\dfrac{${d}}{${sf(v)}} = ${q(t, U.s)}$$ Aiming upstream always takes longer than pointing straight across.`,
+          S.say(`To land straight across, the boat's upstream part must cancel the current. The boat's ${g3(vb)} m/s is the <b>hypotenuse</b>, the current is the side opposite $\\theta$, and the resultant points straight across.`),
+          S.part(0, "Angle to aim upstream"),
+          S.lines([`\\sin\\theta = \\dfrac{\\text{opp}}{\\text{hyp}} = \\dfrac{v_{\\text{current}}}{v_{\\text{boat}}}`, `\\theta = \\sin^{-1}\\left(\\dfrac{${g3(vc)}}{${g3(vb)}}\\right)`, `\\theta = ${q(th, U.deg)}`]),
+          S.part(1, "Speed across"),
+          S.say("The leftover leg of the triangle is the speed across."),
+          S.lines([`v = \\sqrt{v_{\\text{boat}}^2 - v_{\\text{current}}^2}`, `v = \\sqrt{(${g3(vb)})^2 - (${g3(vc)})^2}`, `v = ${q(v, U.ms)}`]),
+          S.part(2, "Time to cross"),
+          S.lines([`t = \\dfrac{\\text{width}}{v}`, `t = \\dfrac{${d}}{${sf(v)}}`, `t = ${q(t, U.s)}`]),
+          S.say("Aiming upstream always takes longer than pointing straight across."),
         ],
       };
     }
@@ -452,9 +472,13 @@
         num("Time to reach the airport", "t", U.h, t),
       ],
       steps: [
-        `The plane must point partly west so its west part cancels the wind. The plane's ${vp} km/h is the hypotenuse; the wind is opposite $\\theta$.`,
-        `$$\\theta = \\sin^{-1}\\!\\left(\\dfrac{${vw}}{${vp}}\\right) = ${q(th, U.deg)} \\text{ west of north}$$`,
-        `$$v = \\sqrt{(${vp})^2 - (${vw})^2} = ${q(v, U.kmh)} \\qquad t = \\dfrac{${D}}{${sf(v)}} = ${q(t, U.h)}$$`,
+        S.say(`The plane must point partly west so its west part cancels the wind. The plane's ${vp} km/h is the hypotenuse, and the wind is the side opposite $\\theta$.`),
+        S.part(0, "Heading angle"),
+        S.lines([`\\theta = \\sin^{-1}\\left(\\dfrac{v_{\\text{wind}}}{v_{\\text{plane}}}\\right)`, `\\theta = \\sin^{-1}\\left(\\dfrac{${vw}}{${vp}}\\right)`, `\\theta = ${q(th, U.deg)} \\text{ west of north}`]),
+        S.part(1, "Speed relative to the ground"),
+        S.lines([`v = \\sqrt{v_{\\text{plane}}^2 - v_{\\text{wind}}^2}`, `v = \\sqrt{(${vp})^2 - (${vw})^2}`, `v = ${q(v, U.kmh)}`]),
+        S.part(2, "Time to reach the airport"),
+        S.lines([`t = \\dfrac{d}{v}`, `t = \\dfrac{${D}}{${sf(v)}}`, `t = ${q(t, U.h)}`]),
       ],
     };
   }
@@ -472,6 +496,15 @@
     const h = rnd(c.h[0], c.h[1], c.h[2]), v = rnd(c.v[0], c.v[1], c.v[2]);
     return { h, v, hs: g3(h), vs: g3(v) };
   }
+  // the four kinematic equations, x-world and y-world (deck "Kinematic equations" step)
+  const KIN = () => S.lines([
+    "\\text{x-world: } x_f = v_{ix}t + x_i",
+    "\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i",
+    "v_{fy} = a_y t + v_{iy}",
+    "v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i)",
+  ]);
+  const hSetup = end => `Origin on ${end} below the edge, up is +. It leaves horizontally, so $v_{iy} = 0$.`;
+  const hSplit = "It leaves horizontally, so there is nothing to split. Fill the table.";
   function horizLaunch() {
     const c = pick(HCTX), { h, v, hs, vs } = hGiven(c);
     const t = Math.sqrt(2 * h / G), x = v * t;
@@ -481,15 +514,21 @@
       intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}. Derive an expression for each quantity first, then solve.`,
       parts: [num("Time in the air", "t", U.s, t), num("Horizontal distance from the edge to where it lands", "x_f", U.m, x)],
       steps: [
-        `<b>Set up.</b> It leaves horizontally, so $v_{iy} = 0$. Put the origin on ${c.end} below the edge: $y_i = ${hs}${U.m}$, $y_f = 0$.`,
-        xyTable(
-          [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", qg(vs, U.ms), "q"], ["a_x", "0", "a"]],
-          [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
-          ["?", ""]),
-        `<b>Map the route.</b> The goal $x_f$ needs $t$. The y-world has everything else, so it gives $t$.`,
-        `<b>Follow the route.</b> y-world: $$\\begin{gathered}y_f = \\tfrac{1}{2}a_y t^2 + v_{iy} t + y_i \\\\[2pt] 0 = \\tfrac{1}{2}a_y t^2 + y_i \\\\[2pt] t = \\sqrt{\\dfrac{-2y_i}{a_y}} = \\sqrt{\\dfrac{-2(${hs})}{-9.8}} = ${q(t, U.s)}\\end{gathered}$$`,
-        `x-world: $$\\begin{gathered}x_f = v_{ix} t + x_i \\\\[2pt] x_f = v_{ix} t = (${vs})(${sf(t)}) = ${q(x, U.m)}\\end{gathered}$$`,
-        `<b>Check.</b> Units work, $t$ is positive, and the same $t$ was used in both worlds.`,
+        S.setup([
+          ["Set up", hSetup(c.end)],
+          ["Split, then fill the table", S.say(hSplit) + xyTable(
+            [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", qg(vs, U.ms), "q"], ["a_x", "0", "a"]],
+            [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
+            ["?", ""])],
+          ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The goal $x_f$ needs that $t$."],
+          ["Kinematic equations", KIN()],
+        ]),
+        S.part(0, "Time in the air"),
+        S.say("Start from the y-world position equation. $v_{iy} = 0$ and $y_f = 0$:"),
+        S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = \\tfrac{1}{2}a_y t^2 + y_i`, `t = \\sqrt{\\dfrac{-2y_i}{a_y}}`, `t = \\sqrt{\\dfrac{-2(${hs})}{-9.8}}`, `t = ${q(t, U.s)}`]),
+        S.part(1, "Horizontal distance"),
+        S.say("Now $t$ is known. Use the x-world equation with $x_i = 0$:"),
+        S.lines([`x_f = v_{ix}t + x_i`, `x_f = v_{ix}t`, `x_f = (${vs})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
       ],
     };
   }
@@ -505,15 +544,24 @@
       intro: `In the lab, a marble rolls ${ds} m across the table at a steady speed in ${ts} s, then rolls off the edge. The table is ${hs} m tall. Predict where to put the target. Derive an expression for each quantity first, then solve.`,
       parts: [num("Speed of the marble on the table", "v_{ix}", U.ms, v), num("Time in the air", "t", U.s, t), num("Horizontal distance from the edge to where it lands", "x_f", U.m, x)],
       steps: [
-        `<b>Speed on the table.</b> It rolls at a steady speed, so speed = distance ÷ time. That speed is $v_{ix}$ when it leaves the edge.`,
-        `$$v_{ix} = \\dfrac{d}{t_{\\text{roll}}} = \\dfrac{${ds}}{${ts}} = ${q(v, U.ms)}$$`,
-        xyTable(
-          [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", qg(sf(v), U.ms), "q"], ["a_x", "0", "a"]],
-          [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
-          ["?", ""]),
-        `y-world: $$\\begin{gathered}0 = \\tfrac{1}{2}a_y t^2 + y_i \\\\[2pt] t = \\sqrt{\\dfrac{-2y_i}{a_y}} = \\sqrt{\\dfrac{-2(${hs})}{-9.8}} = ${q(t, U.s)}\\end{gathered}$$`,
-        `x-world: $$\\begin{gathered}x_f = v_{ix} t + x_i \\\\[2pt] x_f = (${sf(v)})(${sf(t)}) = ${q(x, U.m)}\\end{gathered}$$`,
-        `<b>Check.</b> Put the target ${sf(x)} m from the edge of the table, measured along the floor.`,
+        S.part(0, "Speed on the table"),
+        S.say("It rolls at a steady speed, so speed = distance ÷ time. That speed is $v_{ix}$ when it leaves the edge."),
+        S.lines([`v_{ix} = \\dfrac{d}{t_{\\text{roll}}}`, `v_{ix} = \\dfrac{${ds}}{${ts}}`, `v_{ix} = ${q(v, U.ms)}`]),
+        S.setup([
+          ["Set up", hSetup("the floor")],
+          ["Split, then fill the table", S.say(hSplit) + xyTable(
+            [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", qg(sf(v), U.ms), "q"], ["a_x", "0", "a"]],
+            [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
+            ["?", ""])],
+          ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. Then the x-world gives $x_f$."],
+          ["Kinematic equations", KIN()],
+        ]),
+        S.part(1, "Time in the air"),
+        S.say("Start from the y-world position equation. $v_{iy} = 0$ and $y_f = 0$:"),
+        S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = \\tfrac{1}{2}a_y t^2 + y_i`, `t = \\sqrt{\\dfrac{-2y_i}{a_y}}`, `t = \\sqrt{\\dfrac{-2(${hs})}{-9.8}}`, `t = ${q(t, U.s)}`]),
+        S.part(2, "Horizontal distance"),
+        S.lines([`x_f = v_{ix}t + x_i`, `x_f = (${sf(v)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
+        S.say(`Put the target ${sf(x)} m from the edge of the table, measured along the floor.`),
       ],
     };
   }
@@ -530,13 +578,21 @@
         intro: `${c.s}. It starts ${hs} m above ${c.end} and lands ${xs} m from the edge. Calculate how fast it was moving when it left. Derive an expression for each quantity first, then solve.`,
         parts: [num("Time in the air", "t", U.s, tt), num("Launch speed", "v_{ix}", U.ms, vv)],
         steps: [
-          xyTable(
-            [["x_i", "0", "q"], ["x_f", qg(xs, U.m), "q"], ["v_{ix}", "?", "g"], ["a_x", "0", "a"]],
-            [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
-            ["?", ""]),
-          `<b>Map the route.</b> The goal $v_{ix}$ is in the x-world equation, which also needs $t$. The y-world gives $t$.`,
-          `y-world: $$\\begin{gathered}0 = \\tfrac{1}{2}a_y t^2 + y_i \\\\[2pt] t = \\sqrt{\\dfrac{-2(${hs})}{-9.8}} = ${q(tt, U.s)}\\end{gathered}$$`,
-          `x-world: $$\\begin{gathered}x_f = v_{ix} t + x_i \\\\[2pt] v_{ix} = \\dfrac{x_f}{t} = \\dfrac{${xs}}{${sf(tt)}} = ${q(vv, U.ms)}\\end{gathered}$$`,
+          S.setup([
+            ["Set up", hSetup(c.end)],
+            ["Split, then fill the table", S.say(hSplit) + xyTable(
+              [["x_i", "0", "q"], ["x_f", qg(xs, U.m), "q"], ["v_{ix}", "?", "g"], ["a_x", "0", "a"]],
+              [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
+              ["?", ""])],
+            ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The x-world only has $x_i$ and $x_f$, so it needs that $t$ to give $v_{ix}$."],
+            ["Kinematic equations", KIN()],
+          ]),
+          S.part(0, "Time in the air"),
+          S.say("Start from the y-world position equation. $v_{iy} = 0$ and $y_f = 0$:"),
+          S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = \\tfrac{1}{2}a_y t^2 + y_i`, `t = \\sqrt{\\dfrac{-2y_i}{a_y}}`, `t = \\sqrt{\\dfrac{-2(${hs})}{-9.8}}`, `t = ${q(tt, U.s)}`]),
+          S.part(1, "Launch speed"),
+          S.say("Now $t$ is known. Use the x-world equation with $x_i = 0$:"),
+          S.lines([`x_f = v_{ix}t + x_i`, `v_{ix} = \\dfrac{x_f}{t}`, `v_{ix} = \\dfrac{${xs}}{${sf(tt)}}`, `v_{ix} = ${q(vv, U.ms)}`]),
         ],
       };
     }
@@ -547,13 +603,21 @@
       intro: `${c.s} at ${vs} m/s and lands ${xs} m from the edge. Calculate how high above ${c.end} it started. Derive an expression for each quantity first, then solve.`,
       parts: [num("Time in the air", "t", U.s, tt), num("Launch height", "y_i", U.m, hh)],
       steps: [
-        xyTable(
-          [["x_i", "0", "q"], ["x_f", qg(xs, U.m), "q"], ["v_{ix}", qg(vs, U.ms), "q"], ["a_x", "0", "a"]],
-          [["y_i", "?", "g"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
-          ["?", ""]),
-        `<b>Map the route.</b> This time the x-world has everything but $t$, so it gives $t$ first.`,
-        `x-world: $$\\begin{gathered}x_f = v_{ix} t + x_i \\\\[2pt] t = \\dfrac{x_f}{v_{ix}} = \\dfrac{${xs}}{${vs}} = ${q(tt, U.s)}\\end{gathered}$$`,
-        `y-world: $$\\begin{gathered}y_f = \\tfrac{1}{2}a_y t^2 + v_{iy} t + y_i \\\\[2pt] 0 = \\tfrac{1}{2}a_y t^2 + y_i \\\\[2pt] y_i = -\\tfrac{1}{2}a_y t^2 = -\\tfrac{1}{2}(-9.8)(${sf(tt)})^2 = ${q(hh, U.m)}\\end{gathered}$$`,
+        S.setup([
+          ["Set up", hSetup(c.end)],
+          ["Split, then fill the table", S.say(hSplit) + xyTable(
+            [["x_i", "0", "q"], ["x_f", qg(xs, U.m), "q"], ["v_{ix}", qg(vs, U.ms), "q"], ["a_x", "0", "a"]],
+            [["y_i", "?", "g"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
+            ["?", ""])],
+          ["Plan", "Which world has three knowns? This time the x-world ($x_i$, $x_f$, $v_{ix}$), so it gives $t$. Then the y-world gives $y_i$."],
+          ["Kinematic equations", KIN()],
+        ]),
+        S.part(0, "Time in the air"),
+        S.say("Start from the x-world equation with $x_i = 0$:"),
+        S.lines([`x_f = v_{ix}t + x_i`, `t = \\dfrac{x_f}{v_{ix}}`, `t = \\dfrac{${xs}}{${vs}}`, `t = ${q(tt, U.s)}`]),
+        S.part(1, "Launch height"),
+        S.say("Now $t$ is known. Use the y-world position equation with $v_{iy} = 0$ and $y_f = 0$:"),
+        S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = \\tfrac{1}{2}a_y t^2 + y_i`, `y_i = -\\tfrac{1}{2}a_y t^2`, `y_i = -\\tfrac{1}{2}(-9.8)(${sf(tt)})^2`, `y_i = ${q(hh, U.m)}`]),
       ],
     };
   }
@@ -566,6 +630,12 @@
       [["x_i", "0", "q"], ["v_{ix}", qg(vs, U.ms), "q"], ["v_{fx}", "?", "g"], ["a_x", "0", "a"]],
       [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["v_{fy}", "?", "g"], ["a_y", "-9.8" + U.ms2, "a"]],
       ["", ""]);
+    const setup = plan => S.setup([
+      ["Set up", hSetup(c.end)],
+      ["Split, then fill the table", S.say(hSplit) + table],
+      ["Plan", plan],
+      ["Kinematic equations", KIN()],
+    ]);
     if (general) {
       return {
         title: "Velocity at impact",
@@ -573,10 +643,17 @@
         intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}. Calculate the time in the air and the velocity parts just before it lands. Derive an expression for each quantity first, then solve.`,
         parts: [num("Time in the air", "t", U.s, t), num("Horizontal velocity at impact", "v_{fx}", U.ms, v), num("Vertical velocity at impact (down is −)", "v_{fy}", U.ms, vfy)],
         steps: [
-          table,
-          `y-world for $t$: $$\\begin{gathered}0 = \\tfrac{1}{2}a_y t^2 + y_i \\\\[2pt] t = \\sqrt{\\dfrac{-2(${hs})}{-9.8}} = ${q(t, U.s)}\\end{gathered}$$`,
-          `x-world: $a_x = 0$, so the horizontal velocity never changes: $v_{fx} = v_{ix} = ${qg(vs, U.ms)}$.`,
-          `y-world: $$v_{fy} = a_y t + v_{iy} = (-9.8)(${sf(t)}) + 0 = ${q(vfy, U.ms)}$$ Negative, because it's moving down.`,
+          setup("Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$ and then $v_{fy}$. In the x-world $a_x = 0$, so $v_{fx}$ never changes."),
+          S.part(0, "Time in the air"),
+          S.say("Start from the y-world position equation. $v_{iy} = 0$ and $y_f = 0$:"),
+          S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = \\tfrac{1}{2}a_y t^2 + y_i`, `t = \\sqrt{\\dfrac{-2y_i}{a_y}}`, `t = \\sqrt{\\dfrac{-2(${hs})}{-9.8}}`, `t = ${q(t, U.s)}`]),
+          S.part(1, "Horizontal velocity at impact"),
+          S.say("$a_x = 0$, so the horizontal velocity never changes."),
+          S.lines([`v_{fx} = v_{ix}`, `v_{fx} = ${qg(vs, U.ms)}`]),
+          S.part(2, "Vertical velocity at impact"),
+          S.say("Now $t$ is known. Use the y-world velocity equation:"),
+          S.lines([`v_{fy} = a_y t + v_{iy}`, `v_{fy} = (-9.8)(${sf(t)}) + 0`, `v_{fy} = ${q(vfy, U.ms)}`]),
+          S.say("Negative, because it's moving down."),
         ],
       };
     }
@@ -591,10 +668,19 @@
         num("Angle below the horizontal", "\\theta", U.deg, ang, { abs: 0.6 }),
       ],
       steps: [
-        table,
-        `x-world: $a_x = 0$, so $v_{fx} = v_{ix} = ${qg(vs, U.ms)}$.`,
-        `y-world: the time isn't needed. $$\\begin{gathered}v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i) = 0 + 2(-9.8)(0 - ${hs}) \\\\[2pt] v_{fy} = -\\sqrt{${sf(2 * G * h, 4)}} = ${q(vfy, U.ms)}\\end{gathered}$$ Take the negative root: it's moving down.`,
-        `Put the parts together: $$v_f = \\sqrt{v_{fx}^2 + v_{fy}^2} = \\sqrt{(${vs})^2 + (${sf(vfy)})^2} = ${q(sp, U.ms)}$$ $$\\theta = \\tan^{-1}\\!\\left(\\dfrac{|v_{fy}|}{v_{fx}}\\right) = \\tan^{-1}\\!\\left(\\dfrac{${sf(-vfy)}}{${vs}}\\right) = ${q(ang, U.deg)} \\text{ below horizontal}$$`,
+        setup("Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so the v² equation gives $v_{fy}$ without needing $t$. In the x-world $a_x = 0$, so $v_{fx}$ never changes."),
+        S.part(0, "Horizontal velocity at impact"),
+        S.say("$a_x = 0$, so the horizontal velocity never changes."),
+        S.lines([`v_{fx} = v_{ix}`, `v_{fx} = ${qg(vs, U.ms)}`]),
+        S.part(1, "Vertical velocity at impact"),
+        S.say("Use the y-world v² equation. The time isn't needed:"),
+        S.lines([`v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i)`, `v_{fy}^2 = 0 + 2(-9.8)(0 - ${hs})`, `v_{fy} = -\\sqrt{${sf(2 * G * h, 4)}}`, `v_{fy} = ${q(vfy, U.ms)}`]),
+        S.say("Take the negative root: it's moving down."),
+        S.part(2, "Speed at impact"),
+        S.say("Put the parts together with the Pythagorean theorem:"),
+        S.lines([`v_f = \\sqrt{v_{fx}^2 + v_{fy}^2}`, `v_f = \\sqrt{(${vs})^2 + (${sf(vfy)})^2}`, `v_f = ${q(sp, U.ms)}`]),
+        S.part(3, "Angle below the horizontal"),
+        S.lines([`\\theta = \\tan^{-1}\\left(\\dfrac{|v_{fy}|}{v_{fx}}\\right)`, `\\theta = \\tan^{-1}\\left(\\dfrac{${sf(-vfy)}}{${vs}}\\right)`, `\\theta = ${q(ang, U.deg)} \\text{ below horizontal}`]),
       ],
     };
   }
@@ -613,9 +699,14 @@
     const c = pick(ACTX), v = rnd(c.v[0], c.v[1], c.v[2]), th = rnd(c.th[0], c.th[1], 0);
     return { c, v, th, vs: g3(v), vix: v * Math.cos(th * D2R), viy: v * Math.sin(th * D2R) };
   }
-  function splitSteps(vs, th, vix, viy) {
-    return `<b>Split the launch velocity:</b> $$v_{ix} = v_i\\cos\\theta = (${vs})\\cos ${th}^\\circ = ${q(vix, U.ms)}$$ $$v_{iy} = v_i\\sin\\theta = (${vs})\\sin ${th}^\\circ = ${q(viy, U.ms)}$$`;
+  // split lines, one equation per line (below = aimed below the horizontal)
+  function splitLines(vs, th, vix, viy, below) {
+    return S.lines([
+      `v_{ix} = v_i\\cos\\theta`, `v_{ix} = (${vs})\\cos ${th}^\\circ`, `v_{ix} = ${q(vix, U.ms)}`,
+      below ? `v_{iy} = -v_i\\sin\\theta` : `v_{iy} = v_i\\sin\\theta`, `v_{iy} = ${below ? "-" : ""}(${vs})\\sin ${th}^\\circ`, `v_{iy} = ${q(viy, U.ms)}`,
+    ]);
   }
+  const vecFig = (th, vs, below) => `<div class="sfig"><figure>${DIAG.vector({ th, label: `${vs} m/s` })}</figure></div>`;
   function angledLevel() {
     const { c, v, th, vs, vix, viy } = aGiven();
     const t = -2 * viy / AY, ymax = -viy * viy / (2 * AY), x = vix * t;
@@ -631,16 +722,30 @@
         num("Range (horizontal distance)", "x_f", U.m, x),
       ],
       steps: [
-        `<div class="sfig"><figure>${DIAG.vector({ th, label: `${vs} m/s` })}<figcaption>Split the launch velocity: v<sub>ix</sub> = v<sub>i</sub> cos θ, v<sub>iy</sub> = v<sub>i</sub> sin θ</figcaption></figure></div>`,
-        splitSteps(vs, th, vix, viy),
-        xyTable(
-          [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", q(vix, U.ms), "q"], ["a_x", "0", "a"]],
-          [["y_i", "0", "q"], ["y_f", "0", "q"], ["v_{iy}", q(viy, U.ms), "q"], ["a_y", "-9.8" + U.ms2, "a"]],
-          ["?", ""]),
-        `<b>Time in the air</b> (y-world, $y_i = y_f = 0$): $$\\begin{gathered}y_f = \\tfrac{1}{2}a_y t^2 + v_{iy} t + y_i \\\\[2pt] 0 = t\\left(\\tfrac{1}{2}a_y t + v_{iy}\\right) \\\\[2pt] t = \\dfrac{-2v_{iy}}{a_y} = \\dfrac{-2(${sf(viy)})}{-9.8} = ${q(t, U.s)}\\end{gathered}$$ The other root, $t = 0$, is the launch.`,
-        `<b>Maximum height</b>: at the top $v_{fy} = 0$. $$\\begin{gathered}v_{fy}^2 = v_{iy}^2 + 2a_y(y_{max} - y_i) \\\\[2pt] 0 = v_{iy}^2 + 2a_y y_{max} \\\\[2pt] y_{max} = \\dfrac{-v_{iy}^2}{2a_y} = \\dfrac{-(${sf(viy)})^2}{2(-9.8)} = ${q(ymax, U.m)}\\end{gathered}$$`,
-        `<b>Range</b> (x-world): $$x_f = v_{ix} t + x_i = (${sf(vix)})(${sf(t)}) = ${q(x, U.m)}$$`,
-        `<b>Desmos check:</b> graph $y = -4.9x^2 + ${sf(viy)}x$ (x stands for time). It crosses zero at $x \\approx ${sf(t)}$ and peaks at $y \\approx ${sf(ymax)}$.`,
+        S.setup([
+          ["Set up", "Origin at the launch point, up and forward are +. It lands at the same height, so $y_i = y_f = 0$."],
+          ["Split, then fill the table", vecFig(th, vs) + splitLines(vs, th, vix, viy) + xyTable(
+            [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", q(vix, U.ms), "q"], ["a_x", "0", "a"]],
+            [["y_i", "0", "q"], ["y_f", "0", "q"], ["v_{iy}", q(viy, U.ms), "q"], ["a_y", "-9.8" + U.ms2, "a"]],
+            ["?", ""])],
+          ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The top is where $v_{fy} = 0$, which gives $y_{max}$. The x-world needs $t$ for the range."],
+          ["Kinematic equations", KIN()],
+        ]),
+        S.part(0, "Horizontal part"),
+        S.lines([`v_{ix} = v_i\\cos\\theta`, `v_{ix} = ${q(vix, U.ms)}`]),
+        S.part(1, "Vertical part"),
+        S.lines([`v_{iy} = v_i\\sin\\theta`, `v_{iy} = ${q(viy, U.ms)}`]),
+        S.part(2, "Time in the air"),
+        S.say("Start from the y-world position equation. $y_i = y_f = 0$, so factor out $t$:"),
+        S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = t\\left(\\tfrac{1}{2}a_y t + v_{iy}\\right)`, `t = \\dfrac{-2v_{iy}}{a_y}`, `t = \\dfrac{-2(${sf(viy)})}{-9.8}`, `t = ${q(t, U.s)}`]),
+        S.say("The other root, $t = 0$, is the launch."),
+        S.part(3, "Maximum height"),
+        S.say("At the top $v_{fy} = 0$. Use the y-world v² equation, so the time isn't needed:"),
+        S.lines([`v_{fy}^2 = v_{iy}^2 + 2a_y(y_{max} - y_i)`, `0 = v_{iy}^2 + 2a_y y_{max}`, `y_{max} = \\dfrac{-v_{iy}^2}{2a_y}`, `y_{max} = \\dfrac{-(${sf(viy)})^2}{2(-9.8)}`, `y_{max} = ${q(ymax, U.m)}`]),
+        S.part(4, "Range"),
+        S.say("Now $t$ is known. Use the x-world equation:"),
+        S.lines([`x_f = v_{ix}t + x_i`, `x_f = (${sf(vix)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
+        S.say(`<b>Desmos check:</b> graph $y = -4.9x^2 + ${sf(viy)}x$ (x stands for time). It crosses zero at $x \\approx ${sf(t)}$ and peaks at $y \\approx ${sf(ymax)}$.`),
       ],
     };
   }
@@ -658,10 +763,17 @@
         num("Total time in the air", "t", U.s, t),
       ],
       steps: [
-        `<div class="sfig"><figure>${DIAG.vector({ th, label: `${vs} m/s` })}<figcaption>Split the launch velocity: v<sub>ix</sub> = v<sub>i</sub> cos θ, v<sub>iy</sub> = v<sub>i</sub> sin θ</figcaption></figure></div>`,
-        splitSteps(vs, th, vix, viy),
-        `<b>Time to the top:</b> at the top the vertical velocity is zero, $v_{fy} = 0$. $$\\begin{gathered}v_{fy} = a_y t + v_{iy} \\\\[2pt] 0 = (-9.8)t_{\\text{top}} + ${sf(viy)} \\\\[2pt] t_{\\text{top}} = \\dfrac{${sf(viy)}}{9.8} = ${q(tup, U.s)}\\end{gathered}$$`,
-        `<b>Symmetry:</b> on level ground the way down takes as long as the way up. $$t = 2t_{\\text{top}} = 2(${sf(tup)}) = ${q(t, U.s)}$$`,
+        vecFig(th, vs),
+        S.part(0, "Horizontal part"),
+        S.lines([`v_{ix} = v_i\\cos\\theta`, `v_{ix} = (${vs})\\cos ${th}^\\circ`, `v_{ix} = ${q(vix, U.ms)}`]),
+        S.part(1, "Vertical part"),
+        S.lines([`v_{iy} = v_i\\sin\\theta`, `v_{iy} = (${vs})\\sin ${th}^\\circ`, `v_{iy} = ${q(viy, U.ms)}`]),
+        S.part(2, "Time to the top"),
+        S.say("At the top the vertical velocity is zero, $v_{fy} = 0$. Use the y-world velocity equation:"),
+        S.lines([`v_{fy} = a_y t + v_{iy}`, `0 = (-9.8)t_{\\text{top}} + ${sf(viy)}`, `t_{\\text{top}} = \\dfrac{${sf(viy)}}{9.8}`, `t_{\\text{top}} = ${q(tup, U.s)}`]),
+        S.part(3, "Total time"),
+        S.say("On level ground the way down takes as long as the way up."),
+        S.lines([`t = 2t_{\\text{top}}`, `t = 2(${sf(tup)})`, `t = ${q(t, U.s)}`]),
       ],
     };
   }
@@ -692,17 +804,30 @@
         num("Angle below the horizontal at impact", "\\theta", U.deg, ang, { abs: 0.6 }),
       ],
       steps: [
-        `<div class="sfig"><figure>${DIAG.vector({ th: sth, label: `${vs} m/s` })}<figcaption>Split the launch velocity: v<sub>ix</sub> = v<sub>i</sub> cos θ, v<sub>iy</sub> = ${below ? "−" : ""}v<sub>i</sub> sin θ</figcaption></figure></div>`,
-        below ? `<b>Split the launch velocity.</b> Aimed below the horizontal, so $v_{iy}$ is negative: $$v_{ix} = v_i\\cos\\theta = (${vs})\\cos ${th}^\\circ = ${q(vix, U.ms)}$$ $$v_{iy} = -v_i\\sin\\theta = -(${vs})\\sin ${th}^\\circ = ${q(viy, U.ms)}$$` : splitSteps(vs, th, vix, viy),
-        xyTable(
-          [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", q(vix, U.ms), "q"], ["a_x", "0", "a"]],
-          [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", q(viy, U.ms), "q"], ["v_{fy}", "", ""], ["a_y", "-9.8" + U.ms2, "a"]],
-          ["?", ""]),
-        `<b>Time</b> (y-world): $v_{iy} \\neq 0$ and $y_f \\neq y_i$, so this is a quadratic. $$\\begin{gathered}y_f = \\tfrac{1}{2}a_y t^2 + v_{iy} t + y_i \\\\[2pt] 0 = -4.9t^2 ${pm(viy)}t + ${hs}\\end{gathered}$$`,
-        `Quadratic formula with $a = -4.9$, $b = ${sf(viy)}$, $c = y_i - y_f = ${hs}$: $$t = \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a} = \\dfrac{-(${sf(viy)}) \\pm \\sqrt{(${sf(viy)})^2 - 4(-4.9)(${hs})}}{2(-4.9)}$$ The roots are $t = ${sf(tneg)}$ s (before the launch, so throw it out) and $t = ${q(t, U.s)}$.`,
-        `<b>Or use Desmos:</b> graph $y = -4.9x^2 ${pm(viy)}x + ${hs}$ and click where it crosses $y = 0$ on the right: $x \\approx ${sf(t)}$. On a quiz, write the equation you typed, the point you clicked and what it means.`,
-        `<b>Distance</b> (x-world): $$x_f = v_{ix} t + x_i = (${sf(vix)})(${sf(t)}) = ${q(x, U.m)}$$`,
-        `<b>Impact velocity:</b> $$v_{fy} = a_y t + v_{iy} = (-9.8)(${sf(t)}) ${pm(viy)} = ${q(vfy, U.ms)}$$ $$v_f = \\sqrt{(${sf(vix)})^2 + (${sf(vfy)})^2} = ${q(sp, U.ms)} \\qquad \\theta = \\tan^{-1}\\!\\left(\\dfrac{${sf(-vfy)}}{${sf(vix)}}\\right) = ${q(ang, U.deg)}$$`,
+        S.setup([
+          ["Set up", `Origin on ${c.end.replace(/ below$/, "")} below the launch point, up and forward are +.${below ? " Aimed below the horizontal, so $v_{iy}$ is negative." : ""}`],
+          ["Split, then fill the table", vecFig(sth, vs) + splitLines(vs, th, vix, viy, below) + xyTable(
+            [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", q(vix, U.ms), "q"], ["a_x", "0", "a"]],
+            [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", q(viy, U.ms), "q"], ["v_{fy}", "", ""], ["a_y", "-9.8" + U.ms2, "a"]],
+            ["?", ""])],
+          ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. Then the x-world gives $x_f$, and the y-world velocity equation gives $v_{fy}$."],
+          ["Kinematic equations", KIN()],
+        ]),
+        S.part(0, "Time in the air"),
+        S.say("Start from the y-world position equation. $v_{iy} \\neq 0$ and $y_f \\neq y_i$, so this is a quadratic:"),
+        S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = -4.9t^2 ${pm(viy)}t + ${hs}`]),
+        S.say(`Quadratic formula with $a = -4.9$, $b = ${sf(viy)}$, $c = ${hs}$:`),
+        S.lines([`t = \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}`, `t = \\dfrac{-(${sf(viy)}) \\pm \\sqrt{(${sf(viy)})^2 - 4(-4.9)(${hs})}}{2(-4.9)}`, `t = ${q(t, U.s)}`]),
+        S.say(`The other root, $t = ${sf(tneg)}$ s, is before the launch, so throw it out.`),
+        S.say(`<b>Or use Desmos:</b> graph $y = -4.9x^2 ${pm(viy)}x + ${hs}$ and click where it crosses $y = 0$ on the right: $x \\approx ${sf(t)}$. On a quiz, write the equation you typed, the point you clicked and what it means.`),
+        S.part(1, "Horizontal distance"),
+        S.say("Now $t$ is known. Use the x-world equation:"),
+        S.lines([`x_f = v_{ix}t + x_i`, `x_f = (${sf(vix)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
+        S.part(2, "Speed just before it lands"),
+        S.say("Use the y-world velocity equation, then put the parts together:"),
+        S.lines([`v_{fy} = a_y t + v_{iy}`, `v_{fy} = (-9.8)(${sf(t)}) ${pm(viy)}`, `v_{fy} = ${q(vfy, U.ms)}`, `v_f = \\sqrt{v_{fx}^2 + v_{fy}^2}`, `v_f = \\sqrt{(${sf(vix)})^2 + (${sf(vfy)})^2}`, `v_f = ${q(sp, U.ms)}`]),
+        S.part(3, "Angle at impact"),
+        S.lines([`\\theta = \\tan^{-1}\\left(\\dfrac{|v_{fy}|}{v_{fx}}\\right)`, `\\theta = \\tan^{-1}\\left(\\dfrac{${sf(-vfy)}}{${sf(vix)}}\\right)`, `\\theta = ${q(ang, U.deg)}`]),
       ],
     };
   }
@@ -718,11 +843,23 @@
         intro: `${who} ${Rs} m across level ground, launching at ${th}° above the horizontal. Calculate the launch speed needed. Derive an expression for each quantity first, then solve.`,
         parts: [num("Launch speed", "v_i", U.ms, v), num("Time in the air", "t", U.s, t)],
         steps: [
-          `Work in symbols first. Both worlds share the same unknown, $v_i$, through $v_{ix} = v_i\\cos\\theta$ and $v_{iy} = v_i\\sin\\theta$.`,
-          `y-world, level ground ($y_i = y_f = 0$): $$\\begin{gathered}0 = \\tfrac{1}{2}a_y t^2 + v_{iy}t \\\\[2pt] t = \\dfrac{-2v_{iy}}{a_y} = \\dfrac{2v_i\\sin\\theta}{9.8}\\end{gathered}$$`,
-          `x-world: $$x_f = v_{ix}t = (v_i\\cos\\theta)\\left(\\dfrac{2v_i\\sin\\theta}{9.8}\\right) = \\dfrac{2v_i^2\\sin\\theta\\cos\\theta}{9.8}$$`,
-          `Solve for $v_i$: $$v_i = \\sqrt{\\dfrac{9.8\\,x_f}{2\\sin\\theta\\cos\\theta}} = \\sqrt{\\dfrac{9.8(${Rs})}{2\\sin ${th}^\\circ\\cos ${th}^\\circ}} = ${q(v, U.ms)}$$`,
-          `Then $$t = \\dfrac{2(${sf(v)})\\sin ${th}^\\circ}{9.8} = ${q(t, U.s)}$$ <b>Check:</b> doubling the distance needs $\\sqrt{2}$ times the speed, not twice.`,
+          S.setup([
+            ["Set up", "Origin at the launch point, up and forward are +. Level ground, so $y_i = y_f = 0$."],
+            ["Split, then fill the table", S.say("The launch speed is unknown, so split it in symbols:") + S.lines([`v_{ix} = v_i\\cos\\theta`, `v_{iy} = v_i\\sin\\theta`]) + xyTable(
+              [["x_i", "0", "q"], ["x_f", qg(Rs, U.m), "q"], ["v_{ix}", "v_i\\cos\\theta", "q"], ["a_x", "0", "a"]],
+              [["y_i", "0", "q"], ["y_f", "0", "q"], ["v_{iy}", "v_i\\sin\\theta", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
+              ["?", ""])],
+            ["Plan", "No world has three numbers. Both worlds share $t$ and $v_i$: get $t$ in terms of $v_i$ from the y-world, then put it into the x-world."],
+            ["Kinematic equations", KIN()],
+          ]),
+          S.part(0, "Launch speed"),
+          S.say("Start from the y-world position equation with $y_i = y_f = 0$:"),
+          S.lines([`0 = \\tfrac{1}{2}a_y t^2 + v_{iy}t`, `t = \\dfrac{-2v_{iy}}{a_y}`, `t = \\dfrac{2v_i\\sin\\theta}{9.8}`]),
+          S.say("Substitute that $t$ into the x-world equation:"),
+          S.lines([`x_f = v_{ix}t`, `x_f = (v_i\\cos\\theta)\\left(\\dfrac{2v_i\\sin\\theta}{9.8}\\right)`, `x_f = \\dfrac{2v_i^2\\sin\\theta\\cos\\theta}{9.8}`, `v_i = \\sqrt{\\dfrac{9.8\\,x_f}{2\\sin\\theta\\cos\\theta}}`, `v_i = \\sqrt{\\dfrac{9.8(${Rs})}{2\\sin ${th}^\\circ\\cos ${th}^\\circ}}`, `v_i = ${q(v, U.ms)}`]),
+          S.part(1, "Time in the air"),
+          S.lines([`t = \\dfrac{2v_i\\sin\\theta}{9.8}`, `t = \\dfrac{2(${sf(v)})\\sin ${th}^\\circ}{9.8}`, `t = ${q(t, U.s)}`]),
+          S.say("<b>Check:</b> doubling the distance needs √2 times the speed, not twice."),
         ],
       };
     }
@@ -735,9 +872,24 @@
       intro: `Phoebe leaps at ${th}° above the horizontal and reaches a maximum height of ${Hs} m above the ground. She lands at the height she started. Derive an expression for each quantity first, then solve.`,
       parts: [num("Vertical launch velocity", "v_{iy}", U.ms, viy), num("Launch speed", "v_i", U.ms, v), num("How far she travels horizontally", "x_f", U.m, x)],
       steps: [
-        `At the top, $v_{fy} = 0$ and $y_f = y_{max}$: $$\\begin{gathered}v_{fy}^2 = v_{iy}^2 + 2a_y(y_{max} - y_i) \\\\[2pt] v_{iy} = \\sqrt{-2a_y y_{max}} = \\sqrt{-2(-9.8)(${Hs})} = ${q(viy, U.ms)}\\end{gathered}$$`,
-        `$v_{iy}$ is the opposite side of the launch triangle: $$v_i = \\dfrac{v_{iy}}{\\sin\\theta} = \\dfrac{${sf(viy)}}{\\sin ${th}^\\circ} = ${q(v, U.ms)} \\qquad v_{ix} = v_i\\cos\\theta = ${q(vix, U.ms)}$$`,
-        `Time in the air (level ground): $$t = \\dfrac{-2v_{iy}}{a_y} = ${q(t, U.s)} \\qquad x_f = v_{ix}t = (${sf(vix)})(${sf(t)}) = ${q(x, U.m)}$$`,
+        S.setup([
+          ["Set up", "Origin at the take-off point, up and forward are +. Use the trip up to the top."],
+          ["Split, then fill the table", S.say("The launch speed is unknown, so the split waits until $v_{iy}$ is known.") + xyTable(
+            [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", "", ""], ["a_x", "0", "a"]],
+            [["y_i", "0", "q"], ["y_f", qg(Hs, U.m) + "\\text{ (top)}", "q"], ["v_{iy}", "?", "g"], ["v_{fy}", "0 \\text{ (top)}", "a"], ["a_y", "-9.8" + U.ms2, "a"]],
+            ["", ""])],
+          ["Plan", "Which world has three knowns? The y-world for the trip up ($y_i$, $y_f$, $v_{fy} = 0$ at the top), so the v² equation gives $v_{iy}$. The launch triangle gives $v_i$ and $v_{ix}$."],
+          ["Kinematic equations", KIN()],
+        ]),
+        S.part(0, "Vertical launch velocity"),
+        S.say("Use the y-world v² equation for the trip up. At the top $v_{fy} = 0$:"),
+        S.lines([`v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i)`, `0 = v_{iy}^2 + 2a_y y_{max}`, `v_{iy} = \\sqrt{-2a_y y_{max}}`, `v_{iy} = \\sqrt{-2(-9.8)(${Hs})}`, `v_{iy} = ${q(viy, U.ms)}`]),
+        S.part(1, "Launch speed"),
+        S.say("$v_{iy}$ is the side opposite $\\theta$ in the launch triangle:"),
+        S.lines([`v_{iy} = v_i\\sin\\theta`, `v_i = \\dfrac{v_{iy}}{\\sin\\theta}`, `v_i = \\dfrac{${sf(viy)}}{\\sin ${th}^\\circ}`, `v_i = ${q(v, U.ms)}`]),
+        S.part(2, "Horizontal distance"),
+        S.say("Split for $v_{ix}$. On level ground the whole trip takes twice the trip up, so use the level-ground time:"),
+        S.lines([`v_{ix} = v_i\\cos\\theta`, `v_{ix} = (${sf(v)})\\cos ${th}^\\circ = ${q(vix, U.ms)}`, `t = \\dfrac{-2v_{iy}}{a_y}`, `t = \\dfrac{-2(${sf(viy)})}{-9.8} = ${q(t, U.s)}`, `x_f = v_{ix}t`, `x_f = (${sf(vix)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
       ],
     };
   }
