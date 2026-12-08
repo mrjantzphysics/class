@@ -54,6 +54,21 @@
   window.midtermDecks = deckLinks;
   // one-line descriptions for the problem-type menu on each unit's practice page
   window.PRACTICE_BLURB = {
+    meetCars: "Two cars head toward each other, or a police car chases a speeder: when and where do they meet?",
+    reactionDistance: "A driver reacts, then brakes: reaction distance plus braking distance.",
+    rockCliff: "A rock thrown up off a cliff: highest point, speed at the bottom, and time in the air.",
+    propU1: "If the time, speed or height changes, how does the motion change?",
+    nameDirection: "Read a compass sketch and name the direction, then name it from the other axis.",
+    graphicalAdd: "Two moves drawn tip to tail on a grid: read the resultant.",
+    crossTime: "A boat aims straight across a river: crossing time and how far downstream it lands.",
+    hitTarget: "Roll a marble off a table into a cup on the floor: where should the cup go?",
+    clearWall: "A kicked or hit ball: is it high enough when it reaches the wall?",
+    propU2: "If the launch speed, height or boat speed changes, how does the result change?",
+    staticKinetic: "Push a crate harder and harder: static friction, then kinetic friction once it slides.",
+    speedAfterPush: "Net force gives the acceleration, then kinematics gives the speed and distance.",
+    rampPushConst: "Push a box up a ramp at constant speed: balanced forces on tilted axes.",
+    twoBlocks: "One block pushes another: the system gives the acceleration, one block gives the contact force.",
+    propU3: "If the mass or force changes, how do the acceleration and friction change?",
     scalarVector: "Sort quantities into scalars and vectors.",
     perpWalk: "Two moves at right angles: calculate the size and direction of the resultant.",
     relVelAngle: "Aim a boat or plane into the current or wind so it goes straight across.",

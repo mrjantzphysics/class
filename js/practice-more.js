@@ -1,0 +1,374 @@
+// More practice generators (Riley 12-08: "give some more suggestions for online practice scenarios" -> build them all,
+// plus proportional reasoning in each unit). Loaded after practice.js, practice-forces.js, practice-1d.js, practice-0.js.
+// Course notation: x_f = ½at² + v_i t + x_i, v_f = at + v_i, v_f² = v_i² + 2a(x_f − x_i). Up is +, a_y = −9.8 m/s².
+(function () {
+  const G = 9.8, D2R = Math.PI / 180;
+  const sf = window.PRACTICE_UTIL.sf;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const rnd = (lo, hi, dp = 0) => { const k = Math.pow(10, dp); return Math.round((lo + Math.random() * (hi - lo)) * k) / k; };
+  const U = { m: "\\text{ m}", s: "\\text{ s}", ms: "\\text{ m/s}", ms2: "\\text{ m/s}^2", N: "\\text{ N}", kg: "\\text{ kg}", deg: "^\\circ" };
+  const q = (v, u) => `${sf(v)}${u}`;
+  const num = (ask, sym, unit, value, extra = {}) => ({ type: "num", ask, sym, unit, value, ...extra });
+  const choice = (ask, options, answer) => ({ type: "choice", ask, options, answer });
+  const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const mc = (ask, opts) => { const s = shuffle(opts.map((o, k) => [o, k])); return choice(ask, s.map(x => x[0]), s.findIndex(x => x[1] === 0)); };
+  const lines = arr => `$$\\begin{aligned}${arr.join(" \\\\[2pt] ")}\\end{aligned}$$`;
+  const DERIVE = "Derive an expression for each quantity first, then solve.";
+  const D = window.DIAG;
+  const EQS = `<b>Kinematic equations</b> (on your equation sheet): $x_f = \\tfrac{1}{2}at^2 + v_i t + x_i$, $\\;v_f = at + v_i$, $\\;v_f^2 = v_i^2 + 2a(x_f - x_i)$.`;
+
+  // ---------- small svg helpers ----------
+  const svg = (body, w = 280, h = 185) => `<svg class="pdiagram" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+    <marker id="ahmb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a4fb0"/></marker></defs>
+    <g font-family="Cambria, Caladea, serif" font-size="13" fill="#000">${body}</g></svg>`;
+  const tx = (x, y, s, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || "middle"}"${o.c ? ` fill="${o.c}"` : ""} font-size="${o.s || 12}">${s}</text>`;
+  const ln = (x1, y1, x2, y2, o = {}) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.c || "#000"}" stroke-width="${o.w || 1.5}"${o.d ? ' stroke-dasharray="4 3"' : ""}${o.ar ? ` marker-end="url(#${o.c ? "ahmb" : "ahm"})"` : ""}/>`;
+  const boxR = (x, y, w, h, label) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/>${tx(x + w / 2, y + h / 2 + 4, label)}`;
+  const floor = (x1, x2, y) => ln(x1, y, x2, y) + Array.from({ length: Math.floor((x2 - x1) / 12) }, (_, k) => ln(x1 + 6 + k * 12, y, x1 + k * 12, y + 6, { w: 1 })).join("");
+
+  // =====================================================================
+  // Unit 1
+  // =====================================================================
+  // Two cars meet: toward each other at constant speeds, or a police car from rest catching a speeder.
+  function meetCars() {
+    if (Math.random() < 0.5) {
+      const d = rnd(200, 900, -1), vA = rnd(10, 25), vB = rnd(8, 22), t = d / (vA + vB), x = vA * t;
+      return {
+        title: "Two cars meet",
+        intro: `Mr. Lehman's motorcycle and Mrs. McCarthy's car start $${d}\\text{ m}$ apart on a straight road and drive toward each other. The motorcycle moves at $${vA}\\text{ m/s}$ and the car at $${vB}\\text{ m/s}$, both at constant speed. Put the motorcycle at $x = 0$ and call its direction positive. ${DERIVE}`,
+        parts: [num("Time until they meet", "t", U.s, t), num("Where they meet, measured from the motorcycle's start", "x", U.m, x)],
+        diagram: svg(ln(10, 120, 270, 120, { w: 2 }) + boxR(20, 98, 36, 18, "M") + boxR(224, 98, 36, 18, "C") + ln(60, 88, 105, 88, { ar: 1, c: "#1a4fb0" }) + tx(80, 80, `${vA} m/s`, { c: "#1a4fb0" }) +
+          ln(220, 88, 175, 88, { ar: 1, c: "#1a4fb0" }) + tx(200, 80, `${vB} m/s`, { c: "#1a4fb0" }) + ln(38, 150, 242, 150, { w: 1.2, ar: 1 }) + ln(242, 150, 38, 150, { w: 1.2, ar: 1 }) + tx(140, 168, `${d} m`)),
+        steps: [`<b>Set up.</b> Each vehicle has its own position equation. Constant speed means $a = 0$, so $x_f = v_i t + x_i$.`,
+          lines([`\\text{Motorcycle: } x &= (+${vA})t + 0`, `\\text{Car: } x &= (-${vB})t + ${d}`]),
+          `<b>Plan.</b> They meet when they are at the same position, so set the two equations equal.`,
+          lines([`${vA}t &= ${d} - ${vB}t`, `t &= \\dfrac{${d}}{${vA} + ${vB}} = ${q(t, U.s)}`, `x &= (${vA})(${sf(t)}) = ${q(x, U.m)}`]),
+          `<b>Check</b> with the car: $x = ${d} - (${vB})(${sf(t)}) = ${q(d - vB * t, U.m)}$. Same spot.`],
+      };
+    }
+    const v = rnd(20, 35), a = rnd(2, 5, 1), t = 2 * v / a, x = v * t, vp = a * t;
+    return {
+      title: "Two cars meet: the police car",
+      intro: `A speeder passes a parked police car at a constant $${v}\\text{ m/s}$. At that moment the police car starts from rest and speeds up at $${a}\\text{ m/s}^2$. Put the police car at $x = 0$. ${DERIVE}`,
+      parts: [num("Time for the police car to catch the speeder", "t", U.s, t), num("Distance from the start where it catches up", "x", U.m, x), num("Speed of the police car when it catches up", "v", U.ms, vp)],
+      diagram: D.road({ who: "car", vi: `${v} m/s (speeder)`, a: `${a} m/s² (police)`, dx: "x = ?" }),
+      steps: [`<b>Set up.</b> Write a position equation for each car, both starting at $x_i = 0$ at the same moment.`, EQS,
+        lines([`\\text{Speeder: } x &= ${v}t`, `\\text{Police: } x &= \\tfrac{1}{2}(${a})t^2`]),
+        `<b>Plan.</b> Caught means same position at the same time. Set them equal and divide by $t$ (the answer $t = 0$ is the start).`,
+        lines([`\\tfrac{1}{2}at^2 &= vt`, `t &= \\dfrac{2v}{a} = \\dfrac{2(${v})}{${a}} = ${q(t, U.s)}`, `x &= vt = (${v})(${sf(t)}) = ${q(x, U.m)}`, `v_f &= at + v_i = (${a})(${sf(t)}) + 0 = ${q(vp, U.ms)}`]),
+        `<b>Check.</b> The police car ends up going exactly twice the speeder's speed. It started slower, so it must finish faster to cover the same distance in the same time.`],
+    };
+  }
+
+  // Reaction distance + braking distance.
+  function reactionDistance() {
+    const who = pick(["Mrs. McCarthy", "Mr. Graham", "Mr. Jantz", "Mrs. Codding"]);
+    const v = rnd(12, 30), tr = rnd(0.5, 1.5, 1), a = -rnd(4, 8, 1), dr = v * tr, db = v * v / (2 * -a);
+    return {
+      title: "Reaction distance",
+      intro: `${who} is driving at $${v}\\text{ m/s}$ and sees a deer on the road. It takes $${tr}\\text{ s}$ to react and hit the brakes. Then the car slows at $a = ${a}\\text{ m/s}^2$ until it stops. ${DERIVE}`,
+      parts: [num("Distance traveled while reacting", "\\Delta x_1", U.m, dr), num("Braking distance", "\\Delta x_2", U.m, db), num("Total stopping distance", "\\Delta x", U.m, dr + db)],
+      diagram: D.road({ who: "car", vi: `${v} m/s`, vf: 0, dx: "Δx = ?" }),
+      steps: [`<b>Two parts.</b> While reacting the car still moves at constant speed ($a = 0$). Then it brakes. Solve each part, then add.`,
+        `<b>Part 1, reacting:</b>`, lines([`x_f &= v_i t + x_i`, `\\Delta x_1 &= v_i t = (${v})(${tr}) = ${q(dr, U.m)}`]),
+        `<b>Part 2, braking.</b> Knowns $v_i$, $v_f = 0$ and $a$, no time, so use the $v^2$ equation.`, EQS,
+        lines([`v_f^2 &= v_i^2 + 2a\\Delta x_2`, `\\Delta x_2 &= \\dfrac{v_f^2 - v_i^2}{2a} = \\dfrac{0 - ${v}^2}{2(${a})} = ${q(db, U.m)}`, `\\Delta x &= ${sf(dr)} + ${sf(db)} = ${q(dr + db, U.m)}`]),
+        `<b>Check.</b> The reaction part grows with speed, but the braking part grows with speed squared, so speeding hurts most during braking.`],
+    };
+  }
+
+  // Rock thrown up from a cliff, lands at the bottom.
+  function rockCliff() {
+    const who = pick(["Mr. Lehman", "Mrs. Kraus", "Mr. Peck", "Margot"]);
+    const v = rnd(5, 18), h = rnd(15, 60), disc = v * v + 2 * G * h, t = (v + Math.sqrt(disc)) / G, vf = -Math.sqrt(disc), tTop = v / G, hTop = h + v * v / (2 * G);
+    return {
+      title: "Rock off a cliff",
+      intro: `${who} throws a rock straight up at $${v}\\text{ m/s}$ from the edge of a cliff $${h}\\text{ m}$ above the water. It goes up, comes back down past the edge, and falls into the water. Put the origin at the water, up positive. ${DERIVE}`,
+      parts: [num("Highest point above the water", "y_{\\max}", U.m, hTop), num("Velocity just before it hits the water", "v_f", U.ms, vf), num("Total time in the air", "t", U.s, t)],
+      diagram: D.vertical({ h, v, up: true }),
+      steps: [`<b>Set up.</b> $y_i = ${h}\\text{ m}$, $y_f = 0$, $v_i = +${v}\\text{ m/s}$, $a = -9.8\\text{ m/s}^2$. The whole trip (up and down) is one free-fall motion.`, EQS.replace(/x_/g, "y_"),
+        `<b>Highest point.</b> At the top $v = 0$:`,
+        lines([`0 &= v_i^2 + 2a(y_{\\max} - y_i)`, `y_{\\max} &= y_i - \\dfrac{v_i^2}{2a} = ${h} - \\dfrac{${v}^2}{2(-9.8)} = ${q(hTop, U.m)}`]),
+        `<b>Final velocity.</b> Use the whole trip with the $v^2$ equation. Take the negative root because the rock is moving down.`,
+        lines([`v_f^2 &= v_i^2 + 2a(y_f - y_i) = ${v}^2 + 2(-9.8)(0 - ${h})`, `v_f &= -\\sqrt{${sf(disc, 4)}} = ${q(vf, U.ms)}`]),
+        `<b>Time.</b> Now that $v_f$ is known, the velocity equation avoids the quadratic:`,
+        lines([`v_f &= at + v_i`, `t &= \\dfrac{v_f - v_i}{a} = \\dfrac{${sf(vf)} - ${v}}{-9.8} = ${q(t, U.s)}`]),
+        `<b>Check.</b> It takes $${sf(tTop)}\\text{ s}$ just to reach the top, so the total time must be longer than that.`],
+    };
+  }
+
+  // =====================================================================
+  // Unit 2
+  // =====================================================================
+  const CMP = { E: "east", N: "north", W: "west", S: "south" };
+  const STD = { E: 0, N: 90, W: 180, S: 270 };
+  const ADJ = { E: ["N", "S"], W: ["N", "S"], N: ["E", "W"], S: ["E", "W"] };
+  const OPP = { E: "W", W: "E", N: "S", S: "N" };
+  function stdAngle(base, tow, th) {   // standard angle (counterclockwise from east) of "th° tow of base"
+    const b = STD[base], t = STD[tow]; let d = ((t - b + 540) % 360) - 180;
+    return (b + Math.sign(d) * th + 360) % 360;
+  }
+  // Name the direction: read a compass sketch, pick the name, then name it from the other axis.
+  function nameDirection() {
+    const base = pick(["E", "N", "W", "S"]), tow = pick(ADJ[base]);
+    let th = rnd(15, 75); if (th === 45) th = 40;
+    const std = stdAngle(base, tow, th), mag = rnd(20, 90);
+    const right = `${th}° ${CMP[tow]} of ${CMP[base]}`;
+    const wrong = [`${th}° ${CMP[base]} of ${CMP[tow]}`, `${90 - th}° ${CMP[tow]} of ${CMP[base]}`, `${th}° ${CMP[OPP[tow]]} of ${CMP[base]}`];
+    return {
+      title: "Name the direction",
+      intro: `A hiker's displacement is $${mag}\\text{ m}$, drawn on the compass. The angle is measured from the ${CMP[base]} axis.`,
+      parts: [mc("Name of the direction", [right, ...wrong]),
+        num(`Same direction measured from the ${CMP[tow]} axis: ___° ${CMP[base]} of ${CMP[tow]}`, "\\theta", U.deg, 90 - th, { abs: 0.5 })],
+      diagram: D.compass({ std, ref: base, label: `${mag} m`, th }),
+      steps: [`<b>Read the name backward.</b> "${right}" means: start pointing ${CMP[base]}, then turn ${th}° toward ${CMP[tow]}. The LAST word is where you start.`,
+        `<b>Check the sketch.</b> The arc starts on the ${CMP[base]} axis and opens toward ${CMP[tow]}, so the name is <b>${right}</b>.`,
+        `<b>From the other axis.</b> The two angles in the corner add to 90°: $90^\\circ - ${th}^\\circ = ${90 - th}^\\circ$, so the same direction is <b>${90 - th}° ${CMP[base]} of ${CMP[tow]}</b>.`,
+        `<b>Watch for</b> "${wrong[0]}": it swaps the words, so it starts on the wrong axis.`],
+    };
+  }
+
+  // Graphical addition: two vectors drawn tip to tail on a grid; read the resultant.
+  function graphicalAdd() {
+    let ax, ay, bx, by;
+    do { ax = rnd(-5, 5); ay = rnd(-4, 4); bx = rnd(-5, 5); by = rnd(-4, 4); }
+    while (!ax || !ay || !bx || !by || Math.abs(ax + bx) < 1 || Math.abs(ay + by) < 1 || Math.abs(ax + bx) > 7 || Math.abs(ay + by) > 6 || Math.abs(ax) + Math.abs(bx) > 8 || Math.abs(ay) + Math.abs(by) > 7);
+    const sc = pick([5, 10, 20]), Rx = (ax + bx) * sc, Ry = (ay + by) * sc, R = Math.hypot(Rx, Ry), th = Math.atan(Math.abs(Ry) / Math.abs(Rx)) / D2R;
+    const xs = [0, ax, ax + bx], ys = [0, ay, ay + by];
+    const minx = Math.min(...xs) - 1, maxx = Math.max(...xs) + 1, miny = Math.min(...ys) - 1, maxy = Math.max(...ys) + 1;
+    const cell = Math.min(250 / (maxx - minx), 170 / (maxy - miny)), ox = (280 - cell * (maxx - minx)) / 2, X = x => ox + (x - minx) * cell, Y = y => 12 + (maxy - y) * cell;
+    let g = "";
+    for (let x = minx; x <= maxx; x++) g += ln(X(x), Y(miny), X(x), Y(maxy), { w: 0.6, c: "#ccc" });
+    for (let y = miny; y <= maxy; y++) g += ln(X(minx), Y(y), X(maxx), Y(y), { w: 0.6, c: "#ccc" });
+    const W = 280, H = Y(miny) + 28;
+    const diag = svg(g + ln(X(0), Y(0), X(ax), Y(ay), { w: 2.5, ar: 1 }) + tx((X(0) + X(ax)) / 2, (Y(0) + Y(ay)) / 2 - 6, "A", { s: 13 }) +
+      ln(X(ax), Y(ay), X(ax + bx), Y(ay + by), { w: 2.5, ar: 1 }) + tx((X(ax) + X(ax + bx)) / 2 + 8, (Y(ay) + Y(ay + by)) / 2 - 6, "B", { s: 13 }) +
+      `<circle cx="${X(0)}" cy="${Y(0)}" r="3.5"/>` + tx(X(0) - 6, Y(0) + (ay > 0 ? 14 : -6), "start", { s: 10, a: "end" }) + tx(W / 2, H - 6, `each square = ${sc} m · up = north, right = east`, { s: 10 }), W, H);
+    const QUADS = ["N of E", "N of W", "S of W", "S of E"], quad = (Ry >= 0 ? "N" : "S") + " of " + (Rx >= 0 ? "E" : "W");
+    return {
+      title: "Graphical addition",
+      intro: `Mrs. Gordon's runner makes two moves, $\\vec A$ then $\\vec B$, drawn tip to tail on the grid. Each square is $${sc}\\text{ m}$. Read the resultant (start to finish) from the grid.`,
+      parts: [num("x part of the resultant (east is +)", "R_x", U.m, Rx, { abs: 0.01 }), num("y part of the resultant (north is +)", "R_y", U.m, Ry, { abs: 0.01 }),
+        num("Size of the resultant", "R", U.m, R), num("Angle from the east-west line", "\\theta", U.deg, th, { abs: 0.6 }), choice("Direction", QUADS, QUADS.indexOf(quad))],
+      diagram: diag,
+      steps: [`<b>Count squares</b> from the start to the tip of $\\vec B$: ${Math.abs(ax + bx)} squares ${ax + bx > 0 ? "right (east)" : "left (west)"} and ${Math.abs(ay + by)} squares ${ay + by > 0 ? "up (north)" : "down (south)"}.`,
+        lines([`R_x &= (${ax + bx})(${sc}) = ${Rx}\\text{ m}`, `R_y &= (${ay + by})(${sc}) = ${Ry}\\text{ m}`]),
+        lines([`R &= \\sqrt{R_x^2 + R_y^2} = \\sqrt{(${Rx})^2 + (${Ry})^2} = ${q(R, U.m)}`, `\\theta &= \\tan^{-1}\\left(\\dfrac{${Math.abs(Ry)}}{${Math.abs(Rx)}}\\right) = ${q(th, U.deg)}`]),
+        `$R_x$ is ${Rx < 0 ? "negative (west)" : "positive (east)"} and $R_y$ is ${Ry < 0 ? "negative (south)" : "positive (north)"}: <b>${sf(th)}° ${quad}</b>.`],
+    };
+  }
+
+  // Time to cross a river (boat aimed straight across).
+  function crossTime() {
+    const w = rnd(40, 300, -1), vb = rnd(2, 8, 1), vr = rnd(1, 4, 1), t = w / vb, dd = vr * t, land = Math.hypot(w, dd), vres = Math.hypot(vb, vr);
+    const who = pick(["Mrs. McCarthy paddles a kayak", "Mr. Peck rows a boat", "Mr. White drives a small motorboat"]);
+    return {
+      title: "Time to cross",
+      intro: `${who} straight across a river $${w}\\text{ m}$ wide, aimed directly at the far bank at $${vb}\\text{ m/s}$ relative to the water. The current flows downstream at $${vr}\\text{ m/s}$. ${DERIVE}`,
+      parts: [num("Time to cross", "t", U.s, t), num("Distance carried downstream", "d", U.m, dd), num("Speed relative to the shore", "v", U.ms, vres)],
+      diagram: D.river({ vb, vr, w }),
+      steps: [`<b>Split into two worlds.</b> Across: only the boat's own speed moves it across. Downstream: only the current carries it downstream. Both happen during the same time.`,
+        lines([`\\text{Across: } t &= \\dfrac{w}{v_b} = \\dfrac{${w}}{${vb}} = ${q(t, U.s)}`, `\\text{Downstream: } d &= v_r t = (${vr})(${sf(t)}) = ${q(dd, U.m)}`]),
+        `<b>Speed relative to the shore</b> adds the two perpendicular velocities:`,
+        lines([`v &= \\sqrt{v_b^2 + v_r^2} = \\sqrt{${vb}^2 + ${vr}^2} = ${q(vres, U.ms)}`]),
+        `<b>Check.</b> A faster current carries the boat farther downstream but does not change the crossing time. The boat lands $\\sqrt{${w}^2 + ${sf(dd)}^2} = ${q(land, U.m)}$ from where it started.`],
+    };
+  }
+
+  // Hit the target: a cup on the floor, so the drop is the table height minus the cup height.
+  function hitTarget() {
+    const h = rnd(0.85, 1.20, 2), hc = rnd(0.08, 0.20, 2), v = rnd(1.0, 3.0, 2), drop = h - hc, t = Math.sqrt(2 * drop / G), x = v * t;
+    return {
+      title: "Hit the target",
+      intro: `A marble rolls off a table $${h.toFixed(2)}\\text{ m}$ tall at $${v.toFixed(2)}\\text{ m/s}$. Mr. Jantz wants it to land in a cup $${hc.toFixed(2)}\\text{ m}$ tall sitting on the floor. ${DERIVE}`,
+      parts: [num("Vertical displacement from the table top to the top of the cup", "\\Delta y", U.m, -drop, { abs: 0.002 }), num("Time to fall that far", "t", U.s, t), num("Distance from the table edge to the cup", "x_f", U.m, x)],
+      diagram: svg(`<rect x="10" y="50" width="80" height="110" fill="#e6e6e6" stroke="#000" stroke-width="1.5"/>` + floor(0, 280, 160) + `<circle cx="90" cy="50" r="5"/>` +
+        ln(90, 50, 135, 50, { ar: 1, c: "#1a4fb0" }) + tx(115, 42, `${v.toFixed(2)} m/s`, { c: "#1a4fb0" }) + tx(50, 110, `${h.toFixed(2)} m`) +
+        `<path d="M222,160 L218,132 L246,132 L242,160 Z" fill="#fff" stroke="#000" stroke-width="1.5"/>` + tx(258, 150, `${hc.toFixed(2)} m`, { a: "start", s: 10 }) +
+        `<path d="M90,50 Q190,52 232,132" fill="none" stroke="#888" stroke-dasharray="5 4"/>` + ln(90, 176, 232, 176, { w: 1.2, ar: 1 }) + tx(160, 190, "x = ?"), 290, 195),
+      steps: [`<b>Set up.</b> Put the origin on the floor below the edge. The marble starts at $y_i = ${h.toFixed(2)}\\text{ m}$ and must end at the TOP of the cup, $y_f = ${hc.toFixed(2)}\\text{ m}$, not at the floor.`,
+        lines([`\\Delta y &= y_f - y_i = ${hc.toFixed(2)} - ${h.toFixed(2)} = ${sf(-drop)}\\text{ m}`]),
+        `<b>y-world</b> ($v_{iy} = 0$) gives the time:`,
+        lines([`y_f &= \\tfrac{1}{2}a_y t^2 + y_i`, `t &= \\sqrt{\\dfrac{2(y_f - y_i)}{a_y}} = \\sqrt{\\dfrac{2(${sf(-drop)})}{-9.8}} = ${q(t, U.s)}`]),
+        `<b>x-world</b> gives where to put the cup:`, lines([`x_f &= v_{ix} t = (${v.toFixed(2)})(${sf(t)}) = ${q(x, U.m)}`]),
+        `<b>Check.</b> Aiming for the floor instead would give $${sf(v * Math.sqrt(2 * h / G))}\\text{ m}$: too far, and the marble would hit the side of the cup.`],
+    };
+  }
+
+  // Clear the wall: angled launch, height when it reaches a crossbar/fence.
+  const WALL = [
+    { who: "Mr. Graham's kicker", obj: "football", bar: "the crossbar", H: 3.05, d: [25, 40], v: [18, 26], th: [30, 45] },
+    { who: "Mrs. Luksic's batter", obj: "softball", bar: "the outfield fence", H: 2.4, d: [55, 70], v: [25, 32], th: [25, 40] },
+    { who: "Mr. Vincenzo", obj: "basketball", bar: "a net at the end of the gym", H: 3.0, d: [8, 14], v: [9, 13], th: [45, 60] },
+  ];
+  function clearWall() {
+    let c, v, th, d, vx, vy, t, y;
+    do { c = pick(WALL); v = rnd(c.v[0], c.v[1]); th = rnd(c.th[0], c.th[1]); d = rnd(c.d[0], c.d[1]); vx = v * Math.cos(th * D2R); vy = v * Math.sin(th * D2R); t = d / vx; y = vy * t - 0.5 * G * t * t; }
+    while (y < 0.3 || Math.abs(y - c.H) < 0.15);
+    const clears = y > c.H;
+    return {
+      title: "Clear the wall",
+      intro: `${c.who} launches a ${c.obj} from the ground at $${v}\\text{ m/s}$, $${th}^\\circ$ above the horizontal. ${c.bar[0].toUpperCase() + c.bar.slice(1)} is $${d}\\text{ m}$ away and $${c.H.toFixed(2)}\\text{ m}$ high. Ignore air resistance. ${DERIVE}`,
+      parts: [num("Time to reach the wall", "t", U.s, t), num(`Height of the ${c.obj} when it gets there`, "y", U.m, y), choice("Does it clear it", ["Yes, it clears", "No, it is too low"], clears ? 0 : 1)],
+      diagram: svg(floor(0, 280, 160) + `<circle cx="30" cy="160" r="5"/>` + ln(30, 160, 30 + 50 * Math.cos(th * D2R), 160 - 50 * Math.sin(th * D2R), { ar: 1, c: "#1a4fb0" }) +
+        tx(36 + 55 * Math.cos(th * D2R), 152 - 50 * Math.sin(th * D2R), `${v} m/s, ${th}°`, { a: "start", c: "#1a4fb0" }) + `<rect x="226" y="95" width="6" height="65" fill="#888"/>` +
+        tx(240, 128, `${c.H.toFixed(2)} m`, { a: "start" }) + ln(30, 176, 229, 176, { w: 1.2, ar: 1 }) + tx(130, 190, `${d} m`), 290, 195),
+      steps: [`<b>Split the launch velocity.</b>`, lines([`v_{ix} &= v\\cos\\theta = (${v})\\cos ${th}^\\circ = ${q(vx, U.ms)}`, `v_{iy} &= v\\sin\\theta = (${v})\\sin ${th}^\\circ = ${q(vy, U.ms)}`]),
+        `<b>Plan.</b> The x-world has three knowns ($x_f$, $v_{ix}$, $a_x = 0$), so it gives the time to reach the wall. Then the y-world gives the height at that time.`,
+        lines([`x_f &= v_{ix}t`, `t &= \\dfrac{x_f}{v_{ix}} = \\dfrac{${d}}{${sf(vx)}} = ${q(t, U.s)}`]),
+        lines([`y_f &= \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `y_f &= \\tfrac{1}{2}(-9.8)(${sf(t)})^2 + (${sf(vy)})(${sf(t)}) + 0 = ${q(y, U.m)}`]),
+        `<b>Compare.</b> $${sf(y)}\\text{ m}$ ${clears ? ">" : "<"} $${c.H.toFixed(2)}\\text{ m}$, so it <b>${clears ? "clears" : "does not clear"}</b> ${c.bar}.`],
+    };
+  }
+
+  // =====================================================================
+  // Unit 3
+  // =====================================================================
+  // Static or kinetic friction: push harder and harder.
+  function staticKinetic() {
+    const m = rnd(20, 60), ms = rnd(0.4, 0.7, 2), mk = +(ms * rnd(0.55, 0.8, 2)).toFixed(2), FN = m * G, fsMax = ms * FN, fk = mk * FN;
+    const F1 = Math.round(fsMax * rnd(0.4, 0.85, 2)), F2 = Math.round(fsMax * rnd(1.15, 1.5, 2)), a2 = (F2 - fk) / m;
+    const who = pick(["Mrs. Codding", "Mr. White", "Dr. Shafer", "Mr. Madigan"]);
+    return {
+      title: "Static or kinetic friction",
+      intro: `${who} pushes horizontally on a $${m}\\text{ kg}$ crate resting on a level floor ($\\mu_s = ${ms}$, $\\mu_k = ${mk}$). First the push is $${F1}\\text{ N}$, then it is increased to $${F2}\\text{ N}$. ${DERIVE}`,
+      parts: [num("Maximum static friction", "F_{sf,\\max}", U.N, fsMax), num(`Friction force while pushing with ${F1} N`, "F_f", U.N, F1),
+        choice(`Does the crate move with the ${F2} N push`, ["Yes", "No"], 0), num(`Acceleration with the ${F2} N push`, "a", U.ms2, a2)],
+      diagram: svg(floor(10, 270, 140) + boxR(110, 90, 80, 50, `${m} kg`) + ln(40, 115, 106, 115, { ar: 1 }) + tx(72, 106, "push") + tx(150, 162, `μs = ${ms}   μk = ${mk}`), 280, 175),
+      steps: [`<b>Normal force.</b> No vertical acceleration, so $F_N = mg = (${m})(9.8) = ${q(FN, U.N)}$.`,
+        lines([`F_{sf,\\max} &= \\mu_s F_N = (${ms})(${sf(FN)}) = ${q(fsMax, U.N)}`]),
+        `<b>Push of ${F1} N.</b> That is less than $${sf(fsMax)}\\text{ N}$, so static friction holds. The crate stays at rest, so the forces are balanced and friction equals the push: <b>$${F1}\\text{ N}$</b> (not $${sf(fsMax)}\\text{ N}$).`,
+        `<b>Push of ${F2} N.</b> That is more than $${sf(fsMax)}\\text{ N}$, so the crate breaks loose. Once it slides, kinetic friction acts:`,
+        lines([`F_{kf} &= \\mu_k F_N = (${mk})(${sf(FN)}) = ${q(fk, U.N)}`, `\\Sigma F_x &= F_{\\text{push}} - F_{kf} = ma`, `a &= \\dfrac{F_{\\text{push}} - \\mu_k mg}{m} = \\dfrac{${F2} - ${sf(fk)}}{${m}} = ${q(a2, U.ms2)}`]),
+        `<b>Watch for</b> using $\\mu_s F_N$ as the friction force every time. It is only the most static friction can do.`],
+    };
+  }
+
+  // Speed after a push: second law, then kinematics.
+  function speedAfterPush() {
+    const m = rnd(10, 50), mk = rnd(0.10, 0.35, 2), FN = m * G, Ff = mk * FN, F = Math.round(Ff * rnd(1.4, 2.5, 2)), t = rnd(2, 6, 1), a = (F - Ff) / m, v = a * t, dx = 0.5 * a * t * t;
+    const ctx = pick([["Mr. White pulls a tackling sled", "pull"], ["Mrs. Codding pushes a cart of glassware", "push"], ["Mr. Graham pushes a crate of footballs", "push"]]);
+    return {
+      title: "Speed after a push",
+      intro: `${ctx[0]} ($m = ${m}\\text{ kg}$) from rest across a level floor with a horizontal force of $${F}\\text{ N}$. $\\mu_k = ${mk}$. ${DERIVE}`,
+      parts: [num("Acceleration", "a", U.ms2, a), num(`Speed after ${t} s`, "v_f", U.ms, v), num(`Distance traveled in ${t} s`, "\\Delta x", U.m, dx)],
+      diagram: D.pull({ m, F, mu: mk, push: ctx[1] === "push" }),
+      steps: [`<b>Net force equation (x), + in the direction of motion.</b> No vertical acceleration, so $F_N = mg$.`,
+        lines([`\\Sigma F_x &= F - \\mu_k mg = ma`, `a &= \\dfrac{F - \\mu_k mg}{m} = \\dfrac{${F} - (${mk})(${m})(9.8)}{${m}} = ${q(a, U.ms2)}`]),
+        `<b>Kinematics.</b> The acceleration is constant, so the kinematic equations work. Start from rest: $v_i = 0$, $x_i = 0$.`, EQS,
+        lines([`v_f &= at + v_i = (${sf(a)})(${t}) + 0 = ${q(v, U.ms)}`, `x_f &= \\tfrac{1}{2}at^2 + v_i t + x_i = \\tfrac{1}{2}(${sf(a)})(${t})^2 = ${q(dx, U.m)}`]),
+        `<b>Check.</b> Forces give the acceleration; the acceleration is the bridge to the motion.`],
+    };
+  }
+
+  // Push up a ramp at constant speed (sometimes frictionless).
+  function rampPushConst() {
+    const m = rnd(10, 40), th = rnd(15, 35), fr = Math.random() < 0.65, mk = fr ? rnd(0.10, 0.35, 2) : 0;
+    const FN = m * G * Math.cos(th * D2R), Fgx = m * G * Math.sin(th * D2R), Ff = mk * FN, F = Fgx + Ff;
+    const who = pick(["Mr. Jantz", "Mrs. McCarthy", "Mr. Madigan", "Mr. Peck"]);
+    const parts = [num("Normal force", "F_N", U.N, FN)];
+    if (fr) parts.push(num("Friction force", "F_f", U.N, Ff));
+    parts.push(num("Push needed to keep it moving up at constant speed", "F", U.N, F));
+    return {
+      title: "Push up a ramp at constant speed",
+      intro: `${who} pushes a $${m}\\text{ kg}$ box up a ramp tilted $${th}^\\circ$, pushing parallel to the ramp. The box moves up at a constant speed. ${fr ? `$\\mu_k = ${mk}$.` : "The ramp is frictionless."} ${DERIVE}`,
+      parts,
+      diagram: D.ramp({ m, th, mu: fr ? mk : undefined, up: true }),
+      steps: [`<b>Tilted axes.</b> +x up the ramp, +y away from the ramp. Gravity splits into $F_{gx} = mg\\sin\\theta$ (down the ramp) and $F_{gy} = mg\\cos\\theta$ (into the ramp).`,
+        `<b>Constant speed means balanced forces</b> in both directions: $\\Sigma F_x = 0$ and $\\Sigma F_y = 0$.`,
+        lines([`\\Sigma F_y &= F_N - mg\\cos\\theta = 0`, `F_N &= mg\\cos\\theta = (${m})(9.8)\\cos ${th}^\\circ = ${q(FN, U.N)}`]),
+        fr ? lines([`F_f &= \\mu_k F_N = (${mk})(${sf(FN)}) = ${q(Ff, U.N)}`]) : "",
+        `<b>Back to the x equation.</b> ${fr ? "Moving up the ramp, so friction points down the ramp." : ""}`,
+        lines([`\\Sigma F_x &= F - mg\\sin\\theta${fr ? " - \\mu_k mg\\cos\\theta" : ""} = 0`, `F &= mg\\sin\\theta${fr ? " + \\mu_k mg\\cos\\theta" : ""} = ${sf(Fgx)}${fr ? ` + ${sf(Ff)}` : ""} = ${q(F, U.N)}`]),
+        `<b>Check.</b> The push is less than the weight ($${sf(m * G)}\\text{ N}$), which is why ramps make lifting easier.`].filter(Boolean),
+    };
+  }
+
+  // Two blocks pushed together: system for a, one block for the contact force.
+  function twoBlocks() {
+    const m1 = rnd(2, 12, 1), m2 = rnd(2, 12, 1), F = rnd(20, 80), fr = Math.random() < 0.4, mk = fr ? rnd(0.10, 0.25, 2) : 0;
+    const a = F / (m1 + m2) - mk * G, Fc = m2 * (a + mk * G);
+    if (a <= 0.2) return twoBlocks();
+    const who = pick(["Mr. Graham", "Mrs. Kraus", "Dr. Shafer", "Mr. White"]);
+    return {
+      title: "Two blocks pushed together",
+      intro: `${who} pushes horizontally with $${F}\\text{ N}$ on block 1 ($m_1 = ${m1}\\text{ kg}$), which pushes block 2 ($m_2 = ${m2}\\text{ kg}$) across the floor. ${fr ? `Both blocks have $\\mu_k = ${mk}$ with the floor.` : "The floor is frictionless."} ${DERIVE}`,
+      parts: [num("Acceleration of the blocks", "a", U.ms2, a), num("Force block 1 exerts on block 2", "F_{12}", U.N, Fc)],
+      diagram: svg(floor(10, 270, 130) + boxR(90, 82, 60, 48, "m₁") + boxR(150, 92, 50, 38, "m₂") + ln(30, 106, 86, 106, { ar: 1 }) + tx(56, 98, `${F} N`), 280, 160),
+      steps: [`<b>Solve for acceleration: use the system.</b> Both blocks move together. The contact forces between them are an internal third-law pair, so they cancel.`,
+        lines([`\\Sigma F_{\\text{sys}} &= F ${fr ? "- \\mu_k(m_1 + m_2)g" : ""} = (m_1 + m_2)a`, `a &= \\dfrac{F${fr ? " - \\mu_k(m_1 + m_2)g" : ""}}{m_1 + m_2} = ${q(a, U.ms2)}`]),
+        `<b>Solve for the contact force: use one object.</b> Block 2 is simplest: the only horizontal forces on it are the push from block 1${fr ? " and friction" : ""}.`,
+        lines([`\\Sigma F_{2} &= F_{12}${fr ? " - \\mu_k m_2 g" : ""} = m_2 a`, `F_{12} &= m_2 a${fr ? " + \\mu_k m_2 g" : ""} = ${q(Fc, U.N)}`]),
+        `<b>Check with block 1:</b> $F - F_{12}${fr ? " - \\mu_k m_1 g" : ""} = ${sf(F - Fc - mk * m1 * G)}\\text{ N}$ and $m_1 a = ${sf(m1 * a)}\\text{ N}$. They match.`],
+    };
+  }
+
+  // =====================================================================
+  // Proportional reasoning by unit
+  // =====================================================================
+  const KW = { 2: "doubles", 3: "triples", 0.5: "is cut in half", 4: "is multiplied by 4", 9: "is multiplied by 9", 0.25: "is cut to one-fourth" };
+  const FR = k => ({ 0.5: "\\tfrac{1}{2}", 0.25: "\\tfrac{1}{4}", [1 / 3]: "\\tfrac{1}{3}", [1 / 9]: "\\tfrac{1}{9}", [1 / 16]: "\\tfrac{1}{16}", [1 / 8]: "\\tfrac{1}{8}" })[k] || sf(k);
+  const POW = p => p === 1 ? "first power on top" : p === -1 ? "first power in the bottom" : p === 2 ? "squared on top" : p === -2 ? "squared in the bottom" : p === 0.5 ? "under a square root" : p === -0.5 ? "under a square root in the bottom" : "not in the expression";
+  function propGen(bank) {
+    return () => {
+      const P = pick(bank), k = P.p === 0.5 || P.p === -0.5 ? pick([4, 9, 0.25]) : pick([2, 3, 0.5]), f = Math.pow(k, P.p);
+      const dir = Math.abs(f - 1) < 1e-9 ? 2 : f > 1 ? 0 : 1;
+      return {
+        title: "Proportional reasoning",
+        intro: `${P.ctx} Use $${P.eq}$. If ${P.xw} ($${P.x}$) ${KW[k]} and everything else stays the same, how does ${P.yw} change?`,
+        parts: [choice(`${P.yw[0].toUpperCase() + P.yw.slice(1)}`, ["Increases", "Decreases", "Stays the same"], dir),
+          num(`${P.yw[0].toUpperCase() + P.yw.slice(1)} is multiplied by`, "\\text{factor}", "", f, { tol: 0.01 })],
+        steps: [`<b>Find the power.</b> In $${P.eq}$, $${P.x}$ is ${POW(P.p)}.`,
+          P.p === 0 ? `<b>${P.yw[0].toUpperCase() + P.yw.slice(1)} does not depend on ${P.xw}</b>, so the factor is 1. ${P.why || ""}` :
+            lines([`\\text{factor} &= (${FR(k)})^{${P.p === 0.5 ? "1/2" : P.p === -0.5 ? "-1/2" : P.p}} = ${FR(f)}`]),
+          P.why && P.p !== 0 ? P.why : ""].filter(Boolean),
+      };
+    };
+  }
+  const PROP1 = [
+    { ctx: "A cart starts from rest with constant acceleration.", eq: "x_f - x_i = \\tfrac{1}{2}at^2", x: "t", xw: "the time", yw: "the displacement", p: 2 },
+    { ctx: "A car brakes to a stop with the same acceleration.", eq: "x_f - x_i = \\dfrac{-v_i^2}{2a}", x: "v_i", xw: "the starting speed", yw: "the stopping distance", p: 2 },
+    { ctx: "A runner speeds up from rest.", eq: "v_f = at", x: "t", xw: "the time", yw: "the final speed", p: 1 },
+    { ctx: "A rock is dropped from rest.", eq: "t = \\sqrt{\\dfrac{2h}{g}}", x: "h", xw: "the drop height", yw: "the fall time", p: 0.5 },
+    { ctx: "A car brakes to a stop from the same speed.", eq: "x_f - x_i = \\dfrac{-v_i^2}{2a}", x: "a", xw: "the size of the braking acceleration", yw: "the stopping distance", p: -1 },
+    { ctx: "Mrs. Gordon runs a fixed distance.", eq: "v_{\\text{avg}} = \\dfrac{\\Delta x}{t}", x: "t", xw: "her time", yw: "her average speed", p: -1 },
+    { ctx: "A ball is thrown straight up.", eq: "h_{\\max} = \\dfrac{v_i^2}{2g}", x: "v_i", xw: "the launch speed", yw: "the maximum height", p: 2 },
+  ];
+  const PROP2 = [
+    { ctx: "A ball rolls off a table.", eq: "x_f = v_{ix}\\sqrt{\\dfrac{2h}{g}}", x: "v_{ix}", xw: "the launch speed", yw: "the landing distance", p: 1 },
+    { ctx: "A ball rolls off a table.", eq: "x_f = v_{ix}\\sqrt{\\dfrac{2h}{g}}", x: "h", xw: "the table height", yw: "the landing distance", p: 0.5 },
+    { ctx: "A ball rolls off a table.", eq: "t = \\sqrt{\\dfrac{2h}{g}}", x: "v_{ix}", xw: "the launch speed", yw: "the time in the air", p: 0, why: "The vertical motion does not care how fast it moves sideways." },
+    { ctx: "A ball is launched at the same angle on level ground.", eq: "R = \\dfrac{v^2\\sin 2\\theta}{g}", x: "v", xw: "the launch speed", yw: "the range", p: 2 },
+    { ctx: "A ball is launched at the same angle on level ground.", eq: "t = \\dfrac{2v\\sin\\theta}{g}", x: "v", xw: "the launch speed", yw: "the time in the air", p: 1 },
+    { ctx: "A boat aims straight across a river.", eq: "t = \\dfrac{w}{v_b}", x: "v_b", xw: "the boat's speed", yw: "the crossing time", p: -1 },
+    { ctx: "A boat aims straight across a river at the same speed.", eq: "t = \\dfrac{w}{v_b}", x: "v_r", xw: "the current's speed", yw: "the crossing time", p: 0, why: "The current only pushes the boat downstream; it does not help it across." },
+  ];
+  const PROP3 = [
+    { ctx: "The same net force acts on a cart.", eq: "a = \\dfrac{F_{\\text{net}}}{m}", x: "m", xw: "the mass", yw: "the acceleration", p: -1 },
+    { ctx: "A sled slides on the same snow.", eq: "F_{kf} = \\mu_k mg", x: "m", xw: "the mass", yw: "the friction force", p: 1 },
+    { ctx: "A box slides down a frictionless ramp.", eq: "a = g\\sin\\theta", x: "m", xw: "the mass", yw: "the acceleration", p: 0, why: "Mass cancels: a heavier box has more gravity pulling it but is also harder to speed up." },
+    { ctx: "A box is pulled from rest for a fixed time.", eq: "v_f = \\dfrac{F_{\\text{net}}}{m}t", x: "F_{\\text{net}}", xw: "the net force", yw: "the final speed", p: 1 },
+    { ctx: "A crate rests on a level floor.", eq: "F_{sf,\\max} = \\mu_s mg", x: "m", xw: "the mass", yw: "the push needed to start it moving", p: 1 },
+    { ctx: "A sled slides to a stop on level snow.", eq: "x_f - x_i = \\dfrac{v_i^2}{2\\mu_k g}", x: "m", xw: "the mass", yw: "the stopping distance", p: 0, why: "Friction and inertia both grow with mass, so mass cancels." },
+    { ctx: "A sled slides to a stop on level snow.", eq: "x_f - x_i = \\dfrac{v_i^2}{2\\mu_k g}", x: "v_i", xw: "the starting speed", yw: "the stopping distance", p: 2 },
+  ];
+
+  Object.assign(window.PRACTICE, {
+    meetCars: { name: "Motion: Two Cars Meet", gen: meetCars },
+    reactionDistance: { name: "Motion: Reaction Distance", gen: reactionDistance },
+    rockCliff: { name: "Free Fall: Rock off a Cliff", gen: rockCliff },
+    propU1: { name: "Proportional Reasoning: Motion", gen: propGen(PROP1) },
+    nameDirection: { name: "Vectors: Name the Direction", gen: nameDirection },
+    graphicalAdd: { name: "Vectors: Graphical Addition", gen: graphicalAdd },
+    crossTime: { name: "Relative Velocity: Time to Cross", gen: crossTime },
+    hitTarget: { name: "Horizontal Launch: Hit the Target", gen: hitTarget },
+    clearWall: { name: "Angled Launch: Clear the Wall", gen: clearWall },
+    propU2: { name: "Proportional Reasoning: Launches and Rivers", gen: propGen(PROP2) },
+    staticKinetic: { name: "Friction: Static or Kinetic", gen: staticKinetic },
+    speedAfterPush: { name: "Second Law: Speed After a Push", gen: speedAfterPush },
+    rampPushConst: { name: "Ramps: Push Up at Constant Speed", gen: rampPushConst },
+    twoBlocks: { name: "Connected Objects: Two Blocks Pushed Together", gen: twoBlocks },
+    propU3: { name: "Proportional Reasoning: Forces", gen: propGen(PROP3) },
+  });
+})();
