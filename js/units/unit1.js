@@ -7,9 +7,9 @@ const items = cls => {
   const d = cls === "honors" ? "h1" : "g1";
   return [
     { kind: "section", sec: "1.1", title: "Describing Motion", deck: d + "motion", practice: ["outBack"] },
-    { kind: "section", sec: "1.2", title: "Kinematic Equations", deck: d + "eqs", practice: ["speedUp"] },
+    { kind: "section", sec: "1.2", title: "Kinematic Equations", deck: d + "eqs", practice: ["speedUp", "meetCars", "reactionDistance", "propU1"] },
     { kind: "section", sec: "1.3", title: "Motion Graphs", deck: d + "graphs", practice: ["readGraph", "matchGraphs", "predictGraphs", "xtGraph", "vtGraph", "atGraph"] },
-    { kind: "section", sec: "1.4", title: "Free Fall", deck: d + "ff", practice: ["dropped", "tossUp"] },
+    { kind: "section", sec: "1.4", title: "Free Fall", deck: d + "ff", practice: ["dropped", "tossUp", "rockCliff", "propU1"] },
   ];
 };
 H.items = items("honors");
