@@ -95,14 +95,21 @@
     .filter(it => it.kind === "section" && it.deck && window.deckHref && deckHref(it.deck) && (it.practice || []).includes(k))
     .filter((it, i, a) => a.findIndex(x => x.deck === it.deck) === i);
   const deckSec = (c, d) => { const it = liveUnits(c).flatMap(u => u.items).find(x => x.deck === d && x.sec); return it ? it.sec.split("–")[0] : ""; };
+  // Riley 12-08: "Need help?" is a side table on practice pages: the notes, the matching examples, then the equation sheet and calculator.
   const toolsBox = (c, k, title) => {
     const ns = notesFor(c, k), M = (window.MIDTERM || {})[c.id], every = (SITE.everyday || {})[c.id] || [];
     const ext = h => `href="${h}" target="_blank" rel="noopener"`;
     const ex = (((SITE.examples || {})[c.id] || {})[title] || []).filter(([d]) => window.deckHref && deckHref(d));
-    const notes = ex.length ? ex.map(([d, pg, name]) => `<a class="chip" ${ext(deckHref(d) + "#page=" + pg)}>${esc(name)} <span class="small">(${deckSec(c, d)} slide ${pg})</span></a>`)
-      : ns.length ? ns.map(it => `<a class="chip" ${ext(deckHref(it.deck))}>${esc(it.sec)} Slides</a>`)
-      : M && M.files[0] ? [`<a class="chip" ${ext(M.files[0].url)}>Review guide (Unit 1 slides coming soon)</a>`] : [];
-    return `<span class="small">Need help?</span> ` + [...notes, ...every.map(f => `<a class="chip" ${ext(fileHref(f))}>${esc(f.title)}</a>`)].join(" ");
+    const decks = ns.length ? ns.map(it => [it.deck, `${it.sec} Slides`]) : [];
+    ex.forEach(([d]) => { if (!decks.some(x => x[0] === d)) decks.push([d, `${deckSec(c, d)} Slides`]); });
+    const notes = decks.length ? decks.map(([d, t]) => `<li><a ${ext(deckHref(d))}>${esc(t)}</a></li>`).join("")
+      : M && M.files[0] ? `<li><a ${ext(M.files[0].url)}>Review guide</a></li>` : "";
+    const row = (h, body) => body ? `<tr><th>${h}</th></tr><tr><td><ul>${body}</ul></td></tr>` : "";
+    return `<table class="helpbox"><caption>Need help?</caption>
+      ${row("Notes", notes)}
+      ${row("Examples", ex.map(([d, pg, name]) => `<li><a ${ext(deckHref(d) + "#page=" + pg)}>${esc(name)}</a> <span class="small">(${deckSec(c, d)} slide ${pg})</span></li>`).join(""))}
+      ${row("Every day", every.map(f => `<li><a ${ext(fileHref(f))}>${esc(f.title)}</a></li>`).join(""))}
+    </table>`;
   };
   const everyFor = (c, u) => [...((SITE.everyday || {})[c.id] || []), ...(u.everyday || [])];
   const schedLink = (c, u, r) => r[3] && u.items.find(it => itemId(it) === r[3]) ? `<a href="#${c.id}-${r[3]}">${esc(r[1])}</a>` : esc(r[1]);
@@ -580,7 +587,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const types = it.practice.filter(k => PRACTICE[k]);
     const statsKey = `stats:${c.id}-${itemId(it)}`;
     let type = types.includes(pendingType) ? pendingType : types[0], prob = null;
-    p.innerHTML = `<p class="ptypes"></p><p class="ptools" id="ptools"></p><div id="prob"></div>`;
+    p.innerHTML = `<div class="pwrap"><div class="pmain"><p class="ptypes"></p><div id="prob"></div></div><aside id="ptools"></aside></div>`;
     const header = () => {
       const s = store.get(statsKey, { right: 0, tried: 0 });
       $(".ptypes", p).innerHTML = `Problem type: ${types.map(k => k === type ? `<b>${esc(PRACTICE[k].name)}</b>` : `<a href="#" data-k="${k}">${esc(PRACTICE[k].name)}</a>`).join(" | ")}

@@ -287,3 +287,12 @@ table.periods tr[data-c="ps"] td:first-child { border-left: 6px solid #6a3d9a; }
 .hcard2 h2 { font-size: 19px; margin: 2px 0 6px; color: var(--acc); }
 .hcard2 ul { margin: 4px 0 8px; padding-left: 20px; } .hcard2 li { margin: 4px 0; }
 .hcard2 p.small { margin: 8px 0 0; }
+
+/* Practice page: problem left, Need help table right (Riley 12-08) */
+.pwrap { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; align-items: start; }
+@media (max-width: 900px) { .pwrap { grid-template-columns: 1fr; } }
+table.helpbox { width: 100%; border-collapse: collapse; border: 1px solid #ccc; border-top: 4px solid var(--acc); font-size: 15px; background: #fff; }
+table.helpbox caption { text-align: left; font-weight: bold; font-size: 18px; color: var(--acc); padding: 0 0 6px; }
+table.helpbox th { text-align: left; background: var(--tint); padding: 5px 10px; font-size: 14px; }
+table.helpbox td { padding: 4px 10px 6px; }
+table.helpbox ul { margin: 0; padding-left: 18px; } table.helpbox li { margin: 4px 0; }
