@@ -10,15 +10,15 @@ window.SITE = {
 // The year's units, from the year plan. A unit goes live when its unit file adds `items`.
 const YEAR = [
   { num: 0, title: "Course Launch", sub: "Measurement, graphing, significant figures" },
-  { num: 1, title: "1D Kinematics", eq: "How can we describe and predict where a moving object will be?" },
-  { num: 2, title: "Vectors and Projectile Motion", eq: "How do we predict where a projectile will land?" },
-  { num: 3, title: "Forces and Newton's Laws", eq: "Why do objects change their motion?" },
-  { num: 4, title: "Circular Motion, Orbits, and Gravity", eq: "What keeps satellites and planets in orbit?" },
-  { num: 5, title: "Torque and Rotational Dynamics", eq: "What makes objects rotate or stay balanced?" },
-  { num: 6, title: "Momentum", eq: "How can we make collisions safer?" },
-  { num: 7, title: "Energy and Work", eq: "Where does energy go when things move and change?" },
-  { num: 8, title: "Electric Fields and Forces", eq: "How do charged objects interact without touching?" },
-  { num: 9, title: "Electric Circuits", eq: "How do we control the flow of energy with electricity?" },
+  { num: 1, title: "1D Kinematics" },
+  { num: 2, title: "Vectors and Projectile Motion" },
+  { num: 3, title: "Forces and Newton's Laws" },
+  { num: 4, title: "Circular Motion, Orbits, and Gravity" },
+  { num: 5, title: "Torque and Rotational Dynamics" },
+  { num: 6, title: "Momentum" },
+  { num: 7, title: "Energy and Work" },
+  { num: 8, title: "Electric Fields and Forces" },
+  { num: 9, title: "Electric Circuits" },
 ];
 
 // Simulations shared across units (unit files can add more).
