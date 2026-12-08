@@ -915,6 +915,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       };
     }
     function check(only) {
+      if (!prob.counted) { prob.counted = true; window.countUse && window.countUse("Checked"); }   // anonymous count, once per problem
       const box = $("#prob", p);
       prob.parts.forEach((pt, j) => {
         if (typeof only === "number" && only !== j) return;
