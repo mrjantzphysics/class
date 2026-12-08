@@ -471,8 +471,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const types = unitTypes(c, u), base = `#${c.id}-unit-${u.num}`;
     const hasTopics = !!u.topics, hasDays = !u.topics || !!(u.dated || u.schedule);
     const tabs = [];
-    if (hasDays) tabs.push(["day", "By day", base]);
-    if (hasTopics) tabs.push(["topics", "By topic", hasDays ? `${base}-topics` : base]);
+    if (hasDays) tabs.push(["day", "By Day", base]);
+    if (hasTopics) tabs.push(["topics", "By Topic", hasDays ? `${base}-topics` : base]);
     if (types.length) tabs.push(["online", "Online Practice", `${base}-online`]);
     const order = ["topics", "day", "online"];   // tab order: By topic, By day, Online Practice
     tabs.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
