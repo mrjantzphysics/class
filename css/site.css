@@ -472,3 +472,5 @@ p.examwhen { margin: 4px 0 10px; font-size: 17px; }
 .box.fmt p.fsub { margin: 10px 0 0; }
 .box.fmt b.t2 { margin-top: 16px; }
 .box.fmt li.ind { margin-left: 18px; list-style: circle; }
+.olnav { margin: 4px 0 6px; }
+h2.olh { margin-top: 28px; }

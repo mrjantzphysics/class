@@ -38,6 +38,9 @@
     pendingType = null;
     const pm = hash.match(/^(.*-practice)\.(\w+)$/);   // #honors-3-2-practice.levelPull opens that problem type
     if (pm) { hash = pm[1]; pendingType = pm[2]; }
+    // Riley 12-08: one Online Practice hub for all units (top bar, next to Midterm review).
+    const ohub = CLASSES.find(c => !c.ps && c.id !== "apc" && hash === `${c.id}-online`);
+    if (ohub) return { view: "onlinehub", c: ohub };
     const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics|days|online)$/);
     if (m) { hash = m[1]; tab = m[2]; }
     for (const c of CLASSES) {
@@ -171,6 +174,7 @@
       if (c.ps || liveUnits(c).some(u => u.schedule || u.dated)) ls.push(f.view === "calendar" ? `<b>Calendar</b>` : `<a href="#${c.id}-calendar">Calendar</a>`);
       if ((window.MIDTERM || {})[c.id]) ls.push(f.view === "hgmid" ? `<b>Midterm review</b>` : f.view === "hgmc" && !f.only ? `<a href="#${c.id}-midterm">Midterm review</a> › <b>Multiple Choice Practice</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       else if (c.midterm) ls.push(f.view === "midterm" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
+      if (!c.ps && c.id !== "apc" && window.PRACTICE) ls.push(f.view === "onlinehub" ? `<b>Online Practice</b>` : `<a href="#${c.id}-online">Online Practice</a>`);
       if (c.id === "apc" && window.APC_FRQ) ls.push(f.view === "frqpage" ? `<b>Past AP FRQs</b>` : `<a href="#${c.id}-frq">Past AP FRQs</a>`);
       row2 = `<div class="nav2">${ls.join('<span class="sep">|</span>')}</div>`;
     }
@@ -263,10 +267,10 @@
     const mixTypes = unitTypes(c, u).map(([k]) => k);
     if (tab === "practice" && mixTypes.length) {
       document.title = `Unit ${u.num} Online Practice · ${c.name}`;
-      app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-unit-${u.num}">Unit ${u.num}</a> › <a href="#${c.id}-unit-${u.num}-online">Online Practice</a> › Mix</p>
+      app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-unit-${u.num}">Unit ${u.num}</a> › <a href="#${c.id}-online">Online Practice</a> › Unit ${u.num} Mix</p>
         <h1>Unit ${u.num}: ${esc(u.title)} · Online Practice</h1>
         <div id="panel"></div>
-        <p class="inav"><span></span><a href="#${c.id}-unit-${u.num}-online">Back to Unit ${u.num} Online Practice</a><span></span></p>`;
+        <p class="inav"><span></span><a href="#${c.id}-online">Back to Online Practice</a><span></span></p>`;
       practicePanel($("#panel"), { kind: "event", id: `unit-${u.num}-mix`, title: `Unit ${u.num}`, practice: mixTypes, mix: true }, c);
       return;
     }
@@ -522,10 +526,18 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const secs = (u.items || []).filter(it => it.kind === "section" && (it.practice || []).some(k => PRACTICE[k]));
     const listed = new Set(secs.flatMap(it => it.practice));
     const whole = types.filter(([, it]) => !it), rest = types.filter(([k, it]) => it && !listed.has(k));
-    return `<p class="sub">Pick a problem type. Each one gives you new numbers every time, a diagram, a Check button, and a worked solution.</p>
-      <p class="mixbtn"><a class="mbtn" href="#${c.id}-unit-${u.num}-practice">Practice a Mix</a></p>
+    return `<p class="mixbtn"><a class="mbtn" href="#${c.id}-unit-${u.num}-practice">Practice a Mix</a></p>
       <div class="mmenu">${whole.length ? `<div class="mhd">Whole Unit</div>${whole.map(([k]) => row(k, null)).join("")}` : ""}${secs.map(it => `<div class="mhd"><a href="#${c.id}-${itemId(it)}">${esc(it.sec)} ${esc(it.title)}</a></div>${it.practice.filter(k => PRACTICE[k]).map(k => row(k, it)).join("")}`).join("")}
       ${rest.length ? `<div class="mhd">More</div>${rest.map(([k, it]) => row(k, it)).join("")}` : ""}</div>`;
+  }
+  // Riley 12-08: Online Practice = one hub in the top bar (next to Midterm review) for every unit.
+  function onlineHubView({ c }) {
+    document.title = `${c.name} · Online Practice`;
+    const us = liveUnits(c).map(u => [u, unitTypes(c, u)]).filter(([, t]) => t.length);
+    app.innerHTML = `<h1>${esc(c.name)} · Online Practice</h1>
+      <p class="olnav">${us.map(([u]) => `<a href="#ol-${u.num}">Unit ${u.num}</a>`).join(" · ")}</p>
+      ${us.map(([u, t]) => `<h2 id="ol-${u.num}" class="olh">Unit ${u.num}: ${esc(u.title)}</h2>${onlineList(c, u, t)}`).join("")}`;
+    app.querySelectorAll(".olnav a").forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.getAttribute("href").slice(1)).scrollIntoView({ behavior: "smooth" }); });
   }
   function unitSwitch(c, u, tab) {
     const byDay = () => u.dated ? scheduleTable(u) : dayTable(c, u);
@@ -558,7 +570,6 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       else rows.push(["", g.title, g.href, true]);
     });
     const tc = s => { const o = String(s).split(" "); return titleCase(s).split(" ").map((w, i) => o[i] && o[i].length === 1 ? o[i] : w).join(" "); };   // keep "x and y"
-    if (unitTypes(c, u).length) rows.push(["", "Practice a Mix", `#${c.id}-unit-${u.num}-practice`, true]);
     // Riley 12-08: a basic table like the other tabs (Section | Topic link).
     const arw = t => { const w = String(t).split(" "), last = w.pop(); return `${esc(w.join(" "))}${w.length ? " " : ""}<span class="nowrap">${esc(last)}&nbsp;<span aria-hidden="true">›</span></span>`; };
     return `<table class="seq sched topics tsimple"><tr><th>Section</th><th>Topic</th></tr>${rows.filter(r => r[2]).map(([n, ti, href]) =>
@@ -1184,7 +1195,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
     document.body.dataset.cls = f.c ? f.c.id : "";
-    ({ home, midterm: midtermView, frqpage: frqPageView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
+    ({ home, midterm: midtermView, frqpage: frqPageView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
       psmc: f => window.PS_MC_VIEW(app, f.c),
       hgmc: f => window.HG_MC_VIEW(app, f.c, f.only),
       psquiz: f => window.PS_PRACTICE_VIEW(app, f.c, null, 0, { title: "Midterm Review Quiz", gen: () => window.PS_QUIZ_SET((window.PS_UNITS || []).map(u => u.n)),
