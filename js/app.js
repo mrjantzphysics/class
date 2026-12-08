@@ -743,8 +743,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <p class="crumb">${crumbs}</p>
       <h1>${label ? esc(label) + ": " : ""}${esc(it.title)}${onPractice ? " · Online Practice" : ""}</h1>
       ${!onPractice && it.summary ? `<p class="sub">${esc(it.summary)}</p>` : ""}
-      ${!onPractice && it.format ? `<div class="box fmt"><b class="t">Test format</b><ul>${it.format.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""}
-      ${!onPractice && it.study && window.STUDY ? `<div class="box fmt"><b class="t">How to Study</b><ol>${STUDY(it.study).map(x => `<li>${x}</li>`).join("")}</ol></div>` : ""}
+      ${!onPractice && it.format ? `<div class="box fmt">${it.review ? `<b class="t">Test Review</b><ul>${it.review.map(x => `<li>${x}</li>`).join("")}</ul><b class="t t2">Test Format</b>` : `<b class="t">Test format</b>`}<ul>${it.format.map(x => x[0] === "~" ? `<li class="ind">${x.slice(1)}</li>` : `<li>${x}</li>`).join("")}</ul>${it.study && window.STUDY ? `<p class="fsub"><b>Study</b></p><ul>${STUDY(it.study).map(x => `<li>${x}</li>`).join("")}</ul>` : ""}</div>` : ""}
       ${onPractice ? `<div id="panel"></div>` : hubCards(c, u, it)}
       <p class="inav">${onPractice ? `<span></span><a href="#${base}">Back to ${esc(label || it.title)}</a><span></span>` :
         `${prev ? `<a href="#${c.id}-${itemId(prev)}">‹ ${nm(prev)}</a>` : "<span></span>"}<a href="#${c.id}-unit-${u.num}">Back to Unit ${u.num}</a>${next ? `<a href="#${c.id}-${itemId(next)}">${nm(next)} ›</a>` : "<span></span>"}`}</p>`;
