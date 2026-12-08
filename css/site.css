@@ -35,8 +35,8 @@ button { font: inherit; font-size: 15px; cursor: pointer; }
 table.seq { border-collapse: collapse; margin: 6px 0; }
 table.seq td, table.seq th { border: 1px solid #888; padding: 3px 9px; text-align: left; vertical-align: top; }
 table.seq th { background: #eee; }
-table.seq a.topic { color: inherit; text-decoration: none; }
-table.seq a.topic:hover { text-decoration: underline; }
+table.seq a.topic { color: var(--acc); font-weight: bold; text-decoration: underline; text-underline-offset: 3px; }
+table.seq a.topic:hover { background: var(--tint); }
 table.sched tr.off td { background: #f3f3f3; font-style: italic; }
 table.topics tr.grp td { border-top: 2px solid #555; }
 
@@ -343,3 +343,33 @@ table.helpbox ul { margin: 0; padding-left: 18px; } table.helpbox li { margin: 4
 .psp table.uscore { border-collapse: collapse; }
 .psp table.uscore th, .psp table.uscore td { border: 1px solid #999; padding: 4px 10px; text-align: left; }
 .psp table.uscore th { background: #f2f2f2; }
+/* practice midterm (multiple choice) */
+.psp.mc .mcq { margin: 1em 0 1.2em; padding-bottom: .6em; border-bottom: 1px solid #ddd; }
+.psp.mc .mcq .stem .mcfig { margin: .4em 0 .2em 1.6em; }
+.psp.mc .mcq .ask { margin: .2em 0 .2em 1.6em; }
+.psp.mc .mco { margin-left: 1.6em; display: flex; flex-direction: column; gap: .25em; }
+.psp.mc .mco label { cursor: pointer; }
+.psp.mc .fb { margin-left: 1.6em; font-weight: bold; }
+.psp.mc .fb.ok { color: #070; } .psp.mc .fb.no { color: #b00; }
+.psp.mc .mco.row { flex-direction: row; flex-wrap: wrap; gap: .3em 2.2em; }
+.psp.mc .mcq { margin: .6em 0 .8em; }
+
+/* Calendar tab (Riley 12-08) */
+.calnav { display: flex; align-items: center; justify-content: space-between; margin: 8px 0; }
+.calnav h2 { margin: 0; }
+.calnav button { font: inherit; padding: 4px 12px; border: 1px solid var(--line, #bbb); background: #fff; border-radius: 4px; cursor: pointer; }
+table.cal { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.cal th { background: var(--tint); padding: 6px; border: 1px solid #999; }
+table.cal td { vertical-align: top; border: 1px solid #999; height: 110px; padding: 4px 6px; font-size: 0.9em; }
+table.cal td.out { background: #f4f4f4; }
+table.cal td.now { background: var(--tint); outline: 2px solid var(--acc); outline-offset: -2px; }
+table.cal td.past { color: #444; }
+table.cal .cd { font-weight: bold; color: #555; }
+table.cal .cev { margin-top: 4px; }
+table.cal .cev + .cev { border-top: 1px dotted #aaa; padding-top: 4px; }
+table.cal .cu { font-size: 0.8em; color: #666; }
+table.cal .cl, table.cal .ch { margin-top: 3px; }
+table.cal ul.cell { margin: 0; padding-left: 1.1em; }
+table.cal .cev.off { color: #777; font-style: italic; }
+table.cal .ct + .ct { margin-top: 3px; }
+table.seq a.topic .sec { margin-right: 2px; }

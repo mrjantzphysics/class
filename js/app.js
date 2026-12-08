@@ -46,6 +46,7 @@
         if (hash === c.id) return { view: "landing", c };
         if (hash === `${c.id}-midterm` && window.PS_MIDTERM) return { view: "psmid", c };
         if (hash === `${c.id}-midterm-quiz` && window.PS_QUIZ_SET) return { view: "psquiz", c };
+        if (hash === `${c.id}-midterm-test` && window.PS_MC_VIEW) return { view: "psmc", c };
         const pp = hash.match(new RegExp(`^${c.id}-unit-(\\d+)-practice(?:-L(\\d))?$`));
         const ppu = pp && window.PS_PRACTICE && PS_PRACTICE[pp[1]] && us.find(u => u.n === +pp[1]);
         if (ppu) return { view: "psprac", c, u: ppu, lv: +(pp[2] || 0) };
@@ -53,16 +54,13 @@
         if (pu) return { view: "ps", c, u: pu };
         continue;
       }
-      if (hash === `${c.id}-info`) return { view: "info", c };
+      if (hash === `${c.id}-info`) return { view: "landing", c };   // Riley 12-08: Course Info page removed
       if (hash === `${c.id}-midterm` && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab };
       const mu = hash.match(new RegExp(`^${c.id}-midterm-u(\\d)$`));
       if (mu && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab: tab === "practice" ? "practice" : "menu", un: +mu[1] };
       if (hash === `${c.id}-midterm` && c.midterm) return { view: "midterm", c };
-      const dated = liveUnits(c).filter(u => u.dated);
-      if (hash === `${c.id}-schedule` && dated.length) return { view: "unit", c, u: dated[dated.length - 1], sched: true };
-      const topical = liveUnits(c).filter(u => u.topics && u.schedule);
-      if (hash === `${c.id}-schedule` && topical.length) return { view: "unit", c, u: topical[topical.length - 1], sched: true };
-      if (hash === `${c.id}-schedule`) { const su = liveUnits(c).filter(u => u.schedule); return { view: "schedule", c, u: su[su.length - 1] }; }
+      // Riley 12-08: the top tab is a Calendar of every unit (each unit keeps its own By day).
+      if (!c.ps && (hash === `${c.id}-calendar` || hash === `${c.id}-schedule`)) return { view: "calendar", c };
       if (hash === c.id) return { view: "landing", c };
       for (const u of c.units) {
         if (hash === `${c.id}-unit-${u.num}`) return { view: "unit", c, u, tab };
@@ -87,7 +85,10 @@
   const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
   // the schedule row for today, or the next class day
   const todayRow = sch => (sch.days || []).filter(r => r[0] !== "break").find(r => r[0] >= todayISO);
+  // Riley 12-08: "I don't know if we need the announcements for right now" -> hidden. Set SHOW_ANN = true to bring them back.
+  const SHOW_ANN = false;
   const annBox = c => {
+    if (!SHOW_ANN) return "";
     const ann = ((SITE.announcements || {})[c.id] || []).filter(a => !a.date || daysBetween(a.date, todayISO) <= 14);
     return ann.length ? `<div class="ann"><b>Announcements</b>${ann.map(a => `<p>${a.date && daysBetween(a.date, todayISO) <= 3 ? '<span class="new">NEW</span> ' : ""}${a.date ? `<span class="small">${fmtDate(a.date)}:</span> ` : ""}${esc(a.text)}</p>`).join("")}</div>` : "";
   };
@@ -153,13 +154,12 @@
     let row2 = "";
     if (c) {
       const ls = [f.view === "landing" ? `<b>All units</b>` : `<a href="#${c.id}">All units</a>`];
-      if (f.u && f.view !== "schedule" && !f.sched) { const n = c.ps ? f.u.n : f.u.num, t = c.ps ? f.u.name : f.u.title;
+      if (f.u && f.view !== "schedule" && f.view !== "calendar" && !f.sched) { const n = c.ps ? f.u.n : f.u.num, t = c.ps ? f.u.name : f.u.title;
         ls.push(f.view === "item" || f.view === "psprac" ? `<a href="#${c.id}-unit-${n}">Unit ${n}: ${esc(t)}</a>` : `<b>Unit ${n}: ${esc(t)}</b>`); }
-      if (c.ps && window.PS_MIDTERM) ls.push(f.view === "psmid" ? `<b>Midterm Review</b>` : f.view === "psquiz" ? `<a href="#${c.id}-midterm">Midterm Review</a> › <b>Review Quiz</b>` : `<a href="#${c.id}-midterm">Midterm Review</a>`);
-      if (!c.ps && liveUnits(c).some(u => u.schedule || u.dated)) ls.push(f.view === "schedule" || f.sched ? `<b>Schedule</b>` : `<a href="#${c.id}-schedule">Schedule</a>`);
+      if (c.ps && window.PS_MIDTERM) ls.push(f.view === "psmid" ? `<b>Midterm Review</b>` : f.view === "psquiz" ? `<a href="#${c.id}-midterm">Midterm Review</a> › <b>Review Quiz</b>` : f.view === "psmc" ? `<a href="#${c.id}-midterm">Midterm Review</a> › <b>Practice Midterm</b>` : `<a href="#${c.id}-midterm">Midterm Review</a>`);
+      if (!c.ps && liveUnits(c).some(u => u.schedule || u.dated)) ls.push(f.view === "calendar" ? `<b>Calendar</b>` : `<a href="#${c.id}-calendar">Calendar</a>`);
       if ((window.MIDTERM || {})[c.id]) ls.push(f.view === "hgmid" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       else if (c.midterm) ls.push(f.view === "midterm" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
-      if (!c.ps && !c.noInfo) ls.push(f.view === "info" ? `<b>Course info</b>` : `<a href="#${c.id}-info">Course info</a>`);
       row2 = `<div class="nav2">${ls.join('<span class="sep">|</span>')}</div>`;
     }
     navEl.innerHTML = `
@@ -209,7 +209,7 @@
         <div>
           ${c.ps && window.PS_MIDTERM ? `<div class="box"><b class="t">Midterm</b><a href="#${c.id}-midterm"><b>${esc(window.PS_MIDTERM.title)}</b></a><p class="small">Study guide, answer key and review practice for Units 1-6.</p></div>` : ""}
           ${cu ? todayBox(c, cu) : ""}
-          ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
+          ${every.length ? `<div class="box"><b class="t">Tools</b>${every.map(fileLink).join("<br>")}</div>` : ""}
           ${((SITE.landingLinks || {})[c.id] || []).length ? `<div class="box"><b class="t">Links</b>${SITE.landingLinks[c.id].map(fileLink).join("<br>")}</div>` : ""}
         </div>
       </div>`;
@@ -251,7 +251,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${todayBox(c, u)}
           ${u.due ? `<div class="box"><b class="t">Due dates and assessments</b>${u.due.map(([d, t]) => `<p><b>${esc(d)}</b> ${esc(t)}</p>`).join("")}</div>` : ""}
           ${!u.due && u.topics && u.schedule ? `<div class="box"><b class="t">Due dates and assessments</b>${u.schedule.assess.map(r => `<p><b>${fmtDate(r[0])}</b> ${esc(r[1])}${r[3] ? ` (${esc(r[3])})` : ""}</p>`).join("")}<p class="small">${esc(u.schedule.note || "")}</p></div>` : ""}
-          ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
+          ${every.length ? `<div class="box"><b class="t">Tools</b>${every.map(fileLink).join("<br>")}</div>` : ""}
           ${sims.length ? `<div class="box"><b class="t">Simulations</b>${sims.map(s => `<a href="${s.file}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("<br>")}</div>` : ""}
         </div>
       </div>`;
@@ -283,11 +283,14 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <div class="ps">
         <h2 class="first">${esc(M.title)}</h2>
         <p>${esc(M.about)}</p>
-        ${window.PS_QUIZ_SET ? `<div class="box"><b class="t">Midterm Review Quiz</b><a href="#${c.id}-midterm-quiz"><b>Take the review quiz</b></a> (Level 1 and 2 questions from every unit, a new quiz each time, with your score for each unit)</div>` : ""}
+        ${window.PS_QUIZ_SET ? `<div class="box"><b class="t">Practice online</b>
+          ${window.PS_MC_VIEW ? `<a href="#${c.id}-midterm-test"><b>Practice Midterm</b></a> (100 multiple-choice questions like the real midterm, a new test each time)<br>` : ""}
+          <a href="#${c.id}-midterm-quiz"><b>Midterm Review Quiz</b></a> (shorter, type-in answers, Level 1 and 2 questions from every unit)<br>
+          <span class="small">Both show your score for each unit so you know what to study.</span></div>` : ""}
         <h3>How to study</h3>
         <ol><li>Work through the study guide one unit at a time.</li>
           <li>Check your answers with the answer key and circle what you missed.</li>
-          <li>Take the Midterm Review Quiz to see which units you still need to work on.</li>
+          <li>Take the Practice Midterm or the Midterm Review Quiz to see which units you still need to work on.</li>
           <li>For each unit you missed things in, do its Levels 1-4 Practice (Level 1 and 2 pages) and check it with the last page.</li>
           <li>Use Target Practice for that unit to keep practicing the targets you missed.</li></ol>
         <h3>Study guide</h3>
@@ -350,6 +353,62 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       ${others.length ? `<p>Other units: ${others.map(x => `<a href="#${c.id}-unit-${x.num}-schedule">Unit ${x.num}</a>`).join(", ")}</p>` : ""}`;
   }
 
+  // ---------- calendar (Riley 12-08: "formatted like an actual calendar", all units) ----------
+  // Events: Honors/General from schedule.days, AP from dated items ("Thu 11/12"; Aug-Dec = fall year).
+  function calEvents(c) {
+    const ev = [];
+    liveUnits(c).forEach(u => {
+      ((u.schedule || {}).days || []).forEach(r => { if (r[0] !== "break") ev.push({ iso: r[0], u, text: r[1], bold: r[4], mats: r[5] || [], hw: r[2], hwl: r[6] || [] }); });
+      if (u.dated) (u.items || []).forEach(it => {
+        const m = String(it.date || "").match(/(\d+)\/(\d+)/); if (!m) return;
+        const mo = +m[1], y = mo >= 7 ? 2026 : 2027;
+        ev.push({ iso: `${y}-${pad(mo)}-${pad(+m[2])}`, u, text: it.title, bold: it.test || it.kind === "off", off: it.kind === "off", mats: it.links || [], hw: it.hw, hwl: it.hwLinks || [] });
+      });
+    });
+    ((SITE.noSchool || {})[c.id] || []).forEach(([iso, t]) => ev.push({ iso, text: t, off: true, mats: [], hwl: [] }));
+    return ev.sort((a, b) => a.iso < b.iso ? -1 : 1);
+  }
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function calendarView({ c }) {
+    document.title = `${c.name} · Calendar`;
+    const ev = calEvents(c);
+    if (!ev.length) { app.innerHTML = `<h1>${esc(c.name)} · Calendar</h1><p>No calendar is posted yet.</p>`; return; }
+    const byDay = {}; ev.forEach(e => (byDay[e.iso] = byDay[e.iso] || []).push(e));
+    const months = [...new Set(ev.map(e => e.iso.slice(0, 7)))];
+    let cur = months.includes(todayISO.slice(0, 7)) ? todayISO.slice(0, 7) : months[months.length - 1];
+    // Riley 12-08: same format as before, but the activities go on separate lines instead of one " · " block.
+    const lines = t => String(t || "").split(" · ").map(x => x.trim()).filter(Boolean);
+    const cell = e => `<div class="cev${e.off ? " off" : ""}">${e.u ? `<a class="cu" href="#${c.id}-unit-${e.u.num}">Unit ${e.u.num}</a>` : ""}
+        ${lines(e.text).map(t => `<div class="ct">${e.bold ? `<b>${esc(t)}</b>` : esc(t)}</div>`).join("")}
+        ${e.mats.length ? `<div class="cl">${linkList(e.mats, " · ")}</div>` : ""}
+        ${e.hw || e.hwl.length ? `<div class="ch"><b>HW:</b> ${dayCell(e.hw, e.hwl)}</div>` : ""}</div>`;
+    const render = () => {
+      const [y, m] = cur.split("-").map(Number);
+      const first = new Date(y, m - 1, 1), last = new Date(y, m, 0).getDate();
+      let d = 1 - ((first.getDay() + 6) % 7);   // start on the Monday of the first week
+      const weeks = [];
+      while (d <= last) {
+        const wk = [];
+        for (let k = 0; k < 7; k++, d++) {
+          if (k > 4) continue;   // school days only
+          if (d < 1 || d > last) { wk.push(`<td class="out"></td>`); continue; }
+          const iso = `${y}-${pad(m)}-${pad(d)}`, es = byDay[iso] || [];
+          wk.push(`<td class="${[iso === todayISO ? "now" : "", iso < todayISO ? "past" : ""].join(" ")}"><div class="cd">${d}${iso === todayISO ? " <b>Today</b>" : ""}</div>${es.map(cell).join("")}</td>`);
+        }
+        weeks.push(`<tr>${wk.join("")}</tr>`);
+      }
+      const i = months.indexOf(cur);
+      app.innerHTML = `
+        <h1>${esc(c.name)} · Calendar</h1>
+        <div class="calnav">${i > 0 ? `<button data-m="${months[i - 1]}">‹ ${MONTHS[+months[i - 1].slice(5) - 1]}</button>` : "<span></span>"}
+          <h2>${MONTHS[m - 1]} ${y}</h2>
+          ${i < months.length - 1 ? `<button data-m="${months[i + 1]}">${MONTHS[+months[i + 1].slice(5) - 1]} ›</button>` : "<span></span>"}</div>
+        <table class="cal"><tr><th>Monday</th><th>Tuesday</th><th>Wednesday</th><th>Thursday</th><th>Friday</th></tr>${weeks.join("")}</table>`;
+      app.querySelectorAll(".calnav button").forEach(b => b.onclick = () => { cur = b.dataset.m; render(); });
+    };
+    render();
+  }
+
   // ---------- course info ----------
   function infoView({ c }) {
     document.title = `${c.name} · Course info`;
@@ -364,7 +423,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <ul>${c.units.map(u => isLive(u) ? `<li><a href="#${c.id}-unit-${u.num}">Unit ${u.num}: ${esc(u.title)}</a></li>` : `<li class="gray">Unit ${u.num}: ${esc(u.title)}</li>`).join("")}</ul>
         </div>
         <div>
-          ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
+          ${every.length ? `<div class="box"><b class="t">Tools</b>${every.map(fileLink).join("<br>")}</div>` : ""}
           ${sims.length ? `<div class="box"><b class="t">All simulations</b>${sims.map(s => `<a href="${s.file}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("<br>")}</div>` : ""}
         </div>
       </div>`;
@@ -416,13 +475,17 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const cells = `<td rowspan="${(g.secs || [0]).length}">${bullets(g.notes)}</td>
         <td rowspan="${(g.secs || [0]).length}">${bullets([...(g.practice || []), ...(g.extra || [])])}</td>
         <td rowspan="${(g.secs || [0]).length}">${bullets(g.keys)}</td>`;
-      if (!g.secs) return `<tr class="grp"><td>${esc(g.label)}</td><td>${g.href ? `<a class="topic" href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}</td>${cells}<td>${bullets(g.more || [])}</td></tr>`;
-      return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${esc(n)}</td><td>${href ? `<a class="topic" href="${href}">${esc(t)}</a>` : esc(t)}</td>
+      // The last word and the › stay together so the arrow never wraps onto its own line.
+      const arrowed = t => { const w = String(t).split(" "), last = w.pop(); return `${esc(w.join(" "))}${w.length ? " " : ""}<span class="nowrap">${esc(last)}&nbsp;<span aria-hidden="true">›</span></span>`; };
+      // Riley 12-08: Section and Topic are one column, one link ("2.1 Scalars and Vectors ›").
+      const name = (href, n, t) => href ? `<a class="topic" href="${href}">${n ? `<span class="sec">${esc(n)}</span> ` : ""}${arrowed(t)}</a>` : `${n ? `<span class="sec">${esc(n)}</span> ` : ""}${esc(t)}`;
+      if (!g.secs) return `<tr class="grp"><td>${name(g.href, "", g.title)}</td>${cells}<td>${bullets(g.more || [])}</td></tr>`;
+      return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${name(href, n, t)}</td>
         ${k === 0 ? cells : ""}<td${Array.isArray(g.more[k]) ? "" : ' class="nowrap"'}>${bullets([].concat(g.more[k] || []))}</td></tr>`).join("");
     }).join("");
     return `<p>${esc(u.topicIntro || "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section (answers are on the last page).")}</p>
       <table class="seq sched topics">
-        <tr><th>Section</th><th>Topic</th><th>Notes</th><th>Practice</th><th>Answers</th><th>More practice</th></tr>
+        <tr><th>Section</th><th>Notes</th><th>Practice</th><th>Answers</th><th>More practice</th></tr>
         ${rows}
       </table>`;
   }
@@ -645,6 +708,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     draw();
   }
   const PTYPE_GROUPS = [
+    ["Units and measurement", ["metricConvert", "sciNotation", "sigFigs"]],
+    ["Algebra", ["solveFor", "solveSystem"]],
+    ["Trig", ["trigSides", "trigAngle"]],
+    ["Graphs", ["graphFit", "propReason"]],
     ["Describing motion", ["outBack", "speedUp"]],
     ["Motion graphs", ["readGraph", "matchGraphs", "predictGraphs", "xtGraph", "vtGraph", "atGraph"]],
     ["Free fall", ["dropped", "thrownDown", "tossUp", "tossCliff"]],
@@ -748,7 +815,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
             ${pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
               ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}</span>`
               : pt.type === "sketch" ? sketchBuilder(pt)
-              : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : esc(o)}</span></label>`).join("")}</div>`}
+              : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : pt.math ? renderMath(o) : esc(o)}</span></label>`).join("")}</div>`}
             ${pt.type !== "choice" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
           <p class="btns"><button data-a="check">Check</button> <button data-a="sol">Show solution</button> <button data-a="new">New problem</button></p>
           <div class="sol hidden"></div>
@@ -925,7 +992,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
     document.body.dataset.cls = f.c ? f.c.id : "";
-    ({ home, midterm: midtermView, landing: landingView, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
+    ({ home, midterm: midtermView, landing: landingView, unit: unitView, item: itemView, schedule: scheduleView, calendar: calendarView, info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
+      psmc: f => window.PS_MC_VIEW(app, f.c),
       psquiz: f => window.PS_PRACTICE_VIEW(app, f.c, null, 0, { title: "Midterm Review Quiz", gen: () => window.PS_QUIZ_SET((window.PS_UNITS || []).map(u => u.n)),
         head: `<p class="crumb"><a href="#${f.c.id}-midterm">Midterm Review</a> › Review quiz</p><h2 class="first">Midterm Review Quiz</h2>
           <p>Level 1 and Level 2 questions from Units 1-6, like the midterm. You can use your periodic table. Answer every blank, then press Check my answers to see your score for each unit. New questions gives you a fresh quiz.</p>` }) })[f.view](f);
