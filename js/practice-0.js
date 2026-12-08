@@ -8,7 +8,7 @@
   const rnd = (lo, hi, dp = 0) => { const k = Math.pow(10, dp); return Math.round((lo + Math.random() * (hi - lo)) * k) / k; };
   const num = (ask, sym, unit, value, extra = {}) => ({ type: "num", ask, sym, unit, value, ...extra });
   const choice = (ask, options, answer, extra = {}) => ({ type: "choice", ask, options, answer, ...extra });
-  const lines = arr => `$$\\begin{aligned}${arr.join(" \\\\[2pt] ")}\\end{aligned}$$`;
+  const lines = arr => window.SOL.eqs(arr), S = window.SOL;
   const T = s => `\\text{ ${s}}`;
   const q = (v, u) => `${sf(v)}${u}`;
   const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -274,7 +274,7 @@
       intro: `Use $${P.eq}$. Everything else stays the same while ${P.xw} ($${P.x}$) ${kw}.`,
       parts: [mc(`Type of relationship between ${P.yw} and ${P.xw}`, [P.kind, ...opts]),
         num(`${P.yw.charAt(0).toUpperCase() + P.yw.slice(1)} is multiplied by`, "\\text{factor}", "", f, { tol: 0.01 })],
-      steps: [`<b>Find the power.</b> ${P.p === 1 ? `$${P.x}$ is to the first power on top: linear.` : P.p === -1 ? `$${P.x}$ is in the bottom: inverse.` : P.p === 2 ? `$${P.x}$ is squared on top: quadratic.` : P.p === -2 ? `$${P.x}$ is squared in the bottom: inverse square.` : `$${P.x}$ is under a square root: square root.`}`,
+      steps: [`<b>Identify the power.</b> ${P.p === 1 ? `$${P.x}$ is to the first power on top: linear.` : P.p === -1 ? `$${P.x}$ is in the bottom: inverse.` : P.p === 2 ? `$${P.x}$ is squared on top: quadratic.` : P.p === -2 ? `$${P.x}$ is squared in the bottom: inverse square.` : `$${P.x}$ is under a square root: square root.`}`,
         `<b>Apply the change</b> to that power:`,
         lines([`\\text{factor} &= (${FR(k)})^{${P.p === 0.5 ? "1/2" : P.p}} = ${FR(f)}`]),
         `<b>Check.</b> ${f > 1 ? "The answer is bigger than 1, so " + P.yw + " increases." : "The answer is less than 1, so " + P.yw + " decreases."}`],
@@ -306,7 +306,7 @@
       title: "Unit conversions",
       intro: cs.map((c, k) => `(${"ab"[k]}) ${c.ctx} $${vals[k]}\\ ${UNAME[c.from]}$.`).join("<br>") + `<br>Convert each one. Set up the conversion factor so the old unit cancels.`,
       parts: cs.map((c, k) => num(`Convert to ${c.to}`, { s: "t", m: "d", cm: "d", kg: "m", "m/s": "v" }[c.to], `\\text{ ${c.to}}`, vals[k] * c.f, { tol: 0.01 })),
-      steps: cs.flatMap((c, k) => [`<b>(${"ab"[k]})</b> Put ${c.from} on the bottom of the factor so it cancels.`,
+      steps: cs.flatMap((c, k) => [S.part(k, `Convert to ${c.to}`) + S.say(`Put ${c.from} on the bottom of the factor so it cancels.`),
         lines([`${vals[k]}\\text{ ${c.from}}\\;${convFactor(c)} &= ${sf(vals[k] * c.f)}\\text{ ${c.to}}`])]),
     };
   }
@@ -370,17 +370,17 @@
       intro: `In (a) to (c), count the significant figures. In (d), ${op === "div" ? `a cart travels $${d}\\text{ m}$ in $${t}\\text{ s}$. Its speed is $\\dfrac{${d}}{${t}}$.` : `a cart moves at $${d}\\text{ m/s}$ for $${t}\\text{ s}$. Its distance is $(${d})(${t})$.`}`,
       parts: [...cs.map((c, k) => num(`${c[0]}`, "\\text{sig figs}", "", c[1], { abs: 0.01 })),
         mc(`Answer with the correct sig figs`, opts.map(o => `${o} ${units[2]}`))],
-      steps: [...cs.map((c, k) => `<b>(${"abc"[k]})</b> $${c[0]}$ has <b>${c[1]}</b>. ${c[2]}`),
-        `<b>(d)</b> When you multiply or divide, the answer keeps the fewest sig figs of the measurements. $${d}$ has ${String(d).replace(".", "").length} and $${t}$ has ${String(t).replace(".", "").length}, so keep ${lo}.`,
-        lines([`${op === "div" ? `\\dfrac{${d}}{${t}}` : `(${d})(${t})`} &= ${val.toFixed(4)} \\;\\to\\; ${right}\\text{ ${units[2]}}`])],
+      steps: [...cs.map((c, k) => S.part(k, `$${c[0]}$`) + S.say(`$${c[0]}$ has <b>${c[1]}</b>. ${c[2]}`)),
+        S.part(3, "Answer with the correct sig figs") + `When you multiply or divide, the answer keeps the fewest sig figs of the measurements. $${d}$ has ${String(d).replace(".", "").length} and $${t}$ has ${String(t).replace(".", "").length}, so keep ${lo}.`,
+        lines([`${op === "div" ? `\\dfrac{${d}}{${t}}` : `(${d})(${t})`} &= ${val.toFixed(4)}`, `${op === "div" ? `\\dfrac{${d}}{${t}}` : `(${d})(${t})`} &\\approx ${right}\\text{ ${units[2]}}`])],
     };
   }
 
   Object.assign(window.PRACTICE, {
     solveFor: { name: "Algebra: Solve for a Variable", gen: solveFor },
     solveSystem: { name: "Algebra: Systems of Equations", gen: solveSystem },
-    trigSides: { name: "Trig: Find a Side", gen: trigSides },
-    trigAngle: { name: "Trig: Find an Angle", gen: trigAngle },
+    trigSides: { name: "Trig: Calculate a Side", gen: trigSides },
+    trigAngle: { name: "Trig: Calculate an Angle", gen: trigAngle },
     graphFit: { name: "Graphs: Desmos Best-Fit Line", gen: graphFit },
     propReason: { name: "Graphs: Proportional Reasoning", gen: propReason },
     metricConvert: { name: "Units: Convert Metric and Time", gen: metricConvert },
