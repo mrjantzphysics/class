@@ -57,30 +57,38 @@
     const rowPct = (e, o) => num(e) != null && num(o) ? 100 * e / o : null;
     const rows = cat => [
       ...base.filter(b => b.cat === cat).map(b => ({ name: esc(b.n), e: st.e[b.id], o: b.o, ep: `e.${b.id}`, op: null })),
-      ...st.x[cat].map((r, i) => ({ name: inp(`x.${cat}.${i}.n`, r.n, 220, "Assignment"), e: r.e, o: r.o, ep: `x.${cat}.${i}.e`, op: `x.${cat}.${i}.o`, del: `${cat}.${i}` })),
+      ...st.x[cat].map((r, i) => ({ name: inp(`x.${cat}.${i}.n`, r.n, 220, "What-if assignment"), e: r.e, o: r.o, ep: `x.${cat}.${i}.e`, op: `x.${cat}.${i}.o`, wi: true, del: `${cat}.${i}` })),
     ];
-    function catPct(cat) {
+    // Pre-filled gradebook rows = current grade; added rows = "what if" (Riley 12-08: shaded/italic, show both overalls).
+    function catPct(cat, withX) {
       let e = 0, o = 0;
-      rows(cat).forEach(r => { if (num(r.e) != null && num(r.o)) { e += +r.e; o += +r.o; } });
+      rows(cat).filter(r => withX || !r.wi).forEach(r => { if (num(r.e) != null && num(r.o)) { e += +r.e; o += +r.o; } });
       return o ? 100 * e / o : null;
     }
-    function totals() {
+    function weighted(withX) {
       const p = {}; let s = 0, ws = 0;
-      CATS.forEach(([k]) => { p[k] = catPct(k); if (p[k] != null) { s += w[k] * p[k]; ws += w[k]; } });
+      CATS.forEach(([k]) => { p[k] = catPct(k, withX); if (p[k] != null) { s += w[k] * p[k]; ws += w[k]; } });
       return { overall: ws ? s / ws : null, p };
     }
-    const summary = t => CATS.map(([k, name]) => `${name} (${w[k]}%) ${pct(t.p[k])}`).join(" · ");
+    function totals() {
+      const cur = weighted(false), wi = weighted(true);
+      const any = CATS.some(([k]) => st.x[k].some(r => num(r.e) != null && num(r.o)));
+      return { cur, wi: any ? wi : null };
+    }
+    const summary = t => CATS.map(([k, name]) => `${name} (${w[k]}%) ${pct(t.cur.p[k])}`).join(" · ");
+    const wiCat = (t, k) => t.wi && t.wi.p[k] !== t.cur.p[k] ? ` <i class="gwi">what if ${pct(t.wi.p[k])}</i>` : "";
+    const totHtml = t => `<b>Current overall: ${pct(t.cur.overall)}</b>${t.wi ? ` <b class="gwi">What-if overall: ${pct(t.wi.overall)}</b>` : ""}`;
 
     function render() {
       const t = totals();
       app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › Grade Calculator</p>
         <h1>${esc(c.name)} · Grade Calculator</h1>
-        <div class="gtot"><b>Overall: <span id="gtot">${pct(t.overall)}</span></b>
+        <div class="gtot"><span id="gtot">${totHtml(t)}</span>
           <span class="small" id="gsum">${summary(t)}</span>
           <button class="gadd" id="greset">Clear all</button></div>
-        ${CATS.map(([k, name]) => `<h2>${name} <span class="gp" data-cat="${k}">${pct(t.p[k])}</span></h2>
-          <table class="seq gtab">${rows(k).map(r => `<tr><td>${r.name}</td><td class="nowrap">${inp(r.ep, r.e)} / ${r.op ? inp(r.op, r.o, 56, "pts") : `${r.o}`}</td><td class="gp">${pct(rowPct(r.e, r.o))}</td><td>${r.del ? `<button class="gx" data-del="${r.del}">✕</button>` : ""}</td></tr>`).join("")}
-          <tr><td colspan="4"><button class="gadd" data-add="${k}">+ Add</button></td></tr></table>`).join("")}`;
+        ${CATS.map(([k, name]) => `<h2>${name} <span class="gp" data-cat="${k}">${pct(t.cur.p[k])}${wiCat(t, k)}</span></h2>
+          <table class="seq gtab">${rows(k).map(r => `<tr${r.wi ? ' class="gwhat"' : ""}><td>${r.name}</td><td class="nowrap">${inp(r.ep, r.e)} / ${r.op ? inp(r.op, r.o, 56, "pts") : `${r.o}`}</td><td class="gp">${pct(rowPct(r.e, r.o))}</td><td>${r.del ? `<button class="gx" data-del="${r.del}">✕</button>` : ""}</td></tr>`).join("")}
+          <tr><td colspan="4"><button class="gadd" data-add="${k}">+ Add a what-if</button></td></tr></table>`).join("")}`;
       wire();
     }
     function setPath(path, v) {
@@ -97,9 +105,9 @@
     // Update the numbers without re-rendering (keeps the cursor in the box).
     function refresh() {
       const t = totals();
-      app.querySelector("#gtot").textContent = pct(t.overall);
+      app.querySelector("#gtot").innerHTML = totHtml(t);
       app.querySelector("#gsum").textContent = summary(t);
-      app.querySelectorAll("h2 .gp").forEach(el => { el.textContent = pct(t.p[el.dataset.cat]); });
+      app.querySelectorAll("h2 .gp").forEach(el => { el.innerHTML = pct(t.cur.p[el.dataset.cat]) + wiCat(t, el.dataset.cat); });
       app.querySelectorAll("tr").forEach(tr => {
         const e = tr.querySelector('input[data-p^="e."], input[data-p$=".e"]'), g = tr.querySelector("td.gp"); if (!e || !g) return;
         const o = tr.querySelector('input[data-p$=".o"]');
