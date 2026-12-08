@@ -464,3 +464,4 @@ details.ex ol { margin: 4px 0; }
 
 .box.fmt p.fsub { margin: 10px 0 0; }
 .box.fmt b.t2 { margin-top: 16px; }
+.box.fmt li.ind { margin-left: 18px; list-style: circle; }

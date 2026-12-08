@@ -100,9 +100,8 @@ H.items = [
   { kind: "event", id: "unit3-test", title: "Unit 3 Test", printables: [P.hReview],
     summary: "Bring your equation sheet. Study with the Unit 3 Review Guide.",
     format: [
-      "40 minutes",
-      `${FL("honors").eq[0].toUpperCase() === "<" ? FL("honors").eq.replace(">equation sheet<", ">Equation sheet<") : FL("honors").eq}`,
-      `Calculator or ${FL("honors").desmos}`,
+      "~" + `${FL("honors").eq[0].toUpperCase() === "<" ? FL("honors").eq.replace(">equation sheet<", ">Equation sheet<") : FL("honors").eq}`,
+      `~Calculator or ${FL("honors").desmos}`,
       "<b>Part 1:</b> 10 multiple choice on Newton's laws" + sub([FL("honors").mc]),
       "<b>Part 2:</b> 4 problems: (a) derive, then solve; (b) use your expression to decide how a quantity changes" +
         sub(typeLinks("honors", H_TYPES)),
@@ -134,9 +133,8 @@ Gn.items = [
   { kind: "event", id: "unit3-test", title: "Unit 3 Test", printables: [P.gReview],
     summary: "Bring your equation sheet. Study with the Unit 3 Review Guide.",
     format: [
-      "40 minutes",
-      `${FL("general").eq[0].toUpperCase() === "<" ? FL("general").eq.replace(">equation sheet<", ">Equation sheet<") : FL("general").eq}`,
-      `Calculator or ${FL("general").desmos}`,
+      "~" + `${FL("general").eq[0].toUpperCase() === "<" ? FL("general").eq.replace(">equation sheet<", ">Equation sheet<") : FL("general").eq}`,
+      `~Calculator or ${FL("general").desmos}`,
       "<b>Part 1:</b> 8 multiple choice on Newton's laws (one on connected objects)" + sub([FL("general").mc]),
       "<b>Part 2:</b> 3 problems: (a) draw the free-body diagram and calculate; (b) a follow-up question" +
         sub(typeLinks("general", G_TYPES)),
