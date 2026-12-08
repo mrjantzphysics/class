@@ -95,7 +95,7 @@ Gn.items = [
     format: [
       "One class period (40 minutes). Bring your equation sheet and a calculator.",
       "<b>Part 1: Multiple choice.</b> 8 quick questions on Newton's laws, including one on connected objects.",
-      "<b>Part 2: Problems.</b> 3 problems with two parts each. (a) Derive an expression in symbols, then solve with numbers. (b) Use your expression from (a) to decide how a quantity changes when something is changed, and justify your answer.",
+      "<b>Part 2: Problems.</b> 3 problems with two parts each. (a) Draw the free-body diagram and calculate. (b) A follow-up question on the same situation.",
       "The problems cover the same ideas as the Unit 3 Review Guide: the second law on a level floor, moving up or down, and ramps. Connected objects are not in the problems.",
       "Show all work. Circle or box your answers and include units.",
     ] },
@@ -103,6 +103,10 @@ Gn.items = [
 Gn.printables = [P.gP31, P.gP32, P.gP313, P.gReview];
 
 H.everyday = Gn.everyday = [];
+
+// Riley 12-08: the test format, short, on By Day and By Topic
+const H_FMT = ["40 minutes, one class period", "10 multiple choice on Newton's laws", "4 problems, two parts each: (a) derive an expression, then solve; (b) use your expression to decide how a quantity changes"];
+const G_FMT = ["40 minutes, one class period", "8 multiple choice on Newton's laws", "3 problems, two parts each: draw the free-body diagram and calculate"];
 
 // Schedule. days: [date, in class, HW, link to item id (optional), bold?]. A row ["break", text] spans the table.
 // assess: [date, item, information, content]. Today's row is highlighted on the site.
@@ -133,7 +137,7 @@ H.schedule = {
     ["2026-12-08", "Finish the 3.4 Connected Carts Lab · Begin reviewing", "Unit 3 Review Guide", "carts-lab"],
     ["2026-12-09", "Review: Unit 3 Review Guide", "Study for the unit test", "unit3-review"],
     ["2026-12-10", "Review: Unit 3 Review Guide", "Finish the review guide · Study for the unit test", "unit3-review"],
-    ["2026-12-11", "Unit 3 test", "", "unit3-test", true],
+    ["2026-12-11", ["Unit 3 test", ...H_FMT].join(" · "), "", "unit3-test", true],
   ],
 };
 Gn.schedule = {
@@ -162,7 +166,7 @@ Gn.schedule = {
     ["2026-12-08", "Finish the 3.4 Connected Carts Lab · Begin reviewing", "Unit 3 Review Guide", "carts-lab"],
     ["2026-12-09", "Review: Unit 3 Review Guide", "Study for the unit test", "unit3-review"],
     ["2026-12-10", "Review: Unit 3 Review Guide", "Finish the review guide · Study for the unit test", "unit3-review"],
-    ["2026-12-11", "Unit 3 test", "", "unit3-test", true],
+    ["2026-12-11", ["Unit 3 test", ...G_FMT].join(" · "), "", "unit3-test", true],
   ],
 };
 
@@ -194,6 +198,7 @@ function build(U, cls, P, d, hasBoard, has34) {
       more: [MP("3-4")] },
     { label: "Review", title: "Unit 3 review", href: `#${cls}-unit3-review`, notes: [], practice: [F("Unit 3 Review Guide", P.Review.file)],
       keys: [key(P.Review, "Full Solutions")], more: [] },
+    { label: "Test", title: "Unit 3 test", href: `#${cls}-unit3-test`, info: cls === "honors" ? H_FMT : G_FMT },
   ];
   U.topicIntro = "Everything for each section in one place. Study from the slides, work the practice set, then check it with the answers. Online practice gives you new numbers every time, with worked solutions.";
   U.intro = "Each class day links to its slides and homework. Answers for every practice set are on the By Topic tab.";
