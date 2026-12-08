@@ -1,7 +1,7 @@
 # Class website (Mr. Jantz's Physics)
 
 Plain static site: no build step, works on GitHub Pages (upload this folder as the repo root) or any web host.
-Live site: https://mrjantzphysics.github.io/class/ (GitHub Pages, deploys from main). Claude preview copy: https://claude.ai/artifact/JHRdoA2TqVtgDZUFZGx6hg
+Live site: https://mrjantzphysics.com/ (GitHub Pages, deploys from main; custom domain set by the CNAME file, DNS at Cloudflare; the old https://mrjantzphysics.github.io/class/ address redirects here). Keep all links relative so the site works at the domain root. Claude preview copy: https://claude.ai/artifact/JHRdoA2TqVtgDZUFZGx6hg
 
 - index.html + js/app.js: plain class-page look (Riley picked mockups E1 + S3, 2026-11-01). Hash router: #honors (current unit table + side column), #honors-unit-2, #honors-2-7-2-8 (section page with folder tabs); add -practice, -videos, -sims or -printables for a tab.
 - js/content.js: site-wide content (year of units, classes, shared sims, Every day links, Course Info text).
