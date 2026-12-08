@@ -473,17 +473,19 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (c.id === "apc" || !window.PRACTICE) return [];
     const seen = new Map();
     (u.items || []).forEach(it => (it.practice || []).forEach(k => { if (PRACTICE[k] && !seen.has(k)) seen.set(k, it); }));
+    // Riley 12-08: Ranking Tasks + Concept Checks cover the whole unit (no section); they open on the unit's mix page.
+    if (seen.size) ((window.UNIT_SETS || {})[u.num] || []).forEach(k => { if (PRACTICE[k]) seen.set(k, null); });
     return [...seen.entries()];
   }
   // Riley 12-08: arranged by section, a header for each section and its problem types under it.
   function onlineList(c, u, types) {
-    const row = (k, it) => `<a class="mrow" href="#${c.id}-${itemId(it)}-practice.${k}"><span>${esc(PRACTICE[k].name)}</span><small>${esc((window.PRACTICE_BLURB || {})[k] || "")}</small><b>›</b></a>`;
+    const row = (k, it) => `<a class="mrow" href="#${it ? `${c.id}-${itemId(it)}` : `${c.id}-unit-${u.num}`}-practice.${k}"><span>${esc(PRACTICE[k].name)}</span><small>${esc((window.PRACTICE_BLURB || {})[k] || "")}</small><b>›</b></a>`;
     const secs = (u.items || []).filter(it => it.kind === "section" && (it.practice || []).some(k => PRACTICE[k]));
     const listed = new Set(secs.flatMap(it => it.practice));
-    const rest = types.filter(([k]) => !listed.has(k));
+    const whole = types.filter(([, it]) => !it), rest = types.filter(([k, it]) => it && !listed.has(k));
     return `<p class="sub">Pick a problem type. Each one gives you new numbers every time, a diagram, a Check button, and a worked solution.</p>
       <p class="mixbtn"><a class="mbtn" href="#${c.id}-unit-${u.num}-practice">Practice a Mix</a></p>
-      <div class="mmenu">${secs.map(it => `<div class="mhd"><a href="#${c.id}-${itemId(it)}">${esc(it.sec)} ${esc(it.title)}</a></div>${it.practice.filter(k => PRACTICE[k]).map(k => row(k, it)).join("")}`).join("")}
+      <div class="mmenu">${whole.length ? `<div class="mhd">Whole Unit</div>${whole.map(([k]) => row(k, null)).join("")}` : ""}${secs.map(it => `<div class="mhd"><a href="#${c.id}-${itemId(it)}">${esc(it.sec)} ${esc(it.title)}</a></div>${it.practice.filter(k => PRACTICE[k]).map(k => row(k, it)).join("")}`).join("")}
       ${rest.length ? `<div class="mhd">More</div>${rest.map(([k, it]) => row(k, it)).join("")}` : ""}</div>`;
   }
   function unitSwitch(c, u, tab) {
@@ -774,6 +776,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     ["Friction", ["staticKinetic"]],
     ["Ramps", ["rampFrictionless", "rampFriction", "rampPushConst"]],
     ["Connected Objects", ["cartHanger", "twoBlocks"]],
+    ["Ranking Task", ["rankU1", "rankU2", "rankU3"]],
+    ["Concept Check", ["conceptU1", "conceptU2", "conceptU3"]],
     ["Derive an Expression", ["deriveHoriz", "deriveAngled", "derivePull", "deriveLift", "deriveRamp", "deriveCart"]],
     ["Proportional Reasoning", ["propU1", "propU2", "propU3"]],
   ];
@@ -785,6 +789,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     return `<span class="fb" aria-live="polite"></span><div class="skb" data-vals="${esc(JSON.stringify(Array(n).fill(0)))}"><svg viewBox="0 0 ${SK.W} ${SK.H}" width="${SK.W}" height="${SK.H}" role="application" aria-label="${esc(pt.ask)}: drag the points"></svg></div>`;
   }
   // Riley 12-08: derive problems = type the expression. Symbol buttons insert this problem's symbols; live typeset preview.
+  // Ranking tasks (Riley 12-08): each case gets a rank, 1 = greatest; equal cases share a rank.
+  function rankBuilder(pt, j) {
+    return `<p class="small">Give 1 to the greatest. If two are equal, give them the same rank.</p><div class="rks">${pt.cases.map((cs, i) => `<label class="rk"><span class="ltr">${"ABCD"[i]}</span><span class="rkc">${renderMath(cs)}</span>
+      <select aria-label="Rank for ${"ABCD"[i]}"><option value="">Rank</option>${pt.cases.map((_, r) => `<option value="${r + 1}">${r + 1}</option>`).join("")}</select></label>`).join("")}</div>`;
+  }
   function exprBuilder(pt, j) {
     const keys = [...pt.vars.map(v => [v.n, v.tex]), ["√(", "\\sqrt{\\phantom{x}}"], ["sin(", "\\sin"], ["cos(", "\\cos"], ["^2", "x^2"], ["(", "("], [")", ")"], ["/", "\\div"]];
     return `<div class="xwrap"><span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" class="xin" autocomplete="off" autocapitalize="off" spellcheck="false" id="ans-${j}" aria-label="${esc(pt.ask)}"></span>
@@ -891,8 +900,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <div class="prob">
           ${prob.diagram ? `<div class="pstem"><p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p><div class="pdiag">${prob.diagram}</div></div>` : `<p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>`}
           ${prob.anim ? animBlock(prob.anim) : ""}
-          ${prob.parts.map((pt, j) => `<div class="part${pt.type === "num" || pt.type === "expr" ? "" : " mc"}" data-j="${j}">(${String.fromCharCode(97 + j)}) ${esc(pt.ask)}:
-            ${pt.type === "expr" ? exprBuilder(pt, j) : pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
+          ${prob.parts.map((pt, j) => `<div class="part${pt.type === "num" || pt.type === "expr" || pt.type === "rank" ? "" : " mc"}" data-j="${j}">(${String.fromCharCode(97 + j)}) ${esc(pt.ask)}:
+            ${pt.type === "rank" ? rankBuilder(pt, j) : pt.type === "expr" ? exprBuilder(pt, j) : pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
               ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}</span>`
               : pt.type === "sketch" ? sketchBuilder(pt)
               : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : pt.math ? renderMath(o) : esc(o)}</span></label>`).join("")}</div>`}
@@ -913,7 +922,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (s.classList.toggle("hidden")) { e.target.textContent = "Show solution"; return; }
         e.target.textContent = "Hide solution";
         s.innerHTML = prob.steps.map(st => `<div class="step">${renderMath(st)}</div>`).join("") +
-          `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}: ${esc(pt.options[pt.answer])}`).join("; ")}</p>`;
+          `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "rank" ? `${esc(pt.ask)}: ${pt.order}` : pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}: ${esc(pt.options[pt.answer])}`).join("; ")}</p>`;
       };
     }
     function check(only) {
@@ -947,6 +956,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
             : missing.length ? `Something is missing. Check gravity and everything touching the object.`
             : `Check the direction of ${fbdLbl(pt, wrong[0])}.`;
           row.querySelector(".fbdb").classList.toggle("done", ok);
+        } else if (pt.type === "rank") {
+          const got = [...row.querySelectorAll(".rk select")].map(sl => +sl.value);
+          if (got.some(v => !v)) { if (typeof only === "number") return; ok = false; msg = "Give every case a rank."; }
+          else { ok = got.every((v, i) => v === pt.rank[i]); const tieWrong = got.some((v, i) => got.some((w, k) => k !== i && (w === v) !== (pt.rank[k] === pt.rank[i])));
+            msg = tieWrong ? "Not quite. Check which cases are equal." : "Not quite. Check your order."; }
         } else if (pt.type === "expr") {
           const raw = row.querySelector(".xin").value.trim();
           if (!raw) { fb.textContent = ""; fb.className = "fb"; return; }

@@ -54,6 +54,12 @@
   window.midtermDecks = deckLinks;
   // one-line descriptions for the problem-type menu on each unit's practice page
   window.PRACTICE_BLURB = {
+    rankU1: "Put four motion situations in order: speeds, stopping distances, fall times.",
+    rankU2: "Put four launches, boats or vectors in order.",
+    rankU3: "Put four force situations in order: accelerations, friction, scale readings.",
+    conceptU1: "Quick questions about velocity, acceleration, graphs and free fall.",
+    conceptU2: "Quick questions about vectors, relative velocity and projectiles.",
+    conceptU3: "Quick questions about Newton's laws, friction, ramps and connected objects.",
     derivePull: "A rope pulls at an angle on a rough floor: type the expression for the acceleration.",
     deriveLift: "A cable lifts a load from rest a height in a time: type the expression for the tension.",
     deriveRamp: "A box is shoved up a rough ramp: type the expression for how far it slides.",
