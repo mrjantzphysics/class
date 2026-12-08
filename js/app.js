@@ -457,7 +457,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     : l.url.startsWith("#") ? `<a href="${l.url}">${esc(l.title)}</a>`
     : `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join(sep);
   // Two or more links in a table cell: a bulleted list, so a busy cell stays readable.
-  const bullets = ls => (ls || []).length > 1 ? `<ul class="cell">${ls.map(l => `<li>${linkList([l])}</li>`).join("")}</ul>` : linkList(ls);
+  // l.sub = links indented under that link (Riley 12-08: Board Examples Full Solutions under Board examples in Notes).
+  const subList = l => l.sub && l.sub.length ? `<ul class="keys">${l.sub.map(k => `<li>${linkList([k])}</li>`).join("")}</ul>` : "";
+  const bullets = ls => (ls || []).length > 1 || (ls || []).some(l => l.sub && l.sub.length) ? `<ul class="cell">${ls.map(l => `<li>${linkList([l])}${subList(l)}</li>`).join("")}</ul>` : linkList(ls);
   // Daily schedule cells (Riley 12-07): one bullet per item, with Answers / Full Solutions / keys
   // indented under the set they belong to. Text items are split on " · ". A single plain item stays unbulleted.
   const isSub = l => /^(answers|full solutions|answer key|key|worked key)\b/i.test(l.title || "");
@@ -637,6 +639,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const b = base(l.title), mine = [];
       for (let i = left.length - 1; i >= 0; i--) { const kb = base(left[i].title); if (kb && (b === kb || b.endsWith(kb) || b.startsWith(kb))) mine.unshift(...left.splice(i, 1)); }
       if (l.key) mine.push({ title: keyLabel(l.key), url: "files/" + l.key });
+      if (l.sub) mine.push(...l.sub);
       return { ...l, keys: mine };
     });
     return { out, left };
