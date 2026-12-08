@@ -464,9 +464,15 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     (u.items || []).forEach(it => (it.practice || []).forEach(k => { if (PRACTICE[k] && !seen.has(k)) seen.set(k, it); }));
     return [...seen.entries()];
   }
+  // Riley 12-08: arranged by section, a header for each section and its problem types under it.
   function onlineList(c, u, types) {
+    const row = (k, it) => `<a class="mrow" href="#${c.id}-${itemId(it)}-practice.${k}"><span>${esc(PRACTICE[k].name)}</span><small>${esc((window.PRACTICE_BLURB || {})[k] || "")}</small><b>›</b></a>`;
+    const secs = (u.items || []).filter(it => it.kind === "section" && (it.practice || []).some(k => PRACTICE[k]));
+    const listed = new Set(secs.flatMap(it => it.practice));
+    const rest = types.filter(([k]) => !listed.has(k));
     return `<p class="sub">Pick a problem type. Each one gives you new numbers every time, a diagram, a Check button, and a worked solution.</p>
-      <div class="mmenu">${types.map(([k, it]) => `<a class="mrow" href="#${c.id}-${itemId(it)}-practice.${k}"><span>${esc(PRACTICE[k].name)}</span><small>${esc((window.PRACTICE_BLURB || {})[k] || "")}</small><b>›</b></a>`).join("")}</div>`;
+      <div class="mmenu">${secs.map(it => `<div class="mhd"><a href="#${c.id}-${itemId(it)}">${esc(it.sec)} ${esc(it.title)}</a></div>${it.practice.filter(k => PRACTICE[k]).map(k => row(k, it)).join("")}`).join("")}
+      ${rest.length ? `<div class="mhd">More</div>${rest.map(([k, it]) => row(k, it)).join("")}` : ""}</div>`;
   }
   function unitSwitch(c, u, tab) {
     const byDay = () => u.dated ? scheduleTable(u) : dayTable(c, u);
