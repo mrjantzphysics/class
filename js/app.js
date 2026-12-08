@@ -1065,7 +1065,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
             <a class="mbtn" href="${M.files[1].url}" target="_blank" rel="noopener">Open the Midterm Practice</a>
             <div class="mkeys"><a class="mbtn2" href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a><a class="mbtn2" href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></div></div></div>
           ${window.HG_MC_VIEW ? `<div class="mtile"><span class="mnum">3</span><div>
-            <h3>Multiple Choice Practice Test</h3><p>20 questions like the multiple choice on the midterm. Take it again for new questions.</p>
+            <h3>Multiple Choice Practice Test</h3><p>25 questions like the multiple choice on the midterm. Take it again for new questions.</p>
             <a class="mbtn" href="#${c.id}-midterm-test">Start a practice test</a></div></div>` : ""}
         </div>
         <h2 class="mh">Extra help by unit</h2>
