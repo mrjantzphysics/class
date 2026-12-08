@@ -38,7 +38,8 @@ const P = {
 };
 
 // Workbook split by section (Riley 12-08): one PDF per section, answers at the end.
-const WB = (cls, secs) => secs.map(n => ({ file: `${cls}/unit2/workbook/${cls === "honors" ? "Honors" : "General"}_${n}_Workbook.pdf`, title: `${n} Workbook`, note: "Problems, then answers at the end" }));
+const WB = (cls, secs) => secs.map(n => ({ file: `${cls}/unit2/workbook/${cls === "honors" ? "Honors" : "General"}_${n}_Workbook.pdf`, title: `${n} Workbook`, note: "Problems, then answers at the end",
+  full: `${cls}/unit2/workbook/${cls === "honors" ? "Honors" : "General"}_${n}_Full_Solutions.pdf`, fullTitle: `${n} Workbook Full Solutions` }));
 H.items = [
   { kind: "section", sec: "2.1", title: "Scalars and Vectors", deck: "h2vec", videos: [V.bullet],
     sims: [SIM.vector], printables: WB("honors", ["2.1"]), practice: ["scalarVector"],
@@ -162,17 +163,20 @@ function topics(U, cls, wb) {
     const href = `#${cls}-${id}`;
     const gens = practiceLinks(cls, id, it.practice);
     const practice = (it.printables || []).map(f => ({ title: f.title, url: "files/" + f.file }));
+    // Riley 12-08: worked "Full Solutions" for each workbook section, indented under that workbook.
+    const full = (it.printables || []).filter(f => f.full).map(f => ({ title: f.fullTitle, url: "files/" + f.full }));
     if (it.kind === "section") {
       const last = out[out.length - 1];
       if (last && last.deck && last.deck === it.deck) {   // same deck: add the section to that group
         last.secs.push([it.sec, it.title, href]); last.more.push(gens);
         last.notes.forEach(n => { n.title = `${last.secs[0][0].split("–")[0]}–${it.sec.split("–").pop()} Slides`; });
         practice.forEach(x => { if (!last.practice.some(y => y.url === x.url)) last.practice.push(x); });
+        full.forEach(x => { if (!last.keys.some(y => y.url === x.url)) last.keys.push(x); });
         return;
       }
       out.push({ deck: it.deck, secs: [[it.sec, it.title, href]],
         notes: it.deck && deckHref(it.deck) ? [{ title: `${it.sec} Slides`, url: deckHref(it.deck) }] : [],
-        practice, keys: [], more: [gens] });
+        practice, keys: full, more: [gens] });
     } else {
       out.push({ label: it.id.startsWith("quiz") ? "Quiz" : it.id === "test" ? "Test" : it.id === "review" ? "Review" : it.id === "project" ? "Project" : "Lab",
         title: it.title, href, notes: it.deck && deckHref(it.deck) ? [{ title: `${it.id === "review" ? "Review" : it.id === "project" ? "Project" : it.title} Slides`, url: deckHref(it.deck) }] : [], practice,
