@@ -122,9 +122,9 @@
   // the same level's printed practice (from js/ps.js PS_UNITS), so students can switch between online and printed
   const DRIVE = { d: i => `https://docs.google.com/document/d/${i}/edit?usp=sharing`, s: i => `https://docs.google.com/presentation/d/${i}/edit?usp=sharing`, f: i => `https://drive.google.com/file/d/${i}/view?usp=sharing` };
   function printed(u, lv) {
-    const pr = u.pr || {}, xs = [...(pr[lv] || []), ...(pr.m || []).filter(x => /Levels 1-4/.test(x.t))].filter(x => !x.x);
-    return `<div class="box prt"><b class="t">Printed practice for Level ${lv}</b>${xs.length ? xs.map(x => `<a href="${DRIVE[x.k](x.i)}" target="_blank" rel="noopener">${esc(x.t)}</a>${/Levels 1-4/.test(x.t) ? ` <span class="small">(every level, answers on the last page)</span>` : ""}`).join("<br>") : `<span class="gray">None yet</span>`}
-      <br><a href="#ps-unit-${u.n}">All Unit ${u.n} practice and notes</a></div>`;
+    const xs = (u.notes || []).filter(x => !x.x && (!x.lv || x.lv.includes(lv)));
+    return `<div class="box prt"><b class="t">Notes for Level ${lv}</b>${xs.length ? xs.map(x => `<a href="${DRIVE[x.k](x.i)}" target="_blank" rel="noopener">${esc(x.t)}</a>${x.lv ? ` <span class="small">(Level${x.lv.length > 1 ? "s" : ""} ${x.lv.join(", ")})</span>` : ""}`).join("<br>") : `<span class="gray">None yet</span>`}
+      <br><a href="#ps-unit-${u.n}">All Unit ${u.n} notes and practice</a></div>`;
   }
 
   // Midterm review quiz: Level 1 vocabulary + two Level 2 sections from each unit, a few rows of each.

@@ -134,7 +134,7 @@
         S.say("Back to the x equation. Substitute $F_{kf} = \\mu_k mg\\cos\\theta$:"),
         S.lines([`-mg\\sin\\theta - \\mu_k mg\\cos\\theta &= ma`, `a &= -g(\\sin\\theta + \\mu_k\\cos\\theta)`]),
         S.say("Now use kinematics with $v_f = 0$. Substitute $a$:"),
-        S.lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `0 &= v_i^2 - 2g(\\sin\\theta + \\mu_k\\cos\\theta)\\,d`, `d &= \\dfrac{v_i^2}{2g(\\sin\\theta + \\mu_k\\cos\\theta)}`]),
+        S.lines([`v_f^2 &= v_i^2 + 2ax_f`, `0 &= v_i^2 - 2g(\\sin\\theta + \\mu_k\\cos\\theta)\\,d`, `d &= \\dfrac{v_i^2}{2g(\\sin\\theta + \\mu_k\\cos\\theta)}`]),
         S.part(1, "Solve"),
         S.lines([`d &= \\dfrac{(${v})^2}{2(9.8)(\\sin ${th}^\\circ + ${mu}\\cos ${th}^\\circ)} = ${q(d, U.m)}`]),
         S.part(2, mass ? "Mass doubles" : `Speed ${k === 2 ? "doubled" : "tripled"}`),
@@ -203,7 +203,7 @@
           vary === "v" ? (k === 2 ? ["2", "4", "√2"] : ["3", "9", "√3"]) : (k === 4 ? ["2", "4", "16"] : ["3", "9", "81"]), 0)],
       steps: [S.setup([
           ["Set up", "Origin on the floor below the edge, up is +. It leaves horizontally, so $v_{iy} = 0$."],
-          ["Split, then fill the table", "Nothing to split. x-world: $x_i = 0$, $v_{ix} = v_i$, $a_x = 0$. y-world: $y_i = h$, $y_f = 0$, $v_{iy} = 0$, $a_y = -g$."],
+          ["Split, then fill the table", "Nothing to split. x-world: $v_{ix} = v_i$, $a_x = 0$. y-world: $y_i = h$, $y_f = 0$, $v_{iy} = 0$, $a_y = -g$."],
           ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The x-world needs that $t$ for the distance."],
           ["Kinematic equations", S.lines([`\\text{x-world: } x_f = v_{ix}t + x_i`, `\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`])],
         ]),
@@ -235,7 +235,7 @@
         choice(`Use your expression from (a): if the launch speed is multiplied by ${k} (same angle), the ${time ? "time" : "range"} is multiplied by`, k === 2 ? ["2", "4", "√2"] : ["3", "9", "√3"], time ? 0 : 1)],
       steps: [S.setup([
           ["Set up", "Origin at the launch point, up and forward are +. It lands at the same height, so $y_i = y_f = 0$."],
-          ["Split, then fill the table", S.lines([`v_{ix} = v_i\\cos\\theta`, `v_{iy} = v_i\\sin\\theta`]) + "x-world: $x_i = 0$, $a_x = 0$. y-world: $y_i = y_f = 0$, $a_y = -g$."],
+          ["Split, then fill the table", S.lines([`v_{ix} = v_i\\cos\\theta`, `v_{iy} = v_i\\sin\\theta`]) + "x-world: $a_x = 0$. y-world: $y_i = y_f = 0$, $a_y = -g$."],
           ["Plan", `Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$.${time ? "" : " The x-world needs that $t$ for the range."}`],
           ["Kinematic equations", S.lines([`\\text{x-world: } x_f = v_{ix}t + x_i`, `\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`])],
         ]),

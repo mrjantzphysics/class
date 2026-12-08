@@ -312,13 +312,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <ul>${M.guide.concat(M.key).map(x => `<li>${dl(x)}</li>`).join("")}</ul>
         <p class="small">The study guide's last two pages have short answers to check your work. The full solutions show every answer in place.</p>
         <h3>Review by unit</h3>
-        <p class="small">Each Levels 1-4 Practice and Mixed Review has its answers on the last page. Target Practice saves your progress.</p>
+        <p class="small"><b>By level</b> goes through Level 1, then 2, 3 and 4 (start here). <b>Mixed</b> is a shorter check with every level mixed together, like the test, to do after. Both have answers on the last page. <b>Online practice</b> by level checks your answers right away and gives new questions each time. Target Practice saves your progress.</p>
         <table class="seq">
-          <tr><th>Unit</th><th>Scale</th><th>Levels 1-4 Practice</th><th>Mixed Review</th><th>Target Practice</th></tr>
+          <tr><th>Unit</th><th>Scale</th><th>Printed practice</th><th>Online practice</th></tr>
           ${us.map(u => `<tr><td><a href="#${c.id}-unit-${u.n}">Unit ${u.n}: ${esc(u.name)}</a></td>
             <td><a href="${DRIVE[u.scale[0]](u.scale[1])}" target="_blank" rel="noopener">Scale</a></td>
-            <td>${cell(pick(u, /Levels 1-4/))}</td><td>${cell(pick(u, /Mixed Review/))}</td>
-            <td>${!window.PS_TP ? "" : u.tp === 0 ? `<span class="gray">Coming soon</span>` : `<a href="${window.PS_TP}?unit=${u.n}" target="_blank" rel="noopener">Unit ${u.n}</a>`}</td></tr>`).join("")}
+            <td>${cell(pick(u, /Levels 1-4/)).replace(/>[^<]*Levels 1-4 Practice[^<]*</,">By level<")} · ${cell(pick(u, /Mixed Review/)).replace(/>[^<]*Mixed Review[^<]*</,">Mixed<")}</td>
+            <td><a href="#${c.id}-unit-${u.n}-practice">By level</a>${!window.PS_TP ? "" : u.tp === 0 ? ` · <span class="gray">Target Practice (soon)</span>` : ` · <a href="${window.PS_TP}?unit=${u.n}" target="_blank" rel="noopener">Target Practice</a>`}</td></tr>`).join("")}
         </table>
       </div>`;
   }
@@ -499,8 +499,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     tabs.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
     const cur = tab === "online" && types.length ? "online" : tab === "days" && hasDays ? "day" : hasTopics ? "topics" : "day";
     const body = cur === "online" ? onlineList(c, u, types) : cur === "topics" ? topicTable(u, c) : byDay();
-    if (tabs.length < 2) return body;
-    return `<div class="tabs" role="tablist">${tabs.map(([id, label, href]) => id === cur ? `<span class="on">${label}</span>` : `<span><a href="${href}">${label}</a></span>`).join("")}</div>
+    // Riley 12-08: AP C unit pages open with what each kind of practice is for (shown on every tab).
+    const ov = c.id === "apc" ? `<ul class="overview">
+        <li><b>Problem Sets</b> are a mix of basic questions and AP-style questions for each section. They are best for quiz and test prep.</li>
+        <li><b>Skill Checks</b> are basic, one-step questions meant to hone your skills and practice individual concepts.</li></ul>` : "";
+    if (tabs.length < 2) return ov + body;
+    return `${ov}<div class="tabs" role="tablist">${tabs.map(([id, label, href]) => id === cur ? `<span class="on">${label}</span>` : `<span><a href="${href}">${label}</a></span>`).join("")}</div>
       ${body}`;
   }
   function topicTable(u, c) {
@@ -1069,7 +1073,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <div class="mhead u${u.n}"><span>Unit ${u.n}</span>${esc(u.title)}</div>
           ${row("Slides", unitPage(u.n) && midtermDecks(c.id, u.n).length ? unitPage(u.n) : null, unitPage(u.n) && midtermDecks(c.id, u.n).length ? "On the unit page" : "Coming soon")}
           ${u.review.length ? row(u.review[0].title, u.review[0].url, u.review[1] ? null : "") : ""}
-          ${u.review[1] ? `<p class="msub">Answers: <a href="${u.review[1].url}" target="_blank" rel="noopener">${esc(u.review[1].title)}</a></p>` : ""}
+          ${u.review[1] ? `<p class="msub">Answers: ${u.review.slice(1).map(k => `<a href="${k.url}" target="_blank" rel="noopener">${esc(k.title)}</a>`).join(" · ")}</p>` : ""}
           ${row("Online Practice", `#${c.id}-midterm-u${u.n}`, `${u.practice.filter(k => PRACTICE[k]).length} problem types`)}
         </div>`).join("")}</div>
       </div>`;
