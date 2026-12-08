@@ -412,11 +412,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     ((SITE.noSchool || {})[c.id] || []).filter(([iso]) => !ex.some(e => e[0] === iso)).forEach(([iso, t]) => ev.push({ iso, text: t, off: true, mats: [], hwl: [] }));
     ex.forEach(([iso, t]) => ev.push({ iso, text: t, bold: true, mats: [], hwl: [] }));   // Riley 12-08: exam schedule
     // Riley 12-08: midterm review days, with the review links (SITE.reviewDays in early-calendar.js).
-    const M = (window.MIDTERM || {})[c.id];
-    ((SITE.reviewDays || {})[c.id] || []).forEach(([iso, t]) => ev.push({ iso, text: t, mats: [
-      { title: "Midterm Review page", url: `#${c.id}-midterm` },
-      ...(M ? [{ title: "Review Guide", url: M.files[0].url }, { title: "Midterm Practice", url: M.files[1].url }] : []),
-      ...(window.HG_MC_VIEW && M ? [{ title: "Multiple Choice Practice Test", url: `#${c.id}-midterm-test` }] : [])], hwl: [] }));
+    ((SITE.reviewDays || {})[c.id] || []).forEach(([iso, t]) => ev.push({ iso, text: t, mats: [{ title: "Midterm Review page", url: `#${c.id}-midterm` }], hwl: [] }));   // Riley: just the page
     return ev.sort((a, b) => a.iso < b.iso ? -1 : 1);
   }
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
