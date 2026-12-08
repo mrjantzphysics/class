@@ -1,7 +1,7 @@
 // Unit 0 (honors Math Skills / general Physics Skills) practice generators. Loaded after practice.js.
 // Topics from the 26-27 Unit 0 tests and practice packets: solving for a variable, systems of equations,
 // right-triangle trig, Desmos linear fits (slope/intercept meaning + units, predictions), proportional
-// reasoning, metric conversions, scientific notation, sig figs.
+// reasoning, metric conversions, scientific notation.
 (function () {
   const sf = window.PRACTICE_UTIL.sf;
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -343,41 +343,6 @@
     };
   }
 
-  // ---------- sig figs (general) ----------
-  function sfCase() {
-    const k = pick(["lead", "trail", "capt", "whole", "plain"]);
-    if (k === "lead") { const d = rnd(1, 9) + "" + rnd(0, 9) + (Math.random() < 0.5 ? "0" : ""), z = "0." + "0".repeat(rnd(1, 3)); return [z + d, d.length, "Leading zeros only hold the place. They never count." + (/0$/.test(d) ? " The zero at the end does count, because there is a decimal point." : "")]; }
-    if (k === "trail") { const n = rnd(1, 99) + "." + "0".repeat(rnd(1, 2)); return [n, n.replace(".", "").replace(/^0+/, "").length, "Zeros at the end count when there is a decimal point."]; }
-    if (k === "capt") { const n = rnd(1, 9) + "0".repeat(rnd(1, 2)) + rnd(1, 9); return [n, n.length, "Zeros between nonzero digits always count."]; }
-    if (k === "whole") { const d = rnd(1, 9) + "" + rnd(1, 9), n = d + "0".repeat(rnd(1, 3)); return [n, d.length, "Zeros at the end of a whole number with no decimal point do not count."]; }
-    const n = (rnd(1, 999) + rnd(0.1, 0.9, 1)).toFixed(rnd(1, 2));
-    const why = ["All nonzero digits count."]; if (/[1-9]0+[1-9]/.test(n.replace(".", ""))) why.push("Zeros between nonzero digits count."); if (/\.\d*0$/.test(n)) why.push("A zero at the end counts when there is a decimal point.");
-    return [n, n.replace(".", "").replace(/^0+/, "").length, why.join(" ")];
-  }
-  function sigFigs() {
-    const cs = [sfCase(), sfCase(), sfCase()];
-    let d, t, op, lo, val;
-    do {
-      d = rnd(10, 99, 1); while (String(d).endsWith("0")) d = rnd(10, 99, 1);
-      t = rnd(1, 9, 2); while (String(t).endsWith("0")) t = rnd(1, 9, 2);
-      op = pick(["div", "mult"]);
-      lo = Math.min(String(d).replace(".", "").length, String(t).replace(".", "").length);
-      val = op === "div" ? d / t : d * t;
-    } while (/0$/.test(sf(val, lo)) && !sf(val, lo).includes("."));
-    const right = sf(val, lo), opts = [right];
-    for (const o of [sf(val, lo + 2), sf(val, Math.max(1, lo - 1)), val.toFixed(4), sf(val, lo + 1), sf(val, lo + 3), val.toFixed(5)]) if (opts.length < 4 && !opts.some(x => +x === +o && x.length === o.length) && !opts.includes(o)) opts.push(o);
-    const units = op === "div" ? ["m", "s", "m/s"] : ["m/s", "s", "m"];
-    return {
-      title: "Significant figures",
-      intro: `In (a) to (c), count the significant figures. In (d), ${op === "div" ? `a cart travels $${d}\\text{ m}$ in $${t}\\text{ s}$. Its speed is $\\dfrac{${d}}{${t}}$.` : `a cart moves at $${d}\\text{ m/s}$ for $${t}\\text{ s}$. Its distance is $(${d})(${t})$.`}`,
-      parts: [...cs.map((c, k) => num(`${c[0]}`, "\\text{sig figs}", "", c[1], { abs: 0.01 })),
-        mc(`Answer with the correct sig figs`, opts.map(o => `${o} ${units[2]}`))],
-      steps: [...cs.map((c, k) => S.part(k, `$${c[0]}$`) + S.say(`$${c[0]}$ has <b>${c[1]}</b>. ${c[2]}`)),
-        S.part(3, "Answer with the correct sig figs") + `When you multiply or divide, the answer keeps the fewest sig figs of the measurements. $${d}$ has ${String(d).replace(".", "").length} and $${t}$ has ${String(t).replace(".", "").length}, so keep ${lo}.`,
-        lines([`${op === "div" ? `\\dfrac{${d}}{${t}}` : `(${d})(${t})`} &= ${val.toFixed(4)}`, `${op === "div" ? `\\dfrac{${d}}{${t}}` : `(${d})(${t})`} &\\approx ${right}\\text{ ${units[2]}}`])],
-    };
-  }
-
   Object.assign(window.PRACTICE, {
     solveFor: { name: "Algebra: Solve for a Variable", gen: solveFor },
     solveSystem: { name: "Algebra: Systems of Equations", gen: solveSystem },
@@ -387,6 +352,5 @@
     propReason: { name: "Graphs: Proportional Reasoning", gen: propReason },
     metricConvert: { name: "Units: Convert Metric and Time", gen: metricConvert },
     sciNotation: { name: "Units: Scientific Notation", gen: sciNotation },
-    sigFigs: { name: "Units: Count Sig Figs", gen: sigFigs },
   });
 })();
