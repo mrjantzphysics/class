@@ -712,23 +712,23 @@
   }
 
   window.PRACTICE = {
-    scalarVector: { name: "Scalar or vector?", gen: scalarVector },
-    perpWalk: { name: "Perpendicular vectors", gen: perpWalk },
-    components: { name: "Resolve into components", gen: components },
-    fromComponents: { name: "Resultant from components", gen: fromComponents },
-    addComponents: { name: "Add vectors with components", gen: addComponents },
-    multiLeg: { name: "Adding several displacements", gen: multiLeg },
-    relVelPerp: { name: "Rivers and crosswinds", gen: relVelPerp },
-    relVelAngle: { name: "Aim to cancel the current", gen: relVelAngle },
+    scalarVector: { name: "Vectors: scalar or vector", gen: scalarVector },
+    perpWalk: { name: "Vectors: add perpendicular vectors", gen: perpWalk },
+    components: { name: "Vectors: split into components", gen: components },
+    fromComponents: { name: "Vectors: resultant from components", gen: fromComponents },
+    addComponents: { name: "Vectors: add two vectors", gen: addComponents },
+    multiLeg: { name: "Vectors: add several displacements", gen: multiLeg },
+    relVelPerp: { name: "Relative velocity: river or crosswind", gen: relVelPerp },
+    relVelAngle: { name: "Relative velocity: aim upstream", gen: relVelAngle },
     horizLaunch: { name: "Horizontal launch: time and distance", gen: horizLaunch },
     horizBackward: { name: "Horizontal launch: launch speed or height", gen: horizBackward },
-    marbleTable: { name: "Marble off the table: predict the landing spot", gen: marbleTable },
-    velFlight: { name: "Velocity at impact", gen: velFlight },
-    velFlightGeneral: { name: "Velocity at impact", gen: velFlightGeneral },
-    angledSplit: { name: "Split and symmetry", gen: angledSplit },
-    angledLevel: { name: "Angled launch, level ground", gen: angledLevel },
-    cliffAngled: { name: "Angled launch from a height", gen: cliffAngled },
-    workBackward: { name: "Work backward", gen: workBackward },
+    marbleTable: { name: "Horizontal launch: marble off the table", gen: marbleTable },
+    velFlight: { name: "Horizontal launch: velocity at impact", gen: velFlight },
+    velFlightGeneral: { name: "Horizontal launch: velocity at impact", gen: velFlightGeneral },
+    angledSplit: { name: "Angled launch: split the launch velocity", gen: angledSplit },
+    angledLevel: { name: "Angled launch: level ground", gen: angledLevel },
+    cliffAngled: { name: "Angled launch: from a height", gen: cliffAngled },
+    workBackward: { name: "Angled launch: work backward", gen: workBackward },
   };
   window.PRACTICE_UTIL = { sf };
 })();

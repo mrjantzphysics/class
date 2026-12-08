@@ -440,14 +440,14 @@
   }
 
   Object.assign(window.PRACTICE, {
-    outBack: { name: "Distance and displacement", gen: outBack },
-    speedUp: { name: "Speeding up and braking", gen: speedUp },
-    xtGraph: { name: "Position-time graphs", gen: xtGraph },
-    vtGraph: { name: "Velocity-time graphs", gen: vtGraph },
-    atGraph: { name: "Acceleration-time graphs", gen: atGraph },
-    readGraph: { name: "Reading motion graphs", gen: readGraph },
-    matchGraphs: { name: "Matching motion graphs", gen: matchGraphs },
-    predictGraphs: { name: "Predict the motion graphs", gen: predictGraphs },
+    outBack: { name: "Motion: distance vs. displacement", gen: outBack },
+    speedUp: { name: "Motion: speeding up and braking", gen: speedUp },
+    xtGraph: { name: "Motion graphs: position-time", gen: xtGraph },
+    vtGraph: { name: "Motion graphs: velocity-time", gen: vtGraph },
+    atGraph: { name: "Motion graphs: acceleration-time", gen: atGraph },
+    readGraph: { name: "Motion graphs: read the graph", gen: readGraph },
+    matchGraphs: { name: "Motion graphs: match x-t, v-t, a-t", gen: matchGraphs },
+    predictGraphs: { name: "Motion graphs: predict the shapes", gen: predictGraphs },
     dropped: { name: "Free fall: dropped or thrown down", gen: dropped },
     tossUp: { name: "Free fall: thrown up", gen: tossUp },
   });

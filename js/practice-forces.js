@@ -417,14 +417,14 @@
   }
 
   Object.assign(window.PRACTICE, {
-    normalForce: { name: "Normal force", gen: normalForce },
-    drawFBD: { name: "Draw the free-body diagram", gen: drawFBD },
-    thirdLaw: { name: "Third-law pairs", gen: thirdLaw },
-    levelPull: { name: "Level floor with friction", gen: levelPull },
-    angledPull: { name: "Pulling or pushing at an angle", gen: angledPull },
-    elevator: { name: "Elevator scale", gen: elevator },
-    rampFrictionless: { name: "Ramp, no friction", gen: rampFrictionless },
-    rampFriction: { name: "Ramp with friction", gen: rampFriction },
-    cartHanger: { name: "Cart and hanging mass", gen: cartHanger },
+    normalForce: { name: "Forces: normal force", gen: normalForce },
+    drawFBD: { name: "Forces: draw the free-body diagram", gen: drawFBD },
+    thirdLaw: { name: "Forces: third-law pairs", gen: thirdLaw },
+    levelPull: { name: "Second law: level floor with friction", gen: levelPull },
+    angledPull: { name: "Second law: pull or push at an angle", gen: angledPull },
+    elevator: { name: "Second law: elevator scale", gen: elevator },
+    rampFrictionless: { name: "Ramps: no friction", gen: rampFrictionless },
+    rampFriction: { name: "Ramps: with friction", gen: rampFriction },
+    cartHanger: { name: "Connected objects: cart and hanging mass", gen: cartHanger },
   });
 })();

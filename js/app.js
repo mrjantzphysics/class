@@ -705,18 +705,18 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     draw();
   }
   const PTYPE_GROUPS = [
-    ["Units and measurement", ["metricConvert", "sciNotation", "sigFigs"]],
+    ["Units", ["metricConvert", "sciNotation", "sigFigs"]],
     ["Algebra", ["solveFor", "solveSystem"]],
     ["Trig", ["trigSides", "trigAngle"]],
     ["Graphs", ["graphFit", "propReason"]],
-    ["Describing motion", ["outBack", "speedUp"]],
+    ["Motion", ["outBack", "speedUp"]],
     ["Motion graphs", ["readGraph", "matchGraphs", "predictGraphs", "xtGraph", "vtGraph", "atGraph"]],
     ["Free fall", ["dropped", "thrownDown", "tossUp", "tossCliff"]],
     ["Vectors", ["scalarVector", "perpWalk", "components", "fromComponents", "addComponents", "multiLeg"]],
     ["Relative velocity", ["relVelPerp", "relVelAngle"]],
-    ["Horizontal launches", ["horizLaunch", "horizBackward", "marbleTable", "velFlight", "velFlightGeneral"]],
-    ["Angled launches", ["angledSplit", "angledLevel", "cliffAngled", "workBackward"]],
-    ["Forces and FBDs", ["drawFBD", "normalForce", "thirdLaw"]],
+    ["Horizontal launch", ["horizLaunch", "horizBackward", "marbleTable", "velFlight", "velFlightGeneral"]],
+    ["Angled launch", ["angledSplit", "angledLevel", "cliffAngled", "workBackward"]],
+    ["Forces", ["drawFBD", "normalForce", "thirdLaw"]],
     ["Second law", ["levelPull", "angledPull", "elevator"]],
     ["Ramps", ["rampFrictionless", "rampFriction"]],
     ["Connected objects", ["cartHanger"]],
