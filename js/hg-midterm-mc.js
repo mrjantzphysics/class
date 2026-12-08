@@ -593,7 +593,7 @@
 
   const BY_ID = Object.fromEntries(BANK.map(b => [b.id, b]));
   // per-test unit mix, close to last year's exams (honors 15/5/20 of 40, general 12/5/12 of 29)
-  const QUOTA = { honors: { 1: 7, 2: 4, 3: 9 }, general: { 1: 7, 2: 5, 3: 8 } }, TOTAL = 20;
+  const QUOTA = { honors: { 1: 9, 2: 5, 3: 11 }, general: { 1: 9, 2: 6, 3: 10 } }, TOTAL = 25;   // Riley 12-08: 25 questions, like the real midterm
   const ONLY_N = 10;   // one-unit mode (#<cls>-midterm-test-u3, linked from the Unit 3 test): 10 questions
 
   function buildTest(cls, seen, only) {
