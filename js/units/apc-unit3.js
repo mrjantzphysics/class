@@ -111,7 +111,7 @@ CLASSES.find(c => c.id === "apc").midterm = {
     "Finish with a few past AP free-response questions, timed at about 20–25 minutes each.",
   ],
   blocks: [
-    { h: "Review guide", links: [D.soon("Midterm Review Guide, Units 1–3 (coming soon)"), D.soon("Answers (coming soon)")] },
+    { h: "Review guide", links: [{ title: "Midterm Review Guide, Units 1–3", url: "https://drive.google.com/file/d/1kvj9Eij-wzLu1579QxFaVxexuUuw2qSZ/view?usp=sharing" }, { title: "Answers", url: "https://drive.google.com/file/d/1zSVwve4CdHwe3tXOlByjbLdFdAWETSgt/view?usp=sharing" }] },   // Riley approved 12-08
     { h: "AP practice", links: [...U2PS, AP3.u3ps[0], AP3.u3ps[1]] },
   ],
 };
