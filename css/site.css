@@ -328,3 +328,13 @@ table.helpbox ul { margin: 0; padding-left: 18px; } table.helpbox li { margin: 4
 .skh:focus, .skh.f { fill: var(--acc); outline: none; }
 .anim { margin: 4px 0 10px; }
 .anim svg { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 6px; background: #fafafa; }
+
+/* problem type menu (grouped buttons) */
+.ptypes { margin: 4px 0 10px; }
+.ptgrid { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; align-items: start; margin-bottom: 4px; }
+.ptg { font-size: 13px; color: #555; padding-top: 5px; text-align: right; }
+.ptr { display: flex; flex-wrap: wrap; gap: 6px; }
+.ptb { font: inherit; font-size: 14px; padding: 4px 11px; border: 1px solid #bbb; border-radius: 16px; background: #fff; color: #222; cursor: pointer; }
+.ptb:hover { border-color: var(--acc); background: var(--tint); }
+.ptb.on { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: bold; }
+@media (max-width: 600px) { .ptgrid { grid-template-columns: 1fr; } .ptg { text-align: left; padding: 0; } }
