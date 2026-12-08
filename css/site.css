@@ -183,7 +183,7 @@ table.units tr.cur td { background: var(--tint); }
 /* midterm review (honors + general) */
 .mid h1 { margin-bottom: 2px; }
 h2.mh { margin: 22px 0 8px; font-size: 20px; }
-.mtiles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 1040px; }
+.mtiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; max-width: 1200px; }
 @media (max-width: 760px) { .mtiles { grid-template-columns: 1fr; } }
 .mtile { display: flex; gap: 14px; border: 2px solid var(--acc); border-radius: 6px; padding: 16px 18px; background: var(--tint); }
 .mtile h3 { margin: 0 0 4px; font-size: 20px; }
@@ -400,3 +400,20 @@ table.seq a.topic .sec { margin-right: 2px; }
 .setupt td .katex-display { overflow-x: auto; overflow-y: hidden; margin: 2px 0; }
 .setupt td .sfig { justify-content: center; }
 .setupt td .sfig figure svg { max-width: 250px; height: auto; }
+
+/* midterm multiple choice practice test (js/hg-midterm-mc.js) */
+.mctest { max-width: 980px; padding: 6px 18px; }
+.mcgroup { border: 1px solid #bbb; border-radius: 6px; padding: 6px 12px; margin: 12px 0; }
+.mclead { font-style: italic; margin: 4px 0 !important; }
+.mcbody { display: flex; gap: 18px; align-items: flex-start; }
+.mcbody > div:first-child { flex: 1; min-width: 0; }
+.mcfig { flex: none; }
+.mcfig svg { max-width: 100%; height: auto; }
+@media (max-width: 760px) { .mcbody { flex-direction: column-reverse; } }
+.mcstem { margin: 4px 0 !important; }
+.mctest .why { margin: 6px 0 0 22px; padding: 4px 10px; background: #f6f6f6; border-left: 3px solid #999; max-width: 640px; }
+.mctest .why .ok { color: #070; } .mctest .why .no { color: #b00; }
+table.uscore { border-collapse: collapse; margin-top: 6px; }
+table.uscore th, table.uscore td { border: 1px solid #999; padding: 4px 10px; text-align: left; }
+table.uscore th { background: #f2f2f2; }
+.mctest .opts.row { max-width: 640px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
