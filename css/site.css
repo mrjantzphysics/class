@@ -433,3 +433,6 @@ ol.steps { margin: 4px 0 10px; padding-left: 1.4em; } ol.steps li { margin: 3px 
 .mlist .mk { padding: 0 18px 12px 52px; margin-top: -6px; font-size: 15px; }
 .mlist .mk a { font-weight: bold; color: var(--acc); }
 @media (max-width: 600px) { .mlist a.mr { flex-wrap: wrap; } .mlist .d { flex-basis: 100%; padding-left: 34px; } }
+
+/* Riley 12-08: in-class labs/activities set apart in the Practice cell */
+p.icl { margin: 8px 0 2px; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: .05em; color: #666; }
