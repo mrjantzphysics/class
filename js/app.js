@@ -38,7 +38,7 @@
     pendingType = null;
     const pm = hash.match(/^(.*-practice)\.(\w+)$/);   // #honors-3-2-practice.levelPull opens that problem type
     if (pm) { hash = pm[1]; pendingType = pm[2]; }
-    const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics|days|online|frq)$/);
+    const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics|days|online)$/);
     if (m) { hash = m[1]; tab = m[2]; }
     for (const c of CLASSES) {
       if (c.ps) {
@@ -61,6 +61,8 @@
       const mu = hash.match(new RegExp(`^${c.id}-midterm-u(\\d)$`));
       if (mu && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab: tab === "practice" ? "practice" : "menu", un: +mu[1] };
       if (hash === `${c.id}-midterm` && c.midterm) return { view: "midterm", c };
+      // Riley 12-08: past AP FRQs are their own page, linked in the top bar next to Midterm review.
+      if (hash === `${c.id}-frq` && c.id === "apc" && window.APC_FRQ) return { view: "frqpage", c };
       // Riley 12-08: the top tab is a Calendar of every unit (each unit keeps its own By day).
       if (!c.ps && (hash === `${c.id}-calendar` || hash === `${c.id}-schedule`)) return { view: "calendar", c };
       if (hash === c.id) return { view: "landing", c };
@@ -168,6 +170,7 @@
       if (!c.ps && liveUnits(c).some(u => u.schedule || u.dated)) ls.push(f.view === "calendar" ? `<b>Calendar</b>` : `<a href="#${c.id}-calendar">Calendar</a>`);
       if ((window.MIDTERM || {})[c.id]) ls.push(f.view === "hgmid" ? `<b>Midterm review</b>` : f.view === "hgmc" && !f.only ? `<a href="#${c.id}-midterm">Midterm review</a> › <b>Multiple Choice Practice</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       else if (c.midterm) ls.push(f.view === "midterm" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
+      if (c.id === "apc" && window.APC_FRQ) ls.push(f.view === "frqpage" ? `<b>Past AP FRQs</b>` : `<a href="#${c.id}-frq">Past AP FRQs</a>`);
       row2 = `<div class="nav2">${ls.join('<span class="sep">|</span>')}</div>`;
     }
     navEl.innerHTML = `
@@ -187,7 +190,7 @@
       ${m.intro ? `<p>${esc(m.intro)}</p>` : ""}
       ${m.steps ? `<h3>How to review</h3><ol class="steps">${m.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
       ${m.blocks.map(b => `<h3>${esc(b.h)}</h3>${b.links.length > 1 ? dayCell("", b.links) : `<p>${bullets(b.links)}</p>`}`).join("")}
-      ${window.APC_FRQ && c.id === "apc" ? `<h3>Past AP free-response questions</h3>${frqList(c, units.map(u => u.num))}` : ""}
+      ${window.APC_FRQ && c.id === "apc" ? `<h3>Past AP free-response questions</h3><p><a href="#${c.id}-frq">Past AP FRQs</a>, sorted by unit.</p>` : ""}
       <h3>Practice by unit</h3>
       <table class="seq sched">
         <tr><th>Unit</th><th>Notes and problem sets</th><th>Skill Checks</th></tr>
@@ -197,12 +200,21 @@
       </table>`;
   }
 
+  function frqPageView({ c }) {
+    document.title = `${c.name} · Past AP FRQs`;
+    const units = liveUnits(c).filter(u => u.topics);
+    app.innerHTML = `<h2 class="first">Past AP Free-Response Questions</h2>
+      <p>Free-response practice by unit. For past AP exam questions, only the parts listed use what we have covered so far. Time yourself: about 20–25 minutes per question.</p>
+      ${units.map(u => `<h3>Unit ${u.num}: ${esc(u.title)}</h3>${frqList(c, [u.num], true)}`).join("")}
+      ${(window.APC_FRQ || {}).page ? `<p class="small">Scoring guidelines for each year: <a href="${APC_FRQ.page.url}" target="_blank" rel="noopener">${esc(APC_FRQ.page.title)}</a></p>` : ""}`;
+  }
+
   // Past AP FRQs (AP C): one list per unit, each with the parts that fit Units 1–3.
-  function frqList(c, nums) {
+  function frqList(c, nums, bare) {
     const F = window.APC_FRQ || {};
     const one = n => (F[n] || []).length ? `<ul class="cell">${F[n].map(f => `<li><a href="${f.url}" target="_blank" rel="noopener">${esc(f.title)}</a>${f.note ? ` <span class="small">(${esc(f.note)})</span>` : ""}</li>`).join("")}</ul>` : `<p class="gray">Coming soon</p>`;
     const body = nums.length === 1 ? one(nums[0]) : nums.map(n => `<p><b>Unit ${n}</b></p>${one(n)}`).join("");
-    return body + (F.page ? `<p class="small">Scoring guidelines for each year: <a href="${F.page.url}" target="_blank" rel="noopener">${esc(F.page.title)}</a></p>` : "");
+    return body + (!bare && F.page ? `<p class="small">Scoring guidelines for each year: <a href="${F.page.url}" target="_blank" rel="noopener">${esc(F.page.title)}</a></p>` : "");
   }
 
   // ---------- class landing page: pick a unit ----------
@@ -513,16 +525,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (hasDays) tabs.push(["day", "By Day", hasTopics ? `${base}-days` : base]);
     if (hasTopics) tabs.push(["topics", "By Topic", base]);
     if (types.length) tabs.push(["online", "Online Practice", `${base}-online`]);
-    // Riley 12-08: past AP FRQs get their own tab (AP C).
-    const hasFrq = c.id === "apc" && !!(window.APC_FRQ && window.APC_FRQ[u.num]);
-    if (hasFrq) tabs.push(["frq", "Past AP FRQs", `${base}-frq`]);
-    const order = ["topics", "day", "online", "frq"];   // tab order: By topic, By day, Online Practice, Past AP FRQs
+    const order = ["topics", "day", "online"];   // tab order: By topic, By day, Online Practice
     tabs.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
-    const cur = tab === "frq" && hasFrq ? "frq" : tab === "online" && types.length ? "online" : tab === "days" && hasDays ? "day" : hasTopics ? "topics" : "day";
-    const body = cur === "frq" ? `<p class="small">Real AP exam questions. Only the parts listed use Units 1–${u.num}.</p>${frqList(c, [u.num])}` : cur === "online" ? onlineList(c, u, types) : cur === "topics" ? topicTable(u, c) : byDay();
+    const cur = tab === "online" && types.length ? "online" : tab === "days" && hasDays ? "day" : hasTopics ? "topics" : "day";
+    const body = cur === "online" ? onlineList(c, u, types) : cur === "topics" ? topicTable(u, c) : byDay();
     // Riley 12-08: AP C unit pages open with what each kind of practice is for (shown on every tab).
     const ov = c.id === "apc" ? `<ul class="overview">
-        ${u.topics && u.topics.some(g => (g.practice || []).some(l => !/^Skill Check /.test(l.title))) ? `<li><b>Problem Sets</b> are a mix of basic questions and AP-style questions for each section. They are best for quiz and test prep.</li>` : ""}
+        ${u.topics && u.topics.some(g => (g.practice || []).some(l => !/^(Skill Check |Unit \d+ FRQ)/.test(l.title))) ? `<li><b>Problem Sets</b> are a mix of basic questions and AP-style questions for each section. They are best for quiz and test prep.</li>` : ""}
         <li><b>Skill Checks</b> are basic, one-step questions meant to hone your skills and practice individual concepts.</li></ul>` : "";
     if (tabs.length < 2) return ov + body;
     return `${ov}<div class="tabs" role="tablist">${tabs.map(([id, label, href]) => id === cur ? `<span class="on">${label}</span>` : `<span><a href="${href}">${label}</a></span>`).join("")}</div>
@@ -1133,7 +1142,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
     document.body.dataset.cls = f.c ? f.c.id : "";
-    ({ home, midterm: midtermView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
+    ({ home, midterm: midtermView, frqpage: frqPageView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
       psmc: f => window.PS_MC_VIEW(app, f.c),
       hgmc: f => window.HG_MC_VIEW(app, f.c, f.only),
       psquiz: f => window.PS_PRACTICE_VIEW(app, f.c, null, 0, { title: "Midterm Review Quiz", gen: () => window.PS_QUIZ_SET((window.PS_UNITS || []).map(u => u.n)),
