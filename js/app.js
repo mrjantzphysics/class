@@ -28,8 +28,6 @@
   const itemLabel = it => it.kind === "section" ? `Section ${it.sec}` : "";
   const TABS = [
     ["practice", "Online Practice", it => it.practice && it.practice.length],
-    ["sims", "Simulation", it => it.sims && it.sims.length],
-    ["printables", "Printed Practice", it => it.printables && it.printables.length],
   ];
   // A unit is live once it has schedule items or a By topic table.
   const isLive = u => !!((u.items && u.items.length) || (u.topics && u.topics.length));
@@ -450,8 +448,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const chips = [];
     if (it.deck && window.deckHref && deckHref(it.deck)) chips.push(`<a class="chip main" ${ext(deckHref(it.deck))}>${esc(it.sec ? it.sec + " Slides" : "Slides")} (PDF)</a>`);
     (it.printables || []).forEach(f => chips.push(`<span class="chip"><a ${ext(fileHref(f))}>${esc(f.title)}</a>${f.key ? ` · <a ${ext("files/" + f.key)}>key</a>` : ""}</span>`));
+    (it.sims || []).forEach(x => chips.push(`<a class="chip" ${ext(x.file)}>${esc(x.title)}</a>`));
     const wb = wbLine(c, it);
-    return chips.length || wb ? `<div class="ibar">${chips.join("")}${wb}</div>` : "";
+    return (chips.length ? `<div class="ibar">${chips.join("")}</div>` : "") + wb;
   }
   function wbLine(c, it) {
     if (it.kind !== "section") return "";
@@ -461,10 +460,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (!b) secs.push(a);
     else { const [ua, la] = a.split(".").map(Number), lb = +b.split(".")[1]; for (let k = la; k <= lb; k++) secs.push(`${ua}.${k}`); }
     const rows = secs.filter(s => wb[s]).map(s => {
-      const m = wb[s], part = (sym, arr) => arr.length ? `${sym} ${arr.join(", ")}` : "";
-      return `${secs.length > 1 ? `<b>${s}</b> ` : ""}${[part("●", m.C), part("○", m.P), part("★", m.X)].filter(Boolean).join(" &nbsp;")}`;
+      const m = wb[s], part = (name, arr) => arr.length ? `${name}: ${arr.join(", ")}` : "";
+      return `${secs.length > 1 ? `<b>${s} Workbook</b> ` : "<b>Workbook</b> "}${[part("● Core", m.C), part("○ More practice", m.P), part("★ Challenge", m.X)].filter(Boolean).join(" &nbsp;·&nbsp; ")}`;
     });
-    return rows.length ? `<span class="wb">Workbook: ${rows.join(" &nbsp;|&nbsp; ")} <span class="small">(● core ○ more ★ challenge)</span></span>` : "";
+    return rows.length ? `<p class="wb">${rows.join("<br>")}</p>` : "";
   }
 
   let keyHandler = null;
@@ -483,13 +482,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       ${it.summary ? `<p class="sub">${esc(it.summary)}</p>` : ""}
       ${it.format ? `<div class="box fmt"><b class="t">Test format</b><ul>${it.format.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""}
       ${ibar(c, it, tab)}
-      <div class="tabs" role="tablist">${tabs.map(([k, t]) => k === tab
-        ? `<span class="on" role="tab" aria-selected="true">${t}</span>`
-        : `<span role="tab"><a href="#${base}${k === "notes" ? "" : "-" + k}">${t}</a></span>`).join("")}</div>
+      ${tab ? `<h2 class="ph">Online practice</h2>` : ""}
       <div id="panel"></div>
       <p class="inav">${prev ? `<a href="#${c.id}-${itemId(prev)}">‹ ${nm(prev)}</a>` : "<span></span>"}<a href="#${c.id}-unit-${u.num}">Back to Unit ${u.num}</a>${next ? `<a href="#${c.id}-${itemId(next)}">${nm(next)} ›</a>` : "<span></span>"}</p>`;
     const p = $("#panel");
-    if (!tab) { p.innerHTML = `<p class="gray">Materials for this one are on the way.</p>`; return; }
+    if (!tab) return;
     ({ notes: notesPanel, practice: practicePanel, videos: videosPanel, sims: simsPanel, printables: printPanel })[tab](p, it, c);
   }
 
