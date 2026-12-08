@@ -93,6 +93,17 @@
     const ann = ((SITE.announcements || {})[c.id] || []).filter(a => !a.date || daysBetween(a.date, todayISO) <= 14);
     return ann.length ? `<div class="ann"><b>Announcements</b>${ann.map(a => `<p>${a.date && daysBetween(a.date, todayISO) <= 3 ? '<span class="new">NEW</span> ' : ""}${a.date ? `<span class="small">${fmtDate(a.date)}:</span> ` : ""}${esc(a.text)}</p>`).join("")}</div>` : "";
   };
+  // Right-side boxes on practice pages (Riley 12-07): the notes for this problem type, then the equation sheet + Desmos.
+  const notesFor = (c, k) => liveUnits(c).flatMap(u => u.items)
+    .filter(it => it.kind === "section" && it.deck && window.deckHref && deckHref(it.deck) && (it.practice || []).includes(k))
+    .filter((it, i, a) => a.findIndex(x => x.deck === it.deck) === i);
+  const toolsBox = (c, k) => {
+    const ns = notesFor(c, k), M = (window.MIDTERM || {})[c.id], every = (SITE.everyday || {})[c.id] || [];
+    const ext = h => `href="${h}" target="_blank" rel="noopener"`;
+    const notes = ns.length ? ns.map(it => `<a class="chip" ${ext(deckHref(it.deck))}>${esc(it.sec)} Slides</a>`)
+      : M && M.files[0] ? [`<a class="chip" ${ext(M.files[0].url)}>Review guide (Unit 1 slides coming soon)</a>`] : [];
+    return `<span class="small">Need help?</span> ` + [...notes, ...every.map(f => `<a class="chip" ${ext(fileHref(f))}>${esc(f.title)}</a>`)].join(" ");
+  };
   const everyFor = (c, u) => [...((SITE.everyday || {})[c.id] || []), ...(u.everyday || [])];
   const schedLink = (c, u, r) => r[3] && u.items.find(it => itemId(it) === r[3]) ? `<a href="#${c.id}-${r[3]}">${esc(r[1])}</a>` : esc(r[1]);
   function assessTable(u) {
@@ -119,7 +130,7 @@
     if (!r) return "";
     const isToday = r[0] === todayISO;
     return `<div class="box today"><b class="t">${isToday ? "Today" : "Next class"} · ${fmtDate(r[0])}</b>
-      <p>${schedLink(c, u, r)}</p>${r[2] ? `<p><b>HW:</b> ${esc(r[2])}</p>` : ""}<a href="#${c.id}-${u.topics ? "unit-" + u.num : "unit-" + u.num + "-schedule"}">Full schedule</a></div>`;
+      <p>${esc(r[1])}</p>${(r[5] || []).length ? `<p><b>Materials:</b> ${linkList(r[5], ", ")}</p>` : ""}${r[2] ? `<p><b>HW:</b> ${dayCell(r[2], r[6])}</p>` : ""}<a href="#${c.id}-${u.topics ? "unit-" + u.num : "unit-" + u.num + "-schedule"}">Full schedule</a></div>`;
   }
 
   // ---------- site menu (every page) ----------
@@ -179,6 +190,7 @@
         <div>
           ${annBox(c)}
           <h2 class="first">${esc(c.name)}: choose a unit</h2>
+          ${(SITE.syllabus || {})[c.id] ? `<p><a href="files/${SITE.syllabus[c.id]}" target="_blank" rel="noopener">Course syllabus (PDF)</a></p>` : ""}
           <table class="seq units">
             ${us.map(u => u.live
               ? `<tr${u === cur ? ' class="cur"' : ""}><td class="nowrap">Unit ${u.num}</td><td><a href="#${c.id}-unit-${u.num}"><b>${esc(u.title)}</b></a>${u === cur ? ' <span class="small">(current unit)</span>' : ""}${u.eq ? `<br><span class="small">${esc(u.eq)}</span>` : ""}</td></tr>`
@@ -196,13 +208,12 @@
   }
 
   // ---------- home ----------
+  // Home (Riley 12-08): one card per class, name only (Riley: no descriptions, no extra links). The whole card opens the class.
   function home() {
     document.title = SITE.title;
-    app.innerHTML = `
-      <p class="sub">${esc(SITE.tagline)}</p>
-      <ul class="big">
-        ${CLASSES.map(c => `<li><a href="#${c.id}">${esc(c.name)}</a> · ${esc(c.blurb)} ${c.ps ? "" : `<span class="small">(<a href="#${c.id}-schedule">schedule</a>${c.noInfo ? "" : `, <a href="#${c.id}-info">course info</a>`})</span>`}</li>`).join("")}
-      </ul>`;
+    const per = SITE.periods || [];
+    app.innerHTML = `<div class="hcards">${CLASSES.map(c => `<a class="hcard" data-c="${c.id}" href="#${c.id}"><b>${esc(c.name)}</b></a>`).join("")}</div>
+      ${per.length ? `<h2>Mr. Jantz's schedule</h2><table class="seq periods">${per.map(([p, w, id]) => `<tr${id ? ` data-c="${id}"` : ' class="gray"'}><td class="nowrap">${esc(p)}</td><td>${id ? `<a href="#${id}">${esc(w)}</a>` : esc(w)}</td></tr>`).join("")}</table>` : ""}`;
   }
 
   // ---------- class / unit page (E1) ----------
@@ -426,14 +437,24 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <tr><th>Date</th><th>In class</th><th>Materials</th><th>Homework</th></tr>
         ${s.days.map(r => r[0] === "break" ? `<tr class="off"><td colspan="4">${esc(r[1])}</td></tr>`
           : `<tr class="${[r[0] === todayISO ? "now" : "", r[0] < todayISO ? "past" : ""].join(" ")}"><td class="nowrap">${fmtDate(r[0])}${r[0] === todayISO ? " <b>(today)</b>" : ""}</td>
-              <td>${dayCell(r[1], [], r[4], r[3] && u.items.find(it => itemId(it) === r[3]) ? `#${c.id}-${r[3]}` : "")}</td>
+              <td>${dayCell(r[1], [], r[4])}</td>
               <td>${dayCell("", r[5])}</td>
               <td>${dayCell(r[2], r[6])}</td></tr>`).join("")}
       </table>`;
   }
 
   // ---------- section / event page (S3) ----------
-  function wbBox(c, it) {
+
+  // Riley 12-08: no sidebar on section pages; the handouts sit in one row under the title.
+  function ibar(c, it, tab) {
+    const ext = h => `href="${h}" target="_blank" rel="noopener"`;
+    const chips = [];
+    if (it.deck && window.deckHref && deckHref(it.deck)) chips.push(`<a class="chip main" ${ext(deckHref(it.deck))}>${esc(it.sec ? it.sec + " Slides" : "Slides")} (PDF)</a>`);
+    (it.printables || []).forEach(f => chips.push(`<span class="chip"><a ${ext(fileHref(f))}>${esc(f.title)}</a>${f.key ? ` · <a ${ext("files/" + f.key)}>key</a>` : ""}</span>`));
+    const wb = wbLine(c, it);
+    return chips.length || wb ? `<div class="ibar">${chips.join("")}${wb}</div>` : "";
+  }
+  function wbLine(c, it) {
     if (it.kind !== "section") return "";
     const wb = ((SITE.workbook || {})[c.id]) || {};
     const [a, b] = it.sec.split("–");
@@ -442,9 +463,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     else { const [ua, la] = a.split(".").map(Number), lb = +b.split(".")[1]; for (let k = la; k <= lb; k++) secs.push(`${ua}.${k}`); }
     const rows = secs.filter(s => wb[s]).map(s => {
       const m = wb[s], part = (sym, arr) => arr.length ? `${sym} ${arr.join(", ")}` : "";
-      return `<p><b>Section ${s}</b><br>${[part("●", m.C), part("○", m.P), part("★", m.X)].filter(Boolean).join(" &nbsp;")}</p>`;
+      return `${secs.length > 1 ? `<b>${s}</b> ` : ""}${[part("●", m.C), part("○", m.P), part("★", m.X)].filter(Boolean).join(" &nbsp;")}`;
     });
-    return rows.length ? `<div class="box"><b class="t">Workbook problems</b>${rows.join("")}<p class="small">● Core &nbsp;○ More practice &nbsp;★ Challenge</p></div>` : "";
+    return rows.length ? `<span class="wb">Workbook: ${rows.join(" &nbsp;|&nbsp; ")} <span class="small">(● core ○ more ★ challenge)</span></span>` : "";
   }
 
   let keyHandler = null;
@@ -462,21 +483,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <h1>${label ? esc(label) + ": " : ""}${esc(it.title)}</h1>
       ${it.summary ? `<p class="sub">${esc(it.summary)}</p>` : ""}
       ${it.format ? `<div class="box fmt"><b class="t">Test format</b><ul>${it.format.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""}
+      ${ibar(c, it, tab)}
       <div class="tabs" role="tablist">${tabs.map(([k, t]) => k === tab
         ? `<span class="on" role="tab" aria-selected="true">${t}</span>`
         : `<span role="tab"><a href="#${base}${k === "notes" ? "" : "-" + k}">${t}</a></span>`).join("")}</div>
-      <div class="cols">
-        <div id="panel"></div>
-        <div>
-          ${it.deck && window.deckHref && deckHref(it.deck) ? `<div class="box"><b class="t">Notes</b><a href="${deckHref(it.deck)}" target="_blank" rel="noopener">Slides (PDF)</a></div>` : ""}
-          ${wbBox(c, it)}
-          ${tab !== "printables" && it.printables ? `<div class="box"><b class="t">Printed Practice</b>${it.printables.map(fileLink).join("<br>")}</div>` : ""}
-          <div class="box"><b class="t">Sections</b>
-            ${prev ? `<a href="#${c.id}-${itemId(prev)}">‹ ${nm(prev)}</a><br>` : ""}
-            ${next ? `<a href="#${c.id}-${itemId(next)}">${nm(next)} ›</a><br>` : ""}
-            <a href="#${c.id}-unit-${u.num}">Back to Unit ${u.num}</a></div>
-        </div>
-      </div>`;
+      <div id="panel"></div>
+      <p class="inav">${prev ? `<a href="#${c.id}-${itemId(prev)}">‹ ${nm(prev)}</a>` : "<span></span>"}<a href="#${c.id}-unit-${u.num}">Back to Unit ${u.num}</a>${next ? `<a href="#${c.id}-${itemId(next)}">${nm(next)} ›</a>` : "<span></span>"}</p>`;
     const p = $("#panel");
     if (!tab) { p.innerHTML = `<p class="gray">Materials for this one are on the way.</p>`; return; }
     ({ notes: notesPanel, practice: practicePanel, videos: videosPanel, sims: simsPanel, printables: printPanel })[tab](p, it, c);
@@ -532,11 +544,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const types = it.practice.filter(k => PRACTICE[k]);
     const statsKey = `stats:${c.id}-${itemId(it)}`;
     let type = types.includes(pendingType) ? pendingType : types[0], prob = null;
-    p.innerHTML = `<p class="ptypes"></p><div id="prob"></div>`;
+    p.innerHTML = `<p class="ptypes"></p><p class="ptools" id="ptools"></p><div id="prob"></div>`;
     const header = () => {
       const s = store.get(statsKey, { right: 0, tried: 0 });
       $(".ptypes", p).innerHTML = `Problem type: ${types.map(k => k === type ? `<b>${esc(PRACTICE[k].name)}</b>` : `<a href="#" data-k="${k}">${esc(PRACTICE[k].name)}</a>`).join(" | ")}
         &nbsp; <span class="small">${s.tried ? `Score so far: ${s.right} of ${s.tried} <a href="#" id="resetStats">reset</a>` : "Round to three significant figures."}</span>`;
+      const pt = $("#ptools"); if (pt) pt.innerHTML = toolsBox(c, type);
       p.querySelectorAll(".ptypes [data-k]").forEach(a => a.onclick = e => { e.preventDefault(); type = a.dataset.k; fresh(); });
       const r = $("#resetStats", p); if (r) r.onclick = e => { e.preventDefault(); store.set(statsKey, { right: 0, tried: 0 }); header(); };
     };
@@ -547,16 +560,17 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const box = $("#prob", p);
       box.innerHTML = `
         <div class="prob">
-          ${prob.diagram ? `<div class="pstem"><p><b>${esc(prob.title)}.</b> ${renderMath(prob.intro)}</p><div class="pdiag">${prob.diagram}</div></div>` : `<p><b>${esc(prob.title)}.</b> ${renderMath(prob.intro)}</p>`}
-          ${prob.parts.map((pt, j) => `<div class="part" data-j="${j}">(${String.fromCharCode(97 + j)}) ${esc(pt.ask)}:
+          ${prob.diagram ? `<div class="pstem"><p><b>${esc(prob.title)}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p><div class="pdiag">${prob.diagram}</div></div>` : `<p><b>${esc(prob.title)}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>`}
+          ${prob.parts.map((pt, j) => `<div class="part${pt.type === "num" ? "" : " mc"}" data-j="${j}">(${String.fromCharCode(97 + j)}) ${esc(pt.ask)}:
             ${pt.type === "num"
               ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}</span>`
-              : pt.options.map((o, k) => `<label><input type="radio" name="c${j}" value="${k}"> ${esc(o)}</label>`).join(" ")}
-            <span class="fb" aria-live="polite"></span></div>`).join("")}
+              : `<span class="fb" aria-live="polite"></span><div class="opts${pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${esc(o)}</span></label>`).join("")}</div>`}
+            ${pt.type === "num" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
           <p class="btns"><button data-a="check">Check</button> <button data-a="sol">Show solution</button> <button data-a="new">New numbers</button></p>
           <div class="sol hidden"></div>
         </div>`;
       box.querySelectorAll("input[type=text]").forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
+      box.querySelectorAll("input[type=radio]").forEach(r => r.addEventListener("change", () => check(+r.closest(".part").dataset.j)));
       box.querySelector('[data-a="check"]').onclick = check;
       box.querySelector('[data-a="new"]').onclick = fresh;
       box.querySelector('[data-a="sol"]').onclick = e => {
@@ -567,9 +581,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : `${esc(pt.ask)}: ${esc(pt.options[pt.answer])}`).join("; ")}</p>`;
       };
     }
-    function check() {
+    function check(only) {
       const box = $("#prob", p);
       prob.parts.forEach((pt, j) => {
+        if (typeof only === "number" && only !== j) return;
         const row = box.querySelector(`.part[data-j="${j}"]`), fb = row.querySelector(".fb");
         let ok = null, msg = "";
         if (pt.type === "num") {
@@ -586,7 +601,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         } else {
           const r = row.querySelector("input:checked");
           if (!r) { fb.textContent = ""; fb.className = "fb"; return; }
-          ok = +r.value === pt.answer; msg = "Not quite.";
+          ok = +r.value === pt.answer; msg = "Not quite. Try another.";
+          row.querySelectorAll(".opt").forEach(l => l.classList.remove("right", "wrong"));
+          r.closest(".opt").classList.add(ok ? "right" : "wrong");
         }
         if (row.dataset.done !== "1") { bump(ok); if (ok) row.dataset.done = "1"; }
         fb.className = "fb " + (ok ? "ok" : "no");

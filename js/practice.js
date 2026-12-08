@@ -34,6 +34,7 @@
     ms: "\\text{ m/s}", kmh: "\\text{ km/h}", ms2: "\\text{ m/s}^2", deg: "^\\circ",
   };
   const q = (v, u, n = 3) => `${neg(sf(v, n))}${u}`;
+  const pm = v => (v < 0 ? `- ${sf(-v)}` : `+ ${sf(v)}`);
   const qg = (s, u) => `${s}${u}`; // a given, already formatted
 
   // x/y table. rows: [symbolTeX, valueTeX, kind] kind: "a" always true, "q" from the question, "g" goal, "" unknown
@@ -114,7 +115,7 @@
         `Distance is a scalar, so just add the path lengths: $$d = ${As} + ${Bs} = ${q(A + B, u)}$$`,
         `Displacement is a vector. Draw the two moves tip-to-tail. They make a right triangle, and the resultant $R$ is the hypotenuse.`,
         `$$R = \\sqrt{A^2 + B^2} = \\sqrt{(${As})^2 + (${Bs})^2} = ${q(R, u)}$$`,
-        `The angle at the start sits between the ${d1} leg (adjacent) and the resultant. The ${d2} leg is opposite: $$\\theta = \\tan^{-1}\\!\\left(\\frac{\\text{opp}}{\\text{adj}}\\right) = \\tan^{-1}\\!\\left(\\frac{${Bs}}{${As}}\\right) = ${q(th, U.deg)}$$`,
+        `The angle at the start sits between the ${d1} leg (adjacent) and the resultant. The ${d2} leg is opposite: $$\\theta = \\tan^{-1}\\!\\left(\\dfrac{\\text{opp}}{\\text{adj}}\\right) = \\tan^{-1}\\!\\left(\\dfrac{${Bs}}{${As}}\\right) = ${q(th, U.deg)}$$`,
         `So the displacement is $${q(R, u)}$ at $${q(th, U.deg)}$ ${D2} of ${D1}.`,
       ],
     };
@@ -124,13 +125,14 @@
   function components() {
     const c = pick(["kick", "hike", "plane", "kick"]);
     const th = rnd(15, 75, 0);
+    if (c === "hike" && chance(0.6)) return compassComponents(th);
     if (c === "hike") {
       const d = rnd(1.0, 8.0, 2), ds = fx(d, 2);
       const x = d * Math.cos(th * D2R), y = d * Math.sin(th * D2R);
       return {
         title: "Resolve a displacement",
         diagram: DIAG.vector({ th, label: `${ds} km` }),
-        intro: `A hiker's displacement is ${ds} km at ${th}° north of east. How far east and how far north did the hiker end up?`,
+        intro: `A hiker's displacement is ${ds} km at ${th}° north of east. Calculate how far east and how far north the hiker ended up.`,
         parts: [num("East part", "d_x", U.km, x), num("North part", "d_y", U.km, y)],
         steps: [
           `Sketch it: the displacement is the hypotenuse. The angle is measured from east, so the east part is adjacent and the north part is opposite.`,
@@ -146,17 +148,58 @@
     const v = c === "kick" ? rnd(10, 30, 1) : rnd(70, 95, 0);
     const vs = c === "kick" ? fx(v, 1) : String(v);
     const thp = c === "plane" ? rnd(8, 20, 0) : th;
+    if (c === "kick" && chance(0.4)) return belowComponents();
     const x = v * Math.cos(thp * D2R), y = v * Math.sin(thp * D2R);
     return {
       title: "Resolve a velocity",
       diagram: DIAG.vector({ th: thp, label: `${vs} m/s` }),
-      intro: `${who} at ${vs} m/s, ${thp}° above the horizontal. Find the horizontal and vertical parts of the velocity.`,
+      intro: `${who} at ${vs} m/s, ${thp}° above the horizontal. Calculate the horizontal and vertical parts of the velocity.`,
       parts: [num("Horizontal part", "v_{ix}", U.ms, x), num("Vertical part", "v_{iy}", U.ms, y)],
       steps: [
         `Sketch the velocity as the hypotenuse of a right triangle. The angle is measured from the horizontal, so the horizontal part is adjacent (CAH) and the vertical part is opposite (SOH).`,
         `$$v_{ix} = v_i\\cos\\theta = (${vs})\\cos ${thp}^\\circ = ${q(x, U.ms)}$$`,
         `$$v_{iy} = v_i\\sin\\theta = (${vs})\\sin ${thp}^\\circ = ${q(y, U.ms)}$$`,
         `Check with Pythagoras: $\\sqrt{(${sf(x)})^2 + (${sf(y)})^2} \\approx ${vs}$ m/s.`,
+      ],
+    };
+  }
+
+  // Riley 12-07 (variety): angles measured from different compass directions, so signs matter
+  const CDIR = { E: [1, 0, "east"], N: [0, 1, "north"], W: [-1, 0, "west"], S: [0, -1, "south"] };
+  function compassComponents(th) {
+    const ref = pick(["E", "N", "W", "S"]), tow = pick(ADJ[ref]);
+    const d = rnd(1.0, 8.0, 2), ds = fx(d, 2);
+    const [rx, ry] = CDIR[ref], [tx, ty] = CDIR[tow];
+    const x = d * (Math.cos(th * D2R) * rx + Math.sin(th * D2R) * tx), y = d * (Math.cos(th * D2R) * ry + Math.sin(th * D2R) * ty);
+    const along = rx ? "east" : "north", adjIsX = !!rx;
+    const std = (Math.atan2(y, x) / D2R + 360) % 360;
+    return {
+      title: "Resolve a displacement",
+      diagram: DIAG.compass({ std, ref, label: `${ds} km`, th }),
+      intro: `A hiker's displacement is ${ds} km at ${th}° ${CDIR[tow][2]} of ${CDIR[ref][2]}. Call east and north positive. Calculate the east and north parts, with signs.`,
+      parts: [num("East part (east is +)", "d_x", U.km, x), num("North part (north is +)", "d_y", U.km, y)],
+      steps: [
+        `<b>Read the angle.</b> "${th}° ${CDIR[tow][2]} of ${CDIR[ref][2]}" means start pointing ${CDIR[ref][2]}, then turn ${th}° toward ${CDIR[tow][2]}. The angle is measured from the ${CDIR[ref][2]} line, so the ${adjIsX ? "east-west" : "north-south"} part is adjacent (cos) and the ${adjIsX ? "north-south" : "east-west"} part is opposite (sin).`,
+        `$$${adjIsX ? "|d_x|" : "|d_y|"} = d\\cos\\theta = (${ds})\\cos ${th}^\\circ = ${q(Math.abs(adjIsX ? x : y), U.km)}$$`,
+        `$$${adjIsX ? "|d_y|" : "|d_x|"} = d\\sin\\theta = (${ds})\\sin ${th}^\\circ = ${q(Math.abs(adjIsX ? y : x), U.km)}$$`,
+        `<b>Signs.</b> West and south are negative: $d_x = ${q(x, U.km)}$, $d_y = ${q(y, U.km)}$.`,
+      ],
+    };
+  }
+  // Riley 12-07 (variety): a velocity aimed below the horizontal
+  function belowComponents() {
+    const who = pick(["Mr. Lehman throws a ball off a bridge", "Mrs. Luksic throws a softball down from the bleachers", "A drone dives"]);
+    const v = rnd(8, 25, 1), vs = fx(v, 1), th = rnd(15, 60, 0);
+    const x = v * Math.cos(th * D2R), y = -v * Math.sin(th * D2R);
+    return {
+      title: "Resolve a velocity aimed below the horizontal",
+      diagram: DIAG.vector({ th: -th, label: `${vs} m/s` }),
+      intro: `${who} at ${vs} m/s, ${th}° below the horizontal. Call up positive. Calculate the horizontal and vertical parts of the velocity.`,
+      parts: [num("Horizontal part", "v_{ix}", U.ms, x), num("Vertical part (up is +)", "v_{iy}", U.ms, y)],
+      steps: [
+        `The angle is measured from the horizontal, so the horizontal part is adjacent (cos) and the vertical part is opposite (sin). It points down, so $v_{iy}$ is negative.`,
+        `$$v_{ix} = v_i\\cos\\theta = (${vs})\\cos ${th}^\\circ = ${q(x, U.ms)}$$`,
+        `$$v_{iy} = -v_i\\sin\\theta = -(${vs})\\sin ${th}^\\circ = ${q(y, U.ms)}$$`,
       ],
     };
   }
@@ -168,12 +211,12 @@
       return {
         title: "Put the parts back together",
         diagram: DIAG.tipTail({ aLabel: `${g3(x)} m/s`, bLabel: `${g3(y)} m/s`, aDir: "E", bDir: "N" }),
-        intro: `A ball leaves the ground with $v_{ix} = ${g3(x)}${U.ms}$ and $v_{iy} = ${g3(y)}${U.ms}$. Find its launch speed and launch angle above the horizontal.`,
+        intro: `A ball leaves the ground with $v_{ix} = ${g3(x)}${U.ms}$ and $v_{iy} = ${g3(y)}${U.ms}$. Calculate its launch speed and launch angle above the horizontal.`,
         parts: [num("Launch speed", "v_i", U.ms, v), num("Launch angle above horizontal", "\\theta", U.deg, th, { abs: 0.6 })],
         steps: [
           `The parts are the legs of a right triangle and the velocity is the hypotenuse.`,
           `$$v_i = \\sqrt{v_{ix}^2 + v_{iy}^2} = \\sqrt{(${g3(x)})^2 + (${g3(y)})^2} = ${q(v, U.ms)}$$`,
-          `$$\\theta = \\tan^{-1}\\!\\left(\\frac{v_{iy}}{v_{ix}}\\right) = \\tan^{-1}\\!\\left(\\frac{${g3(y)}}{${g3(x)}}\\right) = ${q(th, U.deg)}$$`,
+          `$$\\theta = \\tan^{-1}\\!\\left(\\dfrac{v_{iy}}{v_{ix}}\\right) = \\tan^{-1}\\!\\left(\\dfrac{${g3(y)}}{${g3(x)}}\\right) = ${q(th, U.deg)}$$`,
         ],
       };
     }
@@ -183,11 +226,11 @@
     return {
       title: "Put the parts back together",
       diagram: DIAG.tipTail({ aLabel: `${x} m ${dx}`, bLabel: `${y} m ${dy}`, aDir: dx[0].toUpperCase(), bDir: dy[0].toUpperCase() }),
-      intro: `A drone ends up ${x} m ${dx} and ${y} m ${dy} of where it took off. Find the size of its displacement and the angle measured from ${dx} toward ${dy}.`,
+      intro: `A drone ends up ${x} m ${dx} and ${y} m ${dy} of where it took off. Calculate the size of its displacement and the angle measured from ${dx} toward ${dy}.`,
       parts: [num("Size of the displacement", "R", U.m, R), num(`Angle from ${dx} toward ${dy}`, "\\theta", U.deg, th, { abs: 0.6 })],
       steps: [
         `$$R = \\sqrt{(${x})^2 + (${y})^2} = ${q(R, U.m)}$$`,
-        `The ${dx} part is adjacent to the angle and the ${dy} part is opposite: $$\\theta = \\tan^{-1}\\!\\left(\\frac{${y}}{${x}}\\right) = ${q(th, U.deg)}$$`,
+        `The ${dx} part is adjacent to the angle and the ${dy} part is opposite: $$\\theta = \\tan^{-1}\\!\\left(\\dfrac{${y}}{${x}}\\right) = ${q(th, U.deg)}$$`,
         `Displacement: $${q(R, U.m)}$ at $${q(th, U.deg)}$ ${dy[0].toUpperCase()} of ${dx[0].toUpperCase()}.`,
       ],
     };
@@ -231,7 +274,7 @@
       ],
       tail: [
         `$$R = \\sqrt{R_x^2 + R_y^2} = \\sqrt{(${sf(Rx)})^2 + (${sf(Ry)})^2} = ${q(R, U[u === U.km ? "km" : "m"])}$$`,
-        `Use sizes for the angle, then read the direction from the signs: $$\\theta = \\tan^{-1}\\!\\left(\\frac{|R_y|}{|R_x|}\\right) = \\tan^{-1}\\!\\left(\\frac{${sf(Math.abs(Ry))}}{${sf(Math.abs(Rx))}}\\right) = ${q(th, U.deg)}$$`,
+        `Use sizes for the angle, then read the direction from the signs: $$\\theta = \\tan^{-1}\\!\\left(\\dfrac{|R_y|}{|R_x|}\\right) = \\tan^{-1}\\!\\left(\\dfrac{${sf(Math.abs(Ry))}}{${sf(Math.abs(Rx))}}\\right) = ${q(th, U.deg)}$$`,
         `$R_x$ is ${Rx < 0 ? "negative (west)" : "positive (east)"} and $R_y$ is ${Ry < 0 ? "negative (south)" : "positive (north)"}, so the resultant points $${q(th, U.deg)}$ <b>${quadrant(Rx, Ry)}</b>.`,
       ],
     };
@@ -249,7 +292,7 @@
     const r = resultantParts(Rx, Ry, U.m);
     return {
       title: "Add two vectors with components",
-      intro: `${ctx[0]} ${ctx[1]} ${A.mag} m at ${A.label}, then ${B.mag} m at ${B.label}. Find the resultant displacement.`,
+      intro: `${ctx[0]} ${ctx[1]} ${A.mag} m at ${A.label}, then ${B.mag} m at ${B.label}. Calculate the resultant displacement.`,
       parts: r.parts,
       steps: [
         `Resolve each vector into x (east +) and y (north +) parts. Sine or cosine depends on which axis the angle is measured from.`,
@@ -276,7 +319,7 @@
     const ys = legs.filter(([d]) => d === "N" || d === "S").map(([d, m]) => (d === "S" ? "-" : "+") + m).join(" ").replace(/^\+/, "");
     return {
       title: "Resultant of several moves",
-      intro: `${who}: ${legs.map(([d, m]) => `${m} m ${name[d]}`).join(", then ")}. Find the resultant displacement.`,
+      intro: `${who}: ${legs.map(([d, m]) => `${m} m ${name[d]}`).join(", then ")}. Calculate the resultant displacement.`,
       parts: r.parts,
       steps: [
         `Make a table: east and north are positive, west and south are negative.`,
@@ -288,14 +331,15 @@
 
   // ---------- 2.5 / 2.6 relative velocity ----------
   function relVelPerp() {
-    if (chance(0.7)) {
+    if (chance(0.3)) return riverBackward();
+    if (chance(0.6)) {
       const vb = rnd(2.0, 6.0, 1), vc = rnd(0.8, 4.0, 1), d = rnd(40, 200, 0);
       const who = pick(["Mr. White rows a boat", "A kayaker paddles", "A small ferry heads", "Mr. Jantz swims"]);
       const v = Math.hypot(vb, vc), th = Math.atan(vc / vb) / D2R, t = d / vb, x = vc * t;
       return {
         title: "Crossing a river",
         diagram: DIAG.river({ vb: g3(vb), vr: g3(vc), w: d }),
-        intro: `${who} straight across a ${d} m wide river at ${g3(vb)} m/s relative to the water. The current flows downstream at ${g3(vc)} m/s.`,
+        intro: `${who} straight across a ${d} m wide river at ${g3(vb)} m/s relative to the water. The current flows downstream at ${g3(vc)} m/s. Derive an expression for each quantity first, then solve.`,
         parts: [
           num("Speed relative to the shore", "v", U.ms, v),
           num("Angle downstream from straight across", "\\theta", U.deg, th, { abs: 0.6 }),
@@ -304,8 +348,8 @@
         ],
         steps: [
           `The two velocities are perpendicular: ${g3(vb)} m/s across and ${g3(vc)} m/s downstream. Add them tip-to-tail.`,
-          `$$v = \\sqrt{(${g3(vb)})^2 + (${g3(vc)})^2} = ${q(v, U.ms)} \\qquad \\theta = \\tan^{-1}\\!\\left(\\frac{${g3(vc)}}{${g3(vb)}}\\right) = ${q(th, U.deg)}$$`,
-          `Crossing only depends on the across part, and the current can't help or hurt it: $$t = \\frac{\\text{width}}{v_{\\text{across}}} = \\frac{${d}}{${g3(vb)}} = ${q(t, U.s)}$$`,
+          `$$v = \\sqrt{(${g3(vb)})^2 + (${g3(vc)})^2} = ${q(v, U.ms)} \\qquad \\theta = \\tan^{-1}\\!\\left(\\dfrac{${g3(vc)}}{${g3(vb)}}\\right) = ${q(th, U.deg)}$$`,
+          `Crossing only depends on the across part, and the current can't help or hurt it: $$t = \\dfrac{\\text{width}}{v_{\\text{across}}} = \\dfrac{${d}}{${g3(vb)}} = ${q(t, U.s)}$$`,
           `During that same time the current carries it downstream: $$x_f = v_{\\text{current}}\\,t = (${g3(vc)})(${sf(t)}) = ${q(x, U.m)}$$`,
         ],
       };
@@ -315,7 +359,7 @@
     return {
       title: "Plane in a crosswind",
       diagram: DIAG.tipTail({ aLabel: `wind ${vw} km/h`, bLabel: `plane ${vp} km/h`, aDir: "E", bDir: "N" }),
-      intro: `A plane points due north with an airspeed of ${vp} km/h. A wind blows toward the east at ${vw} km/h.`,
+      intro: `A plane points due north with an airspeed of ${vp} km/h. A wind blows toward the east at ${vw} km/h. Derive an expression for each quantity first, then solve.`,
       parts: [
         num("Speed relative to the ground", "v", U.kmh, v),
         num("Angle east of north", "\\theta", U.deg, th, { abs: 0.6 }),
@@ -323,8 +367,25 @@
       ],
       steps: [
         `North (the plane) and east (the wind) are perpendicular. Add them tip-to-tail.`,
-        `$$v = \\sqrt{(${vp})^2 + (${vw})^2} = ${q(v, U.kmh)} \\qquad \\theta = \\tan^{-1}\\!\\left(\\frac{${vw}}{${vp}}\\right) = ${q(th, U.deg)}$$`,
+        `$$v = \\sqrt{(${vp})^2 + (${vw})^2} = ${q(v, U.kmh)} \\qquad \\theta = \\tan^{-1}\\!\\left(\\dfrac{${vw}}{${vp}}\\right) = ${q(th, U.deg)}$$`,
         `East drift: $$x_f = v_{\\text{wind}}\\,t = (${vw})(${fx(T, 1)}) = ${q(x, U.km)}$$`,
+      ],
+    };
+  }
+
+  // Riley 12-07 (variety): the unknown is the current, from where the boat lands
+  function riverBackward() {
+    const vb = rnd(2.0, 6.0, 1), vc = rnd(0.8, 4.0, 1), d = rnd(40, 200, 0), t = d / vb, x = vc * t, xs = g3(x);
+    const who = pick(["Mr. White rows a boat", "A kayaker paddles", "Mrs. Gordon swims"]);
+    return {
+      title: "How fast is the current",
+      diagram: DIAG.river({ vb: g3(vb), vr: "?", w: d }),
+      intro: `${who} straight across a ${d} m wide river at ${g3(vb)} m/s relative to the water and lands ${xs} m downstream. Derive an expression for each quantity first, then solve.`,
+      parts: [num("Time to cross", "t", U.s, t), num("Speed of the current", "v_c", U.ms, Number(xs) / t)],
+      steps: [
+        `The across motion and the downstream motion are separate. The current does not change the crossing time.`,
+        `$$t = \\dfrac{\\text{width}}{v_{\\text{across}}} = \\dfrac{${d}}{${g3(vb)}} = ${q(t, U.s)}$$`,
+        `In that same time the current carries it ${xs} m downstream: $$v_c = \\dfrac{x_f}{t} = \\dfrac{${xs}}{${sf(t)}} = ${q(Number(xs) / t, U.ms)}$$`,
       ],
     };
   }
@@ -343,9 +404,9 @@
         ],
         steps: [
           `To land straight across, the boat's upstream part must cancel the current. Draw it: the boat's ${g3(vb)} m/s is the <b>hypotenuse</b>, the current is the side opposite $\\theta$, and the resultant points straight across.`,
-          `$$\\sin\\theta = \\frac{\\text{opp}}{\\text{hyp}} = \\frac{${g3(vc)}}{${g3(vb)}} \\quad\\Rightarrow\\quad \\theta = \\sin^{-1}\\!\\left(\\frac{${g3(vc)}}{${g3(vb)}}\\right) = ${q(th, U.deg)}$$`,
+          `$$\\begin{gathered}\\sin\\theta = \\dfrac{\\text{opp}}{\\text{hyp}} = \\dfrac{${g3(vc)}}{${g3(vb)}} \\\\[2pt] \\theta = \\sin^{-1}\\!\\left(\\dfrac{${g3(vc)}}{${g3(vb)}}\\right) = ${q(th, U.deg)}\\end{gathered}$$`,
           `The leftover leg is the speed across: $$v = \\sqrt{(${g3(vb)})^2 - (${g3(vc)})^2} = ${q(v, U.ms)}$$`,
-          `$$t = \\frac{${d}}{${sf(v)}} = ${q(t, U.s)}$$ Aiming upstream always takes longer than pointing straight across.`,
+          `$$t = \\dfrac{${d}}{${sf(v)}} = ${q(t, U.s)}$$ Aiming upstream always takes longer than pointing straight across.`,
         ],
       };
     }
@@ -361,8 +422,8 @@
       ],
       steps: [
         `The plane must point partly west so its west part cancels the wind. The plane's ${vp} km/h is the hypotenuse; the wind is opposite $\\theta$.`,
-        `$$\\theta = \\sin^{-1}\\!\\left(\\frac{${vw}}{${vp}}\\right) = ${q(th, U.deg)} \\text{ west of north}$$`,
-        `$$v = \\sqrt{(${vp})^2 - (${vw})^2} = ${q(v, U.kmh)} \\qquad t = \\frac{${D}}{${sf(v)}} = ${q(t, U.h)}$$`,
+        `$$\\theta = \\sin^{-1}\\!\\left(\\dfrac{${vw}}{${vp}}\\right) = ${q(th, U.deg)} \\text{ west of north}$$`,
+        `$$v = \\sqrt{(${vp})^2 - (${vw})^2} = ${q(v, U.kmh)} \\qquad t = \\dfrac{${D}}{${sf(v)}} = ${q(t, U.h)}$$`,
       ],
     };
   }
@@ -386,7 +447,7 @@
     return {
       title: "Horizontal launch",
       diagram: DIAG.launch({ h, hl: hs, v: vs }),
-      intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}.`,
+      intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}. Derive an expression for each quantity first, then solve.`,
       parts: [num("Time in the air", "t", U.s, t), num("Horizontal distance from the edge to where it lands", "x_f", U.m, x)],
       steps: [
         `<b>Set up.</b> It leaves horizontally, so $v_{iy} = 0$. Put the origin on ${c.end} below the edge: $y_i = ${hs}${U.m}$, $y_f = 0$.`,
@@ -395,8 +456,8 @@
           [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
           ["?", ""]),
         `<b>Map the route.</b> The goal $x_f$ needs $t$. The y-world has everything else, so it gives $t$.`,
-        `<b>Follow the route.</b> y-world: $$y_f = \\tfrac{1}{2}a_y t^2 + v_{iy} t + y_i \\;\\Rightarrow\\; 0 = \\tfrac{1}{2}a_y t^2 + y_i \\;\\Rightarrow\\; t = \\sqrt{\\frac{-2y_i}{a_y}} = \\sqrt{\\frac{-2(${hs})}{-9.8}} = ${q(t, U.s)}$$`,
-        `x-world: $$x_f = v_{ix} t + x_i \\;\\Rightarrow\\; x_f = v_{ix} t = (${vs})(${sf(t)}) = ${q(x, U.m)}$$`,
+        `<b>Follow the route.</b> y-world: $$\\begin{gathered}y_f = \\tfrac{1}{2}a_y t^2 + v_{iy} t + y_i \\\\[2pt] 0 = \\tfrac{1}{2}a_y t^2 + y_i \\\\[2pt] t = \\sqrt{\\dfrac{-2y_i}{a_y}} = \\sqrt{\\dfrac{-2(${hs})}{-9.8}} = ${q(t, U.s)}\\end{gathered}$$`,
+        `x-world: $$\\begin{gathered}x_f = v_{ix} t + x_i \\\\[2pt] x_f = v_{ix} t = (${vs})(${sf(t)}) = ${q(x, U.m)}\\end{gathered}$$`,
         `<b>Check.</b> Units work, $t$ is positive, and the same $t$ was used in both worlds.`,
       ],
     };
@@ -409,9 +470,9 @@
       const xs = sf(x);
       const xv = Number(xs), tt = Math.sqrt(2 * h / G), vv = xv / tt;
       return {
-        title: "Horizontal launch: find the launch speed",
+        title: "Horizontal launch: calculate the launch speed",
         diagram: DIAG.launch({ h, hl: hs, vLabel: "v = ?", x: `${xs} m` }),
-        intro: `${c.s}. It starts ${hs} m above ${c.end} and lands ${xs} m from the edge. How fast was it moving when it left?`,
+        intro: `${c.s}. It starts ${hs} m above ${c.end} and lands ${xs} m from the edge. Calculate how fast it was moving when it left. Derive an expression for each quantity first, then solve.`,
         parts: [num("Time in the air", "t", U.s, tt), num("Launch speed", "v_{ix}", U.ms, vv)],
         steps: [
           xyTable(
@@ -419,8 +480,8 @@
             [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
             ["?", ""]),
           `<b>Map the route.</b> The goal $v_{ix}$ is in the x-world equation, which also needs $t$. The y-world gives $t$.`,
-          `y-world: $$0 = \\tfrac{1}{2}a_y t^2 + y_i \\;\\Rightarrow\\; t = \\sqrt{\\frac{-2(${hs})}{-9.8}} = ${q(tt, U.s)}$$`,
-          `x-world: $$x_f = v_{ix} t + x_i \\;\\Rightarrow\\; v_{ix} = \\frac{x_f}{t} = \\frac{${xs}}{${sf(tt)}} = ${q(vv, U.ms)}$$`,
+          `y-world: $$\\begin{gathered}0 = \\tfrac{1}{2}a_y t^2 + y_i \\\\[2pt] t = \\sqrt{\\dfrac{-2(${hs})}{-9.8}} = ${q(tt, U.s)}\\end{gathered}$$`,
+          `x-world: $$\\begin{gathered}x_f = v_{ix} t + x_i \\\\[2pt] v_{ix} = \\dfrac{x_f}{t} = \\dfrac{${xs}}{${sf(tt)}} = ${q(vv, U.ms)}\\end{gathered}$$`,
         ],
       };
     }
@@ -428,7 +489,7 @@
     return {
       title: "Horizontal launch: how high was it?",
       diagram: DIAG.launch({ h: 25, hl: "?", v: vs, x: `${xs} m` }),
-      intro: `${c.s} at ${vs} m/s and lands ${xs} m from the edge. How high above ${c.end} did it start?`,
+      intro: `${c.s} at ${vs} m/s and lands ${xs} m from the edge. Calculate how high above ${c.end} it started. Derive an expression for each quantity first, then solve.`,
       parts: [num("Time in the air", "t", U.s, tt), num("Launch height", "y_i", U.m, hh)],
       steps: [
         xyTable(
@@ -436,8 +497,8 @@
           [["y_i", "?", "g"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
           ["?", ""]),
         `<b>Map the route.</b> This time the x-world has everything but $t$, so it gives $t$ first.`,
-        `x-world: $$x_f = v_{ix} t + x_i \\;\\Rightarrow\\; t = \\frac{x_f}{v_{ix}} = \\frac{${xs}}{${vs}} = ${q(tt, U.s)}$$`,
-        `y-world: $$y_f = \\tfrac{1}{2}a_y t^2 + v_{iy} t + y_i \\;\\Rightarrow\\; 0 = \\tfrac{1}{2}a_y t^2 + y_i \\;\\Rightarrow\\; y_i = -\\tfrac{1}{2}a_y t^2 = -\\tfrac{1}{2}(-9.8)(${sf(tt)})^2 = ${q(hh, U.m)}$$`,
+        `x-world: $$\\begin{gathered}x_f = v_{ix} t + x_i \\\\[2pt] t = \\dfrac{x_f}{v_{ix}} = \\dfrac{${xs}}{${vs}} = ${q(tt, U.s)}\\end{gathered}$$`,
+        `y-world: $$\\begin{gathered}y_f = \\tfrac{1}{2}a_y t^2 + v_{iy} t + y_i \\\\[2pt] 0 = \\tfrac{1}{2}a_y t^2 + y_i \\\\[2pt] y_i = -\\tfrac{1}{2}a_y t^2 = -\\tfrac{1}{2}(-9.8)(${sf(tt)})^2 = ${q(hh, U.m)}\\end{gathered}$$`,
       ],
     };
   }
@@ -454,11 +515,11 @@
       return {
         title: "Velocity at impact",
         diagram: DIAG.launch({ h, hl: hs, v: vs }),
-        intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}. Find the time in the air and the velocity parts just before it lands.`,
+        intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}. Calculate the time in the air and the velocity parts just before it lands. Derive an expression for each quantity first, then solve.`,
         parts: [num("Time in the air", "t", U.s, t), num("Horizontal velocity at impact", "v_{fx}", U.ms, v), num("Vertical velocity at impact (down is −)", "v_{fy}", U.ms, vfy)],
         steps: [
           table,
-          `y-world for $t$: $$0 = \\tfrac{1}{2}a_y t^2 + y_i \\;\\Rightarrow\\; t = \\sqrt{\\frac{-2(${hs})}{-9.8}} = ${q(t, U.s)}$$`,
+          `y-world for $t$: $$\\begin{gathered}0 = \\tfrac{1}{2}a_y t^2 + y_i \\\\[2pt] t = \\sqrt{\\dfrac{-2(${hs})}{-9.8}} = ${q(t, U.s)}\\end{gathered}$$`,
           `x-world: $a_x = 0$, so the horizontal velocity never changes: $v_{fx} = v_{ix} = ${qg(vs, U.ms)}$.`,
           `y-world: $$v_{fy} = a_y t + v_{iy} = (-9.8)(${sf(t)}) + 0 = ${q(vfy, U.ms)}$$ Negative, because it's moving down.`,
         ],
@@ -467,7 +528,7 @@
     return {
       title: "Velocity at impact",
       diagram: DIAG.launch({ h, hl: hs, v: vs }),
-      intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}. Find its velocity just before it lands.`,
+      intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}. Calculate its velocity just before it lands. Derive an expression for each quantity first, then solve.`,
       parts: [
         num("Horizontal velocity at impact", "v_{fx}", U.ms, v),
         num("Vertical velocity at impact (down is −)", "v_{fy}", U.ms, vfy),
@@ -477,8 +538,8 @@
       steps: [
         table,
         `x-world: $a_x = 0$, so $v_{fx} = v_{ix} = ${qg(vs, U.ms)}$.`,
-        `y-world: the time isn't needed. $$v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i) = 0 + 2(-9.8)(0 - ${hs}) \\;\\Rightarrow\\; v_{fy} = -\\sqrt{${sf(2 * G * h, 4)}} = ${q(vfy, U.ms)}$$ Take the negative root: it's moving down.`,
-        `Put the parts together: $$v_f = \\sqrt{v_{fx}^2 + v_{fy}^2} = \\sqrt{(${vs})^2 + (${sf(vfy)})^2} = ${q(sp, U.ms)}$$ $$\\theta = \\tan^{-1}\\!\\left(\\frac{|v_{fy}|}{v_{fx}}\\right) = \\tan^{-1}\\!\\left(\\frac{${sf(-vfy)}}{${vs}}\\right) = ${q(ang, U.deg)} \\text{ below horizontal}$$`,
+        `y-world: the time isn't needed. $$\\begin{gathered}v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i) = 0 + 2(-9.8)(0 - ${hs}) \\\\[2pt] v_{fy} = -\\sqrt{${sf(2 * G * h, 4)}} = ${q(vfy, U.ms)}\\end{gathered}$$ Take the negative root: it's moving down.`,
+        `Put the parts together: $$v_f = \\sqrt{v_{fx}^2 + v_{fy}^2} = \\sqrt{(${vs})^2 + (${sf(vfy)})^2} = ${q(sp, U.ms)}$$ $$\\theta = \\tan^{-1}\\!\\left(\\dfrac{|v_{fy}|}{v_{fx}}\\right) = \\tan^{-1}\\!\\left(\\dfrac{${sf(-vfy)}}{${vs}}\\right) = ${q(ang, U.deg)} \\text{ below horizontal}$$`,
       ],
     };
   }
@@ -506,7 +567,7 @@
     return {
       title: "Angled launch on level ground",
       diagram: DIAG.launch({ v: vs, th }),
-      intro: `${c.s} at ${vs} m/s, ${th}° above the horizontal. It lands at the same height it started.`,
+      intro: `${c.s} at ${vs} m/s, ${th}° above the horizontal. It lands at the same height it started. Derive an expression for each quantity first, then solve.`,
       parts: [
         num("Horizontal part of the launch velocity", "v_{ix}", U.ms, vix),
         num("Vertical part of the launch velocity", "v_{iy}", U.ms, viy),
@@ -521,8 +582,8 @@
           [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", q(vix, U.ms), "q"], ["a_x", "0", "a"]],
           [["y_i", "0", "q"], ["y_f", "0", "q"], ["v_{iy}", q(viy, U.ms), "q"], ["a_y", "-9.8" + U.ms2, "a"]],
           ["?", ""]),
-        `<b>Time in the air</b> (y-world, $y_i = y_f = 0$): $$y_f = \\tfrac{1}{2}a_y t^2 + v_{iy} t + y_i \\;\\Rightarrow\\; 0 = t\\left(\\tfrac{1}{2}a_y t + v_{iy}\\right) \\;\\Rightarrow\\; t = \\frac{-2v_{iy}}{a_y} = \\frac{-2(${sf(viy)})}{-9.8} = ${q(t, U.s)}$$ The other root, $t = 0$, is the launch.`,
-        `<b>Maximum height</b>: at the top $v_{fy} = 0$. $$v_{fy}^2 = v_{iy}^2 + 2a_y(y_{max} - y_i) \\;\\Rightarrow\\; 0 = v_{iy}^2 + 2a_y y_{max} \\;\\Rightarrow\\; y_{max} = \\frac{-v_{iy}^2}{2a_y} = \\frac{-(${sf(viy)})^2}{2(-9.8)} = ${q(ymax, U.m)}$$`,
+        `<b>Time in the air</b> (y-world, $y_i = y_f = 0$): $$\\begin{gathered}y_f = \\tfrac{1}{2}a_y t^2 + v_{iy} t + y_i \\\\[2pt] 0 = t\\left(\\tfrac{1}{2}a_y t + v_{iy}\\right) \\\\[2pt] t = \\dfrac{-2v_{iy}}{a_y} = \\dfrac{-2(${sf(viy)})}{-9.8} = ${q(t, U.s)}\\end{gathered}$$ The other root, $t = 0$, is the launch.`,
+        `<b>Maximum height</b>: at the top $v_{fy} = 0$. $$\\begin{gathered}v_{fy}^2 = v_{iy}^2 + 2a_y(y_{max} - y_i) \\\\[2pt] 0 = v_{iy}^2 + 2a_y y_{max} \\\\[2pt] y_{max} = \\dfrac{-v_{iy}^2}{2a_y} = \\dfrac{-(${sf(viy)})^2}{2(-9.8)} = ${q(ymax, U.m)}\\end{gathered}$$`,
         `<b>Range</b> (x-world): $$x_f = v_{ix} t + x_i = (${sf(vix)})(${sf(t)}) = ${q(x, U.m)}$$`,
         `<b>Desmos check:</b> graph $y = -4.9x^2 + ${sf(viy)}x$ (x stands for time). It crosses zero at $x \\approx ${sf(t)}$ and peaks at $y \\approx ${sf(ymax)}$.`,
       ],
@@ -534,7 +595,7 @@
     return {
       title: "Split and symmetry",
       diagram: DIAG.launch({ v: vs, th }),
-      intro: `${c.s} at ${vs} m/s, ${th}° above the horizontal, and it lands at the same height it started.`,
+      intro: `${c.s} at ${vs} m/s, ${th}° above the horizontal, and it lands at the same height it started. Derive an expression for each quantity first, then solve.`,
       parts: [
         num("Horizontal part of the launch velocity", "v_{ix}", U.ms, vix),
         num("Vertical part of the launch velocity", "v_{iy}", U.ms, viy),
@@ -544,7 +605,7 @@
       steps: [
         `<div class="sfig"><figure>${DIAG.vector({ th, label: `${vs} m/s` })}<figcaption>Split the launch velocity: v<sub>ix</sub> = v<sub>i</sub> cos θ, v<sub>iy</sub> = v<sub>i</sub> sin θ</figcaption></figure></div>`,
         splitSteps(vs, th, vix, viy),
-        `<b>Time to the top:</b> at the top the vertical velocity is zero, $v_{fy} = 0$. $$v_{fy} = a_y t + v_{iy} \\;\\Rightarrow\\; 0 = (-9.8)t_{\\text{top}} + ${sf(viy)} \\;\\Rightarrow\\; t_{\\text{top}} = \\frac{${sf(viy)}}{9.8} = ${q(tup, U.s)}$$`,
+        `<b>Time to the top:</b> at the top the vertical velocity is zero, $v_{fy} = 0$. $$\\begin{gathered}v_{fy} = a_y t + v_{iy} \\\\[2pt] 0 = (-9.8)t_{\\text{top}} + ${sf(viy)} \\\\[2pt] t_{\\text{top}} = \\dfrac{${sf(viy)}}{9.8} = ${q(tup, U.s)}\\end{gathered}$$`,
         `<b>Symmetry:</b> on level ground the way down takes as long as the way up. $$t = 2t_{\\text{top}} = 2(${sf(tup)}) = ${q(t, U.s)}$$`,
       ],
     };
@@ -555,9 +616,11 @@
       { s: "Mr. Jantz throws a water balloon from a balcony", v: [8, 14, 1], th: [20, 45], h: [6, 12, 1], end: "the ground" },
       { s: "Mr. Vincenzo throws a ball from the top of the bleachers", v: [10, 18, 1], th: [25, 50], h: [5, 12, 1], end: "the floor" },
     ]);
-    const v = rnd(c.v[0], c.v[1], c.v[2]), th = rnd(c.th[0], c.th[1], 0), h = rnd(c.h[0], c.h[1], c.h[2]);
-    const vs = g3(v), hs = g3(h);
-    const vix = v * Math.cos(th * D2R), viy = v * Math.sin(th * D2R);
+    // Riley 12-07 (variety): sometimes aimed below the horizontal
+    const below = chance(0.4);
+    const v = rnd(c.v[0], c.v[1], c.v[2]), th = below ? rnd(10, 35, 0) : rnd(c.th[0], c.th[1], 0), h = rnd(c.h[0], c.h[1], c.h[2]);
+    const vs = g3(v), hs = g3(h), sth = below ? -th : th;
+    const vix = v * Math.cos(th * D2R), viy = v * Math.sin(sth * D2R);
     const A = 0.5 * AY, B = viy, C = h; // 0 = A t² + B t + C
     const disc = B * B - 4 * A * C;
     const r1 = (-B + Math.sqrt(disc)) / (2 * A), r2 = (-B - Math.sqrt(disc)) / (2 * A);
@@ -565,8 +628,8 @@
     const x = vix * t, vfy = AY * t + viy, sp = Math.hypot(vix, vfy), ang = Math.atan(-vfy / vix) / D2R;
     return {
       title: "Angled launch from a height",
-      diagram: DIAG.launch({ h, hl: hs, v: vs, th }),
-      intro: `${c.s} at ${vs} m/s, ${th}° above the horizontal. The launch point is ${hs} m above ${c.end}.`,
+      diagram: DIAG.launch({ h, hl: hs, v: vs, th: sth }),
+      intro: `${c.s} at ${vs} m/s, ${th}° ${below ? "below" : "above"} the horizontal. The launch point is ${hs} m above ${c.end}. Derive an expression for each quantity first, then solve.`,
       parts: [
         num("Time in the air", "t", U.s, t),
         num("Horizontal distance to where it lands", "x_f", U.m, x),
@@ -574,17 +637,17 @@
         num("Angle below the horizontal at impact", "\\theta", U.deg, ang, { abs: 0.6 }),
       ],
       steps: [
-        `<div class="sfig"><figure>${DIAG.vector({ th, label: `${vs} m/s` })}<figcaption>Split the launch velocity: v<sub>ix</sub> = v<sub>i</sub> cos θ, v<sub>iy</sub> = v<sub>i</sub> sin θ</figcaption></figure></div>`,
-        splitSteps(vs, th, vix, viy),
+        `<div class="sfig"><figure>${DIAG.vector({ th: sth, label: `${vs} m/s` })}<figcaption>Split the launch velocity: v<sub>ix</sub> = v<sub>i</sub> cos θ, v<sub>iy</sub> = ${below ? "−" : ""}v<sub>i</sub> sin θ</figcaption></figure></div>`,
+        below ? `<b>Split the launch velocity.</b> Aimed below the horizontal, so $v_{iy}$ is negative: $$v_{ix} = v_i\\cos\\theta = (${vs})\\cos ${th}^\\circ = ${q(vix, U.ms)}$$ $$v_{iy} = -v_i\\sin\\theta = -(${vs})\\sin ${th}^\\circ = ${q(viy, U.ms)}$$` : splitSteps(vs, th, vix, viy),
         xyTable(
           [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", q(vix, U.ms), "q"], ["a_x", "0", "a"]],
           [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", q(viy, U.ms), "q"], ["v_{fy}", "", ""], ["a_y", "-9.8" + U.ms2, "a"]],
           ["?", ""]),
-        `<b>Time</b> (y-world): $v_{iy} \\neq 0$ and $y_f \\neq y_i$, so this is a quadratic. $$y_f = \\tfrac{1}{2}a_y t^2 + v_{iy} t + y_i \\;\\Rightarrow\\; 0 = -4.9t^2 + ${sf(viy)}t + ${hs}$$`,
-        `Quadratic formula with $a = -4.9$, $b = ${sf(viy)}$, $c = y_i - y_f = ${hs}$: $$t = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a} = \\frac{-${sf(viy)} \\pm \\sqrt{(${sf(viy)})^2 - 4(-4.9)(${hs})}}{2(-4.9)}$$ The roots are $t = ${sf(tneg)}$ s (before the launch, so throw it out) and $t = ${q(t, U.s)}$.`,
-        `<b>Or use Desmos:</b> graph $y = -4.9x^2 + ${sf(viy)}x + ${hs}$ and click where it crosses $y = 0$ on the right: $x \\approx ${sf(t)}$. On a quiz, write the equation you typed, the point you clicked and what it means.`,
+        `<b>Time</b> (y-world): $v_{iy} \\neq 0$ and $y_f \\neq y_i$, so this is a quadratic. $$\\begin{gathered}y_f = \\tfrac{1}{2}a_y t^2 + v_{iy} t + y_i \\\\[2pt] 0 = -4.9t^2 ${pm(viy)}t + ${hs}\\end{gathered}$$`,
+        `Quadratic formula with $a = -4.9$, $b = ${sf(viy)}$, $c = y_i - y_f = ${hs}$: $$t = \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a} = \\dfrac{-(${sf(viy)}) \\pm \\sqrt{(${sf(viy)})^2 - 4(-4.9)(${hs})}}{2(-4.9)}$$ The roots are $t = ${sf(tneg)}$ s (before the launch, so throw it out) and $t = ${q(t, U.s)}$.`,
+        `<b>Or use Desmos:</b> graph $y = -4.9x^2 ${pm(viy)}x + ${hs}$ and click where it crosses $y = 0$ on the right: $x \\approx ${sf(t)}$. On a quiz, write the equation you typed, the point you clicked and what it means.`,
         `<b>Distance</b> (x-world): $$x_f = v_{ix} t + x_i = (${sf(vix)})(${sf(t)}) = ${q(x, U.m)}$$`,
-        `<b>Impact velocity:</b> $$v_{fy} = a_y t + v_{iy} = (-9.8)(${sf(t)}) + ${sf(viy)} = ${q(vfy, U.ms)}$$ $$v_f = \\sqrt{(${sf(vix)})^2 + (${sf(vfy)})^2} = ${q(sp, U.ms)} \\qquad \\theta = \\tan^{-1}\\!\\left(\\frac{${sf(-vfy)}}{${sf(vix)}}\\right) = ${q(ang, U.deg)}$$`,
+        `<b>Impact velocity:</b> $$v_{fy} = a_y t + v_{iy} = (-9.8)(${sf(t)}) ${pm(viy)} = ${q(vfy, U.ms)}$$ $$v_f = \\sqrt{(${sf(vix)})^2 + (${sf(vfy)})^2} = ${q(sp, U.ms)} \\qquad \\theta = \\tan^{-1}\\!\\left(\\dfrac{${sf(-vfy)}}{${sf(vix)}}\\right) = ${q(ang, U.deg)}$$`,
       ],
     };
   }
@@ -597,14 +660,14 @@
       return {
         title: "Work backward: launch speed for a target",
         diagram: DIAG.launch({ th, vLabel: "v = ?", x: `${Rs} m` }),
-        intro: `${who} ${Rs} m across level ground, launching at ${th}° above the horizontal. What launch speed is needed?`,
+        intro: `${who} ${Rs} m across level ground, launching at ${th}° above the horizontal. Calculate the launch speed needed. Derive an expression for each quantity first, then solve.`,
         parts: [num("Launch speed", "v_i", U.ms, v), num("Time in the air", "t", U.s, t)],
         steps: [
           `Work in symbols first. Both worlds share the same unknown, $v_i$, through $v_{ix} = v_i\\cos\\theta$ and $v_{iy} = v_i\\sin\\theta$.`,
-          `y-world, level ground ($y_i = y_f = 0$): $$0 = \\tfrac{1}{2}a_y t^2 + v_{iy}t \\;\\Rightarrow\\; t = \\frac{-2v_{iy}}{a_y} = \\frac{2v_i\\sin\\theta}{9.8}$$`,
-          `x-world: $$x_f = v_{ix}t = (v_i\\cos\\theta)\\left(\\frac{2v_i\\sin\\theta}{9.8}\\right) = \\frac{2v_i^2\\sin\\theta\\cos\\theta}{9.8}$$`,
-          `Solve for $v_i$: $$v_i = \\sqrt{\\frac{9.8\\,x_f}{2\\sin\\theta\\cos\\theta}} = \\sqrt{\\frac{9.8(${Rs})}{2\\sin ${th}^\\circ\\cos ${th}^\\circ}} = ${q(v, U.ms)}$$`,
-          `Then $$t = \\frac{2(${sf(v)})\\sin ${th}^\\circ}{9.8} = ${q(t, U.s)}$$ <b>Check:</b> doubling the distance needs $\\sqrt{2}$ times the speed, not twice.`,
+          `y-world, level ground ($y_i = y_f = 0$): $$\\begin{gathered}0 = \\tfrac{1}{2}a_y t^2 + v_{iy}t \\\\[2pt] t = \\dfrac{-2v_{iy}}{a_y} = \\dfrac{2v_i\\sin\\theta}{9.8}\\end{gathered}$$`,
+          `x-world: $$x_f = v_{ix}t = (v_i\\cos\\theta)\\left(\\dfrac{2v_i\\sin\\theta}{9.8}\\right) = \\dfrac{2v_i^2\\sin\\theta\\cos\\theta}{9.8}$$`,
+          `Solve for $v_i$: $$v_i = \\sqrt{\\dfrac{9.8\\,x_f}{2\\sin\\theta\\cos\\theta}} = \\sqrt{\\dfrac{9.8(${Rs})}{2\\sin ${th}^\\circ\\cos ${th}^\\circ}} = ${q(v, U.ms)}$$`,
+          `Then $$t = \\dfrac{2(${sf(v)})\\sin ${th}^\\circ}{9.8} = ${q(t, U.s)}$$ <b>Check:</b> doubling the distance needs $\\sqrt{2}$ times the speed, not twice.`,
         ],
       };
     }
@@ -614,12 +677,12 @@
     return {
       title: "Work backward from the top",
       diagram: DIAG.launch({ th, vLabel: "v = ?" }),
-      intro: `Phoebe leaps at ${th}° above the horizontal and reaches a maximum height of ${Hs} m above the ground. She lands at the height she started.`,
+      intro: `Phoebe leaps at ${th}° above the horizontal and reaches a maximum height of ${Hs} m above the ground. She lands at the height she started. Derive an expression for each quantity first, then solve.`,
       parts: [num("Vertical launch velocity", "v_{iy}", U.ms, viy), num("Launch speed", "v_i", U.ms, v), num("How far she travels horizontally", "x_f", U.m, x)],
       steps: [
-        `At the top, $v_{fy} = 0$ and $y_f = y_{max}$: $$v_{fy}^2 = v_{iy}^2 + 2a_y(y_{max} - y_i) \\;\\Rightarrow\\; v_{iy} = \\sqrt{-2a_y y_{max}} = \\sqrt{-2(-9.8)(${Hs})} = ${q(viy, U.ms)}$$`,
-        `$v_{iy}$ is the opposite side of the launch triangle: $$v_i = \\frac{v_{iy}}{\\sin\\theta} = \\frac{${sf(viy)}}{\\sin ${th}^\\circ} = ${q(v, U.ms)} \\qquad v_{ix} = v_i\\cos\\theta = ${q(vix, U.ms)}$$`,
-        `Time in the air (level ground): $$t = \\frac{-2v_{iy}}{a_y} = ${q(t, U.s)} \\qquad x_f = v_{ix}t = (${sf(vix)})(${sf(t)}) = ${q(x, U.m)}$$`,
+        `At the top, $v_{fy} = 0$ and $y_f = y_{max}$: $$\\begin{gathered}v_{fy}^2 = v_{iy}^2 + 2a_y(y_{max} - y_i) \\\\[2pt] v_{iy} = \\sqrt{-2a_y y_{max}} = \\sqrt{-2(-9.8)(${Hs})} = ${q(viy, U.ms)}\\end{gathered}$$`,
+        `$v_{iy}$ is the opposite side of the launch triangle: $$v_i = \\dfrac{v_{iy}}{\\sin\\theta} = \\dfrac{${sf(viy)}}{\\sin ${th}^\\circ} = ${q(v, U.ms)} \\qquad v_{ix} = v_i\\cos\\theta = ${q(vix, U.ms)}$$`,
+        `Time in the air (level ground): $$t = \\dfrac{-2v_{iy}}{a_y} = ${q(t, U.s)} \\qquad x_f = v_{ix}t = (${sf(vix)})(${sf(t)}) = ${q(x, U.m)}$$`,
       ],
     };
   }
@@ -627,7 +690,7 @@
   window.PRACTICE = {
     scalarVector: { name: "Scalar or vector?", gen: scalarVector },
     perpWalk: { name: "Perpendicular vectors", gen: perpWalk },
-    components: { name: "Find the components", gen: components },
+    components: { name: "Resolve into components", gen: components },
     fromComponents: { name: "Resultant from components", gen: fromComponents },
     addComponents: { name: "Add vectors with components", gen: addComponents },
     multiLeg: { name: "Several moves", gen: multiLeg },

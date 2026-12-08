@@ -9,6 +9,7 @@
   const U = { m: "\\text{ m}", s: "\\text{ s}", ms: "\\text{ m/s}", ms2: "\\text{ m/s}^2" };
   const q = (v, u) => `${sf(v)}${u}`;
   const num = (ask, sym, unit, value, extra = {}) => ({ type: "num", ask, sym, unit, value, ...extra });
+  const choice = (ask, options, answer) => ({ type: "choice", ask, options, answer });
   const lines = arr => `$$\\begin{aligned}${arr.join(" \\\\[2pt] ")}\\end{aligned}$$`;
   const D = window.DIAG;
   const DERIVE = "Derive an expression for each quantity first, then solve.";
@@ -22,7 +23,8 @@
   // ---------- describing motion: distance vs displacement ----------
   const WALK = ["Mr. Peck jogs", "Phoebe runs", "Mrs. Gordon runs", "Ivy chases a ball"];
   function outBack() {
-    const who = pick(WALK), d1 = rnd(40, 120), d2 = rnd(10, d1 - 10), t1 = rnd(10, 40), t2 = rnd(8, 30), T = t1 + t2;
+    // Riley 12-07 (variety): sometimes the trip ends behind the start (negative displacement)
+    const back = Math.random() < 0.4, who = pick(WALK), d1 = rnd(40, 120), d2 = back ? d1 + rnd(10, 60) : rnd(10, d1 - 10), t1 = rnd(10, 40), t2 = rnd(8, 30), T = t1 + t2;
     return {
       title: "Distance and displacement",
       intro: `${who} ${d1} m east in ${t1} s, then turns around and goes ${d2} m west in ${t2} s. Call east positive.`,
@@ -34,16 +36,17 @@
         lines([`d &= ${d1} + ${d2} = ${d1 + d2}\\text{ m}`, `\\Delta x &= x_f - x_i = (+${d1}) + (-${d2}) = ${d1 - d2}\\text{ m}`]),
         `<b>Total time:</b> $t = ${t1} + ${t2} = ${T}\\text{ s}$.`,
         lines([`\\text{avg speed} &= \\dfrac{d}{t} = \\dfrac{${d1 + d2}}{${T}} = ${q((d1 + d2) / T, U.ms)}`, `v_{\\text{avg}} &= \\dfrac{\\Delta x}{t} = \\dfrac{${d1 - d2}}{${T}} = ${q((d1 - d2) / T, U.ms)}`]),
-        `<b>Check.</b> Average velocity is smaller than average speed because the trip doubled back. Positive means the net trip was east.`,
+        `<b>Check.</b> Average velocity is smaller than average speed because the trip doubled back. ${back ? "Negative means it ended up west of where it started." : "Positive means the net trip was east."}`,
       ],
     };
   }
 
   // ---------- kinematic equations: speeding up / braking ----------
   const CARS = ["Mr. Lehman's motorcycle", "Mrs. McCarthy's car", "Mr. Graham's golf cart", "Mr. Jantz's car"];
+  // Riley 12-07 (variety): speeding up, braking, working back from a skid, or moving in the negative direction
   function speedUp() {
-    const who = pick(CARS);
-    if (Math.random() < 0.5) {
+    const who = pick(CARS), mode = pick(["up", "brake", "skid", "west"]);
+    if (mode === "up") {
       const vi = rnd(2, 12), vf = vi + rnd(6, 20), t = rnd(3, 9), a = (vf - vi) / t, dx = 0.5 * a * t * t + vi * t;
       return {
         title: "Kinematic equations: speeding up",
@@ -56,6 +59,38 @@
           lines([`v_f &= at + v_i`, `a &= \\dfrac{v_f - v_i}{t}`, `a &= \\dfrac{${vf} - ${vi}}{${t}} = ${q(a, U.ms2)}`]),
           `<b>Now four knowns.</b> Use the position equation with $x_i = 0$:`,
           lines([`x_f &= \\tfrac{1}{2}at^2 + v_i t + x_i`, `\\Delta x &= \\tfrac{1}{2}(${sf(a)})(${t})^2 + (${vi})(${t}) = ${q(dx, U.m)}`]),
+        ],
+      };
+    }
+    if (mode === "skid") {
+      const a = -rnd(4, 8, 1), d = rnd(15, 60), vi = Math.sqrt(-2 * a * d), t = vi / -a;
+      return {
+        title: "Kinematic equations: working back from a skid",
+        intro: `${who} skids to a stop. The skid marks are $${d}\\text{ m}$ long, and the acceleration while skidding is $a = ${a}\\text{ m/s}^2$. ${DERIVE}`,
+        parts: [num("Speed when the skid started", "v_i", U.ms, vi), num("Time to stop", "t", U.s, t)],
+        diagram: D.road({ vi: "?", vf: 0, a: `${a} m/s²`, dx: `${d} m` }),
+        steps: [
+          table("Variables", [["x_i", "0", "a"], ["x_f", `${d}\\text{ m}`, "q"], ["v_i", "?", "g"], ["v_f", "0", "q"], ["a", `${a}\\text{ m/s}^2`, "q"], ["t", "?", "g"]]),
+          `<b>Plan.</b> Three knowns: the skid length, $v_f = 0$ (it stops), $a$. No time, so use the equation without $t$ and solve for $v_i$.`, EQS,
+          lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `0 &= v_i^2 + 2a\\,\\Delta x`, `v_i &= \\sqrt{-2a\\,\\Delta x}`, `v_i &= \\sqrt{-2(${a})(${d})} = ${q(vi, U.ms)}`]),
+          lines([`v_f &= at + v_i`, `t &= \\dfrac{v_f - v_i}{a} = \\dfrac{0 - ${sf(vi)}}{${a}} = ${q(t, U.s)}`]),
+          `<b>Check.</b> The minus sign under the root cancels with the negative $a$, so $v_i$ comes out positive.`,
+        ],
+      };
+    }
+    if (mode === "west") {
+      const vi = -rnd(2, 10), a = -rnd(1, 4, 1), t = rnd(3, 8), vf = a * t + vi, dx = 0.5 * a * t * t + vi * t;
+      return {
+        title: "Kinematic equations: moving in the negative direction",
+        intro: `${who} is moving west at $${-vi}\\text{ m/s}$ and speeds up with an acceleration of $${-a}\\text{ m/s}^2$ west for $${t}\\text{ s}$. Call east positive. ${DERIVE}`,
+        parts: [num("Final velocity (east is +)", "v_f", U.ms, vf), num("Displacement (east is +)", "\\Delta x", U.m, dx)],
+        diagram: D.road({ left: true, vi: `${-vi} m/s`, vf: "?", a: `${-a} m/s² west`, tm: `${t} s`, dx: "Δx = ?" }),
+        steps: [
+          table("Variables (east is +)", [["x_i", "0", "a"], ["x_f", "?", "g"], ["v_i", `${vi}\\text{ m/s}`, "q"], ["v_f", "?", "g"], ["a", `${a}\\text{ m/s}^2`, "q"], ["t", `${t}\\text{ s}`, "q"]]),
+          `<b>Signs first.</b> West is negative, so $v_i = ${vi}\\text{ m/s}$ and $a = ${a}\\text{ m/s}^2$. Same signs for $v$ and $a$ means it is speeding up.`, EQS,
+          lines([`v_f &= at + v_i`, `v_f &= (${a})(${t}) + (${vi}) = ${q(vf, U.ms)}`]),
+          lines([`x_f &= \\tfrac{1}{2}at^2 + v_i t + x_i`, `\\Delta x &= \\tfrac{1}{2}(${a})(${t})^2 + (${vi})(${t}) = ${q(dx, U.m)}`]),
+          `<b>Check.</b> Both answers are negative: it ends up moving west, ${sf(-dx)} m west of where it started.`,
         ],
       };
     }
@@ -77,6 +112,9 @@
 
   // ---------- motion graphs: v-t graph ----------
   function vtGraph() {
+    const r = Math.random();
+    if (r < 0.35) return vtReverse();
+    if (r < 0.65) return vtStartMoving();
     const t1 = rnd(2, 5), t2 = t1 + rnd(2, 5), t3 = t2 + rnd(2, 4), v = rnd(4, 16);
     const a1 = v / t1, a3 = -v / (t3 - t2), dx = 0.5 * t1 * v + (t2 - t1) * v + 0.5 * (t3 - t2) * v;
     return {
@@ -93,10 +131,33 @@
       ],
     };
   }
+  // Riley 12-07 (variety): the graph crosses the time axis, so the object turns around
+  function vtReverse() {
+    let v, w, t1, t2, tc;
+    do { v = rnd(4, 12); w = rnd(2, 8); t1 = rnd(2, 5); t2 = t1 + rnd(3, 8); tc = t1 + (t2 - t1) * v / (v + w); } while (Math.abs(tc - Math.round(tc)) > 0.001);
+    const a2 = -(v + w) / (t2 - t1), fwd = v * t1 + 0.5 * v * (tc - t1), backd = 0.5 * w * (t2 - tc);
+    return {
+      title: "Motion graphs: turning around",
+      intro: `A cart rolls along a track. The graph shows its velocity (forward is +). Use the graph.`,
+      parts: [num(`Acceleration from ${t1} to ${t2} s`, "a", U.ms2, a2), num("Time when the cart turns around", "t", U.s, tc),
+        num(`Displacement from 0 to ${t2} s`, "\\Delta x", U.m, fwd - backd), num(`Distance traveled from 0 to ${t2} s`, "d", U.m, fwd + backd)],
+      diagram: D.vt({ pts: [[0, v], [t1, v], [tc, 0], [t2, -w]] }),
+      steps: [
+        `<b>Slope = acceleration.</b>`,
+        lines([`a &= \\dfrac{\\Delta v}{\\Delta t} = \\dfrac{${-w} - ${v}}{${t2} - ${t1}} = ${q(a2, U.ms2)}`]),
+        `<b>It turns around where $v = 0$</b>, where the graph crosses the time axis: $t = ${sf(tc)}\\text{ s}$.`,
+        `<b>Area = displacement.</b> Area above the axis is forward (+), area below is backward (−):`,
+        lines([`\\text{above} &= (${t1})(${v}) + \\tfrac{1}{2}(${sf(tc - t1)})(${v}) = ${sf(fwd)}\\text{ m}`, `\\text{below} &= \\tfrac{1}{2}(${sf(t2 - tc)})(${w}) = ${sf(backd)}\\text{ m}`,
+          `\\Delta x &= ${sf(fwd)} - ${sf(backd)} = ${q(fwd - backd, U.m)}`, `d &= ${sf(fwd)} + ${sf(backd)} = ${q(fwd + backd, U.m)}`]),
+        `<b>Check.</b> Distance adds every meter; displacement subtracts the trip back. The acceleration stays the same sign before and after the turn.`,
+      ],
+    };
+  }
 
   // ---------- free fall: dropped ----------
   const DROP = ["Mrs. Kraus drops a ball from a balcony", "Mr. Madigan drops a baseball from the top of the bleachers", "Mrs. McCarthy drops a model bridge piece from a window", "Mr. Lehman drops a pumpkin from a lift"];
   function dropped() {
+    if (Math.random() < 0.5) return thrownDown();
     const s = pick(DROP), h = rnd(5, 45), t = Math.sqrt(2 * h / G), vf = -G * t;
     return {
       title: "Free fall: dropped from rest",
@@ -113,9 +174,29 @@
     };
   }
 
+  // Riley 12-07 (variety): thrown straight down instead of dropped
+  const DOWN = ["Mrs. Kraus throws a ball straight down from a balcony", "Mr. Madigan throws a baseball straight down from the bleachers", "Mr. Lehman throws a water balloon straight down from a lift"];
+  function thrownDown() {
+    const s = pick(DOWN), h = rnd(5, 40), v0 = rnd(2, 12), vf = -Math.sqrt(v0 * v0 + 2 * G * h), t = (vf + v0) / -G;
+    return {
+      title: "Free fall: thrown straight down",
+      intro: `${s} at $${v0}\\text{ m/s}$, from $h = ${h}\\text{ m}$ above the ground. Ignore air resistance. ${DERIVE}`,
+      parts: [num("Velocity just before it hits (up is +)", "v_f", U.ms, vf), num("Time to reach the ground", "t", U.s, t)],
+      diagram: D.vertical({ h, down: true, v: v0 }),
+      steps: [
+        table("Variables (up is +)", [["y_i", `${h}\\text{ m}`, "q"], ["y_f", "0", "a"], ["v_i", `-${v0}\\text{ m/s}`, "q"], ["v_f", "?", "g"], ["a", "-9.8\\text{ m/s}^2", "a"], ["t", "?", "g"]]),
+        `<b>Plan.</b> Thrown down, so $v_i$ is negative. Three knowns: $y_i$, $y_f$, $v_i$ (plus $a$). Get $v_f$ first with the equation without $t$; that avoids a quadratic.`, EQY,
+        lines([`v_f^2 &= v_i^2 + 2a(y_f - y_i)`, `v_f^2 &= v_i^2 + 2(-g)(0 - h) = v_i^2 + 2gh`, `v_f &= -\\sqrt{v_i^2 + 2gh}`, `v_f &= -\\sqrt{(${v0})^2 + 2(9.8)(${h})} = ${q(vf, U.ms)}`]),
+        lines([`v_f &= at + v_i`, `t &= \\dfrac{v_f - v_i}{a} = \\dfrac{${sf(vf)} - (-${v0})}{-9.8} = ${q(t, U.s)}`]),
+        `<b>Check.</b> Take the negative root because it is moving down. It lands sooner than a dropped object would.`,
+      ],
+    };
+  }
+
   // ---------- free fall: thrown straight up ----------
   const TOSS = ["Mr. Vincenzo tosses a basketball", "Mrs. Luksic throws a softball", "Mr. Graham throws a football", "Margot tosses a beanbag"];
   function tossUp() {
+    if (Math.random() < 0.5) return tossCliff();
     const s = pick(TOSS), vi = rnd(6, 25), tTop = vi / G, hMax = vi * vi / (2 * G);
     return {
       title: "Free fall: thrown straight up",
@@ -132,11 +213,144 @@
     };
   }
 
+  // Riley 12-07 (variety): thrown up from the edge of a cliff, lands on the ground below
+  const CLIFF = ["Mr. Lehman throws a rock straight up from the edge of a cliff", "Mrs. Luksic throws a softball straight up from the top of a parking garage", "Mr. Vincenzo tosses a ball straight up from a stadium's top row"];
+  function tossCliff() {
+    const s = pick(CLIFF), h = rnd(10, 40), vi = rnd(5, 18), top = h + vi * vi / (2 * G), vf = -Math.sqrt(vi * vi + 2 * G * h), t = (vf - vi) / -G;
+    return {
+      title: "Free fall: thrown up, lands below",
+      intro: `${s} at $v_i = ${vi}\\text{ m/s}$. It is released $h = ${h}\\text{ m}$ above the ground and misses the edge on the way down. Ignore air resistance. ${DERIVE}`,
+      parts: [num("Maximum height above the ground", "y_{max}", U.m, top), num("Velocity just before it hits the ground (up is +)", "v_f", U.ms, vf), num("Total time in the air", "t", U.s, t)],
+      diagram: D.vertical({ h, up: true, v: vi }),
+      steps: [
+        table("Variables, release to ground (up is +)", [["y_i", `${h}\\text{ m}`, "q"], ["y_f", "0", "a"], ["v_i", `${vi}\\text{ m/s}`, "q"], ["v_f", "?", "g"], ["a", "-9.8\\text{ m/s}^2", "a"], ["t", "?", "g"]]),
+        `<b>Top.</b> At the top $v_f = 0$. Use the equation without $t$ from the release point to the top:`, EQY,
+        lines([`0 &= v_i^2 + 2(-g)(y_{max} - h)`, `y_{max} &= h + \\dfrac{v_i^2}{2g} = ${h} + \\dfrac{(${vi})^2}{2(9.8)} = ${q(top, U.m)}`]),
+        `<b>Landing.</b> Release to ground: three knowns $y_i$, $y_f$, $v_i$. Get $v_f$ first:`,
+        lines([`v_f^2 &= v_i^2 + 2a(y_f - y_i) = v_i^2 + 2gh`, `v_f &= -\\sqrt{(${vi})^2 + 2(9.8)(${h})} = ${q(vf, U.ms)}`]),
+        lines([`v_f &= at + v_i`, `t &= \\dfrac{v_f - v_i}{a} = \\dfrac{${sf(vf)} - ${vi}}{-9.8} = ${q(t, U.s)}`]),
+        `<b>Check.</b> Negative root because it is moving down at the end. The time is longer than the trip up and back to the release point, $\\dfrac{2v_i}{g} = ${q(2 * vi / G, U.s)}$.`,
+      ],
+    };
+  }
+
+
+  // Riley 12-08 (more motion graph variety): already moving at t = 0, speeds up, then cruises
+  function vtStartMoving() {
+    const v0 = rnd(2, 8), v1 = v0 + rnd(3, 12), t1 = rnd(2, 6), t2 = t1 + rnd(2, 6);
+    const a = (v1 - v0) / t1, A1 = 0.5 * (v0 + v1) * t1, A2 = v1 * (t2 - t1), dx = A1 + A2;
+    return {
+      title: "Motion graphs: already moving",
+      intro: `Mr. Lehman's motorcycle is already moving when the timer starts. The graph shows its velocity. Use the graph.`,
+      parts: [num(`Acceleration from 0 to ${t1} s`, "a", U.ms2, a), num(`Displacement from 0 to ${t1} s`, "\\Delta x", U.m, A1),
+        num(`Displacement from 0 to ${t2} s`, "\\Delta x", U.m, dx), num(`Average velocity from 0 to ${t2} s`, "v_{avg}", U.ms, dx / t2)],
+      diagram: D.vt({ pts: [[0, v0], [t1, v1], [t2, v1]] }),
+      steps: [
+        `<b>Slope = acceleration.</b>`,
+        lines([`a &= \\dfrac{\\Delta v}{\\Delta t} = \\dfrac{${v1} - ${v0}}{${t1} - 0} = ${q(a, U.ms2)}`]),
+        `<b>Area = displacement.</b> From 0 to ${t1} s the shape is a trapezoid (a rectangle under a triangle):`,
+        lines([`\\Delta x &= (${t1})(${v0}) + \\tfrac{1}{2}(${t1})(${v1 - v0}) = ${q(A1, U.m)}`]),
+        `Add the rectangle from ${t1} to ${t2} s:`,
+        lines([`\\Delta x &= ${sf(A1)} + (${t2 - t1})(${v1}) = ${q(dx, U.m)}`]),
+        `<b>Average velocity</b> is total displacement over total time:`,
+        lines([`v_{avg} &= \\dfrac{\\Delta x}{\\Delta t} = \\dfrac{${sf(dx)}}{${t2}} = ${q(dx / t2, U.ms)}`]),
+        `<b>Check.</b> The area does not start at zero height, because the motorcycle was already moving at $t = 0$.`,
+      ],
+    };
+  }
+
+  // ---------- motion graphs: position vs. time ----------
+  const XT = ["Ivy walks along the hallway", "Mr. Peck's runner warms up along a straight track", "A robot built by Mrs. McCarthy's class drives along a straight line", "Phoebe paces along the fence"];
+  function xtGraph() {
+    let ts, xs, vs;
+    do {
+      ts = [0]; for (let k = 0; k < 3; k++) ts.push(ts[k] + rnd(2, 6));
+      xs = [rnd(0, 6) * 2];
+      for (let k = 0; k < 3; k++) xs.push(Math.max(0, xs[k] + pick([0, 1, 1, -1]) * rnd(2, 10) * 2));
+      vs = [0, 1, 2].map(k => (xs[k + 1] - xs[k]) / (ts[k + 1] - ts[k]));
+    } while (!vs.some(v => v < 0) || !vs.some(v => v > 0) || Math.max(...xs) < 8);
+    const pts = ts.map((tt, k) => [tt, xs[k]]), T = ts[3], dx = xs[3] - xs[0], dist = [0, 1, 2].reduce((a, k) => a + Math.abs(xs[k + 1] - xs[k]), 0);
+    const seg = k => `${ts[k]} to ${ts[k + 1]} s`;
+    return {
+      title: "Motion graphs: position vs. time",
+      intro: `${pick(XT)}. The graph shows its position (forward is +). Use the graph.`,
+      parts: [num(`Velocity from ${seg(0)}`, "v", U.ms, vs[0], { abs: 0.01 }), num(`Velocity from ${seg(1)}`, "v", U.ms, vs[1], { abs: 0.01 }), num(`Velocity from ${seg(2)}`, "v", U.ms, vs[2], { abs: 0.01 }),
+        num(`Displacement from 0 to ${T} s`, "\\Delta x", U.m, dx, { abs: 0.01 }), num(`Distance traveled from 0 to ${T} s`, "d", U.m, dist), num(`Average velocity from 0 to ${T} s`, "v_{avg}", U.ms, dx / T, { abs: 0.01 })],
+      diagram: D.vt({ pts, ylab: "x (m)" }),
+      steps: [
+        `<b>Slope of an x-t graph = velocity.</b> Rise over run for each straight piece. Flat means at rest; downhill means moving backward.`,
+        lines([0, 1, 2].map(k => `v &= \\dfrac{\\Delta x}{\\Delta t} = \\dfrac{${xs[k + 1]} - ${xs[k]}}{${ts[k + 1]} - ${ts[k]}} = ${q(vs[k], U.ms)}`)),
+        `<b>Displacement</b> only needs the start and end: $\\Delta x = x_f - x_i$.`,
+        lines([`\\Delta x &= ${xs[3]} - ${xs[0]} = ${q(dx, U.m)}`]),
+        `<b>Distance</b> adds the size of every piece, forward or back:`,
+        lines([`d &= ${[0, 1, 2].map(k => Math.abs(xs[k + 1] - xs[k])).join(" + ")} = ${q(dist, U.m)}`]),
+        lines([`v_{avg} &= \\dfrac{\\Delta x}{\\Delta t} = \\dfrac{${dx}}{${T}} = ${q(dx / T, U.ms)}`]),
+        `<b>Check.</b> On an x-t graph the height is where it is, not how fast it goes. Read speed from the slope.`,
+      ],
+    };
+  }
+
+  // ---------- motion graphs: describe each piece (concept) ----------
+  const MOTION = ["At rest", "Constant velocity, forward", "Constant velocity, backward", "Speeding up", "Slowing down"];
+  function readGraph() {
+    const xt = Math.random() < 0.45;
+    let pts, ans;
+    do {
+      const ts = [0]; for (let k = 0; k < 3; k++) ts.push(ts[k] + rnd(2, 5));
+      if (xt) {
+        const xs = [rnd(0, 5) * 2]; for (let k = 0; k < 3; k++) xs.push(Math.max(0, xs[k] + pick([0, 1, -1]) * rnd(2, 6) * 2));
+        ans = [0, 1, 2].map(k => xs[k + 1] === xs[k] ? 0 : xs[k + 1] > xs[k] ? 1 : 2);
+        pts = ts.map((tt, k) => [tt, xs[k]]);
+      } else {
+        const vs = [pick([0, 4, 8, -4])];
+        for (let k = 0; k < 3; k++) { const v = vs[k], opts = v > 0 ? [v, v + 4, Math.max(0, v - 4), 0] : v < 0 ? [v, v - 4, 0] : [0, 4, 8, -4]; vs.push(pick(opts)); }
+        ans = [0, 1, 2].map(k => { const a = vs[k], b = vs[k + 1]; return a === b ? (a === 0 ? 0 : a > 0 ? 1 : 2) : Math.abs(b) > Math.abs(a) ? 3 : 4; });
+        pts = ts.map((tt, k) => [tt, vs[k]]);
+      }
+    } while (new Set(ans).size < (xt ? 2 : 3) || ans[0] === ans[1] || ans[1] === ans[2] || (xt && !ans.some(a => a > 0)));
+    const why = xt
+      ? ["flat: the position is not changing", "straight line going up: steady forward velocity", "straight line going down: steady backward velocity"]
+      : ["on the time axis: $v = 0$", "flat above the axis: same positive velocity", "flat below the axis: same negative velocity", "moving away from the time axis: the speed is growing", "moving toward the time axis: the speed is shrinking"];
+    return {
+      title: `Reading a ${xt ? "position" : "velocity"}-time graph`,
+      intro: `The graph shows the ${xt ? "position" : "velocity"} of a cart on a straight track (forward is +). Describe the motion during each lettered piece.`,
+      parts: ans.map((a, k) => choice(`Piece ${"ABC"[k]}`, MOTION, a)),
+      diagram: D.vt({ pts, ylab: xt ? "x (m)" : "v (m/s)", seg: true }),
+      steps: [
+        xt ? `<b>On an x-t graph, the slope is the velocity.</b> A straight piece means constant velocity. Up is forward, down is backward, flat is at rest. A straight x-t piece is never speeding up or slowing down: that would be a curve.`
+          : `<b>On a v-t graph, read the height first.</b> Above the axis is moving forward, below is backward, on the axis is at rest. Then the slope: away from the axis is speeding up, toward the axis is slowing down.`,
+        "<ul>" + ans.map((a, k) => `<li><b>Piece ${"ABC"[k]}:</b> ${MOTION[a].toLowerCase()} (${why[a]}).</li>`).join("") + "</ul>",
+      ],
+    };
+  }
+
+  // ---------- motion graphs: acceleration vs. time ----------
+  function atGraph() {
+    const v0 = pick([0, 0, rnd(2, 6)]), a1 = rnd(1, 4), a2 = -rnd(1, 3), t1 = rnd(2, 5), t2 = t1 + rnd(2, 5);
+    const v1 = v0 + a1 * t1, v2 = v1 + a2 * (t2 - t1);
+    return {
+      title: "Motion graphs: acceleration vs. time",
+      intro: `Mrs. Gordon's sprinter is moving at $v_i = ${v0}\\text{ m/s}$ at $t = 0$. The graph shows her acceleration. Use the graph.`,
+      parts: [num(`Velocity at ${t1} s`, "v", U.ms, v1), num(`Velocity at ${t2} s`, "v", U.ms, v2, { abs: 0.01 })],
+      diagram: D.vt({ pts: [[0, a1], [t1, a1], [t1, a2], [t2, a2]], ylab: "a (m/s²)" }),
+      steps: [
+        `<b>Area under an a-t graph = change in velocity.</b> Each piece is a rectangle, so this is the same as $v_f = at + v_i$ one piece at a time.`,
+        lines([`\\Delta v &= (${a1})(${t1}) = ${sf(a1 * t1)}\\text{ m/s}`, `v &= ${v0} + ${sf(a1 * t1)} = ${q(v1, U.ms)}`]),
+        `The second rectangle is below the axis, so its area is negative:`,
+        lines([`\\Delta v &= (${a2})(${t2 - t1}) = ${sf(a2 * (t2 - t1))}\\text{ m/s}`, `v &= ${sf(v1)} ${a2 * (t2 - t1) < 0 ? "-" : "+"} ${sf(Math.abs(a2 * (t2 - t1)))} = ${q(v2, U.ms)}`]),
+        `<b>Check.</b> Negative acceleration while moving forward means slowing down.${v2 < 0 ? " Her velocity ends up negative, so she turned around." : ""}`,
+      ],
+    };
+  }
+
   Object.assign(window.PRACTICE, {
     outBack: { name: "Distance and displacement", gen: outBack },
     speedUp: { name: "Speeding up and braking", gen: speedUp },
+    xtGraph: { name: "Position-time graphs", gen: xtGraph },
     vtGraph: { name: "Velocity-time graphs", gen: vtGraph },
-    dropped: { name: "Free fall: dropped", gen: dropped },
+    atGraph: { name: "Acceleration-time graphs", gen: atGraph },
+    readGraph: { name: "Reading motion graphs", gen: readGraph },
+    dropped: { name: "Free fall: dropped or thrown down", gen: dropped },
     tossUp: { name: "Free fall: thrown up", gen: tossUp },
   });
 })();

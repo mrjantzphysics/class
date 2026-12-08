@@ -41,7 +41,7 @@
     const x1 = x0 + len * Math.cos(r), y1 = y0 - len * Math.sin(r);
     return svg(ground(10, 270, 150) + box(70, 100, 90, 50, `${m} kg`) +
       line(x0, y0, x1, y1) + arrow(x1 - 30 * Math.cos(r), y1 + 30 * Math.sin(r), x1 + 2 * Math.cos(r), y1 - 2 * Math.sin(r)) +
-      t(Math.min(x1, 230), y1 - 10, `F<tspan baseline-shift="sub" font-size="9">T</tspan> = ${F} N`) +
+      t(Math.min(x1, 230), y1 - 10, `F<tspan baseline-shift="sub" font-size="9">T</tspan> = ${F === "?" ? "?" : F + " N"}`) +
       (th ? line(x0, y0, x0 + 70, y0, { d: 1, w: 1 }) + arc(x0, y0, 32, 0, th) + t(x0 + 52, y0 - 6, `${th}°`, { s: 12 }) : "") +
       t(115, 172, `<tspan font-style="italic">μ</tspan><tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}`) );
   };
@@ -56,16 +56,18 @@
     t(235, 145, `moving ${moving}`, { s: 11, c: "#1a4fb0" }));
 
   // ramp at angle th with a block near the top; d along the slope; optional mu
-  D.ramp = ({ m, th, d, mu, vi = 0 }) => {
+  D.ramp = ({ m, th, d, mu, vi = 0, up = false }) => {
     const r = th * Math.PI / 180, x0 = 25, y0 = 155;
     const Ls = Math.min(240 / Math.cos(r), 130 / Math.sin(r));   // slope length that fits
     const xt = x0 + Ls * Math.cos(r), yt = y0 - Ls * Math.sin(r);
     // block and distance arrow are drawn on a flat line, then rotated up to the slope
-    const bpos = Ls - 75;
+    const bpos = up ? Ls * 0.42 : Ls - 75;
     const onSlope = `<g transform="rotate(${-th} ${x0} ${y0})">
       <rect x="${x0 + bpos}" y="${y0 - 26}" width="34" height="26" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/>
-      ${d ? arrow(x0 + bpos - 4, y0 - 34, x0 + bpos - 90, y0 - 34, { c: "#1a4fb0" }) + `<text x="${x0 + bpos - 47}" y="${y0 - 40}" text-anchor="middle" fill="#1a4fb0" font-size="12">${d} m</text>` : ""}
-      ${vi ? arrow(x0 + bpos - 3, y0 - 10, x0 + bpos - 40, y0 - 10) + `<text x="${x0 + bpos - 44}" y="${y0 - 6}" text-anchor="end" font-size="11">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${vi} m/s</text>` : ""}
+      ${d ? (up ? arrow(x0 + bpos + 38, y0 - 34, x0 + Ls - 10, y0 - 34, { c: "#1a4fb0" }) + `<text x="${x0 + (bpos + 38 + Ls - 10) / 2}" y="${y0 - 40}" text-anchor="middle" fill="#1a4fb0" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`
+        : arrow(x0 + bpos - 4, y0 - 34, x0 + bpos - 90, y0 - 34, { c: "#1a4fb0" }) + `<text x="${x0 + bpos - 47}" y="${y0 - 40}" text-anchor="middle" fill="#1a4fb0" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`) : ""}
+      ${vi && up ? arrow(x0 + bpos - 50, y0 - 10, x0 + bpos - 6, y0 - 10) + `<text x="${x0 + bpos - 54}" y="${y0 - 6}" text-anchor="end" font-size="11">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${vi} m/s</text>` : ""}
+      ${vi && !up ? arrow(x0 + bpos - 3, y0 - 10, x0 + bpos - 40, y0 - 10) + `<text x="${x0 + bpos - 44}" y="${y0 - 6}" text-anchor="end" font-size="11">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${vi} m/s</text>` : ""}
     </g>`;
     const mx = x0 + (bpos + 17) * Math.cos(r) - 40 * Math.sin(r), my = y0 - (bpos + 17) * Math.sin(r) - 40 * Math.cos(r);
     return svg(`<path d="M${x0},${y0} L${xt},${y0} L${xt},${yt} z" fill="#eee" stroke="#000" stroke-width="1.5"/>` + onSlope +
@@ -97,8 +99,8 @@
       ground(0, 280, gy) + `<path d="${path}" fill="none" stroke="#888" stroke-width="1.3" stroke-dasharray="5 4"/>` +
       `<circle cx="${gx}" cy="${top}" r="5" fill="#000"/>` +
       arrow(gx, top, gx + 50 * Math.cos(r), top - 50 * Math.sin(r), { c: "#1a4fb0" }) +
-      t(gx + 55 * Math.cos(r) + 6, top - 50 * Math.sin(r) - 6, vLabel || `${v} m/s`, { a: "start", c: "#1a4fb0", s: 12 }) +
-      (th ? line(gx, top, gx + 45, top, { d: 1, w: 1 }) + arc(gx, top, 24, 0, th) + t(gx + 38, top - 4, `${th}°`, { s: 11 }) : "") +
+      (th < 0 ? t(gx + 50 * Math.cos(r) - 2, top - 50 * Math.sin(r) + 18, vLabel || `${v} m/s`, { a: "end", c: "#1a4fb0", s: 12 }) : t(gx + 55 * Math.cos(r) + 6, top - 50 * Math.sin(r) - 6, vLabel || `${v} m/s`, { a: "start", c: "#1a4fb0", s: 12 })) +
+      (th ? line(gx, top, gx + (th < 0 ? 58 : 45), top, { d: 1, w: 1 }) + (th < 0 ? arc(gx, top, 24, th, 0) + t(gx + 61, top + 4, `${-th}°`, { a: "start", s: 11 }) : arc(gx, top, 24, 0, th) + t(gx + 38, top - 4, `${th}°`, { s: 11 })) : "") +
       (x !== null ? arrow(gx, gy + 14, gx + 170, gy + 14, { w: 1.2 }) + t(gx + 85, gy + 28, x, { s: 12 }) : t(gx + 170, gy - 8, "?", { s: 14 })), W, 195);
   };
 
@@ -114,56 +116,75 @@
 
   // one vector at an angle from the +x axis with its dashed components
   D.vector = ({ mag, th, label }) => {
-    const ox = 60, oy = 150, L = 150, r = th * Math.PI / 180, x = ox + L * Math.cos(r), y = oy - L * Math.sin(r);
-    return svg(arrow(ox - 20, oy, 260, oy, { w: 1 }) + arrow(ox, oy + 15, ox, 15, { w: 1 }) + t(266, oy + 4, "x", { a: "start", i: 1 }) + t(ox, 12, "y", { i: 1 }) +
+    const ox = 60, oy = th < 0 ? 45 : 150, L = 150, r = th * Math.PI / 180, x = ox + L * Math.cos(r), y = oy - L * Math.sin(r);
+    return svg(arrow(ox - 20, oy, 260, oy, { w: 1 }) + (th < 0 ? arrow(ox, 175, ox, 15, { w: 1 }) : arrow(ox, oy + 15, ox, 15, { w: 1 })) + t(266, oy + 4, "x", { a: "start", i: 1 }) + t(ox, 12, "y", { i: 1 }) +
       arrow(ox, oy, x, y, { w: 2.5 }) + line(x, oy, x, y, { d: 1, c: "#1a4fb0" }) + line(ox, oy, x, oy, { d: 1, c: "#1a4fb0" }) +
-      arc(ox, oy, 30, 0, th) + t(ox + 44, oy - 8, `${th}°`, { s: 12 }) + t((ox + x) / 2 - 10, (oy + y) / 2 - 10, label || `${mag}`, { a: "end", s: 12 }));
+      (th < 0 ? arc(ox, oy, 30, th, 0) + t(ox + 40, oy - 6, `${-th}°`, { s: 12 }) : arc(ox, oy, 30, 0, th) + t(ox + 44, oy - 8, `${th}°`, { s: 12 })) + (th < 0 ? t((ox + x) / 2 - 6, (oy + y) / 2 + 24, label || `${mag}`, { a: "end", s: 12 }) : t((ox + x) / 2 - 10, (oy + y) / 2 - 10, label || `${mag}`, { a: "end", s: 12 })));
   };
 
   // river crossing: boat heading straight across, current downstream
   D.river = ({ vb, vr, w }) => svg(
     `<rect x="0" y="40" width="280" height="100" fill="#dcecf7"/>` + line(0, 40, 280, 40, { w: 2 }) + line(0, 140, 280, 140, { w: 2 }) +
     arrow(80, 132, 80, 60) + t(88, 96, `${vb} m/s`, { a: "start", s: 12 }) + t(88, 110, "boat", { a: "start", s: 11 }) +
-    arrow(170, 90, 250, 90, { c: "#1a4fb0" }) + t(210, 82, `${vr} m/s current`, { c: "#1a4fb0", s: 12 }) +
+    arrow(170, 90, 250, 90, { c: "#1a4fb0" }) + t(210, 82, vr === "?" ? "current = ?" : `${vr} m/s current`, { c: "#1a4fb0", s: 12 }) +
     (w ? arrow(20, 138, 20, 42, { w: 1 }) + arrow(20, 42, 20, 138, { w: 1 }) + t(30, 30, `${w} m wide`, { a: "start", s: 12 }) : ""));
 
 
   // ---------- Unit 1 (1D motion) ----------
   // car or runner on a straight road: start and end positions, v_i arrow, a arrow
-  D.road = ({ who = "car", vi = null, vf = null, a = null, dx = null, tm = null }) => {
+  D.road = ({ who = "car", vi = null, vf = null, a = null, dx = null, tm = null, left = false }) => {
     const car = x => `<rect x="${x - 22}" y="98" width="44" height="18" rx="4" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/><circle cx="${x - 12}" cy="118" r="5" fill="#000"/><circle cx="${x + 12}" cy="118" r="5" fill="#000"/>`;
-    return svg(line(0, 123, 280, 123, { w: 2 }) + car(45) + car(235) + t(45, 140, "start", { s: 11 }) + t(235, 140, "end", { s: 11 }) +
-      (vi !== null ? arrow(45, 80, 95, 80, { c: "#1a4fb0" }) + t(45, 70, `v<tspan baseline-shift="sub" font-size="9">i</tspan> = ${vi}`, { a: "start", c: "#1a4fb0", s: 12 }) : "") +
-      (vf !== null ? arrow(235, 80, vf === 0 ? 236 : 275, 80, { c: "#1a4fb0" }) + t(270, 70, `v<tspan baseline-shift="sub" font-size="9">f</tspan> = ${vf}`, { a: "end", c: "#1a4fb0", s: 12 }) : "") +
+    const S = left ? 235 : 45, E = left ? 45 : 235, dir = left ? -1 : 1;
+    return svg(line(0, 123, 280, 123, { w: 2 }) + car(45) + car(235) + t(S, 140, "start", { s: 11 }) + t(E, 140, "end", { s: 11 }) +
+      (vi !== null ? arrow(S, 80, S + dir * 50, 80, { c: "#1a4fb0" }) + t(S, 70, `v<tspan baseline-shift="sub" font-size="9">i</tspan> = ${vi}`, { a: left ? "end" : "start", c: "#1a4fb0", s: 12 }) : "") +
+      (vf !== null ? arrow(E, 80, vf === 0 ? E + dir : E + dir * 40, 80, { c: "#1a4fb0" }) + t(left ? 10 : 270, 70, `v<tspan baseline-shift="sub" font-size="9">f</tspan> = ${vf}`, { a: left ? "start" : "end", c: "#1a4fb0", s: 12 }) : "") +
       (a !== null ? t(140, 40, `a = ${a}`, { s: 12 }) : "") + (tm !== null ? t(140, 60, `t = ${tm}`, { s: 12 }) : "") +
+      (left ? arrow(250, 32, 270, 32, { w: 1.2 }) + t(244, 36, "+", { a: "end", s: 13 }) : "") +
       (dx !== null ? arrow(45, 158, 235, 158, { w: 1.2 }) + arrow(235, 158, 45, 158, { w: 1.2 }) + t(140, 175, dx, { s: 12 }) : ""), W, 185);
   };
   // dropped (v = 0) or thrown straight up from a height; up is +
-  D.vertical = ({ h = 0, v = null, up = false, label = null }) => {
+  D.vertical = ({ h = 0, v = null, up = false, down = false, label = null }) => {
     const gy = 165, top = h ? 45 : 120;
     return svg(ground(0, 280, gy) + (h ? `<rect x="20" y="${top + 6}" width="80" height="${gy - top - 6}" fill="#e6e6e6" stroke="#000" stroke-width="1.5"/>` +
         arrow(110, top + 6, 110, gy - 2, { w: 1.2 }) + arrow(110, gy - 2, 110, top + 8, { w: 1.2 }) + t(118, (top + gy) / 2 + 4, `${h} m`, { a: "start", s: 12 }) : "") +
       `<circle cx="${h ? 70 : 140}" cy="${top}" r="6" fill="#000"/>` +
       (up ? arrow(h ? 70 : 140, top - 8, h ? 70 : 140, top - 42, { c: "#1a4fb0" }) + t((h ? 70 : 140) + 10, top - 28, label || `${v} m/s`, { a: "start", c: "#1a4fb0", s: 12 })
+          : down ? arrow(h ? 70 : 140, top + 8, h ? 70 : 140, top + 40, { c: "#1a4fb0" }) + t((h ? 70 : 140) - 8, top + 30, label || `${v} m/s`, { a: "end", c: "#1a4fb0", s: 12 })
           : t((h ? 70 : 140) + 12, top - 6, label || "dropped from rest", { a: "start", s: 11 })) +
       arrow(250, 60, 250, 25, { w: 1.2 }) + t(258, 40, "+", { a: "start", s: 13 }), W, 185);
   };
   // velocity-time graph through the points pts [[t, v], ...]
-  D.vt = ({ pts }) => {
-    const tMax = pts[pts.length - 1][0], vMax = Math.max(...pts.map(p => p[1])), ox = 45, oy = 150, wpx = 210, hpx = 120;
-    const X = tt => ox + tt / tMax * wpx, Y = v => oy - v / vMax * hpx * 0.9;
-    const grid = pts.map(([tt, v]) => line(X(tt), oy, X(tt), Y(v), { d: 1, w: 0.8, c: "#999" }) + t(X(tt), oy + 15, tt, { s: 11 }) +
+  // any straight-segment motion graph. ylab: axis label (default v), seg: letter each segment A, B, C...
+  D.vt = ({ pts, ylab = "v (m/s)", seg = false }) => {
+    const tMax = pts[pts.length - 1][0], vMax = Math.max(1, ...pts.map(p => p[1])), vMin = Math.min(0, ...pts.map(p => p[1]));
+    const ox = 45, top = 22, bot = 160, wpx = 210, oy = top + (bot - top) * vMax / (vMax - vMin);
+    const X = tt => ox + tt / tMax * wpx, Y = v => oy - v / (vMax - vMin) * (bot - top);
+    const grid = pts.map(([tt, v], k) => (k && pts[k - 1][0] === tt ? "" : tt ? line(X(tt), vMin < 0 ? bot + 4 : oy, X(tt), Y(v), { d: 1, w: 0.8, c: "#999" }) + t(X(tt), vMin < 0 ? bot + 16 : oy + 15, tt, { s: 11 }) : t(X(tt), vMin < 0 ? bot + 16 : oy + 15, 0, { s: 11 })) +
       (v ? line(ox, Y(v), X(tt), Y(v), { d: 1, w: 0.8, c: "#999" }) + t(ox - 6, Y(v) + 4, v, { a: "end", s: 11 }) : "")).join("");
-    return svg(grid + arrow(ox, oy, ox + wpx + 15, oy, { w: 1.2 }) + arrow(ox, oy, ox, 15, { w: 1.2 }) +
+    return svg(grid + arrow(ox, oy, ox + wpx + 15, oy, { w: 1.2 }) + line(ox, bot + 4, ox, oy) + arrow(ox, oy, ox, 12, { w: 1.2 }) +
       `<polyline points="${pts.map(([tt, v]) => `${X(tt)},${Y(v)}`).join(" ")}" fill="none" stroke="#1a4fb0" stroke-width="2.5"/>` +
-      t(ox + wpx + 10, oy + 28, "t (s)", { a: "end", s: 11 }) + t(ox + 6, 14, "v (m/s)", { a: "start", s: 11 }), W, 185);
+      (seg ? pts.slice(1).map(([tt, v], k) => { const [t0, v0] = pts[k], my = Math.min(Y(v), Y(v0)); const dx = Y(v) < Y(v0) - 1 ? -12 : Y(v) > Y(v0) + 1 ? 12 : 0; return t((X(t0) + X(tt)) / 2 + dx, (Y(v) + Y(v0)) / 2 + (!dx && Y(v) < top + 14 ? 17 : -8), "ABCDEFG"[k], { s: 13, c: "#a23b16" }); }).join("") : "") +
+      t(ox + wpx + 14, oy - 6, "t (s)", { a: "end", s: 11 }) + t(ox + 6, 12, ylab, { a: "start", s: 11 }), W, 185);
   };
   // out-and-back trip on a number line: east d1, then west d2
   D.walk = ({ d1, d2 }) => {
-    const s = 200 / Math.max(d1, 1), x0 = 40, xa = x0 + d1 * s, xb = xa - d2 * s;
+    const span = Math.max(d1, d2), s = 200 / span, x0 = 40 + Math.max(0, d2 - d1) * s, xa = x0 + d1 * s, xb = xa - d2 * s;
     return svg(arrow(10, 140, 275, 140, { w: 1.2 }) + t(272, 158, "+ (east)", { a: "end", s: 11 }) + line(x0, 134, x0, 146) + t(x0, 160, "start", { s: 11 }) +
       arrow(x0, 90, xa, 90) + t((x0 + xa) / 2, 80, `${d1} m east`, { s: 12 }) +
       arrow(xa, 115, xb, 115, { c: "#1a4fb0" }) + t((xa + xb) / 2, 108, `${d2} m west`, { c: "#1a4fb0", s: 12 }), W, 175);
+  };
+
+  // compass axes with one vector; the angle arc runs from the reference direction (E/N/W/S) to the vector
+  D.compass = ({ std, ref, label, th }) => {
+    const cx = 140, cy = 100, L = 75, r = std * Math.PI / 180, x = cx + L * Math.cos(r), y = cy - L * Math.sin(r);
+    const refA = { E: 0, N: 90, W: 180, S: 270 }[ref];
+    let a0 = refA, a1 = std; if (((a1 - a0 + 360) % 360) > 180) [a0, a1] = [a1, a0];
+    const mid = (a0 + ((a1 - a0 + 360) % 360) / 2) * Math.PI / 180;
+    return svg(line(cx - 95, cy, cx + 95, cy, { w: 1 }) + line(cx, cy - 85, cx, cy + 85, { w: 1 }) +
+      t(cx + 104, cy + 4, "E", { s: 12 }) + t(cx - 104, cy + 4, "W", { s: 12 }) + t(cx, cy - 89, "N", { s: 12 }) + t(cx, cy + 97, "S", { s: 12 }) +
+      line(x, cy, x, y, { d: 1, c: "#1a4fb0" }) + line(cx, cy, x, cy, { d: 1, c: "#1a4fb0" }) + arrow(cx, cy, x, y, { w: 2.5 }) +
+      arc(cx, cy, 28, a0, a0 + ((a1 - a0 + 360) % 360)) + t(cx + 42 * Math.cos(mid), cy - 42 * Math.sin(mid) + 4, `${th}°`, { s: 11 }) +
+      t(x + (Math.cos(r) > 0 ? 6 : -6), y + (Math.sin(r) > 0 ? -6 : 14), label, { a: Math.cos(r) > 0 ? "start" : "end", s: 12 }), W, 200);
   };
 
   // free-body diagram: dot with force arrows. forces: [angle deg (0 = right, 90 = up), length px, label, dashed?]
@@ -171,7 +192,7 @@
   D.fbd = (forces, o = {}) => {
     const cx = 140, cy = 100;
     const ax = o.tilt != null ? (() => { const r = o.tilt * Math.PI / 180, L = 92;
-      const xr = [Math.cos(r), -Math.sin(r)], yr = [Math.sin(r), Math.cos(r)];   // +y is 90° clockwise from +x
+      const xr = [Math.cos(r), -Math.sin(r)], yr = o.flipY ? [-Math.sin(r), -Math.cos(r)] : [Math.sin(r), Math.cos(r)];   // +y is 90° clockwise from +x
       return line(cx - xr[0] * L, cy - xr[1] * L, cx + xr[0] * L, cy + xr[1] * L, { d: 1, w: 1, c: "#1a4fb0" }) + t(cx + xr[0] * (L + 12), cy + xr[1] * (L + 12) + 4, "+x", { c: "#1a4fb0", s: 11 }) +
         line(cx - yr[0] * L, cy - yr[1] * L, cx + yr[0] * L, cy + yr[1] * L, { d: 1, w: 1, c: "#1a4fb0" }) + t(cx + yr[0] * (L + 12), cy + yr[1] * (L + 12) + 4, "+y", { c: "#1a4fb0", s: 11 }); })() : "";
     const arrows = forces.map(([a, len, label, dash, dx = 0]) => {

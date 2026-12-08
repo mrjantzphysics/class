@@ -164,7 +164,7 @@ Gn.schedule = {
 const F = (title, path) => ({ title, url: "files/" + path });
 function build(U, cls, P, d, hasBoard, has34) {
   const sid = it => it.kind === "section" ? it.sec.replace(/[.–]/g, "-").replace(/-+/g, "-") : it.id;
-  const S = id => { const it = U.items.find(x => sid(x) === id); return { title: "Slides", url: deckHref(it.deck) }; };
+  const S = id => { const it = U.items.find(x => sid(x) === id); return { title: `${it.sec} Slides`, url: deckHref(it.deck) }; };
   const MP = id => { const it = U.items.find(x => sid(x) === id); return practiceLinks(cls, id, it && it.practice); };
   const key = (x, t) => ({ title: t, url: "files/" + x.key });
   U.topics = [
@@ -194,7 +194,8 @@ function build(U, cls, P, d, hasBoard, has34) {
     [/3\.2 Practice/, F("3.2 Practice", P.P32.file)], [/3\.1 Practice/, F("3.1 Practice", P.P31.file)], [/[Rr]eview [Gg]uide/, F("Review guide", P.Review.file)]];
   U.schedule.days.forEach(r => {
     if (r[0] === "break") return;
-    r[5] = MAT[r[3]] || [];
+    // Riley 12-08: In class is plain text; activity handouts and sims go in Materials.
+    r[5] = [...(MAT[r[3]] || []), ...(/Hover Pucks/i.test(r[1]) ? [F("Hover Pucks handout", P.Pucks.file)] : []), ...(/FBD Lab|free-body diagram lab/i.test(r[1]) ? [{ title: "FBD Lab sim", url: "sims/fbd-lab.html" }] : [])];
     r[6] = HW.filter(([re, l]) => l && re.test(r[2] || "")).map(([, l]) => l).filter((l, i, a) => a.findIndex(x => x.url === l.url) === i);
   });
 }

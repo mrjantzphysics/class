@@ -163,15 +163,16 @@ function topics(U, cls, wb) {
       const last = out[out.length - 1];
       if (last && last.deck && last.deck === it.deck) {   // same deck: add the section to that group
         last.secs.push([it.sec, it.title, href]); last.more.push(gens);
+        last.notes.forEach(n => { n.title = `${last.secs[0][0].split("–")[0]}–${it.sec.split("–").pop()} Slides`; });
         practice.forEach(x => { if (!last.practice.some(y => y.url === x.url)) last.practice.push(x); });
         return;
       }
       out.push({ deck: it.deck, secs: [[it.sec, it.title, href]],
-        notes: it.deck && deckHref(it.deck) ? [{ title: "Slides", url: deckHref(it.deck) }] : [],
+        notes: it.deck && deckHref(it.deck) ? [{ title: `${it.sec} Slides`, url: deckHref(it.deck) }] : [],
         practice: practice.length ? practice : [wb], keys: [], more: [gens] });
     } else {
       out.push({ label: it.id.startsWith("quiz") ? "Quiz" : it.id === "test" ? "Test" : it.id === "review" ? "Review" : it.id === "project" ? "Project" : "Lab",
-        title: it.title, href, notes: it.deck && deckHref(it.deck) ? [{ title: "Slides", url: deckHref(it.deck) }] : [], practice, keys: [], more: gens.length ? gens : (it.sims || []).map(x => ({ title: x.title, url: x.file })) });
+        title: it.title, href, notes: it.deck && deckHref(it.deck) ? [{ title: `${it.id === "review" ? "Review" : it.id === "project" ? "Project" : it.title} Slides`, url: deckHref(it.deck) }] : [], practice, keys: [], more: gens.length ? gens : (it.sims || []).map(x => ({ title: x.title, url: x.file })) });
     }
   });
   U.topics = out;
