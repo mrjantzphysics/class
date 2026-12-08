@@ -310,13 +310,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <ul>${M.guide.concat(M.key).map(x => `<li>${dl(x)}</li>`).join("")}</ul>
         <p class="small">The study guide's last two pages have short answers to check your work. The full solutions show every answer in place.</p>
         <h3>Review by unit</h3>
-        <p class="small">Each Levels 1-4 Practice and Mixed Review has its answers on the last page. Target Practice saves your progress.</p>
+        <p class="small"><b>By level</b> goes through Level 1, then 2, 3 and 4 (start here). <b>Mixed</b> is a shorter check with every level mixed together, like the test, to do after. Both have answers on the last page. <b>Online practice</b> by level checks your answers right away and gives new questions each time. Target Practice saves your progress.</p>
         <table class="seq">
-          <tr><th>Unit</th><th>Scale</th><th>Levels 1-4 Practice</th><th>Mixed Review</th><th>Target Practice</th></tr>
+          <tr><th>Unit</th><th>Scale</th><th>Printed practice</th><th>Online practice</th></tr>
           ${us.map(u => `<tr><td><a href="#${c.id}-unit-${u.n}">Unit ${u.n}: ${esc(u.name)}</a></td>
             <td><a href="${DRIVE[u.scale[0]](u.scale[1])}" target="_blank" rel="noopener">Scale</a></td>
-            <td>${cell(pick(u, /Levels 1-4/))}</td><td>${cell(pick(u, /Mixed Review/))}</td>
-            <td>${!window.PS_TP ? "" : u.tp === 0 ? `<span class="gray">Coming soon</span>` : `<a href="${window.PS_TP}?unit=${u.n}" target="_blank" rel="noopener">Unit ${u.n}</a>`}</td></tr>`).join("")}
+            <td>${cell(pick(u, /Levels 1-4/)).replace(/>[^<]*Levels 1-4 Practice[^<]*</,">By level<")} · ${cell(pick(u, /Mixed Review/)).replace(/>[^<]*Mixed Review[^<]*</,">Mixed<")}</td>
+            <td><a href="#${c.id}-unit-${u.n}-practice">By level</a>${!window.PS_TP ? "" : u.tp === 0 ? ` · <span class="gray">Target Practice (soon)</span>` : ` · <a href="${window.PS_TP}?unit=${u.n}" target="_blank" rel="noopener">Target Practice</a>`}</td></tr>`).join("")}
         </table>
       </div>`;
   }
