@@ -23,6 +23,7 @@ const AP3 = {
   ps58: [D.pdf("Problem Set 3.5–3.8", "19PP4y-O193JPkdUOpfJPOuNuGdpHY6i9"), D.pdf("Answers", "1rtR3hQ7SeQSuVzSgO-hCZgX_IJL3exyU"), D.pdf("Full Solutions", "1i4iFr_qGOZ1y39et8XnqGnPLVzeYPspq")],
   ps79: [D.pdf("Problem Set 3.7, 3.9", "1ZZ3AB5IS_81lYbNInhNki-BUnHvAN0if"), D.pdf("Answers", "1anjDz9mJ047h_kUbE-xm9K_o7lhfPUxP"), D.pdf("Full Solutions", "1X3DaoSJZEZba8wLfBfRL57YS6mjolQDm")],
   // Full Solutions are held until the set is due (Fri 12/11). Add then: D.pdf("Full Solutions", "16madkKSnpB0WqcbGByLOfF0KPRxmHKyp")
+  mt: [D.pdf("Midterm Review Guide, Units 1–3", "1kvj9Eij-wzLu1579QxFaVxexuUuw2qSZ"), D.pdf("Answers", "1zSVwve4CdHwe3tXOlByjbLdFdAWETSgt")],
   u3ps: [D.pdf("Unit 3 Problem Set", "1Al9EWQbgjwVn0un5tlh6KTzP2-20T6Pb"), D.pdf("Answers", "1ZHQZR-xuyyEP1cCmIL6XOv6USjRi-xKD"), D.soon("Full Solutions after it's due 12/11")],
 };
 
@@ -49,6 +50,8 @@ U.items = [
   { kind: "day", date: "Wed 12/9", title: "Review stations", hw: "Study for the unit test", hwLinks: AP3.u3ps },
   { kind: "day", date: "Thu 12/10", title: "Unit test, day 1: multiple choice", test: true, hw: "Finish the Unit 3 Problem Set", hwLinks: AP3.u3ps },
   { kind: "day", date: "Fri 12/11", title: "Unit test, day 2: free response", test: true },
+  { kind: "day", date: "Mon 12/14", title: "Midterm review", links: AP3.mt, hw: "Midterm Review Guide" },
+  { kind: "day", date: "Tue 12/15", title: "Midterm review", links: AP3.mt, hw: "Finish the Midterm Review Guide" },
 ];
 // By-topic view: one group per slide deck. Each group lists its sections, the deck, the problem set and its keys.
 // more: one entry per section, in the same order as secs. More Practice sets (approved 12-07): one PDF each,
@@ -77,6 +80,7 @@ U.due = [
   ["Thu 12/10", "Unit test, day 1 (22 multiple choice)"],
   ["Fri 12/11", "Unit test, day 2 (2 free response)"],
   ["Fri 12/11", "Unit 3 Problem Set, due at the start of class"],
+  ["Wed 12/16 – Fri 12/18", "Midterm exam (Units 1–3), check the exam schedule for our day"],
 ];
 U.intro = "Each class day links to its slides. Study from the slides: every deck ends with More examples that match the problem set. Each problem set has answers and solutions so you can check your work.";
 U.printables = [AP3.sched];
@@ -102,7 +106,7 @@ const U2PS = [{ title: "Unit 2 Problem Set - AP Practice", url: "https://drive.g
   { title: "Full Solutions", url: "https://drive.google.com/file/d/1-zDAVM-fhq1rBDGDzm0XwtMaaxsrLvuX/view?usp=sharing" }];
 CLASSES.find(c => c.id === "apc").midterm = {
   title: "Midterm Review: Units 1–3",
-  intro: "The midterm is during exam week (Wed 12/16 – Fri 12/18; check the exam schedule for our day). It covers Units 1–3 (no circular motion): 22 multiple-choice questions and 2 free-response questions in 90 minutes.",
+  intro: "The midterm is during exam week (Wed 12/16 – Fri 12/18; check the exam schedule for our day). It covers Units 1–3 (no circular motion): 22 multiple-choice questions and 2 free-response questions in 90 minutes. We review in class Mon 12/14 and Tue 12/15.",
   steps: [
     "Work the Midterm Review Guide like a test, then check it with the Answers.",
     "For each question you missed, find its section in the table below and reread that section's slides, especially the More examples at the end.",
