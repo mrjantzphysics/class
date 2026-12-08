@@ -40,7 +40,7 @@
     if (pm) { hash = pm[1]; pendingType = pm[2]; }
     // Riley 12-08: one Online Practice hub for all units (top bar, next to Midterm review).
     const gcal = CLASSES.find(c => hash === `${c.id}-grades`);
-    if (gcal && window.GRADE_VIEW) return { view: "grades", c: gcal };   // students' idea (Riley 12-08): grade calculator
+    if (gcal && window.GRADE_VIEW && window.GRADE_CLASSES.includes(gcal.id)) return { view: "grades", c: gcal };   // students' idea (Riley 12-08): grade calculator
     const ohub = CLASSES.find(c => !c.ps && c.id !== "apc" && hash === `${c.id}-online`);
     if (ohub) return { view: "onlinehub", c: ohub };
     const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics|days|online)$/);
@@ -237,7 +237,7 @@
         <div>
           ${annBox(c)}
           <h2 class="first">${esc(c.name)}: choose a unit</h2>
-          ${(SITE.syllabus || {})[c.id] ? `<p><a href="files/${SITE.syllabus[c.id]}" target="_blank" rel="noopener">Course syllabus (PDF)</a>${window.GRADE_VIEW ? `<br><a class="small" href="#${c.id}-grades">Grade calculator</a>` : ""}</p>` : ""}
+          ${(SITE.syllabus || {})[c.id] ? `<p><a href="files/${SITE.syllabus[c.id]}" target="_blank" rel="noopener">Course syllabus (PDF)</a>${window.GRADE_VIEW && window.GRADE_CLASSES.includes(c.id) ? `<br><a class="small" href="#${c.id}-grades">Grade calculator</a>` : ""}</p>` : ""}
           <table class="seq units">
             ${us.map(u => u.live
               ? `<tr${u === cur ? ' class="cur"' : ""}><td class="nowrap">Unit ${u.num}</td><td><a href="#${c.id}-unit-${u.num}"><b>${esc(u.title)}</b></a>${u === cur ? ' <span class="small">(current unit)</span>' : ""}${u.eq ? `<br><span class="small">${esc(u.eq)}</span>` : ""}</td></tr>`
