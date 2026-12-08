@@ -714,7 +714,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     ["Free fall", ["dropped", "thrownDown", "tossUp", "tossCliff"]],
     ["Vectors", ["scalarVector", "perpWalk", "components", "fromComponents", "addComponents", "multiLeg"]],
     ["Relative velocity", ["relVelPerp", "relVelAngle"]],
-    ["Horizontal launches", ["horizLaunch", "horizBackward", "velFlight", "velFlightGeneral"]],
+    ["Horizontal launches", ["horizLaunch", "horizBackward", "marbleTable", "velFlight", "velFlightGeneral"]],
     ["Angled launches", ["angledSplit", "angledLevel", "cliffAngled", "workBackward"]],
     ["Forces and FBDs", ["drawFBD", "normalForce", "thirdLaw"]],
     ["Second law", ["levelPull", "angledPull", "elevator"]],
