@@ -482,3 +482,4 @@ input.gin { font: inherit; padding: 3px 5px; border: 1px solid #aaa; border-radi
 .gcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 4px 20px; }
 .gcols h3 { margin: 8px 0 2px; font-size: 16px; } .gp { color: #555; font-weight: normal; }
 button.gadd, button.gx { font: inherit; font-size: 13px; background: #fff; border: 1px solid #bbb; border-radius: 4px; padding: 2px 8px; cursor: pointer; }
+label.gcor { font-size: 13px; color: #555; white-space: nowrap; cursor: pointer; }

@@ -48,20 +48,22 @@
     const w = W[c.id];
     const base = (ITEMS[c.id] || []).map(([cat, n, o], i) => ({ id: `b${i}:${n}`, cat, n, o }));
     let st; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
-    const init = () => { st.e = st.e || {}; st.x = st.x || {}; CATS.forEach(([k]) => { st.x[k] = st.x[k] || []; }); };
+    const init = () => { st.e = st.e || {}; st.c = st.c || {}; st.x = st.x || {}; CATS.forEach(([k]) => { st.x[k] = st.x[k] || []; }); };
     init();
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
     document.title = `${c.name} · Grade Calculator`;
 
     const inp = (path, v, wd = 64, ph = "") => `<input class="gin" style="width:${wd}px" inputmode="decimal" data-p="${path}" value="${v == null ? "" : esc(v)}" placeholder="${ph}">`;
-    const rowPct = (e, o) => num(e) != null && num(o) ? 100 * e / o : null;
+    // Corrections (Riley 12-08): half of the missed points come back.
+    const eff = (e, o, cor) => num(e) == null || !num(o) ? null : cor ? +e + Math.max(0, o - e) / 2 : +e;
+    const rowPct = (e, o, cor) => { const v = eff(e, o, cor); return v == null ? null : 100 * v / o; };
     const rows = cat => [
-      ...base.filter(b => b.cat === cat).map(b => ({ name: esc(b.n), e: st.e[b.id], o: b.o, ep: `e.${b.id}`, op: null })),
-      ...st.x[cat].map((r, i) => ({ name: inp(`x.${cat}.${i}.n`, r.n, 220, "Assignment"), e: r.e, o: r.o, ep: `x.${cat}.${i}.e`, op: `x.${cat}.${i}.o`, del: `${cat}.${i}` })),
+      ...base.filter(b => b.cat === cat).map(b => ({ name: esc(b.n), e: st.e[b.id], o: b.o, ep: `e.${b.id}`, op: null, cp: `c.${b.id}`, cor: !!st.c[b.id] })),
+      ...st.x[cat].map((r, i) => ({ name: inp(`x.${cat}.${i}.n`, r.n, 220, "Assignment"), e: r.e, o: r.o, ep: `x.${cat}.${i}.e`, op: `x.${cat}.${i}.o`, cp: `x.${cat}.${i}.c`, cor: !!r.c, del: `${cat}.${i}` })),
     ];
     function catPct(cat) {
       let e = 0, o = 0;
-      rows(cat).forEach(r => { if (num(r.e) != null && num(r.o)) { e += +r.e; o += +r.o; } });
+      rows(cat).forEach(r => { const v = eff(r.e, r.o, r.cor); if (v != null) { e += v; o += +r.o; } });
       return o ? 100 * e / o : null;
     }
     function totals() {
@@ -79,8 +81,8 @@
           <span class="small" id="gsum">${summary(t)}</span>
           <button class="gadd" id="greset">Clear all</button></div>
         ${CATS.map(([k, name]) => `<h2>${name} <span class="gp" data-cat="${k}">${pct(t.p[k])}</span></h2>
-          <table class="seq gtab">${rows(k).map(r => `<tr><td>${r.name}</td><td class="nowrap">${inp(r.ep, r.e)} / ${r.op ? inp(r.op, r.o, 56, "pts") : `${r.o}`}</td><td class="gp">${pct(rowPct(r.e, r.o))}</td><td>${r.del ? `<button class="gx" data-del="${r.del}">✕</button>` : ""}</td></tr>`).join("")}
-          <tr><td colspan="4"><button class="gadd" data-add="${k}">+ Add</button></td></tr></table>`).join("")}`;
+          <table class="seq gtab">${rows(k).map(r => `<tr><td>${r.name}</td><td class="nowrap">${inp(r.ep, r.e)} / ${r.op ? inp(r.op, r.o, 56, "pts") : `${r.o}`}</td><td><label class="gcor"><input type="checkbox" data-c="${r.cp}"${r.cor ? " checked" : ""}> Corrections</label></td><td class="gp">${pct(rowPct(r.e, r.o, r.cor))}</td><td>${r.del ? `<button class="gx" data-del="${r.del}">✕</button>` : ""}</td></tr>`).join("")}
+          <tr><td colspan="5"><button class="gadd" data-add="${k}">+ Add</button></td></tr></table>`).join("")}`;
       wire();
     }
     function setPath(path, v) {
@@ -89,6 +91,9 @@
     }
     function wire() {
       app.querySelectorAll("input.gin").forEach(el => el.oninput = () => { setPath(el.dataset.p, el.value.trim()); save(); refresh(); });
+      app.querySelectorAll("input[data-c]").forEach(el => el.onchange = () => {
+        const p = el.dataset.c; if (p.startsWith("c.")) st.c[p.slice(2)] = el.checked; else { const [, cat, i] = p.split("."); st.x[cat][+i].c = el.checked; }
+        save(); refresh(); });
       app.querySelectorAll("[data-add]").forEach(b => b.onclick = () => { st.x[b.dataset.add].push({}); save(); render(); });
       app.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { const [cat, i] = b.dataset.del.split("."); st.x[cat].splice(+i, 1); save(); render(); });
       const r = app.querySelector("#greset");
@@ -104,7 +109,8 @@
         const e = tr.querySelector('input[data-p^="e."], input[data-p$=".e"]'), g = tr.querySelector("td.gp"); if (!e || !g) return;
         const o = tr.querySelector('input[data-p$=".o"]');
         const out = o ? o.value : (tr.children[1].textContent.split("/")[1] || "").trim();
-        g.textContent = pct(rowPct(e.value, out));
+        const cb = tr.querySelector("input[data-c]");
+        g.textContent = pct(rowPct(e.value, out, cb && cb.checked));
       });
     }
     render();
