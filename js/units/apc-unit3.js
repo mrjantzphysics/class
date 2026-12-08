@@ -45,7 +45,7 @@ U.items = [
   { kind: "day", date: "Thu 12/3", title: "Work day: 3.5–3.9", hw: "Study for Quiz 2" },
   { kind: "day", date: "Fri 12/4", title: "Quiz 2 (3.5–3.9) · Then start the Unit 3 Problem Set", test: true, hwLinks: AP3.u3ps },
   { kind: "day", date: "Mon 12/7", title: "Review: work on the Unit 3 Problem Set", hw: "Unit 3 Problem Set" },
-  { kind: "day", date: "Tue 12/8", title: "Review: work on the Unit 3 Problem Set. More Practice for each section is on the By topic tab.", hw: "Study for the unit test" },
+  { kind: "day", date: "Tue 12/8", title: "Review: work on the Unit 3 Problem Set. Skill Checks for each section are on the By topic tab.", hw: "Study for the unit test" },
   { kind: "day", date: "Wed 12/9", title: "Review stations", hw: "Study for the unit test" },
   { kind: "day", date: "Thu 12/10", title: "Unit test, day 1: multiple choice", test: true, hw: "Finish the Unit 3 Problem Set" },
   { kind: "day", date: "Fri 12/11", title: "Unit test, day 2: free response", test: true },
@@ -56,16 +56,18 @@ U.items = [
 const MPID = { "3.1": "1sbmUiAMHvLfsvlxAOAyZ7C1wi4cCLwjF", "3.2": "1YcxkovDVH2Jb1pPPDzoOo2ox9IDfRwIw", "3.3": "1tb8WM6hSUZNyaVYTy305_Uy-pHD98RDE",
   "3.4": "1Li2kektYTq7c8FJhvYR-39mj0WoQT-qg", "3.5": "1Gy3nD1yFbNanf60eY4E9PdhcFzDPzg3y", "3.6": "1LB3kzaGTTwD48c7BBDomXSphMsotq9zs",
   "3.7": "1wcZuZEltkrB1g8NmPoi4Wx5BkNI-M5Mc", "3.8": "1uujc2ioAwR2X4WWRzZRhpJs89rc5zGQ2", "3.9": "1ziRKisnUyamPWDAeeZDAOwzp3IwLV54m" };
-const MP = n => D.pdf(`More Practice ${n}`, MPID[n]);
+U.noMore = true;
+U.topicIntro = "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Each section also has a Skill Check, with its answers at the end.";
+const MP = n => D.pdf(`Skill Check ${n}`, MPID[n]);
 U.topics = [
   { secs: [["3.1", "Energy, systems, and kinetic energy"], ["3.2", "Work and the work–energy theorem"]],
-    notes: AP3.sl12, practice: [AP3.ps12[0]], keys: AP3.ps12.slice(1), more: [MP("3.1"), MP("3.2")] },
+    notes: AP3.sl12, practice: [AP3.ps12[0], MP("3.1"), MP("3.2")], keys: AP3.ps12.slice(1), more: [] },
   { secs: [["3.3", "Variable forces and springs"], ["3.4", "Friction and conservative forces"]],
-    notes: AP3.sl34, practice: [AP3.ps34[0]], keys: AP3.ps34.slice(1), more: [MP("3.3"), MP("3.4")] },
+    notes: AP3.sl34, practice: [AP3.ps34[0], MP("3.3"), MP("3.4")], keys: AP3.ps34.slice(1), more: [] },
   { secs: [["3.5", "Potential energy"], ["3.6", "Gravitational potential energy in space"], ["3.8", "Conservation of energy"]],
-    notes: AP3.sl58, practice: [AP3.ps58[0]], keys: AP3.ps58.slice(1), more: [MP("3.5"), MP("3.6"), MP("3.8")] },
+    notes: AP3.sl58, practice: [AP3.ps58[0], MP("3.5"), MP("3.6"), MP("3.8")], keys: AP3.ps58.slice(1), more: [] },
   { secs: [["3.7", "Energy graphs and equilibrium"], ["3.9", "Power"]],
-    notes: AP3.sl79, practice: [AP3.ps79[0]], keys: AP3.ps79.slice(1), more: [MP("3.7"), MP("3.9")] },
+    notes: AP3.sl79, practice: [AP3.ps79[0], MP("3.7"), MP("3.9")], keys: AP3.ps79.slice(1), more: [] },
   { label: "Review", title: "Unit 3 review", notes: [], practice: [AP3.u3ps[0]], keys: AP3.u3ps.slice(1), more: [] },
 ];
 // Due dates and assessments, shown in the side column.
@@ -82,7 +84,7 @@ U.printables = [AP3.sched];
 // Midterm review page (#apc-midterm). Units 1–3. The review guide is a draft until Riley approves it.
 CLASSES.find(c => c.id === "apc").midterm = {
   title: "Midterm Review: Units 1–3",
-  intro: "The midterm covers Units 1–3 (no circular motion): 22 multiple-choice questions and 2 free-response questions in 90 minutes. Start with the review guide, then use each unit's problem sets and More Practice for the topics you missed.",
+  intro: "The midterm covers Units 1–3 (no circular motion): 22 multiple-choice questions and 2 free-response questions in 90 minutes. Start with the review guide, then use each unit's problem sets and Skill Checks for the topics you missed.",
   blocks: [
     { h: "Review guide", links: [D.soon("Midterm Review Guide, Units 1–3 (coming soon)"), D.soon("Answers (coming soon)")] },
     { h: "Unit 3 review", links: [AP3.u3ps[0], AP3.u3ps[1]] },
