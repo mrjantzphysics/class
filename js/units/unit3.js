@@ -40,16 +40,16 @@ H.items = [
   { kind: "event", id: "quiz-1", title: "Quiz 1: Section 3.1", printables: [P.hP31], practice: ["normalForce"],
     summary: "Full-period quiz on forces and free-body diagrams." },
   { kind: "section", sec: "3.2", title: "Newton's Second Law", deck: "h32", sims: [SIM.fbd],
-    printables: [P.hP32, P.hGroup], practice: ["levelPull", "angledPull", "elevator", "speedAfterPush", "propU3"],
+    printables: [P.hP32, P.hGroup], practice: ["levelPull", "angledPull", "elevator", "speedAfterPush", "derivePull", "deriveLift", "propU3"],
     summary: "Write the net force equation for each axis in symbols, derive, then solve. Angled pulls and elevators." },
   { kind: "event", id: "board-examples", title: "3.1–3.2 Board Examples", deck: "hb1",
     printables: [{ file: h + "3.1-3.2_Board_Examples_Solutions.pdf", title: "Board Examples Full Solutions" }], practice: ["levelPull", "angledPull", "elevator"],
     summary: "The example problems we worked at the board. Every one starts with a derivation." },
   { kind: "section", sec: "3.3", title: "Ramps and Friction", deck: "h33", sims: [SIM.fbd],
-    printables: [P.hP313], practice: ["rampFrictionless", "rampFriction", "staticKinetic", "rampPushConst"],
+    printables: [P.hP313], practice: ["rampFrictionless", "rampFriction", "staticKinetic", "rampPushConst", "deriveRamp"],
     summary: "Tilt the axes on a ramp." },
   { kind: "section", sec: "3.4", title: "Interacting Objects", deck: "h34", videos: [V.pairs], sims: [SIM.fbd],
-    printables: [], practice: ["thirdLaw", "cartHanger", "twoBlocks"],   // Riley 12-08: 3.4 Practice not handed out
+    printables: [], practice: ["thirdLaw", "cartHanger", "twoBlocks", "deriveCart"],   // Riley 12-08: 3.4 Practice not handed out
     summary: "Third-law pairs. For connected objects, use the system for acceleration and one object for the internal forces." },
   { kind: "event", id: "quiz-2", title: "Quiz 2: Sections 3.2–3.3", printables: [P.hP313], practice: ["levelPull", "angledPull", "rampFriction", "thirdLaw"],
     summary: "Full-period quiz on the second law, ramps and third-law concepts." },
@@ -189,10 +189,9 @@ function build(U, cls, P, d, hasBoard, has34) {
       more: [MP("3-3")] },
     { secs: [["3.4", "Interacting objects", `#${cls}-3-4`]],
       notes: [S("3-4")],
-      practice: has34 ? [F("3.4 Practice", P.P34.file)] : [],
+      practice: has34 ? [F("3.4 Practice", P.P34.file)] : [], extra: [F("3.4 Connected Carts Lab", P.Lab.file)],   // Riley 12-08: labs are not separate rows
       keys: has34 ? [key(P.P34, "3.4 Full Solutions")] : [],
       more: [MP("3-4")] },
-    { label: "Lab", title: "3.4 Connected Carts Lab", href: `#${cls}-carts-lab`, notes: [], practice: [F("Lab handout", P.Lab.file)], keys: [], more: [] },
     { label: "Review", title: "Unit 3 review", href: `#${cls}-unit3-review`, notes: [], practice: [F("Unit 3 Review Guide", P.Review.file)],
       keys: [key(P.Review, "Full Solutions")], more: [] },
   ];
