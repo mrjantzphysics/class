@@ -70,6 +70,10 @@
         const items = u.items || [];
         for (let i = 0; i < items.length; i++)
           if (hash === `${c.id}-${itemId(items[i])}`) return { view: "item", c, u, it: items[i], i, tab };
+        for (const it of items) {   // test problem-type pages (Riley 12-08), e.g. #honors-unit3-test-t2
+          const tm = it.types && hash.match(new RegExp(`^${c.id}-${itemId(it)}-t(\\d)$`));
+          if (tm && it.types[+tm[1] - 1]) return { view: "ttype", c, u, it, n: +tm[1] };
+        }
       }
     }
     return { view: "home" };
@@ -651,6 +655,27 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       ${card("In Class", days.length ? `<ul>${days.map(r => `<li><b>${esc(fmtDate(r[0]))}</b> ${esc(r[1])}</li>`).join("")}</ul>` : "")}
     </div>`;
   }
+  // One test problem type: worked examples in the slides, the review-guide problems, online practice (Riley 12-08).
+  function testTypeView({ c, u, it, n }) {
+    const T = it.types[n - 1], base = `${c.id}-${itemId(it)}`;
+    document.title = `${T.name} · ${it.title} · ${c.name}`;
+    const rg = (it.printables || [])[0];
+    const board = T.board ? liveUnits(c).flatMap(x => x.items).find(x => x.id === "board-examples") : null;
+    const card = (h, body) => body ? `<div class="hcard2"><h2>${h}</h2>${body}</div>` : "";
+    const exs = T.ex.filter(([d]) => deckHref(d)).map(([d, pg, nm]) => `<li><a ${ext(deckHref(d) + "#page=" + pg)}>${esc(nm)}</a> <span class="small">(${esc(deckSec(c, d))} slide ${pg})</span></li>`);
+    if (board) exs.push(...(board.printables || []).map(f => `<li><a ${ext(fileHref(f))}>${esc(f.title)}</a> <span class="small">(3.1–3.2 board examples)</span></li>`));
+    const prac = T.practice.filter(([, k]) => PRACTICE[k]).map(([sid, k]) => `<li><a href="#${c.id}-${sid}-practice.${k}">${esc(PRACTICE[k].name)}</a></li>`);
+    const sibs = it.types;
+    app.innerHTML = `
+      <p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-unit-${u.num}">Unit ${u.num}</a> › <a href="#${base}">${esc(it.title)}</a> › ${esc(T.name)}</p>
+      <h1>${esc(T.name)}</h1>
+      <div class="hub">
+        ${card("Worked Examples", exs.length ? `<ul>${exs.join("")}</ul>` : "")}
+        ${card("Review Guide", rg ? `<ul><li><a ${ext(fileHref(rg))}>${esc(rg.title)}</a>: problems ${esc(T.guide)}<ul class="keys"><li><a ${ext("files/" + rg.key)}>Full Solutions</a></li></ul></li></ul>` : "")}
+        ${card("Online Practice", prac.length ? `<ul>${prac.join("")}</ul>` : "")}
+      </div>
+      <p class="inav">${n > 1 ? `<a href="#${base}-t${n - 1}">‹ ${esc(sibs[n - 2].name)}</a>` : "<span></span>"}<a href="#${base}">Back to ${esc(it.title)}</a>${n < sibs.length ? `<a href="#${base}-t${n + 1}">${esc(sibs[n].name)} ›</a>` : "<span></span>"}</p>`;
+  }
   function itemView(f) {
     const { c, u, it, i } = f;
     const base = `${c.id}-${itemId(it)}`;
@@ -1082,7 +1107,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
     document.body.dataset.cls = f.c ? f.c.id : "";
-    ({ home, midterm: midtermView, landing: landingView, unit: unitView, item: itemView, schedule: scheduleView, calendar: calendarView, info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
+    ({ home, midterm: midtermView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
       psmc: f => window.PS_MC_VIEW(app, f.c),
       hgmc: f => window.HG_MC_VIEW(app, f.c, f.only),
       psquiz: f => window.PS_PRACTICE_VIEW(app, f.c, null, 0, { title: "Midterm Review Quiz", gen: () => window.PS_QUIZ_SET((window.PS_UNITS || []).map(u => u.n)),
