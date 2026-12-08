@@ -241,7 +241,8 @@ function build(U, cls, P, d, hasBoard, has34) {
       keys: [key(P.P313, "3.1–3.3 Full Solutions")],
       more: [MP("3-3")] },
     { secs: [["3.4", "Interacting objects", `#${cls}-3-4`]],
-      notes: [S("3-4")],
+      notes: hasBoard ? [S("3-4"), { ...F("More board examples", "honors/unit3/3.4_More_Board_Examples.pdf"),
+        sub: [F("Full Solutions", "honors/unit3/3.4_More_Board_Examples_Solutions.pdf")] }] : [S("3-4")],   // Riley 12-08: honors 12/9 board examples
       practice: has34 ? [F("3.4 Practice", P.P34.file)] : [],   // Riley 12-08: lab cancelled (not done this year)
       keys: has34 ? [key(P.P34, "3.4 Full Solutions")] : [],
       more: [MP("3-4")] },
@@ -260,7 +261,7 @@ function build(U, cls, P, d, hasBoard, has34) {
   U.schedule.days.forEach(r => {
     if (r[0] === "break") return;
     // Riley 12-08: In class is plain text; activity handouts and sims go in Materials.
-    r[5] = [...(MAT[r[3]] || []), ...((r[3] === "3-3" || r[3] === "unit3-review") && /third law/i.test(r[1]) ? MAT["3-4"] : []), ...(r[3] !== "carts-lab" && /Connected Carts Lab/.test(r[1]) ? MAT["carts-lab"] : []), ...(/Hover Pucks/i.test(r[1]) ? [F("Hover Pucks handout", P.Pucks.file)] : []), ...(/FBD Lab|free-body diagram lab/i.test(r[1]) ? [{ title: "FBD Lab sim", url: "sims/fbd-lab.html" }] : [])];
+    r[5] = [...(MAT[r[3]] || []), ...((r[3] === "3-3" || r[3] === "unit3-review") && /third law/i.test(r[1]) ? MAT["3-4"] : []), ...(r[3] !== "carts-lab" && /Connected Carts Lab/.test(r[1]) ? MAT["carts-lab"] : []), ...(hasBoard && /3\.4 More examples/.test(r[1]) ? [F("3.4 Board examples", "honors/unit3/3.4_More_Board_Examples.pdf"), F("Full Solutions", "honors/unit3/3.4_More_Board_Examples_Solutions.pdf")] : []), ...(/Hover Pucks/i.test(r[1]) ? [F("Hover Pucks handout", P.Pucks.file)] : []), ...(/FBD Lab|free-body diagram lab/i.test(r[1]) ? [{ title: "FBD Lab sim", url: "sims/fbd-lab.html" }] : [])];
     r[6] = HW.filter(([re, l]) => l && re.test(r[2] || "")).map(([, l]) => l).filter((l, i, a) => a.findIndex(x => x.url === l.url) === i);
   });
 }
