@@ -23,7 +23,7 @@
   const match = (list, n, bankAll) => { const rows = sample(list, n); return { target: "Recognize and recall specific terminology", how: "Match the terms provided below to their definitions.", kind: "match",
     bank: bankAll ? list.map(x => x[0]) : rows.map(x => x[0]).sort(), rows: rows.map(([a, q]) => ({ q, a })) }; };
   // mixtures everyone agrees on (milk is left out on purpose)
-  const HOMO = ["Salt water", "Air", "Sweet tea", "Vinegar", "Black coffee", "Gasoline", "Brass", "Apple juice", "Stainless steel", "Rubbing alcohol", "Coffee with creamer stirred in", "Kool-Aid"];
+  const HOMO = ["Salt water", "Air", "Sweet tea", "Vinegar", "Black coffee", "Gasoline", "Brass", "Apple juice", "Stainless steel", "Rubbing alcohol", "Kool-Aid"];
   const HETERO = ["Pizza", "Trail mix", "Salad", "Chocolate chip cookie", "Granite", "Sand and water", "Cereal with milk", "Chicken noodle soup", "Dirt", "Wood", "Oreo Blizzard", "Pile of garbage"];
   const ELEMENTS = ["Oxygen (O2)", "Calcium (Ca)", "Iron (Fe)", "Gold (Au)", "Nitrogen (N2)", "Helium (He)", "Copper (Cu)", "Aluminum (Al)", "Sodium (Na)", "Silver (Ag)", "Krypton (Kr)", "Hydrogen (H2)"];
   const COMPOUNDS = ["Water (H2O)", "Salt (NaCl)", "Carbon dioxide (CO2)", "Sugar (C6H12O6)", "Ammonia (NH3)", "Methane (CH4)", "Baking soda (NaHCO3)", "Rust (Fe2O3)", "Sulfuric acid (H2SO4)", "Ice (H2O)"];
@@ -35,7 +35,7 @@
     ["Air is mostly nitrogen, with oxygen and a little argon mixed in.", [["oxygen", "Solute"], ["argon", "Solute"], ["nitrogen", "Solvent"]], "air"],
     ["Lemonade is made by stirring lemon juice and sugar into water.", [["lemon juice", "Solute"], ["sugar", "Solute"], ["water", "Solvent"]], "lemonade"],
     ["Saline for contact lenses is a small amount of salt dissolved in water.", [["salt", "Solute"], ["water", "Solvent"]], "saline"],
-    ["Hot cocoa is made by stirring cocoa powder and sugar into hot water.", [["cocoa powder", "Solute"], ["sugar", "Solute"], ["hot water", "Solvent"]], "hot cocoa"]];
+    ["Hummingbird nectar is made by dissolving sugar into warm water.", [["sugar", "Solute"], ["warm water", "Solvent"]], "hummingbird nectar"]];
   const CLASSES = ["Element", "Compound", "Homogeneous Mixture", "Heterogeneous Mixture"];
   const L4Q = [["Heating water makes most solids, like sugar, ___ soluble.", "More"],
     ["Heating water makes gases, like carbon dioxide, ___ soluble.", "Less"],

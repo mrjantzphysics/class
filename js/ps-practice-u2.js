@@ -30,9 +30,9 @@
 
   // atom picture: nucleus with protons (+) and neutrons, electrons on orbitals
   function atomParts() {
-    let s = `<svg class="fig" viewBox="0 0 300 220" width="300" height="220" role="img" aria-label="atom with labels">`;
+    let s = `<svg class="fig" viewBox="0 0 300 220" width="390" height="286" role="img" aria-label="atom with labels">`;
     s += `<circle cx="130" cy="110" r="90" fill="none" stroke="#000"/><circle cx="130" cy="110" r="55" fill="none" stroke="#000"/><circle cx="130" cy="110" r="24" fill="none" stroke="#000" stroke-dasharray="3 3"/>`;
-    [[122, 102, 1], [138, 102, 0], [122, 118, 0], [138, 118, 1], [130, 110, 1]].forEach(([x, y, p]) => s += `<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#000"/>${p ? `<text x="${x}" y="${y + 4}" font-size="11" text-anchor="middle">+</text>` : ""}`);
+    [[122, 102, 1], [138, 102, 1], [122, 118, 0], [138, 118, 0], [130, 110, 1]].forEach(([x, y, p]) => s += `<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#000"/>${p ? `<text x="${x}" y="${y + 4}" font-size="11" text-anchor="middle">+</text>` : ""}`);
     [[130, 55], [185, 110], [130, 165], [75, 110], [130, 20], [220, 110]].forEach(([x, y]) => s += `<circle cx="${x}" cy="${y}" r="6" fill="#000"/><text x="${x}" y="${y + 3.5}" font-size="10" fill="#fff" text-anchor="middle">−</text>`);
     const lab = shuffle(["A", "B", "C", "D", "E"]);
     const pts = { Proton: [138, 102], Neutron: [122, 118], Electron: [185, 110], Nucleus: [113, 93], Orbital: [194, 175] };
@@ -45,8 +45,8 @@
   // atom or ion picture for "identify the charge"
   function chargePic(z, n, e) {
     let s = `<svg class="fig" viewBox="0 0 220 220" width="190" height="190" role="img" aria-label="atom picture">`;
-    s += `<circle cx="110" cy="110" r="30" fill="#fff" stroke="#000" stroke-width="2"/><text x="110" y="106" font-size="13" text-anchor="middle">${z} p⁺</text><text x="110" y="122" font-size="13" text-anchor="middle">${n} n</text>`;
-    let left = e; [48, 72, 96].forEach((r, i) => { const k = Math.min(left, i === 0 ? 2 : 8); left -= k; if (!k && i) return;
+    s += `<circle cx="110" cy="110" r="28" fill="#fff" stroke="#000" stroke-width="2"/><text x="110" y="106" font-size="13" text-anchor="middle">${z} p⁺</text><text x="110" y="122" font-size="13" text-anchor="middle">${n} n</text>`;
+    let left = e; [44, 62, 80, 98].forEach((r, i) => { const k = Math.min(left, i === 0 ? 2 : i === 3 ? 2 : 8); left -= k; if (!k && i) return;
       s += `<circle cx="110" cy="110" r="${r}" fill="none" stroke="#000"/>`;
       for (let j = 0; j < k; j++) { const a = -Math.PI / 2 + j * 2 * Math.PI / k; s += `<circle cx="${110 + r * Math.cos(a)}" cy="${110 + r * Math.sin(a)}" r="5" fill="#000"/>`; } });
     return s + `</svg>`;
