@@ -38,7 +38,7 @@
     pendingType = null;
     const pm = hash.match(/^(.*-practice)\.(\w+)$/);   // #honors-3-2-practice.levelPull opens that problem type
     if (pm) { hash = pm[1]; pendingType = pm[2]; }
-    const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics|days|online)$/);
+    const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics|days|online|frq)$/);
     if (m) { hash = m[1]; tab = m[2]; }
     for (const c of CLASSES) {
       if (c.ps) {
@@ -509,18 +509,20 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (hasDays) tabs.push(["day", "By Day", hasTopics ? `${base}-days` : base]);
     if (hasTopics) tabs.push(["topics", "By Topic", base]);
     if (types.length) tabs.push(["online", "Online Practice", `${base}-online`]);
-    const order = ["topics", "day", "online"];   // tab order: By topic, By day, Online Practice
+    // Riley 12-08: past AP FRQs get their own tab (AP C).
+    const hasFrq = c.id === "apc" && !!(window.APC_FRQ && window.APC_FRQ[u.num]);
+    if (hasFrq) tabs.push(["frq", "Past AP FRQs", `${base}-frq`]);
+    const order = ["topics", "day", "online", "frq"];   // tab order: By topic, By day, Online Practice, Past AP FRQs
     tabs.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
-    const cur = tab === "online" && types.length ? "online" : tab === "days" && hasDays ? "day" : hasTopics ? "topics" : "day";
-    const body = cur === "online" ? onlineList(c, u, types) : cur === "topics" ? topicTable(u, c) : byDay();
+    const cur = tab === "frq" && hasFrq ? "frq" : tab === "online" && types.length ? "online" : tab === "days" && hasDays ? "day" : hasTopics ? "topics" : "day";
+    const body = cur === "frq" ? `<p class="small">Real AP exam questions. Only the parts listed use Units 1–${u.num}.</p>${frqList(c, [u.num])}` : cur === "online" ? onlineList(c, u, types) : cur === "topics" ? topicTable(u, c) : byDay();
     // Riley 12-08: AP C unit pages open with what each kind of practice is for (shown on every tab).
     const ov = c.id === "apc" ? `<ul class="overview">
         ${u.topics && u.topics.some(g => (g.practice || []).some(l => !/^Skill Check /.test(l.title))) ? `<li><b>Problem Sets</b> are a mix of basic questions and AP-style questions for each section. They are best for quiz and test prep.</li>` : ""}
         <li><b>Skill Checks</b> are basic, one-step questions meant to hone your skills and practice individual concepts.</li></ul>` : "";
-    const frq = c.id === "apc" && window.APC_FRQ && window.APC_FRQ[u.num] ? `<h3>Past AP free-response questions</h3><p class="small">Real AP exam questions. Only the parts listed use Units 1–${u.num}.</p>${frqList(c, [u.num])}` : "";
-    if (tabs.length < 2) return ov + body + frq;
+    if (tabs.length < 2) return ov + body;
     return `${ov}<div class="tabs" role="tablist">${tabs.map(([id, label, href]) => id === cur ? `<span class="on">${label}</span>` : `<span><a href="${href}">${label}</a></span>`).join("")}</div>
-      ${body}${frq}`;
+      ${body}`;
   }
   function topicTable(u, c) {
     // Riley 12-08: Honors/General call this column Online practice (built-in problems; Riley: keep sims out of it); AP C keeps More practice (PDF sets).
