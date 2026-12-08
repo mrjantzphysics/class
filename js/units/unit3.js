@@ -34,6 +34,36 @@ const P = {
   gReview: { file: g + "Unit3_Review_Guide.pdf", title: "Unit 3 Review Guide", key: g + "Unit3_Review_Guide_Key.pdf", note: "Answers at the end; worked key linked" },
 };
 
+// Riley 12-08: "make links for these problem types that then take them worked examples and online practice"
+// Each test problem type gets its own page (#<cls>-unit3-test-tN): worked examples, review-guide problems, online practice.
+// ex = [deck, slide page, name]; practice = [section id, generator key]; guide = review guide problem numbers.
+const H_TYPES = [
+  { name: "Pulling or pushing on a level floor", guide: "1–4",
+    ex: [["h32", 8, "Pulling a sled from rest"], ["h32", 15, "Pulling a box at an angle"], ["h32", 22, "Pushing a box from rest"], ["h31", 31, "Pushing down on a handle"]],
+    board: true, practice: [["3-2", "angledPull"], ["3-2", "levelPull"], ["3-2", "derivePull"]] },
+  { name: "Moving straight up or down, with kinematics", guide: "5–8",
+    ex: [["h32", 7, "A crate on a crane"], ["h32", 25, "A scale in an elevator"], ["h32", 26, "An elevator from a v–t graph"]],
+    board: true, practice: [["3-2", "elevator"], ["3-2", "deriveLift"]] },
+  { name: "A ramp with friction", guide: "9–12",
+    ex: [["h33", 7, "Shoving a box up a rough ramp"], ["h33", 10, "Sliding down any ramp"]],
+    practice: [["3-3", "rampFriction"], ["3-3", "deriveRamp"], ["3-3", "rampPushConst"]] },
+  { name: "A cart on a track pulled by a hanging mass", guide: "13–16",
+    ex: [["h34", 13, "A cart pulled by a hanging mass"], ["h34", 30, "A pulley on a rough table"]],
+    practice: [["3-4", "cartHanger"], ["3-4", "deriveCart"]] },
+];
+const G_TYPES = [
+  { name: "Pulling or pushing on a level floor", guide: "2–3",
+    ex: [["g32", 8, "Pulling a sled from rest"], ["g32", 20, "Pushing a box from rest"], ["g32", 23, "Dragging a bag at a steady speed"]],
+    practice: [["3-2", "levelPull"], ["3-2", "speedAfterPush"]] },
+  { name: "Moving straight up or down", guide: "1",
+    ex: [["g32", 7, "A crate on a crane"], ["g32", 25, "A scale in an elevator"]],
+    practice: [["3-2", "elevator"]] },
+  { name: "A ramp", guide: "4–5",
+    ex: [["g33", 4, "A wagon rolls down a ramp"], ["g33", 7, "Ranking ramps"]],
+    practice: [["3-3", "rampFrictionless"], ["3-3", "rampPushConst"]] },
+];
+const typeList = (cls, T) => "<ul>" + T.map((t, i) => `<li><a href="#${cls}-unit3-test-t${i + 1}">${t.name} ›</a></li>`).join("") + "</ul>";
+
 H.items = [
   { kind: "section", sec: "3.1", title: "Forces and Free-Body Diagrams", deck: "h31", sims: [SIM.fbd],
     printables: [P.hP31, P.hPucks], practice: ["drawFBD", "normalForce"],
@@ -64,9 +94,9 @@ H.items = [
       "One class period (40 minutes), four pages. Bring your equation sheet and a calculator.",
       "<b>Part 1: Multiple choice (2 pages).</b> 10 quick questions on Newton's laws. Plan on 10 to 15 minutes.",
       "<b>Part 2: Problems (2 pages).</b> 4 problems with two parts each. (a) Derive an expression in symbols, then solve with numbers. (b) Use your expression from (a) to decide how a quantity changes when something is changed, and justify your answer.",
-      "The four problems match the four types on the review guide:<ul><li>Pulling or pushing on a level floor</li><li>Moving straight up or down, with kinematics</li><li>A ramp with friction</li><li>A cart on a track pulled by a hanging mass</li></ul>",
+      "The four problems match the four types on the review guide:" + typeList("honors", H_TYPES),
       "Show all work. Circle or box your answers and include units.",
-    ], study: "honors" },
+    ], study: "honors", types: H_TYPES },
 ];
 H.printables = [P.hP31, P.hP32, P.hP313, P.hReview];
 
@@ -97,9 +127,9 @@ Gn.items = [
       "One class period (40 minutes). Bring your equation sheet and a calculator.",
       "<b>Part 1: Multiple choice.</b> 8 quick questions on Newton's laws, including one on connected objects.",
       "<b>Part 2: Problems.</b> 3 problems with two parts each. (a) Draw the free-body diagram and calculate. (b) A follow-up question on the same situation.",
-      "The three problems cover the same ideas as the Unit 3 Review Guide:<ul><li>Pulling or pushing on a level floor</li><li>Moving straight up or down</li><li>A ramp</li></ul>Connected objects are not in the problems.",
+      "The three problems cover the same ideas as the Unit 3 Review Guide:" + typeList("general", G_TYPES) + "Connected objects are not in the problems.",
       "Show all work. Circle or box your answers and include units.",
-    ], study: "general" },
+    ], study: "general", types: G_TYPES },
 ];
 Gn.printables = [P.gP31, P.gP32, P.gP313, P.gReview];
 
