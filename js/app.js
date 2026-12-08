@@ -38,7 +38,7 @@
     pendingType = null;
     const pm = hash.match(/^(.*-practice)\.(\w+)$/);   // #honors-3-2-practice.levelPull opens that problem type
     if (pm) { hash = pm[1]; pendingType = pm[2]; }
-    const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics)$/);
+    const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics|online)$/);
     if (m) { hash = m[1]; tab = m[2]; }
     for (const c of CLASSES) {
       if (c.ps) {
@@ -455,15 +455,32 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     return `<ul class="cell">${items.map(x => `<li>${x}</li>`).join("")}</ul>`;
   }
   // "By topic" / "By day" switch for schedule units that also list topics.
+  // Riley 12-08: every unit page also has an Online Practice tab: all of the unit's problem types in one list.
+  function unitTypes(c, u) {
+    if (c.id === "apc" || !window.PRACTICE) return [];
+    const seen = new Map();
+    (u.items || []).forEach(it => (it.practice || []).forEach(k => { if (PRACTICE[k] && !seen.has(k)) seen.set(k, it); }));
+    return [...seen.entries()];
+  }
+  function onlineList(c, u, types) {
+    return `<p class="sub">Pick a problem type. Each one gives you new numbers every time, a diagram, a Check button, and a worked solution.</p>
+      <div class="mmenu">${types.map(([k, it]) => `<a class="mrow" href="#${c.id}-${itemId(it)}-practice.${k}"><span>${esc(PRACTICE[k].name)}</span><small>${esc((window.PRACTICE_BLURB || {})[k] || "")}</small><b>›</b></a>`).join("")}</div>`;
+  }
   function unitSwitch(c, u, tab) {
     const byDay = () => u.dated ? scheduleTable(u) : dayTable(c, u);
-    if (!u.topics) return byDay();
-    if (!u.dated && !u.schedule) return topicTable(u, c);   // no dates yet: topics only
-    const byTopic = tab === "topics", base = `#${c.id}-unit-${u.num}`;
-    return `<div class="tabs" role="tablist">
-        ${byTopic ? `<span class="on">By topic</span><span><a href="${base}">By day</a></span>`
-                  : `<span><a href="${base}-topics">By topic</a></span><span class="on">By day</span>`}</div>
-      ${byTopic ? topicTable(u, c) : byDay()}`;
+    const types = unitTypes(c, u), base = `#${c.id}-unit-${u.num}`;
+    const hasTopics = !!u.topics, hasDays = !u.topics || !!(u.dated || u.schedule);
+    const tabs = [];
+    if (hasDays) tabs.push(["day", "By day", base]);
+    if (hasTopics) tabs.push(["topics", "By topic", hasDays ? `${base}-topics` : base]);
+    if (types.length) tabs.push(["online", "Online Practice", `${base}-online`]);
+    const order = ["topics", "day", "online"];   // tab order: By topic, By day, Online Practice
+    tabs.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
+    const cur = tab === "online" && types.length ? "online" : tab === "topics" && hasTopics ? "topics" : hasDays ? "day" : "topics";
+    const body = cur === "online" ? onlineList(c, u, types) : cur === "topics" ? topicTable(u, c) : byDay();
+    if (tabs.length < 2) return body;
+    return `<div class="tabs" role="tablist">${tabs.map(([id, label, href]) => id === cur ? `<span class="on">${label}</span>` : `<span><a href="${href}">${label}</a></span>`).join("")}</div>
+      ${body}`;
   }
   function topicTable(u, c) {
     // Riley 12-08: Honors/General call this column Online practice (built-in problems; Riley: keep sims out of it); AP C keeps More practice (PDF sets).

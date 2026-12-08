@@ -54,6 +54,21 @@
   window.midtermDecks = deckLinks;
   // one-line descriptions for the problem-type menu on each unit's practice page
   window.PRACTICE_BLURB = {
+    scalarVector: "Sort quantities into scalars and vectors.",
+    perpWalk: "Two moves at right angles: calculate the size and direction of the resultant.",
+    relVelAngle: "Aim a boat or plane into the current or wind so it goes straight across.",
+    horizBackward: "Launched sideways: work backward from where it lands to the launch speed or height.",
+    marbleTable: "Time the marble rolling across the table, then predict where it lands on the floor.",
+    workBackward: "Angled launch: start from what you know about the landing and work back to the launch.",
+    solveFor: "Pick the equation solved for the goal, then substitute and calculate.",
+    solveSystem: "Two or three connected equations: solve one, then use it in the next.",
+    trigSides: "Use sine, cosine or tangent to calculate a missing side of a right triangle.",
+    trigAngle: "Use inverse trig to calculate an angle, and the Pythagorean theorem for a side.",
+    graphFit: "Fit a line in Desmos, then explain the slope and intercept, their units, and make a prediction.",
+    propReason: "Something doubles or triples: how does the other quantity change?",
+    metricConvert: "Convert metric prefixes, times and speeds with a conversion factor.",
+    sciNotation: "Write numbers in scientific notation and multiply or divide them.",
+    sigFigs: "Count significant figures and round a calculated answer.",
     outBack: "Go out and come back (sometimes past the start): calculate distance, displacement, average speed and average velocity.",
     speedUp: "A car speeds up, brakes, leaves skid marks, or drives in the negative direction. Fill the variable table, pick the equation, and solve.",
     readGraph: "Look at a position-time or velocity-time graph and pick what the object is doing in each piece.",
