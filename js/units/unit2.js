@@ -157,7 +157,9 @@ function topics(U, cls, wb) {
   U.items.forEach(it => {
     const id = it.kind === "section" ? it.sec.replace(/[.–]/g, "-").replace(/-+/g, "-") : it.id;
     const href = `#${cls}-${id}`;
-    const gens = practiceLinks(cls, id, it.practice);
+    // Riley 12-08: sims go in the Online practice column with the built-in problems
+    const sim = (it.sims || []).map(x => ({ title: x.title + " sim", url: x.file }));
+    const gens = it.kind === "section" ? [...practiceLinks(cls, id, it.practice), ...sim] : practiceLinks(cls, id, it.practice);
     const practice = (it.printables || []).map(f => ({ title: f.title, url: "files/" + f.file }));
     if (it.kind === "section") {
       const last = out[out.length - 1];
@@ -176,7 +178,7 @@ function topics(U, cls, wb) {
     }
   });
   U.topics = out;
-  U.topicIntro = "Everything for each section in one place. Study from the slides, then work that section's workbook problems (listed on each section page). Practice problems give you new numbers every time, with worked solutions.";
+  U.topicIntro = "Everything for each section in one place. Study from the slides, then work that section's workbook problems (listed on each section page). Online practice gives you new numbers every time, with worked solutions.";
 }
 topics(H, "honors", { title: "Workbook", url: "files/" + P.hWorkbook.file });
 topics(Gn, "general", { title: "Workbook", url: "files/" + P.gWorkbook.file });

@@ -170,8 +170,8 @@ function build(U, cls, P, d, hasBoard, has34) {
   U.topics = [
     { secs: [["3.1", "Forces and free-body diagrams", `#${cls}-3-1`]],
       notes: [S("3-1")],
-      practice: [F("3.1 Practice", P.P31.file)], extra: [F("3.1 Preview", P.Preview.file), F("Hover Pucks", P.Pucks.file), { title: "FBD Lab sim", url: "sims/fbd-lab.html" }],
-      keys: [key(P.P31, "3.1 Answers"), key(P.Preview, "Preview answers")], more: [MP("3-1")] },
+      practice: [F("3.1 Practice", P.P31.file)], extra: [F("3.1 Preview", P.Preview.file), F("Hover Pucks", P.Pucks.file)],
+      keys: [key(P.P31, "3.1 Answers"), key(P.Preview, "Preview answers")], more: [[...MP("3-1"), { title: "FBD Lab sim", url: "sims/fbd-lab.html" }]] },
     { secs: [["3.2", "Newton's second law", `#${cls}-3-2`]],
       notes: [S("3-2"), F("Board examples", hasBoard ? "honors/unit3/3.1-3.2_Board_Examples.pdf" : d + "3.1-3.2_Board_Examples_Solutions.pdf")],
       practice: [F("3.2 Practice", P.P32.file)], extra: [F("3.1–3.2 Group Practice", P.Group.file)],
@@ -185,7 +185,7 @@ function build(U, cls, P, d, hasBoard, has34) {
     { label: "Review", title: "Unit 3 review", href: `#${cls}-unit3-review`, notes: [], practice: [F("Unit 3 Review Guide", P.Review.file)],
       keys: [key(P.Review, "Full Solutions")], more: [] },
   ];
-  U.topicIntro = "Everything for each section in one place. Study from the slides, work the practice set, then check it with the answers. Practice problems give you new numbers every time, with worked solutions.";
+  U.topicIntro = "Everything for each section in one place. Study from the slides, work the practice set, then check it with the answers. Online practice gives you new numbers every time, with worked solutions.";
   U.intro = "Each class day links to its slides and homework. Answers for every practice set are on the By topic tab.";
   // By day: materials come from the day's section, homework links from the HW text.
   const MAT = { "3-1": [S("3-1")], "3-2": [S("3-2")], "board-examples": [F("Board examples", hasBoard ? "honors/unit3/3.1-3.2_Board_Examples.pdf" : d + "3.1-3.2_Board_Examples_Solutions.pdf"), F("Solutions", d + "3.1-3.2_Board_Examples_Solutions.pdf")],

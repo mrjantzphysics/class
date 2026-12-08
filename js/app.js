@@ -394,14 +394,16 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   function unitSwitch(c, u, tab) {
     const byDay = () => u.dated ? scheduleTable(u) : dayTable(c, u);
     if (!u.topics) return byDay();
-    if (!u.dated && !u.schedule) return topicTable(u);   // no dates yet: topics only
+    if (!u.dated && !u.schedule) return topicTable(u, c);   // no dates yet: topics only
     const byTopic = tab === "topics", base = `#${c.id}-unit-${u.num}`;
     return `<div class="tabs" role="tablist">
         ${byTopic ? `<span class="on">By topic</span><span><a href="${base}">By day</a></span>`
                   : `<span><a href="${base}-topics">By topic</a></span><span class="on">By day</span>`}</div>
-      ${byTopic ? topicTable(u) : byDay()}`;
+      ${byTopic ? topicTable(u, c) : byDay()}`;
   }
-  function topicTable(u) {
+  function topicTable(u, c) {
+    // Riley 12-08: Honors/General call this column Online practice (built-in problems + sims); AP C keeps More practice (PDF sets).
+    const moreH = c && c.id === "apc" ? "More practice" : "Online practice";
     const rows = u.topics.map(g => {
       const cells = `<td rowspan="${(g.secs || [0]).length}">${bullets(g.notes)}</td>
         <td rowspan="${(g.secs || [0]).length}">${bullets([...(g.practice || []), ...(g.extra || [])])}</td>
@@ -412,7 +414,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     }).join("");
     return `<p>${esc(u.topicIntro || "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section (answers are on the last page).")}</p>
       <table class="seq sched topics">
-        <tr><th>Section</th><th>Topic</th><th>Notes</th><th>Practice</th><th>Answers</th><th>More practice</th></tr>
+        <tr><th>Section</th><th>Topic</th><th>Notes</th><th>Practice</th><th>Answers</th><th>${moreH}</th></tr>
         ${rows}
       </table>`;
   }
