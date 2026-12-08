@@ -9,6 +9,7 @@
   const U = { m: "\\text{ m}", s: "\\text{ s}", ms: "\\text{ m/s}", ms2: "\\text{ m/s}^2" };
   const q = (v, u) => `${sf(v)}${u}`;
   const num = (ask, sym, unit, value, extra = {}) => ({ type: "num", ask, sym, unit, value, ...extra });
+  const choice = (ask, options, answer) => ({ type: "choice", ask, options, answer });
   const lines = arr => `$$\\begin{aligned}${arr.join(" \\\\[2pt] ")}\\end{aligned}$$`;
   const D = window.DIAG;
   const DERIVE = "Derive an expression for each quantity first, then solve.";
@@ -111,7 +112,9 @@
 
   // ---------- motion graphs: v-t graph ----------
   function vtGraph() {
-    if (Math.random() < 0.5) return vtReverse();
+    const r = Math.random();
+    if (r < 0.35) return vtReverse();
+    if (r < 0.65) return vtStartMoving();
     const t1 = rnd(2, 5), t2 = t1 + rnd(2, 5), t3 = t2 + rnd(2, 4), v = rnd(4, 16);
     const a1 = v / t1, a3 = -v / (t3 - t2), dx = 0.5 * t1 * v + (t2 - t1) * v + 0.5 * (t3 - t2) * v;
     return {
@@ -231,10 +234,122 @@
     };
   }
 
+
+  // Riley 12-08 (more motion graph variety): already moving at t = 0, speeds up, then cruises
+  function vtStartMoving() {
+    const v0 = rnd(2, 8), v1 = v0 + rnd(3, 12), t1 = rnd(2, 6), t2 = t1 + rnd(2, 6);
+    const a = (v1 - v0) / t1, A1 = 0.5 * (v0 + v1) * t1, A2 = v1 * (t2 - t1), dx = A1 + A2;
+    return {
+      title: "Motion graphs: already moving",
+      intro: `Mr. Lehman's motorcycle is already moving when the timer starts. The graph shows its velocity. Use the graph.`,
+      parts: [num(`Acceleration from 0 to ${t1} s`, "a", U.ms2, a), num(`Displacement from 0 to ${t1} s`, "\\Delta x", U.m, A1),
+        num(`Displacement from 0 to ${t2} s`, "\\Delta x", U.m, dx), num(`Average velocity from 0 to ${t2} s`, "v_{avg}", U.ms, dx / t2)],
+      diagram: D.vt({ pts: [[0, v0], [t1, v1], [t2, v1]] }),
+      steps: [
+        `<b>Slope = acceleration.</b>`,
+        lines([`a &= \\dfrac{\\Delta v}{\\Delta t} = \\dfrac{${v1} - ${v0}}{${t1} - 0} = ${q(a, U.ms2)}`]),
+        `<b>Area = displacement.</b> From 0 to ${t1} s the shape is a trapezoid (a rectangle under a triangle):`,
+        lines([`\\Delta x &= (${t1})(${v0}) + \\tfrac{1}{2}(${t1})(${v1 - v0}) = ${q(A1, U.m)}`]),
+        `Add the rectangle from ${t1} to ${t2} s:`,
+        lines([`\\Delta x &= ${sf(A1)} + (${t2 - t1})(${v1}) = ${q(dx, U.m)}`]),
+        `<b>Average velocity</b> is total displacement over total time:`,
+        lines([`v_{avg} &= \\dfrac{\\Delta x}{\\Delta t} = \\dfrac{${sf(dx)}}{${t2}} = ${q(dx / t2, U.ms)}`]),
+        `<b>Check.</b> The area does not start at zero height, because the motorcycle was already moving at $t = 0$.`,
+      ],
+    };
+  }
+
+  // ---------- motion graphs: position vs. time ----------
+  const XT = ["Ivy walks along the hallway", "Mr. Peck's runner warms up along a straight track", "A robot built by Mrs. McCarthy's class drives along a straight line", "Phoebe paces along the fence"];
+  function xtGraph() {
+    let ts, xs, vs;
+    do {
+      ts = [0]; for (let k = 0; k < 3; k++) ts.push(ts[k] + rnd(2, 6));
+      xs = [rnd(0, 6) * 2];
+      for (let k = 0; k < 3; k++) xs.push(Math.max(0, xs[k] + pick([0, 1, 1, -1]) * rnd(2, 10) * 2));
+      vs = [0, 1, 2].map(k => (xs[k + 1] - xs[k]) / (ts[k + 1] - ts[k]));
+    } while (!vs.some(v => v < 0) || !vs.some(v => v > 0) || Math.max(...xs) < 8);
+    const pts = ts.map((tt, k) => [tt, xs[k]]), T = ts[3], dx = xs[3] - xs[0], dist = [0, 1, 2].reduce((a, k) => a + Math.abs(xs[k + 1] - xs[k]), 0);
+    const seg = k => `${ts[k]} to ${ts[k + 1]} s`;
+    return {
+      title: "Motion graphs: position vs. time",
+      intro: `${pick(XT)}. The graph shows its position (forward is +). Use the graph.`,
+      parts: [num(`Velocity from ${seg(0)}`, "v", U.ms, vs[0], { abs: 0.01 }), num(`Velocity from ${seg(1)}`, "v", U.ms, vs[1], { abs: 0.01 }), num(`Velocity from ${seg(2)}`, "v", U.ms, vs[2], { abs: 0.01 }),
+        num(`Displacement from 0 to ${T} s`, "\\Delta x", U.m, dx, { abs: 0.01 }), num(`Distance traveled from 0 to ${T} s`, "d", U.m, dist), num(`Average velocity from 0 to ${T} s`, "v_{avg}", U.ms, dx / T, { abs: 0.01 })],
+      diagram: D.vt({ pts, ylab: "x (m)" }),
+      steps: [
+        `<b>Slope of an x-t graph = velocity.</b> Rise over run for each straight piece. Flat means at rest; downhill means moving backward.`,
+        lines([0, 1, 2].map(k => `v &= \\dfrac{\\Delta x}{\\Delta t} = \\dfrac{${xs[k + 1]} - ${xs[k]}}{${ts[k + 1]} - ${ts[k]}} = ${q(vs[k], U.ms)}`)),
+        `<b>Displacement</b> only needs the start and end: $\\Delta x = x_f - x_i$.`,
+        lines([`\\Delta x &= ${xs[3]} - ${xs[0]} = ${q(dx, U.m)}`]),
+        `<b>Distance</b> adds the size of every piece, forward or back:`,
+        lines([`d &= ${[0, 1, 2].map(k => Math.abs(xs[k + 1] - xs[k])).join(" + ")} = ${q(dist, U.m)}`]),
+        lines([`v_{avg} &= \\dfrac{\\Delta x}{\\Delta t} = \\dfrac{${dx}}{${T}} = ${q(dx / T, U.ms)}`]),
+        `<b>Check.</b> On an x-t graph the height is where it is, not how fast it goes. Read speed from the slope.`,
+      ],
+    };
+  }
+
+  // ---------- motion graphs: describe each piece (concept) ----------
+  const MOTION = ["At rest", "Constant velocity, forward", "Constant velocity, backward", "Speeding up", "Slowing down"];
+  function readGraph() {
+    const xt = Math.random() < 0.45;
+    let pts, ans;
+    do {
+      const ts = [0]; for (let k = 0; k < 3; k++) ts.push(ts[k] + rnd(2, 5));
+      if (xt) {
+        const xs = [rnd(0, 5) * 2]; for (let k = 0; k < 3; k++) xs.push(Math.max(0, xs[k] + pick([0, 1, -1]) * rnd(2, 6) * 2));
+        ans = [0, 1, 2].map(k => xs[k + 1] === xs[k] ? 0 : xs[k + 1] > xs[k] ? 1 : 2);
+        pts = ts.map((tt, k) => [tt, xs[k]]);
+      } else {
+        const vs = [pick([0, 4, 8, -4])];
+        for (let k = 0; k < 3; k++) { const v = vs[k], opts = v > 0 ? [v, v + 4, Math.max(0, v - 4), 0] : v < 0 ? [v, v - 4, 0] : [0, 4, 8, -4]; vs.push(pick(opts)); }
+        ans = [0, 1, 2].map(k => { const a = vs[k], b = vs[k + 1]; return a === b ? (a === 0 ? 0 : a > 0 ? 1 : 2) : Math.abs(b) > Math.abs(a) ? 3 : 4; });
+        pts = ts.map((tt, k) => [tt, vs[k]]);
+      }
+    } while (new Set(ans).size < (xt ? 2 : 3) || ans[0] === ans[1] || ans[1] === ans[2] || (xt && !ans.some(a => a > 0)));
+    const why = xt
+      ? ["flat: the position is not changing", "straight line going up: steady forward velocity", "straight line going down: steady backward velocity"]
+      : ["on the time axis: $v = 0$", "flat above the axis: same positive velocity", "flat below the axis: same negative velocity", "moving away from the time axis: the speed is growing", "moving toward the time axis: the speed is shrinking"];
+    return {
+      title: `Reading a ${xt ? "position" : "velocity"}-time graph`,
+      intro: `The graph shows the ${xt ? "position" : "velocity"} of a cart on a straight track (forward is +). Describe the motion during each lettered piece.`,
+      parts: ans.map((a, k) => choice(`Piece ${"ABC"[k]}`, MOTION, a)),
+      diagram: D.vt({ pts, ylab: xt ? "x (m)" : "v (m/s)", seg: true }),
+      steps: [
+        xt ? `<b>On an x-t graph, the slope is the velocity.</b> A straight piece means constant velocity. Up is forward, down is backward, flat is at rest. A straight x-t piece is never speeding up or slowing down: that would be a curve.`
+          : `<b>On a v-t graph, read the height first.</b> Above the axis is moving forward, below is backward, on the axis is at rest. Then the slope: away from the axis is speeding up, toward the axis is slowing down.`,
+        "<ul>" + ans.map((a, k) => `<li><b>Piece ${"ABC"[k]}:</b> ${MOTION[a].toLowerCase()} (${why[a]}).</li>`).join("") + "</ul>",
+      ],
+    };
+  }
+
+  // ---------- motion graphs: acceleration vs. time ----------
+  function atGraph() {
+    const v0 = pick([0, 0, rnd(2, 6)]), a1 = rnd(1, 4), a2 = -rnd(1, 3), t1 = rnd(2, 5), t2 = t1 + rnd(2, 5);
+    const v1 = v0 + a1 * t1, v2 = v1 + a2 * (t2 - t1);
+    return {
+      title: "Motion graphs: acceleration vs. time",
+      intro: `Mrs. Gordon's sprinter is moving at $v_i = ${v0}\\text{ m/s}$ at $t = 0$. The graph shows her acceleration. Use the graph.`,
+      parts: [num(`Velocity at ${t1} s`, "v", U.ms, v1), num(`Velocity at ${t2} s`, "v", U.ms, v2, { abs: 0.01 })],
+      diagram: D.vt({ pts: [[0, a1], [t1, a1], [t1, a2], [t2, a2]], ylab: "a (m/s²)" }),
+      steps: [
+        `<b>Area under an a-t graph = change in velocity.</b> Each piece is a rectangle, so this is the same as $v_f = at + v_i$ one piece at a time.`,
+        lines([`\\Delta v &= (${a1})(${t1}) = ${sf(a1 * t1)}\\text{ m/s}`, `v &= ${v0} + ${sf(a1 * t1)} = ${q(v1, U.ms)}`]),
+        `The second rectangle is below the axis, so its area is negative:`,
+        lines([`\\Delta v &= (${a2})(${t2 - t1}) = ${sf(a2 * (t2 - t1))}\\text{ m/s}`, `v &= ${sf(v1)} ${a2 * (t2 - t1) < 0 ? "-" : "+"} ${sf(Math.abs(a2 * (t2 - t1)))} = ${q(v2, U.ms)}`]),
+        `<b>Check.</b> Negative acceleration while moving forward means slowing down.${v2 < 0 ? " Her velocity ends up negative, so she turned around." : ""}`,
+      ],
+    };
+  }
+
   Object.assign(window.PRACTICE, {
     outBack: { name: "Distance and displacement", gen: outBack },
     speedUp: { name: "Speeding up and braking", gen: speedUp },
+    xtGraph: { name: "Position-time graphs", gen: xtGraph },
     vtGraph: { name: "Velocity-time graphs", gen: vtGraph },
+    atGraph: { name: "Acceleration-time graphs", gen: atGraph },
+    readGraph: { name: "Reading motion graphs", gen: readGraph },
     dropped: { name: "Free fall: dropped or thrown down", gen: dropped },
     tossUp: { name: "Free fall: thrown up", gen: tossUp },
   });

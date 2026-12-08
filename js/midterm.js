@@ -15,7 +15,7 @@
       "<b>Part 2: Lab practical.</b> At each station, derive an expression in symbols, measure what you need, solve, make a prediction, then check it with a measurement.",
       "Bring your equation sheet and a calculator.",
     ],
-    u1: ["outBack", "speedUp", "vtGraph", "dropped", "tossUp"],
+    u1: ["outBack", "speedUp", "readGraph", "xtGraph", "vtGraph", "atGraph", "dropped", "tossUp"],
   };
   window.MIDTERM = {
     honors: {
@@ -56,6 +56,9 @@
   window.PRACTICE_BLURB = {
     outBack: "Go out and come back (sometimes past the start): calculate distance, displacement, average speed and average velocity.",
     speedUp: "A car speeds up, brakes, leaves skid marks, or drives in the negative direction. Fill the variable table, pick the equation, and solve.",
+    readGraph: "Look at a position-time or velocity-time graph and pick what the object is doing in each piece.",
+    xtGraph: "Read a position-time graph: slope gives velocity; calculate displacement, distance and average velocity.",
+    atGraph: "Read an acceleration-time graph: area gives the change in velocity.",
     vtGraph: "Read a velocity-time graph (some turn around): slope gives acceleration, area gives displacement vs. distance.",
     dropped: "Something is dropped or thrown down from a height. Calculate the speed when it lands and the time to fall.",
     tossUp: "A ball is thrown straight up, sometimes from a cliff. Calculate the maximum height, landing speed, and time.",

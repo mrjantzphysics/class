@@ -127,7 +127,7 @@
     if (!r) return "";
     const isToday = r[0] === todayISO;
     return `<div class="box today"><b class="t">${isToday ? "Today" : "Next class"} · ${fmtDate(r[0])}</b>
-      <p>${schedLink(c, u, r)}</p>${r[2] ? `<p><b>HW:</b> ${esc(r[2])}</p>` : ""}<a href="#${c.id}-${u.topics ? "unit-" + u.num : "unit-" + u.num + "-schedule"}">Full schedule</a></div>`;
+      <p>${esc(r[1])}</p>${(r[5] || []).length ? `<p><b>Materials:</b> ${linkList(r[5], ", ")}</p>` : ""}${r[2] ? `<p><b>HW:</b> ${dayCell(r[2], r[6])}</p>` : ""}<a href="#${c.id}-${u.topics ? "unit-" + u.num : "unit-" + u.num + "-schedule"}">Full schedule</a></div>`;
   }
 
   // ---------- site menu (every page) ----------
@@ -431,7 +431,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <tr><th>Date</th><th>In class</th><th>Materials</th><th>Homework</th></tr>
         ${s.days.map(r => r[0] === "break" ? `<tr class="off"><td colspan="4">${esc(r[1])}</td></tr>`
           : `<tr class="${[r[0] === todayISO ? "now" : "", r[0] < todayISO ? "past" : ""].join(" ")}"><td class="nowrap">${fmtDate(r[0])}${r[0] === todayISO ? " <b>(today)</b>" : ""}</td>
-              <td>${dayCell(r[1], [], r[4], r[3] && u.items.find(it => itemId(it) === r[3]) ? `#${c.id}-${r[3]}` : "")}</td>
+              <td>${dayCell(r[1], [], r[4])}</td>
               <td>${dayCell("", r[5])}</td>
               <td>${dayCell(r[2], r[6])}</td></tr>`).join("")}
       </table>`;
@@ -558,7 +558,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${prob.parts.map((pt, j) => `<div class="part${pt.type === "num" ? "" : " mc"}" data-j="${j}">(${String.fromCharCode(97 + j)}) ${esc(pt.ask)}:
             ${pt.type === "num"
               ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}</span>`
-              : `<span class="fb" aria-live="polite"></span><div class="opts${pt.options.every(o => o.length <= 14) ? " row" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${esc(o)}</span></label>`).join("")}</div>`}
+              : `<span class="fb" aria-live="polite"></span><div class="opts${pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${esc(o)}</span></label>`).join("")}</div>`}
             ${pt.type === "num" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
           <p class="btns"><button data-a="check">Check</button> <button data-a="sol">Show solution</button> <button data-a="new">New numbers</button></p>
           <div class="sol hidden"></div>

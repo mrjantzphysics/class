@@ -154,15 +154,17 @@
       arrow(250, 60, 250, 25, { w: 1.2 }) + t(258, 40, "+", { a: "start", s: 13 }), W, 185);
   };
   // velocity-time graph through the points pts [[t, v], ...]
-  D.vt = ({ pts }) => {
-    const tMax = pts[pts.length - 1][0], vMax = Math.max(...pts.map(p => p[1])), vMin = Math.min(0, ...pts.map(p => p[1]));
+  // any straight-segment motion graph. ylab: axis label (default v), seg: letter each segment A, B, C...
+  D.vt = ({ pts, ylab = "v (m/s)", seg = false }) => {
+    const tMax = pts[pts.length - 1][0], vMax = Math.max(1, ...pts.map(p => p[1])), vMin = Math.min(0, ...pts.map(p => p[1]));
     const ox = 45, top = 22, bot = 160, wpx = 210, oy = top + (bot - top) * vMax / (vMax - vMin);
     const X = tt => ox + tt / tMax * wpx, Y = v => oy - v / (vMax - vMin) * (bot - top);
-    const grid = pts.map(([tt, v]) => (tt ? line(X(tt), oy, X(tt), Y(v), { d: 1, w: 0.8, c: "#999" }) + t(X(tt), v < 0 ? oy - 6 : oy + 15, tt, { s: 11 }) : t(X(tt), oy + 15, 0, { s: 11 })) +
+    const grid = pts.map(([tt, v], k) => (k && pts[k - 1][0] === tt ? "" : tt ? line(X(tt), vMin < 0 ? bot + 4 : oy, X(tt), Y(v), { d: 1, w: 0.8, c: "#999" }) + t(X(tt), vMin < 0 ? bot + 16 : oy + 15, tt, { s: 11 }) : t(X(tt), vMin < 0 ? bot + 16 : oy + 15, 0, { s: 11 })) +
       (v ? line(ox, Y(v), X(tt), Y(v), { d: 1, w: 0.8, c: "#999" }) + t(ox - 6, Y(v) + 4, v, { a: "end", s: 11 }) : "")).join("");
     return svg(grid + arrow(ox, oy, ox + wpx + 15, oy, { w: 1.2 }) + line(ox, bot + 4, ox, oy) + arrow(ox, oy, ox, 12, { w: 1.2 }) +
       `<polyline points="${pts.map(([tt, v]) => `${X(tt)},${Y(v)}`).join(" ")}" fill="none" stroke="#1a4fb0" stroke-width="2.5"/>` +
-      t(ox + wpx + 14, oy - 6, "t (s)", { a: "end", s: 11 }) + t(ox + 6, 12, "v (m/s)", { a: "start", s: 11 }), W, 185);
+      (seg ? pts.slice(1).map(([tt, v], k) => { const [t0, v0] = pts[k], my = Math.min(Y(v), Y(v0)); const dx = Y(v) < Y(v0) - 1 ? -12 : Y(v) > Y(v0) + 1 ? 12 : 0; return t((X(t0) + X(tt)) / 2 + dx, (Y(v) + Y(v0)) / 2 + (!dx && Y(v) < top + 14 ? 17 : -8), "ABCDEFG"[k], { s: 13, c: "#a23b16" }); }).join("") : "") +
+      t(ox + wpx + 14, oy - 6, "t (s)", { a: "end", s: 11 }) + t(ox + 6, 12, ylab, { a: "start", s: 11 }), W, 185);
   };
   // out-and-back trip on a number line: east d1, then west d2
   D.walk = ({ d1, d2 }) => {

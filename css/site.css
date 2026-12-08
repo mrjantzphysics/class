@@ -71,6 +71,7 @@ img.slide { width: 100%; max-width: 760px; aspect-ratio: 16 / 9; border: 1px sol
 /* multiple choice (Riley 12-08: less clunky): question on its own line, options as stacked clickable cards */
 .part.mc { margin: 10px 0 14px; }
 .mc .opts { display: grid; gap: 6px; margin: 6px 0 0 22px; max-width: 560px; }
+.mc .opts.cols { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); max-width: 760px; }
 .mc .opts.row { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); max-width: 440px; }
 .mc .opt { display: flex; align-items: center; gap: 10px; margin: 0; padding: 5px 10px; border: 1px solid #c8c8c8; border-radius: 6px; background: #fff; cursor: pointer; white-space: normal; }
 .mc .opt:hover { background: var(--tint); }
