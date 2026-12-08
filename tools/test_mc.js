@@ -5,7 +5,7 @@ let bad = 0, n = 0;
 for (let r = 0; r < 400; r++) for (const cls of ["honors", "general"]) for (const only of [0, 3]) {
   const gs = buildTest(cls, [], only || undefined);
   const qs = gs.flatMap(g => g.qs);
-  const want = only ? 10 : 20;
+  const want = only ? 10 : 25;
   if (qs.length !== want) { bad++; if (bad < 5) console.log("count", cls, only, qs.length); }
   gs.forEach(g => g.qs.forEach(q => { n++;
     const s = JSON.stringify(q.ch);
