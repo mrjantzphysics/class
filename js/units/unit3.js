@@ -110,6 +110,7 @@ window.STUDY = (cls) => {
   const hon = cls === "honors";
   return [
     `<b>Start with the review guide.</b> Work the ${x(f + "Unit3_Review_Guide.pdf", "Unit 3 Review Guide")} without notes, check with the answers at the end, then compare your work to the ${x(f + "Unit3_Review_Guide_Key.pdf", "Full Solutions")}.`,
+    `<b>Take a multiple choice practice test.</b> ${a(`#${cls}-midterm-test-u3`, "Unit 3 Multiple Choice Practice")}: 10 questions on forces, new ones each time you take it.`,
     `<b>Practice online.</b> ${a(`#${cls}-unit-3-online`, "Unit 3 Online Practice")} checks your answers as you go. Use ${a(`#${cls}-unit-3-practice`, "Practice a Mix")} to get the types in random order like a test.`,
     `<b>Review the worked examples.</b> ${["3.1", "3.2", "3.3", "3.4"].map(s => x(f + s + "_Slides.pdf", s + " slides")).join(" · ")}${hon ? " · " + x(f + "3.1-3.2_Board_Examples_Solutions.pdf", "Board Examples Full Solutions") : ""}`,
     `<b>Redo the practice sets, then check with the keys.</b> ${[["3.1_Practice", "3.1 Practice"], ["3.2_Practice", "3.2 Practice"], ["3.1-3.3_Practice", "3.1–3.3 Practice"]].map(([n, t]) => `${x(f + n + ".pdf", t)} (${x(f + n + "_Key.pdf", "key")})`).join(" · ")}`,
