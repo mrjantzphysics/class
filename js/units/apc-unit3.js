@@ -44,10 +44,10 @@ U.items = [
   { kind: "day", date: "Wed 12/2", title: "Work day: 3.5–3.9", hw: "Study for Quiz 2" },
   { kind: "day", date: "Thu 12/3", title: "Work day: 3.5–3.9", hw: "Study for Quiz 2" },
   { kind: "day", date: "Fri 12/4", title: "Quiz 2 (3.5–3.9) · Then start the Unit 3 Problem Set", test: true, hwLinks: AP3.u3ps },
-  { kind: "day", date: "Mon 12/7", title: "Review: work on the Unit 3 Problem Set", hw: "Unit 3 Problem Set" },
-  { kind: "day", date: "Tue 12/8", title: "Review: work on the Unit 3 Problem Set. Skill Checks for each section are on the By Topic tab.", hw: "Study for the unit test" },
-  { kind: "day", date: "Wed 12/9", title: "Review stations", hw: "Study for the unit test" },
-  { kind: "day", date: "Thu 12/10", title: "Unit test, day 1: multiple choice", test: true, hw: "Finish the Unit 3 Problem Set" },
+  { kind: "day", date: "Mon 12/7", title: "Review: work on the Unit 3 Problem Set", hw: "Unit 3 Problem Set", hwLinks: AP3.u3ps },
+  { kind: "day", date: "Tue 12/8", title: "Review: work on the Unit 3 Problem Set. Skill Checks for each section are on the By Topic tab.", hw: "Study for the unit test", hwLinks: AP3.u3ps },
+  { kind: "day", date: "Wed 12/9", title: "Review stations", hw: "Study for the unit test", hwLinks: AP3.u3ps },
+  { kind: "day", date: "Thu 12/10", title: "Unit test, day 1: multiple choice", test: true, hw: "Finish the Unit 3 Problem Set", hwLinks: AP3.u3ps },
   { kind: "day", date: "Fri 12/11", title: "Unit test, day 2: free response", test: true },
 ];
 // By-topic view: one group per slide deck. Each group lists its sections, the deck, the problem set and its keys.
