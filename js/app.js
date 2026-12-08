@@ -708,6 +708,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     draw();
   }
   const PTYPE_GROUPS = [
+    ["Units and measurement", ["metricConvert", "sciNotation", "sigFigs"]],
+    ["Algebra", ["solveFor", "solveSystem"]],
+    ["Trig", ["trigSides", "trigAngle"]],
+    ["Graphs", ["graphFit", "propReason"]],
     ["Describing motion", ["outBack", "speedUp"]],
     ["Motion graphs", ["readGraph", "matchGraphs", "predictGraphs", "xtGraph", "vtGraph", "atGraph"]],
     ["Free fall", ["dropped", "thrownDown", "tossUp", "tossCliff"]],
@@ -811,7 +815,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
             ${pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
               ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}</span>`
               : pt.type === "sketch" ? sketchBuilder(pt)
-              : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : esc(o)}</span></label>`).join("")}</div>`}
+              : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : pt.math ? renderMath(o) : esc(o)}</span></label>`).join("")}</div>`}
             ${pt.type !== "choice" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
           <p class="btns"><button data-a="check">Check</button> <button data-a="sol">Show solution</button> <button data-a="new">New problem</button></p>
           <div class="sol hidden"></div>
