@@ -280,3 +280,10 @@ table.periods tr[data-c="apc"] td:first-child { border-left: 6px solid #a23b16; 
 table.periods tr[data-c="honors"] td:first-child { border-left: 6px solid #1f4e9c; }
 table.periods tr[data-c="general"] td:first-child { border-left: 6px solid #2e7d32; }
 table.periods tr[data-c="ps"] td:first-child { border-left: 6px solid #6a3d9a; }
+
+/* Section hub pages (Riley 12-08) */
+.hub { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin: 14px 0 20px; }
+.hcard2 { border: 1px solid #ccc; border-top: 4px solid var(--acc); padding: 10px 16px 6px; background: #fff; }
+.hcard2 h2 { font-size: 19px; margin: 2px 0 6px; color: var(--acc); }
+.hcard2 ul { margin: 4px 0 8px; padding-left: 20px; } .hcard2 li { margin: 4px 0; }
+.hcard2 p.small { margin: 8px 0 0; }

@@ -94,10 +94,13 @@
   const notesFor = (c, k) => liveUnits(c).flatMap(u => u.items)
     .filter(it => it.kind === "section" && it.deck && window.deckHref && deckHref(it.deck) && (it.practice || []).includes(k))
     .filter((it, i, a) => a.findIndex(x => x.deck === it.deck) === i);
-  const toolsBox = (c, k) => {
+  const deckSec = (c, d) => { const it = liveUnits(c).flatMap(u => u.items).find(x => x.deck === d && x.sec); return it ? it.sec.split("–")[0] : ""; };
+  const toolsBox = (c, k, title) => {
     const ns = notesFor(c, k), M = (window.MIDTERM || {})[c.id], every = (SITE.everyday || {})[c.id] || [];
     const ext = h => `href="${h}" target="_blank" rel="noopener"`;
-    const notes = ns.length ? ns.map(it => `<a class="chip" ${ext(deckHref(it.deck))}>${esc(it.sec)} Slides</a>`)
+    const ex = (((SITE.examples || {})[c.id] || {})[title] || []).filter(([d]) => window.deckHref && deckHref(d));
+    const notes = ex.length ? ex.map(([d, pg, name]) => `<a class="chip" ${ext(deckHref(d) + "#page=" + pg)}>${esc(name)} <span class="small">(${deckSec(c, d)} slide ${pg})</span></a>`)
+      : ns.length ? ns.map(it => `<a class="chip" ${ext(deckHref(it.deck))}>${esc(it.sec)} Slides</a>`)
       : M && M.files[0] ? [`<a class="chip" ${ext(M.files[0].url)}>Review guide (Unit 1 slides coming soon)</a>`] : [];
     return `<span class="small">Need help?</span> ` + [...notes, ...every.map(f => `<a class="chip" ${ext(fileHref(f))}>${esc(f.title)}</a>`)].join(" ");
   };
@@ -468,27 +471,63 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
 
   let keyHandler = null;
+  // Riley 12-08: each section is its own page listing everything for it (more detail than the By section table),
+  // with online practice one click in (#<cls>-<id>-practice) and prev/next to the neighboring sections.
+  const ext = h => `href="${h}" target="_blank" rel="noopener"`;
+  const lk = l => l.url.startsWith("#") ? `<a href="${l.url}">${esc(l.title)}</a>` : `<a ${ext(l.url)}>${esc(l.title)}</a>`;
+  function topicRow(c, u, it) {
+    const href = `#${c.id}-${itemId(it)}`;
+    return (u.topics || []).find(g => g.href === href || (g.secs || []).some(x => x[2] === href));
+  }
+  function hubCards(c, u, it) {
+    const g = topicRow(c, u, it) || {};
+    const ex = [];   // worked examples in this deck that match this section's problem types
+    const exm = (SITE.examples || {})[c.id] || {};
+    Object.values(exm).forEach(list => list.forEach(([d, pg, name]) => {
+      if (d === it.deck && (it.practice || []).some(k => true) && !ex.some(e => e[1] === pg)) ex.push([d, pg, name]);
+    }));
+    const used = new Set();
+    (it.practice || []).forEach(k => Object.entries(exm).forEach(([t, list]) => list.forEach(e => { if (e[0] === it.deck) used.add(e[1]); })));
+    const exs = ex.filter(e => used.has(e[1])).sort((a, b) => a[1] - b[1]);
+    const notes = (g.notes && g.notes.length ? g.notes : it.deck && deckHref(it.deck) ? [{ title: `${it.sec || ""} Slides`.trim(), url: deckHref(it.deck) }] : []);
+    const practice = [...(g.practice || []), ...(g.extra || [])].filter(l => !/sim/i.test(l.title) || !/sims\//.test(l.url));
+    const prints = practice.length ? practice : (it.printables || []).map(f => ({ title: f.title, url: fileHref(f) }));
+    const keys = g.keys && g.keys.length ? g.keys : (it.printables || []).filter(f => f.key).map(f => ({ title: `${f.title} key`, url: "files/" + f.key }));
+    const online = practiceLinks(c.id, itemId(it), it.practice);
+    const sims = it.sims || [];
+    const days = ((u.schedule || {}).days || []).filter(r => r[0] !== "break" && r[3] === itemId(it));
+    const card = (h, body) => body ? `<div class="hcard2"><h2>${h}</h2>${body}</div>` : "";
+    const list = ls => ls.length ? `<ul>${ls.map(l => `<li>${lk(l)}</li>`).join("")}</ul>` : "";
+    return `<div class="hub">
+      ${card("Notes", list(notes.map(n => ({ ...n, title: /slides/i.test(n.title) ? n.title + " (PDF)" : n.title }))) +
+        (exs.length ? `<p class="small">Examples in the slides</p><ul>${exs.map(([d, pg, name]) => `<li><a ${ext(deckHref(d) + "#page=" + pg)}>${esc(name)}</a> <span class="small">(slide ${pg})</span></li>`).join("")}</ul>` : ""))}
+      ${card("Practice", list(prints))}
+      ${card("Answers", list(keys))}
+      ${card("Online practice", online.length ? `<ul>${online.map(l => `<li><a href="${l.url}">${esc(l.title)}</a></li>`).join("")}</ul>` : "")}
+      ${card("Simulation", sims.length ? `<ul>${sims.map(x => `<li><a ${ext(x.file)}>${esc(x.title)}</a></li>`).join("")}</ul>` : "")}
+      ${card("In class", days.length ? `<ul>${days.map(r => `<li><b>${esc(fmtDate(r[0]))}</b> ${esc(r[1])}</li>`).join("")}</ul>` : "")}
+    </div>`;
+  }
   function itemView(f) {
     const { c, u, it, i } = f;
     const base = `${c.id}-${itemId(it)}`;
     const label = itemLabel(it);
-    document.title = `${label ? label + ": " : ""}${it.title} · ${c.name}`;
-    const tabs = TABS.filter(([, , ok]) => ok(it));
-    const tab = tabs.find(t => t[0] === f.tab) ? f.tab : (tabs[0] || [])[0];
-    const prev = u.items[i - 1], next = u.items[i + 1];
+    const onPractice = f.tab === "practice" && (it.practice || []).some(k => PRACTICE[k]);
+    document.title = `${onPractice ? "Online practice · " : ""}${label ? label + ": " : ""}${it.title} · ${c.name}`;
+    const sibs = u.items.filter(x => x.kind === "section" || x.kind === "event");
+    const j = sibs.indexOf(it), prev = sibs[j - 1], next = sibs[j + 1];
     const nm = x => `${x.kind === "section" ? x.sec + " " : ""}${esc(x.title)}`;
+    const crumbs = `<a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-unit-${u.num}">Unit ${u.num}</a> › ` +
+      (onPractice ? `<a href="#${base}">${esc(label || it.title)}</a> › Online practice` : esc(label || it.title));
     app.innerHTML = `
-      <p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-unit-${u.num}">Unit ${u.num}</a> › ${esc(label || it.title)}</p>
-      <h1>${label ? esc(label) + ": " : ""}${esc(it.title)}</h1>
-      ${it.summary ? `<p class="sub">${esc(it.summary)}</p>` : ""}
-      ${it.format ? `<div class="box fmt"><b class="t">Test format</b><ul>${it.format.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""}
-      ${ibar(c, it, tab)}
-      ${tab ? `<h2 class="ph">Online practice</h2>` : ""}
-      <div id="panel"></div>
-      <p class="inav">${prev ? `<a href="#${c.id}-${itemId(prev)}">‹ ${nm(prev)}</a>` : "<span></span>"}<a href="#${c.id}-unit-${u.num}">Back to Unit ${u.num}</a>${next ? `<a href="#${c.id}-${itemId(next)}">${nm(next)} ›</a>` : "<span></span>"}</p>`;
-    const p = $("#panel");
-    if (!tab) return;
-    ({ notes: notesPanel, practice: practicePanel, videos: videosPanel, sims: simsPanel, printables: printPanel })[tab](p, it, c);
+      <p class="crumb">${crumbs}</p>
+      <h1>${label ? esc(label) + ": " : ""}${esc(it.title)}${onPractice ? " · Online practice" : ""}</h1>
+      ${!onPractice && it.summary ? `<p class="sub">${esc(it.summary)}</p>` : ""}
+      ${!onPractice && it.format ? `<div class="box fmt"><b class="t">Test format</b><ul>${it.format.map(x => `<li>${x}</li>`).join("")}</ul></div>` : ""}
+      ${onPractice ? `<div id="panel"></div>` : hubCards(c, u, it)}
+      <p class="inav">${onPractice ? `<span></span><a href="#${base}">Back to ${esc(label || it.title)}</a><span></span>` :
+        `${prev ? `<a href="#${c.id}-${itemId(prev)}">‹ ${nm(prev)}</a>` : "<span></span>"}<a href="#${c.id}-unit-${u.num}">Back to Unit ${u.num}</a>${next ? `<a href="#${c.id}-${itemId(next)}">${nm(next)} ›</a>` : "<span></span>"}`}</p>`;
+    if (onPractice) practicePanel($("#panel"), it, c);
   }
 
   // ---------- notes ----------
@@ -546,7 +585,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const s = store.get(statsKey, { right: 0, tried: 0 });
       $(".ptypes", p).innerHTML = `Problem type: ${types.map(k => k === type ? `<b>${esc(PRACTICE[k].name)}</b>` : `<a href="#" data-k="${k}">${esc(PRACTICE[k].name)}</a>`).join(" | ")}
         &nbsp; <span class="small">${s.tried ? `Score so far: ${s.right} of ${s.tried} <a href="#" id="resetStats">reset</a>` : "Round to three significant figures."}</span>`;
-      const pt = $("#ptools"); if (pt) pt.innerHTML = toolsBox(c, type);
+      const pt = $("#ptools"); if (pt) pt.innerHTML = toolsBox(c, type, prob && prob.title);
       p.querySelectorAll(".ptypes [data-k]").forEach(a => a.onclick = e => { e.preventDefault(); type = a.dataset.k; fresh(); });
       const r = $("#resetStats", p); if (r) r.onclick = e => { e.preventDefault(); store.set(statsKey, { right: 0, tried: 0 }); header(); };
     };
