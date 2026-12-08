@@ -303,7 +303,7 @@
     const v = pick([10, 12, 15, 18, 20, 25, 30]), th = pick([25, 30, 35, 40, 50, 53, 60]), ax = pick(["x", "y"]), who = name();
     const c = v * Math.cos(rad(th)), s = v * Math.sin(rad(th)), ans = ax === "x" ? c : s;
     const r = nums(ans, [ax === "x" ? s : c, v, v / Math.cos(rad(th)), v * Math.tan(rad(th))], "m/s");
-    return { qs: [{ ...r, q: `${who} kicks a ball at ${v} m/s at ${th}° above the horizontal. Calculate the ${ax === "x" ? "horizontal (x)" : "vertical (y)"} component of the initial velocity.`,
+    return { fig: DIAG() ? DIAG().vector({ th, label: `${v} m/s` }) : "", qs: [{ ...r, q: `${who} kicks a ball at ${v} m/s at ${th}° above the horizontal. Calculate the ${ax === "x" ? "horizontal (x)" : "vertical (y)"} component of the initial velocity.`,
       why: `Split the vector: $v_{i,${ax}} = v_i ${ax === "x" ? "\\cos" : "\\sin"}\\theta = (${v})${ax === "x" ? "\\cos" : "\\sin"}(${th}°) = ${sf(ans)}$ m/s. ${ax === "x" ? "Cosine goes with the side next to the angle." : "Sine goes with the side across from the angle."}` }] };
   });
   add("u2-resultant", 2, "b", () => {
@@ -318,7 +318,7 @@
     const [a, b] = pick([[30, 40], [6, 8], [12, 5], [9, 12], [15, 20], [24, 7]]), who = pick(["Mrs. Gordon", "Mr. Peck", "Phoebe", "Ivy", "Mrs. McCarthy"]);
     const R = Math.hypot(a, b), th = deg(Math.atan(b / a));
     const r = nums(R, [a + b, Math.abs(a - b), (a + b) / 2, R * 1.4], "m");
-    return { qs: [{ ...r, q: `${who} walks ${a} m east and then ${b} m north. Calculate the size of ${who}'s displacement.`,
+    return { fig: DIAG() ? DIAG().tipTail({ aLabel: `${a} m east`, bLabel: `${b} m north` }) : "", qs: [{ ...r, q: `${who} walks ${a} m east and then ${b} m north. Calculate the size of ${who}'s displacement.`,
       why: `The two legs are perpendicular, so add them tip to tail and use the Pythagorean theorem: $\\sqrt{(${a})^2 + (${b})^2} = ${sf(R)}$ m (at ${Math.round(th)}° north of east).` }] };
   });
   add("u2-1d-add", 2, "b", () => {
@@ -330,16 +330,17 @@
     const drop = Math.random() < 0.5;
     const lead = drop ? "From the same table height, ball A rolls off the edge horizontally at the same instant that ball B is dropped straight down. Ignore air resistance. Use this situation"
       : "Two identical balls, A and B, are launched horizontally off the edge of a table at the same time from the same height. Ball A leaves the table faster than ball B. Ignore air resistance. Use this situation";
-    return { lead, qs: [{ q: "Which ball hits the floor first?", ch: ["They land at the same time.", "Ball A", "Ball B", "Unable to determine"], tail: 1,
+    return { fig: DIAG() ? DIAG().twoTables({ drop }) : "", lead, qs: [{ q: "Which ball hits the floor first?", ch: ["They land at the same time.", "Ball A", "Ball B", "Unable to determine"], tail: 1,
       why: "Time in the air comes from the y-world only. Both balls start with $v_{i,y} = 0$, fall the same height, and have the same acceleration (9.8 m/s² down), so they land together. Horizontal speed does not change the fall time." },
     { q: "Which ball lands farther from the base of the table?", ch: ["Ball A", "Ball B", "They land the same distance away.", "Unable to determine"], tail: 1,
       why: drop ? "Ball B has no horizontal velocity, so it lands right below the edge. Ball A keeps moving sideways the whole time it falls." : "They are in the air for the same time, and $x_f - x_i = v_x t$, so the faster ball (A) goes farther." }] };
   });
   add("u2-plane-drop", 2, "b", () => {
     const v = Math.random() < 0.5;
-    return v ? { qs: [{ q: `A pilot flying horizontally at a constant speed drops a box of supplies onto an island. Ignore air resistance. When should the pilot release the box?`, ch: ["Before the plane is over the island", "When the plane is directly over the island", "After the plane passes the island", "It depends on the mass of the box"],
+    const fig = DIAG() ? DIAG().plane({ island: v }) : "";
+    return v ? { fig, qs: [{ q: `A pilot flying horizontally at a constant speed drops a box of supplies onto an island. Ignore air resistance. When should the pilot release the box?`, ch: ["Before the plane is over the island", "When the plane is directly over the island", "After the plane passes the island", "It depends on the mass of the box"],
       why: "The box keeps the plane's horizontal velocity as it falls, so it travels forward while it falls. It must be released before the plane reaches the island." }] }
-      : { qs: [{ q: "A plane flying horizontally at a constant speed drops a package. Ignore air resistance. Where is the package compared to the plane while it falls?", ch: ["Directly below the plane", "Behind the plane", "In front of the plane", "It depends on how fast the plane is going"],
+      : { fig, qs: [{ q: "A plane flying horizontally at a constant speed drops a package. Ignore air resistance. Where is the package compared to the plane while it falls?", ch: ["Directly below the plane", "Behind the plane", "In front of the plane", "It depends on how fast the plane is going"],
         why: "The package keeps the same horizontal velocity as the plane ($a_x = 0$), so it stays directly below the plane the whole way down." }] };
   });
   add("u2-top-of-flight", 2, "b", () => {
@@ -352,31 +353,31 @@
   });
   add("u2-three-knowns", 2, "b", () => {
     const h = pick([1.2, 5, 20, 45]), v = pick([3, 6, 8, 12]);
-    return { qs: [{ q: `A ball rolls off a ${h} m high ${h < 2 ? "table" : "cliff"} at ${v} m/s horizontally. To calculate the time in the air, which world has three knowns?`,
+    return { fig: DIAG() ? DIAG().launch({ h, v }) : "", qs: [{ q: `A ball rolls off a ${h} m high ${h < 2 ? "table" : "cliff"} at ${v} m/s horizontally. To calculate the time in the air, which world has three knowns?`,
       ch: ["The y-world: $v_{i,y} = 0$, $a_y = -9.8$ m/s², $y_f - y_i = -" + h + "$ m", "The x-world: $v_x = " + v + "$ m/s, $a_x = 0$", "Both worlds have three knowns", "Neither world has three knowns"], tail: 2,
       why: "In the x-world you only know $v_x$ and $a_x = 0$. In the y-world you know $v_{i,y} = 0$, $a_y = -9.8$ m/s², and the vertical displacement, which is enough to solve for $t$." }] };
   });
   add("u2-horiz-time", 2, "b", () => {
     const h = pick([0.8, 1.0, 1.2, 1.5, 2.0, 5.0, 10]), v = pick([2, 3, 4, 5, 6]), t = Math.sqrt(2 * h / g);
-    const ask = pick(["t", "x"]);
+    const ask = pick(["t", "x"]), fig = DIAG() ? DIAG().launch({ h, v }) : "";
     if (ask === "t") { const r = nums(t, [h / v, 2 * h / g, Math.sqrt(h / g), v / g], "s");
-      return { qs: [{ ...r, q: `A marble rolls off a ${h} m high table at ${v} m/s. Calculate how long it is in the air.`, why: `Use the y-world only ($v_{i,y} = 0$): $t = \\sqrt{\\dfrac{2h}{g}} = \\sqrt{\\dfrac{2(${h})}{9.8}} = ${sf(t)}$ s. The ${v} m/s is not needed for the time.` }] }; }
+      return { fig, qs: [{ ...r, q: `A marble rolls off a ${h} m high table at ${v} m/s. Calculate how long it is in the air.`, why: `Use the y-world only ($v_{i,y} = 0$): $t = \\sqrt{\\dfrac{2h}{g}} = \\sqrt{\\dfrac{2(${h})}{9.8}} = ${sf(t)}$ s. The ${v} m/s is not needed for the time.` }] }; }
     const x = v * t, r = nums(x, [v * 2 * h / g, h * v, v / t, x * 2], "m");
-    return { qs: [{ ...r, q: `A marble rolls off a ${h} m high table at ${v} m/s. Calculate how far from the base of the table it lands.`, why: `y-world: $t = \\sqrt{\\dfrac{2h}{g}} = ${sf(t)}$ s. x-world: $x_f - x_i = v_x t = (${v})(${sf(t)}) = ${sf(x)}$ m.` }] };
+    return { fig, qs: [{ ...r, q: `A marble rolls off a ${h} m high table at ${v} m/s. Calculate how far from the base of the table it lands.`, why: `y-world: $t = \\sqrt{\\dfrac{2h}{g}} = ${sf(t)}$ s. x-world: $x_f - x_i = v_x t = (${v})(${sf(t)}) = ${sf(x)}$ m.` }] };
   });
   add("u2-river", 2, "b", () => {
     const [b, c] = pick([[3, 4], [4, 3], [6, 8], [5, 12], [8, 6], [2, 1.5]]), who = pick(["Mrs. Luksic", "Mr. Lehman", "Dr. Shafer"]);
     const r = nums(Math.hypot(b, c), [b + c, Math.abs(b - c), b, c * 1.5], "m/s");
-    return { qs: [{ ...r, q: `${who} paddles a canoe at ${b} m/s straight across a river (relative to the water). The current flows downstream at ${c} m/s. Calculate the canoe's speed relative to the shore.`,
+    return { fig: DIAG() ? DIAG().river({ vb: b, vr: c }) : "", qs: [{ ...r, q: `${who} paddles a canoe at ${b} m/s straight across a river (relative to the water). The current flows downstream at ${c} m/s. Calculate the canoe's speed relative to the shore.`,
       why: `The two velocities are perpendicular, so $v = \\sqrt{(${b})^2 + (${c})^2} = ${sf(Math.hypot(b, c))}$ m/s.` }] };
   });
   add("u2-river-time", 2, "h", () => {
     const b = pick([2, 2.5, 3, 4]), c = pick([1, 1.5, 2, 3]), w = pick([40, 60, 80, 120]), t = w / b;
     const r = nums(t, [w / Math.hypot(b, c), w / c, w / (b + c), w / (b - c > 0 ? b - c : 0.5)], "s");
-    return { qs: [{ ...r, q: `A boat points straight across a ${w} m wide river and moves at ${b} m/s relative to the water. The current is ${c} m/s. Calculate the time to cross.`,
+    return { fig: DIAG() ? DIAG().river({ vb: b, vr: c, w }) : "", qs: [{ ...r, q: `A boat points straight across a ${w} m wide river and moves at ${b} m/s relative to the water. The current is ${c} m/s. Calculate the time to cross.`,
       why: `Only the across-the-river velocity gets the boat across: $t = \\dfrac{\\text{width}}{v_{\\text{across}}} = \\dfrac{${w}}{${b}} = ${sf(t)}$ s. The current only carries it downstream.` }] };
   });
-  add("u2-current-faster", 2, "h", () => ({ qs: [{ q: "A boat points straight across a river. If the current gets faster, what happens to the time it takes to cross?", ch: ["It stays the same.", "It increases.", "It decreases.", "Unable to determine"], tail: 1,
+  add("u2-current-faster", 2, "h", () => ({ fig: DIAG() ? DIAG().river({ vb: "", vr: "current" }) : "", qs: [{ q: "A boat points straight across a river. If the current gets faster, what happens to the time it takes to cross?", ch: ["It stays the same.", "It increases.", "It decreases.", "Unable to determine"], tail: 1,
     why: "The current is perpendicular to the boat's heading, so it only moves the boat downstream. The across velocity, and so the crossing time, does not change." }] }));
   add("u2-plane-wind", 2, "b", () => {
     const p = pick([150, 180, 200, 220, 250]), w = pick([20, 30, 40, 50]), tail = Math.random() < 0.5;
@@ -394,12 +395,12 @@
   add("u2-time-to-top", 2, "h", () => {
     const v = pick([12, 15, 18, 20, 25]), th = pick([30, 40, 50, 60]), vy = v * Math.sin(rad(th)), t = vy / g;
     const r = nums(t, [v / g, v * Math.cos(rad(th)) / g, 2 * t, vy / (2 * g)], "s");
-    return { qs: [{ ...r, q: `A ball is launched at ${v} m/s at ${th}° above level ground. Calculate the time it takes to reach its highest point.`,
+    return { fig: DIAG() ? DIAG().launch({ v, th }) : "", qs: [{ ...r, q: `A ball is launched at ${v} m/s at ${th}° above level ground. Calculate the time it takes to reach its highest point.`,
       why: `y-world: at the top $v_{f,y} = 0$. $v_{f,y} = at + v_{i,y}$ gives $t = \\dfrac{v_i\\sin\\theta}{g} = \\dfrac{(${v})\\sin(${th}°)}{9.8} = ${sf(t)}$ s.` }] };
   });
   add("u2-land-speed", 2, "h", () => ({ qs: [{ q: "A ball is launched from level ground at an angle and lands back on level ground. Ignore air resistance. Compared to its launch speed, its landing speed is", ch: ["The same", "Greater", "Less", "Unable to determine"], tail: 1,
     why: "The x-world velocity never changes, and the y-world velocity comes back down to the same size (just pointing down), so the speed is the same." }] }));
-  add("u2-vertical-shot", 2, "h", () => ({ qs: [{ q: `${name()} rides a cart moving at a constant velocity and shoots a ball straight up (relative to the cart). Ignore air resistance. Where does the ball land?`, ch: ["Back in the cart", "Behind the cart", "In front of the cart", "It depends on the cart's speed"],
+  add("u2-vertical-shot", 2, "h", () => ({ fig: DIAG() ? DIAG().cartShot() : "", qs: [{ q: `${name()} rides a cart moving at a constant velocity and shoots a ball straight up (relative to the cart). Ignore air resistance. Where does the ball land?`, ch: ["Back in the cart", "Behind the cart", "In front of the cart", "It depends on the cart's speed"],
     why: "The ball keeps the cart's horizontal velocity while it is in the air, so it moves forward with the cart and lands back in it." }] }));
 
   add("u2-signs", 2, "b", () => {
@@ -416,7 +417,7 @@
     why: "The x-motion and y-motion happen at the same time, so $t$ is shared. That is why you solve for $t$ in one world and use it in the other." }] }));
   add("u2-angle-name", 2, "b", () => {
     const a = pick([3, 4, 5, 6, 8]), b = pick([3, 4, 5, 6, 8]), th = Math.round(deg(Math.atan(b / a)));
-    return { qs: [{ q: `${pick(["Phoebe", "Ivy"])} runs ${a} m east and then ${b} m north. What is the direction of the displacement?`, ch: [`${th}° north of east`, `${90 - th}° north of east`, `${th}° east of north`, `${th}° south of east`].filter((x, i, A) => A.indexOf(x) === i),
+    return { fig: DIAG() ? DIAG().tipTail({ aLabel: `${a} m east`, bLabel: `${b} m north` }) : "", qs: [{ q: `${pick(["Phoebe", "Ivy"])} runs ${a} m east and then ${b} m north. What is the direction of the displacement?`, ch: [`${th}° north of east`, `${90 - th}° north of east`, `${th}° east of north`, `${th}° south of east`].filter((x, i, A) => A.indexOf(x) === i),
       why: `$\theta = \tan^{-1}\left(\dfrac{${b}}{${a}}\right) = ${th}°$, measured from east toward north (north of east).` }] };
   });
 
@@ -442,8 +443,9 @@
     const m = pick([2, 3, 4, 5]), T = pick([10, 15, 20, 30, 40, 50, 60]), a = (T - m * g) / m;
     if (Math.abs(a) < 0.3) return null;
     const dir = a > 0 ? "up" : "down", A = Math.abs(a);
+    const fig = DIAG() ? DIAG().hang({ m, T }) : "";
     const ch = [`${sf(A)} m/s² ${dir}`, `${sf(A)} m/s² ${dir === "up" ? "down" : "up"}`, `${sf(T / m)} m/s² up`, `${sf((T + m * g) / m)} m/s² ${dir}`, "Zero"];
-    return { qs: [{ q: `A ${m} kg block hangs from a rope. The tension in the rope ($F_T$) is ${T} N. What is the block's acceleration?`, ch, tail: 1,
+    return { fig, qs: [{ q: `A ${m} kg block hangs from a rope. The tension in the rope ($F_T$) is ${T} N. What is the block's acceleration?`, ch, tail: 1,
       why: `$\\Sigma F_y = F_T - F_g = ma$, so $a = \\dfrac{F_T - mg}{m} = \\dfrac{${T} - (${m})(9.8)}{${m}} = ${sf(a)}$ m/s², which is ${sf(A)} m/s² ${dir}.` }] };
   });
   add("u3-runner", 3, "b", () => {
@@ -480,7 +482,7 @@
     why: "Newton's first law: with no net force, an object moving at a constant velocity keeps that velocity." }] }));
   add("u3-spring-scale", 3, "b", () => {
     const W = pick([5, 10, 20]), wall = Math.random() < 0.4;
-    return { qs: [{ q: wall ? `A spring scale is tied to a wall on one end. The other end is attached by a string over a pulley to a hanging ${W} N weight. Everything is at rest. What does the scale read?`
+    return { fig: DIAG() ? DIAG().spring({ W, wall }) : "", qs: [{ q: wall ? `A spring scale is tied to a wall on one end. The other end is attached by a string over a pulley to a hanging ${W} N weight. Everything is at rest. What does the scale read?`
       : `A spring scale hangs between two strings. Each string goes over a pulley to a hanging ${W} N weight, one on each side. Everything is at rest. What does the scale read?`,
       ch: [`${W} N`, "0 N", `${2 * W} N`, `${W / 2} N`], fixed: true, a: 0,
       why: `The scale reads the tension in the string pulling on it. Each hanging weight is at rest, so $F_T = F_g = ${W}$ N. ${wall ? "The wall" : "The second weight"} just holds the other end; it does not add to the reading.` }] };
@@ -499,22 +501,22 @@
   });
   add("u3-fn-angle", 3, "h", () => {
     const push = Math.random() < 0.5;
-    return { qs: [{ q: `${pick(["Mrs. Codding", "Mr. Lehman", "Dr. Shafer"])} ${push ? "pushes a box across the floor with a force angled downward" : "pulls a box across the floor with a rope angled upward"}. Compared to $mg$, the normal force on the box is`, ch: [push ? "Greater than $mg$" : "Less than $mg$", push ? "Less than $mg$" : "Greater than $mg$", "Equal to $mg$", "Zero"],
+    return { fig: DIAG() ? DIAG().pull({ m: "box", th: 30, thl: "θ", push, sub: push ? "P" : "T" }) : "", qs: [{ q: `${pick(["Mrs. Codding", "Mr. Lehman", "Dr. Shafer"])} ${push ? "pushes a box across the floor with a force angled downward" : "pulls a box across the floor with a rope angled upward"}. Compared to $mg$, the normal force on the box is`, ch: [push ? "Greater than $mg$" : "Less than $mg$", push ? "Less than $mg$" : "Greater than $mg$", "Equal to $mg$", "Zero"],
       why: push ? "The push has a downward y-component, so the floor must push up harder: $F_N = mg + F_A\\sin\\theta$." : "The rope has an upward y-component that helps hold the box up: $F_N = mg - F_A\\sin\\theta$." }] };
   });
   add("u3-mass-friction", 3, "b", () => ({ qs: [{ q: "A crate slides across a level floor. If a heavier crate made of the same material slides across the same floor, how does the kinetic friction force ($F_{kf}$) change?", ch: ["It increases, because the normal force increases.", "It increases, because the coefficient of friction increases.", "It decreases, because there is more force of gravity.", "It does not change."],
     why: "$F_{kf} = \\mu_k F_N$. Same materials means the same $\\mu_k$, but more mass means a bigger normal force, so more friction." }] }));
   add("u3-elevator", 3, "b", () => {
     const s = pick([["starts moving upward (speeding up)", "more"], ["moves upward and slows to a stop", "less"], ["starts moving downward (speeding up)", "less"], ["moves downward and slows to a stop", "more"], ["moves upward at a constant speed", "the same"]]);
-    return { qs: [{ q: `${name()} stands on a bathroom scale in an elevator that ${s[0]}. Compared to standing still, the scale reads`, ch: ["More than their weight", "Less than their weight", "The same as their weight", "Zero"], fixed: true, a: ["more", "less", "the same"].indexOf(s[1]),
+    return { fig: DIAG() ? DIAG().elevator({ moving: /upward/.test(s[0]) ? "up" : "down" }) : "", qs: [{ q: `${name()} stands on a bathroom scale in an elevator that ${s[0]}. Compared to standing still, the scale reads`, ch: ["More than their weight", "Less than their weight", "The same as their weight", "Zero"], fixed: true, a: ["more", "less", "the same"].indexOf(s[1]),
       why: `The scale reads the normal force. ${s[1] === "the same" ? "Constant speed means balanced forces, so $F_N = F_g$." : s[1] === "more" ? "The acceleration points up, so the net force is up: $F_N > F_g$." : "The acceleration points down, so the net force is down: $F_N < F_g$."}` }] };
   });
-  add("u3-elevator-force", 3, "b", () => ({ qs: [{ q: "You stand in an elevator that starts to accelerate upward. Which force on you is responsible for accelerating you upward?", ch: ["The normal force ($F_N$) from the floor", "The force of gravity ($F_g$)", "The tension in the elevator cable ($F_T$)", "There is no upward force on you."],
+  add("u3-elevator-force", 3, "b", () => ({ fig: DIAG() ? DIAG().elevator({ acc: "up" }) : "", qs: [{ q: "You stand in an elevator that starts to accelerate upward. Which force on you is responsible for accelerating you upward?", ch: ["The normal force ($F_N$) from the floor", "The force of gravity ($F_g$)", "The tension in the elevator cable ($F_T$)", "There is no upward force on you."],
     why: "Only two forces act on you: gravity (down) and the normal force from the floor (up). For you to accelerate up, $F_N$ must be bigger than $F_g$. The cable pulls on the elevator, not on you." }] }));
   add("u3-elevator-calc", 3, "h", () => {
     const m = pick([50, 55, 60, 65, 70]), a = pick([1.5, 2, 2.5, 3]), up = Math.random() < 0.5, F = m * (g + (up ? a : -a));
     const r = nums(F, [m * g, m * (g + (up ? -a : a)), m * a, m * g + a], "N");
-    return { qs: [{ ...r, q: `A ${m} kg student stands on a scale in an elevator that is accelerating ${up ? "upward" : "downward"} at ${a} m/s². Calculate the scale reading ($F_N$).`,
+    return { fig: DIAG() ? DIAG().elevator({ m, acc: up ? "up" : "down" }) : "", qs: [{ ...r, q: `A ${m} kg student stands on a scale in an elevator that is accelerating ${up ? "upward" : "downward"} at ${a} m/s². Calculate the scale reading ($F_N$).`,
       why: `Up is +. $\\Sigma F_y = F_N - mg = ma$ with $a = ${up ? "+" : "-"}${a}$: $F_N = m(g ${up ? "+" : "-"} a) = (${m})(9.8 ${up ? "+" : "-"} ${a}) = ${sf(F)}$ N.` }] };
   });
   add("u3-newton2", 3, "b", () => {
@@ -547,14 +549,14 @@
   add("u3-ramp-a", 3, "h", () => {
     const th = pick([15, 20, 25, 30, 35]), a = g * Math.sin(rad(th));
     const r = nums(a, [g * Math.cos(rad(th)), g, g * Math.tan(rad(th)), g * Math.sin(rad(th)) / 2], "m/s²");
-    return { qs: [{ ...r, q: `A cart rolls down a frictionless ramp tilted at ${th}°. Calculate its acceleration.`, why: `$\\Sigma F_x = mg\\sin\\theta = ma$, so the mass cancels: $a = g\\sin\\theta = (9.8)\\sin(${th}°) = ${sf(a)}$ m/s².` }] };
+    return { fig: DIAG() ? DIAG().ramp({ m: "cart", th }) : "", qs: [{ ...r, q: `A cart rolls down a frictionless ramp tilted at ${th}°. Calculate its acceleration.`, why: `$\\Sigma F_x = mg\\sin\\theta = ma$, so the mass cancels: $a = g\\sin\\theta = (9.8)\\sin(${th}°) = ${sf(a)}$ m/s².` }] };
   });
   add("u3-ramp-fn", 3, "h", () => {
     const steeper = Math.random() < 0.5;
-    return { qs: [{ q: `A box rests on a ramp. If the ramp is made ${steeper ? "steeper" : "less steep"}, what happens to the normal force on the box?`, ch: [steeper ? "It decreases." : "It increases.", steeper ? "It increases." : "It decreases.", "It stays the same.", "It becomes zero."],
+    return { fig: DIAG() ? DIAG().ramp({ m: "box", th: 30, thl: "θ", nomu: true }) : "", qs: [{ q: `A box rests on a ramp. If the ramp is made ${steeper ? "steeper" : "less steep"}, what happens to the normal force on the box?`, ch: [steeper ? "It decreases." : "It increases.", steeper ? "It increases." : "It decreases.", "It stays the same.", "It becomes zero."],
       why: `With no acceleration into the ramp, $F_N = F_{g,y} = mg\\cos\\theta$. $\\cos\\theta$ gets ${steeper ? "smaller" : "bigger"} as the angle gets ${steeper ? "bigger" : "smaller"}.` }] };
   });
-  add("u3-ramp-mass", 3, "h", () => ({ qs: [{ q: "Two carts, one with twice the mass of the other, roll down the same frictionless ramp. How do their accelerations compare?", ch: ["They are the same.", "The heavier cart's is twice as big.", "The lighter cart's is twice as big.", "Unable to determine"], tail: 1,
+  add("u3-ramp-mass", 3, "h", () => ({ fig: DIAG() ? DIAG().ramp({ m: "cart", th: 30, thl: "θ" }) : "", qs: [{ q: "Two carts, one with twice the mass of the other, roll down the same frictionless ramp. How do their accelerations compare?", ch: ["They are the same.", "The heavier cart's is twice as big.", "The lighter cart's is twice as big.", "Unable to determine"], tail: 1,
     why: "$a = g\\sin\\theta$: the mass cancels out of $mg\\sin\\theta = ma$." }] }));
   add("u3-hang-system", 3, "h", () => {
     const W1 = pick([5, 8, 10, 12]), W2 = pick([2, 3, 4]);
@@ -580,20 +582,20 @@
   add("u3-system-a", 3, "b", () => {
     const m1 = pick([2, 3, 4, 5]), m2 = pick([1, 2, 3]), F = pick([12, 15, 18, 20, 24, 30]), a = F / (m1 + m2), who = pick(["Mrs. Codding", "Mr. Peck", "Mrs. Kraus"]);
     const r = nums(a, [F / m1, F / m2, F * (m1 + m2), F / (m1 + m2) / 2], "m/s²");
-    return { qs: [{ ...r, q: `${who} pulls two sleds tied together across frictionless ice with a horizontal force of ${F} N. The sleds have masses of ${m1} kg and ${m2} kg. Calculate their acceleration.`,
+    return { fig: DIAG() ? DIAG().train({ back: m2, front: m1, F, what: "sled", note: "frictionless ice" }) : "", qs: [{ ...r, q: `${who} pulls two sleds tied together across frictionless ice with a horizontal force of ${F} N. The sleds have masses of ${m1} kg and ${m2} kg. Calculate their acceleration.`,
       why: `Use the system: the tension between the sleds is an internal pair and cancels. $\\Sigma F_{sys} = m_{sys}a$: $a = \\dfrac{${F}}{${m1} + ${m2}} = ${sf(a)}$ m/s².` }] };
   });
   add("u3-system-T", 3, "h", () => {
     const m1 = pick([2, 3, 4]), m2 = pick([1, 2, 3, 5]), F = pick([12, 18, 24, 30]), a = F / (m1 + m2), T = m2 * a;
     const r = nums(T, [F, m1 * a, F / 2, F - m1], "N");
-    return { qs: [{ ...r, q: `A ${F} N horizontal force pulls a ${m1} kg cart, which pulls a ${m2} kg cart behind it by a light string. The floor is frictionless. Calculate the tension in the string between the carts.`,
+    return { fig: DIAG() ? DIAG().train({ back: m2, front: m1, F, what: "cart" }) : "", qs: [{ ...r, q: `A ${F} N horizontal force pulls a ${m1} kg cart, which pulls a ${m2} kg cart behind it by a light string. The floor is frictionless. Calculate the tension in the string between the carts.`,
       why: `System: $a = \\dfrac{${F}}{${m1 + m2}} = ${sf(a)}$ m/s². One object (the back cart, only the string pulls it): $F_T = m_2 a = (${m2})(${sf(a)}) = ${sf(T)}$ N.` }] };
   });
-  add("u3-internal", 3, "b", () => ({ qs: [{ q: "Two blocks tied together are pulled across the floor. When you write one net force equation for the whole system, why does the tension in the string between them cancel out?", ch: ["It pulls forward on one block and backward on the other with the same size (an internal pair).", "Tension is always zero between two blocks.", "Tension is balanced by friction.", "Tension only acts on the hanging block."],
+  add("u3-internal", 3, "b", () => ({ fig: DIAG() ? DIAG().train({ back: "block 1", front: "block 2", F: null, note: "" }) : "", qs: [{ q: "Two blocks tied together are pulled across the floor. When you write one net force equation for the whole system, why does the tension in the string between them cancel out?", ch: ["It pulls forward on one block and backward on the other with the same size (an internal pair).", "Tension is always zero between two blocks.", "Tension is balanced by friction.", "Tension only acts on the hanging block."],
     why: "The string pulls the back block forward and the front block backward with equal forces. Inside the system, those two cancel." }] }));
   add("u3-static-friction", 3, "b", () => {
     const m = pick([10, 15, 20, 25]), mu = pick([0.4, 0.5, 0.6]), max = mu * m * g, P = Math.round(max * pick([0.3, 0.5, 0.6]));
-    return { qs: [{ q: `${name()} pushes horizontally with ${P} N on a ${m} kg crate, but it does not move ($\\mu_s = ${mu}$). How big is the static friction force on the crate?`, ...nums(P, [max, m * g, 0, max - P], "N"),
+    return { fig: DIAG() ? DIAG().pull({ m, F: P, push: true, note: "at rest" }) : "", qs: [{ q: `${name()} pushes horizontally with ${P} N on a ${m} kg crate, but it does not move ($\\mu_s = ${mu}$). How big is the static friction force on the crate?`, ...nums(P, [max, m * g, 0, max - P], "N"),
       why: `The crate is at rest, so the forces are balanced: $F_{sf} = F_P = ${P}$ N. The maximum static friction, $\\mu_s F_N = ${sf(max)}$ N, is only the limit; friction only matches the push.` }] };
   });
   add("u3-kinetic-calc", 3, "b", () => {
@@ -603,7 +605,7 @@
   });
   add("u3-const-speed", 3, "b", () => {
     const F = pick([25, 40, 60, 75, 90]), who = pick(["Mr. Lehman", "Mrs. Luksic", "Dr. Shafer"]);
-    return { qs: [{ q: `${who} pulls a sled horizontally across the snow at a constant speed with a force of ${F} N. How big is the kinetic friction force on the sled?`, ch: [`${F} N`, `Less than ${F} N`, `More than ${F} N`, "Unable to determine without the mass"], fixed: true, a: 0,
+    return { fig: DIAG() ? DIAG().pull({ m: "sled", F, sub: "A", note: "constant speed" }) : "", qs: [{ q: `${who} pulls a sled horizontally across the snow at a constant speed with a force of ${F} N. How big is the kinetic friction force on the sled?`, ch: [`${F} N`, `Less than ${F} N`, `More than ${F} N`, "Unable to determine without the mass"], fixed: true, a: 0,
       why: `Constant speed means balanced forces: $\\Sigma F_x = F_A - F_{kf} = 0$, so $F_{kf} = ${F}$ N.` }] };
   });
   add("u3-fbd-flight", 3, "b", () => {
@@ -628,7 +630,7 @@
   add("u3-fn-scale", 3, "b", () => {
     const m = pick([2, 3, 4, 5]), F = pick([10, 15, 20]), down = Math.random() < 0.5, FN = m * g + (down ? F : -F);
     const r = nums(FN, [m * g, m * g + (down ? -F : F), F, m * g * 2], "N");
-    return { qs: [{ ...r, q: `A ${m} kg box rests on a table. ${name()} ${down ? "pushes down" : "pulls up"} on it with a force of ${F} N, but the box stays at rest. Calculate the normal force on the box.`,
+    return { fig: DIAG() ? DIAG().normal({ m, F, dir: down ? "down" : "up" }) : "", qs: [{ ...r, q: `A ${m} kg box rests on a table. ${name()} ${down ? "pushes down" : "pulls up"} on it with a force of ${F} N, but the box stays at rest. Calculate the normal force on the box.`,
       why: `Balanced forces, up is +: $F_N ${down ? "- F_{hand}" : "+ F_{hand}"} - F_g = 0$, so $F_N = (${m})(9.8) ${down ? "+" : "-"} ${F} = ${sf(FN)}$ N.` }] };
   });
 
@@ -679,13 +681,13 @@
   add("q-tension-ratio", 3, "h", () => {
     const [mb, mf, ans] = pick([["m", "m", "$\\dfrac{1}{2}F$"], ["2m", "m", "$\\dfrac{2}{3}F$"], ["m", "2m", "$\\dfrac{1}{3}F$"], ["m", "3m", "$\\dfrac{1}{4}F$"]]);
     const all = ["$\\dfrac{1}{2}F$", "$\\dfrac{2}{3}F$", "$\\dfrac{1}{3}F$", "$\\dfrac{1}{4}F$", "$F$", "$2F$", "Zero"].filter(x => x !== ans);
-    return { qs: [{ q: `Mr. Peck pulls two sleds tied together across frictionless ice with a force $F$ on the front sled. The back sled has mass $${mb}$ and the front sled has mass $${mf}$. What is the tension in the rope between them?`,
+    return { fig: DIAG() ? DIAG().train({ back: mb, front: mf, F: "F", what: "sled", note: "frictionless ice" }) : "", qs: [{ q: `Mr. Peck pulls two sleds tied together across frictionless ice with a force $F$ on the front sled. The back sled has mass $${mb}$ and the front sled has mass $${mf}$. What is the tension in the rope between them?`,
       ch: [ans, "$F$", ...shuf(all.filter(x => x !== "$F$")).slice(0, 2)],
       why: `System: $a = \\dfrac{F}{m_{sys}}$. One object (the back sled, only the rope pulls it): $F_T = m_{back}\\,a$, which is the back sled's share of the total mass times $F$: ${ans}.` }] };
   });
   add("q-normal-rest", 3, "b", () => {
     const W = pick([20, 35, 50, 80]), ramp = Math.random() < 0.35;
-    return ramp ? { qs: [{ q: `A box that weighs ${W} N rests on a ramp. How does the normal force on the box compare with ${W} N?`, ch: [`Less than ${W} N`, `Equal to ${W} N`, `More than ${W} N`, "Zero"],
+    return ramp ? { fig: DIAG() ? DIAG().ramp({ m: `${W} N`, th: 25, thl: "θ", nomu: true }) : "", qs: [{ q: `A box that weighs ${W} N rests on a ramp. How does the normal force on the box compare with ${W} N?`, ch: [`Less than ${W} N`, `Equal to ${W} N`, `More than ${W} N`, "Zero"],
       why: "On a ramp, the normal force only balances the part of gravity into the ramp: $F_N = mg\\cos\\theta$, which is less than $mg$." }] }
       : { qs: [{ q: `A box that weighs ${W} N sits at rest on a level table. What is the normal force on the box?`, ch: [`${W} N, upward`, `${W} N, downward`, "0 N", `More than ${W} N, upward`],
         why: "At rest with balanced forces: the table pushes up exactly as hard as gravity pulls down." }] };
