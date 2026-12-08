@@ -645,6 +645,62 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     draw();
   }
   let prob_of = () => null;
+  // Graph sketcher (Riley 12-08: draw predictions): v = points at each boundary time, a = one flat bar per piece.
+  const SK = { W: 330, H: 210, ox: 40, top: 14, bot: 186, wpx: 250 };
+  function sketchBuilder(pt) {
+    const n = pt.kind === "v" ? pt.times.length : pt.times.length - 1;
+    return `<span class="fb" aria-live="polite"></span><div class="skb" data-vals="${esc(JSON.stringify(Array(n).fill(0)))}"><svg viewBox="0 0 ${SK.W} ${SK.H}" width="${SK.W}" height="${SK.H}" role="application" aria-label="${esc(pt.ask)}: drag the points"></svg></div>`;
+  }
+  function wireSketch(el) {
+    const pt = prob_of(el), svg = el.querySelector("svg"), [lo, hi] = pt.yr, T = pt.times[pt.times.length - 1];
+    const X = tt => SK.ox + tt / T * SK.wpx, Y = v => SK.top + (hi - v) / (hi - lo) * (SK.bot - SK.top);
+    const vals = () => JSON.parse(el.dataset.vals), hx = i => pt.kind === "v" ? X(pt.times[i]) : (X(pt.times[i]) + X(pt.times[i + 1])) / 2;
+    let drag = -1, focus = -1;
+    const draw = () => {
+      const v = vals(); let b = "";
+      for (let y = lo; y <= hi + 1e-9; y += pt.step) b += `<line x1="${SK.ox}" y1="${Y(y)}" x2="${SK.ox + SK.wpx}" y2="${Y(y)}" stroke="${y === 0 ? "#000" : "#e3e3e3"}" stroke-width="${y === 0 ? 1.4 : 1}"/>` + (Math.abs(y % (pt.step * 2)) < 1e-9 ? `<text x="${SK.ox - 5}" y="${Y(y) + 4}" text-anchor="end" font-size="10">${y}</text>` : "");
+      pt.times.forEach(tt => { b += `<line x1="${X(tt)}" y1="${SK.top}" x2="${X(tt)}" y2="${SK.bot}" stroke="#ccc" stroke-dasharray="3 3"/><text x="${X(tt)}" y="${Y(0) + 13}" text-anchor="middle" font-size="10">${tt}</text>`; });
+      b += `<line x1="${SK.ox}" y1="${SK.top}" x2="${SK.ox}" y2="${SK.bot}" stroke="#000"/><text x="${SK.ox + 4}" y="${SK.top - 2 + 10}" font-size="10">${esc(pt.ylab)}</text><text x="${SK.ox + SK.wpx + 4}" y="${Y(0) + 4}" text-anchor="start" font-size="10">t (s)</text>`;
+      const line = pt.kind === "v" ? pt.times.map((tt, i) => `${X(tt)},${Y(v[i])}`).join(" ") : v.map((a, i) => `${X(pt.times[i])},${Y(a)} ${X(pt.times[i + 1])},${Y(a)}`).join(" ");
+      b += `<polyline points="${line}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
+      v.forEach((a, i) => { b += `<circle class="skh${focus === i ? " f" : ""}" data-i="${i}" cx="${hx(i)}" cy="${Y(a)}" r="8" tabindex="0" role="slider" aria-valuenow="${a}" aria-label="${pt.kind === "v" ? `velocity at ${pt.times[i]} s` : `acceleration, piece ${"ABC"[i]}`}"/>`; });
+      svg.innerHTML = b;
+      svg.querySelectorAll(".skh").forEach(c => c.onkeydown = e => {
+        const i = +c.dataset.i, d = e.key === "ArrowUp" ? pt.step : e.key === "ArrowDown" ? -pt.step : 0; if (!d) return; e.preventDefault();
+        set(i, vals()[i] + d); focus = i; draw(); svg.querySelector(`.skh[data-i="${i}"]`).focus();
+      });
+    };
+    const set = (i, y) => { const v = vals(); v[i] = Math.max(lo, Math.min(hi, Math.round(y / pt.step) * pt.step)); el.dataset.vals = JSON.stringify(v); el.dataset.touched = "1"; };
+    const pos = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * SK.W / r.width, (e.clientY - r.top) * SK.H / r.height]; };
+    const yv = py => hi - (py - SK.top) / (SK.bot - SK.top) * (hi - lo);
+    svg.addEventListener("pointerdown", e => { const [px, py] = pos(e); const v = vals(); let best = 0; v.forEach((_, i) => { if (Math.abs(hx(i) - px) < Math.abs(hx(best) - px)) best = i; }); drag = best; svg.setPointerCapture(e.pointerId); set(drag, yv(py)); draw(); e.preventDefault(); });
+    svg.addEventListener("pointermove", e => { if (drag < 0) return; set(drag, yv(pos(e)[1])); draw(); });
+    svg.addEventListener("pointerup", () => { drag = -1; });
+    draw();
+  }
+  // Motion simulation: a cart on a track, with a dot left every half second.
+  function animBlock(a) {
+    return `<div class="anim"><svg viewBox="0 0 560 92" width="560" height="92" role="img" aria-label="Cart on a track"></svg>
+      <p class="btns"><button type="button" data-play>Play</button> <span class="small" data-clock>t = 0.0 s</span></p></div>`;
+  }
+  function wireAnim(el, a) {
+    const svg = el.querySelector("svg"), L = 30, R = 530, X = x => L + (x - a.lo) / (a.hi - a.lo) * (R - L);
+    let dots = [], raf = 0;
+    const draw = tt => {
+      const x = a.xAt(tt); let b = `<line x1="${L - 10}" y1="62" x2="${R + 10}" y2="62" stroke="#555" stroke-width="2"/>`;
+      for (let v = a.lo; v <= a.hi; v += 2) b += `<line x1="${X(v)}" y1="62" x2="${X(v)}" y2="68" stroke="#555"/><text x="${X(v)}" y="82" text-anchor="middle" font-size="11">${v}</text>`;
+      b += `<text x="${R + 10}" y="56" text-anchor="end" font-size="11">x (m)</text>`;
+      b += dots.map(d => `<circle cx="${X(d)}" cy="52" r="3.2" fill="#a23b16"/>`).join("");
+      b += `<g transform="translate(${X(x) - 16},24)"><rect width="32" height="20" rx="3" fill="var(--acc)"/><circle cx="8" cy="22" r="4" fill="#333"/><circle cx="24" cy="22" r="4" fill="#333"/></g>`;
+      svg.innerHTML = b; el.querySelector("[data-clock]").textContent = `t = ${tt.toFixed(1)} s`;
+    };
+    el.querySelector("[data-play]").onclick = () => {
+      cancelAnimationFrame(raf); dots = []; const t0 = performance.now(); let next = 0;
+      const step = now => { const tt = Math.min((now - t0) / 1000, a.T); while (next <= tt + 1e-9) { dots.push(a.xAt(next)); next += 0.5; } draw(tt); if (tt < a.T && document.body.contains(el)) raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    };
+    draw(0);
+  }
   function practicePanel(p, it, c) {
     const types = it.practice.filter(k => PRACTICE[k]);
     const statsKey = `stats:${c.id}-${itemId(it)}`;
@@ -667,10 +723,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       box.innerHTML = `
         <div class="prob">
           ${prob.diagram ? `<div class="pstem"><p><b>${esc(prob.title)}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p><div class="pdiag">${prob.diagram}</div></div>` : `<p><b>${esc(prob.title)}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>`}
+          ${prob.anim ? animBlock(prob.anim) : ""}
           ${prob.parts.map((pt, j) => `<div class="part${pt.type === "num" ? "" : " mc"}" data-j="${j}">(${String.fromCharCode(97 + j)}) ${esc(pt.ask)}:
             ${pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
               ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}</span>`
-              : `<span class="fb" aria-live="polite"></span><div class="opts${pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${esc(o)}</span></label>`).join("")}</div>`}
+              : pt.type === "sketch" ? sketchBuilder(pt)
+              : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : esc(o)}</span></label>`).join("")}</div>`}
             ${pt.type !== "choice" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
           <p class="btns"><button data-a="check">Check</button> <button data-a="sol">Show solution</button> <button data-a="new">New problem</button></p>
           <div class="sol hidden"></div>
@@ -678,6 +736,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       box.querySelectorAll("input[type=text]").forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
       box.querySelectorAll("input[type=radio]").forEach(r => r.addEventListener("change", () => check(+r.closest(".part").dataset.j)));
       box.querySelectorAll(".fbdb").forEach(wireFbd);
+      box.querySelectorAll(".skb").forEach(wireSketch);
+      if (prob.anim) wireAnim(box.querySelector(".anim"), prob.anim);
       box.querySelector('[data-a="check"]').onclick = check;
       box.querySelector('[data-a="new"]').onclick = fresh;
       box.querySelector('[data-a="sol"]').onclick = e => {
@@ -685,7 +745,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (s.classList.toggle("hidden")) { e.target.textContent = "Show solution"; return; }
         e.target.textContent = "Hide solution";
         s.innerHTML = prob.steps.map(st => `<div class="step">${renderMath(st)}</div>`).join("") +
-          `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}: ${esc(pt.options[pt.answer])}`).join("; ")}</p>`;
+          `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}: ${esc(pt.options[pt.answer])}`).join("; ")}</p>`;
       };
     }
     function check(only) {
@@ -694,7 +754,22 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (typeof only === "number" && only !== j) return;
         const row = box.querySelector(`.part[data-j="${j}"]`), fb = row.querySelector(".fb");
         let ok = null, msg = "";
-        if (pt.type === "fbd") {
+        if (pt.type === "sketch") {
+          if (typeof only === "number") return;
+          const el = row.querySelector(".skb"), got = JSON.parse(el.dataset.vals);
+          if (!el.dataset.touched) { fb.textContent = ""; fb.className = "fb"; return; }
+          const sg = v => Math.abs(v) < 1e-9 ? 0 : Math.sign(v), want = pt.ans, n = pt.times.length - 1;
+          let bad = -1;
+          if (pt.kind === "v") {
+            const ty = (a, b) => a === b ? 0 : Math.abs(b) > Math.abs(a) ? 1 : -1;
+            for (let k = 0; k < n && bad < 0; k++) if (sg(got[k]) !== sg(want[k]) || sg(got[k + 1]) !== sg(want[k + 1]) || ty(got[k], got[k + 1]) !== ty(want[k], want[k + 1])) bad = k;
+          } else for (let k = 0; k < n && bad < 0; k++) if (sg(got[k]) !== sg(want[k])) bad = k;
+          const exact = got.every((v, i) => Math.abs(v - want[i]) < 1e-6);
+          ok = bad < 0;
+          msg = `Piece ${"ABC"[bad]} (${pt.times[bad]} to ${pt.times[bad + 1]} s) isn't right yet. ${pt.kind === "v" ? "Is it moving forward or backward, and is the speed changing?" : "Is the velocity increasing, decreasing or steady?"}`;
+          el.classList.toggle("done", ok);
+          if (ok) { fb.className = "fb ok"; fb.textContent = exact ? "✓ Correct, values too" : "✓ Correct shape. Check the values in the solution."; if (row.dataset.done !== "1") { bump(true); row.dataset.done = "1"; } return; }
+        } else if (pt.type === "fbd") {
           if (typeof only === "number") return;
           const got = JSON.parse(row.querySelector(".fbdb").dataset.state || "{}"), want = pt.forces;
           if (!Object.keys(got).length) { fb.textContent = ""; fb.className = "fb"; return; }
