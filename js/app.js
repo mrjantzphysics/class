@@ -341,23 +341,18 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
 
   // ---------- course info ----------
+  // Riley 12-08: links only, no added text: syllabus, equation sheet, Desmos, units.
   function infoView({ c }) {
     document.title = `${c.name} · Course info`;
-    const every = (SITE.everyday || {})[c.id] || [];
-    const sims = [...new Set(liveUnits(c).flatMap(u => u.items.flatMap(it => it.sims || [])))];
+    const every = (SITE.everyday || {})[c.id] || [], syl = (SITE.syllabus || {})[c.id];
     app.innerHTML = `
       <h1>${esc(c.name)} · Course Info</h1>
-      <div class="cols">
-        <div>
-          ${(SITE.info || []).map((s, k) => `<h2${k ? "" : ' class="first"'}>${esc(s.h)}</h2>${s.p.map(t => `<p>${esc(t)}</p>`).join("")}`).join("")}
-          <h2>Units</h2>
-          <ul>${c.units.map(u => isLive(u) ? `<li><a href="#${c.id}-unit-${u.num}">Unit ${u.num}: ${esc(u.title)}</a></li>` : `<li class="gray">Unit ${u.num}: ${esc(u.title)}</li>`).join("")}</ul>
-        </div>
-        <div>
-          ${every.length ? `<div class="box"><b class="t">Every day</b>${every.map(fileLink).join("<br>")}</div>` : ""}
-          ${sims.length ? `<div class="box"><b class="t">All simulations</b>${sims.map(s => `<a href="${s.file}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("<br>")}</div>` : ""}
-        </div>
-      </div>`;
+      <ul class="big">
+        ${syl ? `<li><a href="files/${syl}" target="_blank" rel="noopener">Syllabus (PDF)</a></li>` : ""}
+        ${every.map(f => `<li>${fileLink(f)}</li>`).join("")}
+      </ul>
+      <h2>Units</h2>
+      <ul class="big">${c.units.map(u => isLive(u) ? `<li><a href="#${c.id}-unit-${u.num}">Unit ${u.num}: ${esc(u.title)}</a></li>` : `<li class="gray">Unit ${u.num}: ${esc(u.title)}</li>`).join("")}</ul>`;
   }
 
   // ---------- dated schedule (AP units): every link goes straight to Drive ----------
