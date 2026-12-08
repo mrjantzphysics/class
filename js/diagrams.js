@@ -172,14 +172,14 @@
   };
   // general motion graph (Riley 12-08: curved x-t graphs). pts may be dense samples; tick labels only at ticks (times) and yt (values).
   // small: thumbnail for answer choices.
-  D.mg = ({ pts, ylab, ticks = [], yt = [], small = false, color = "#1a4fb0", yr }) => {
+  D.mg = ({ pts, ylab, ticks = [], yt = [], small = false, color = "#1a4fb0", yr, nolabels = false }) => {
     const tMax = pts[pts.length - 1][0];
     let lo = Math.min(0, ...pts.map(p => p[1]), ...yt), hi = Math.max(1, ...pts.map(p => p[1]), ...yt);
     if (yr) [lo, hi] = yr;
     if (hi - lo < 2) hi = lo + 2;
     const ox = small ? 34 : 45, top = small ? 16 : 22, bot = small ? 112 : 160, wpx = small ? 160 : 210, oy = top + (bot - top) * hi / (hi - lo);
     const X = tt => ox + tt / tMax * wpx, Y = v => oy - v / (hi - lo) * (bot - top), fs = small ? 10 : 11;
-    const g = ticks.map(tt => (tt ? line(X(tt), top, X(tt), bot, { d: 1, w: 0.7, c: "#bbb" }) : "") + t(X(tt), (lo < 0 ? bot : oy) + 13, tt, { s: fs })).join("") +
+    const g = ticks.map(tt => (tt ? line(X(tt), top, X(tt), bot, { d: 1, w: 0.7, c: "#bbb" }) : "") + (nolabels ? "" : t(X(tt), (lo < 0 ? bot : oy) + 13, tt, { s: fs }))).join("") +
       yt.filter(v => v).map(v => line(ox, Y(v), ox + wpx, Y(v), { d: 1, w: 0.7, c: "#bbb" }) + t(ox - 5, Y(v) + 4, v, { a: "end", s: fs })).join("");
     return svg(g + arrow(ox, oy, ox + wpx + 12, oy, { w: 1.2 }) + line(ox, bot + 2, ox, oy) + arrow(ox, oy, ox, top - 8, { w: 1.2 }) +
       `<polyline points="${pts.map(([tt, v]) => `${X(tt).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>` +
