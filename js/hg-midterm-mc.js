@@ -173,6 +173,47 @@
       { q: `At ${tc} s, where the two lines cross, what do the cars have in common?`, ch: ["The same velocity", "The same position", "The same acceleration", "They have both stopped"],
         why: "These are velocity vs. time graphs, so where the lines cross the cars have the same velocity. The graph does not tell you their positions, and the slopes (accelerations) are different." }] };
   });
+  add("u1-xt-segs", 1, "b", () => {   // position-time graph with lettered segments: which segment is at rest / negative / fastest
+    let ts, xs, ok = false;
+    while (!ok) {
+      ts = [0]; for (let k = 0; k < 4; k++) ts.push(ts[k] + pick([2, 3]));
+      xs = [rnd(0, 3)]; for (let k = 0; k < 4; k++) xs.push(Math.max(-6, Math.min(12, xs[k] + pick([-8, -6, -4, 0, 3, 5, 8]))));
+      const d = xs.slice(1).map((x, k) => x - xs[k]), v = d.map((x, k) => Math.abs(x) / (ts[k + 1] - ts[k]));
+      ok = d.filter(x => x === 0).length === 1 && d.filter(x => x < 0).length === 1 && v.filter(x => x === Math.max(...v)).length === 1;
+    }
+    const L = "ABCD", d = xs.slice(1).map((x, k) => x - xs[k]), sp = d.map((x, k) => Math.abs(x) / (ts[k + 1] - ts[k]));
+    const rest = d.findIndex(x => x === 0), neg = d.findIndex(x => x < 0), fast = sp.indexOf(Math.max(...sp));
+    const segQ = (q, k, why) => ({ q, ch: ["Segment A", "Segment B", "Segment C", "Segment D"], fixed: true, a: k, why });
+    const all = [
+      segQ("During which segment is the object at rest?", rest, `At rest means the position is not changing: the graph is flat (slope of zero) in segment ${L[rest]}.`),
+      segQ("During which segment is the object moving in the negative direction?", neg, `Moving in the negative direction means negative velocity: the graph slopes down in segment ${L[neg]}.`),
+      segQ("During which segment is the object moving fastest?", fast, `Speed is the size of the slope. Segment ${L[fast]} is the steepest (${sf(sp[fast])} m/s).`)];
+    return { fig: graph({ series: [{ pts: ts.map((t, i) => [t, xs[i]]) }], yl: "x (m)", xt: ts, yt: [...new Set(xs)], seg: true }), lead: "Use the position vs. time graph", qs: shuf(all) };
+  });
+  add("u1-vt-turn", 1, "b", () => {   // straight v-t line crossing the time axis
+    const tc = pick([2, 3, 4]), k = pick([1, 2, 3]), v0 = tc * k, tEnd = tc * 2, pts = [[0, v0], [tEnd, v0 - k * tEnd]];
+    const tq = pick([...Array(tEnd).keys()].slice(1).filter(t => t !== tc));
+    const before = tq < tc;
+    return { fig: graph({ series: [{ pts }], yl: "v (m/s)", xt: [...Array(tEnd + 1).keys()], yt: [v0, -v0] }), lead: "Use the velocity vs. time graph",
+      qs: [{ q: "At what time does the object change direction?", ...nums(tc, [0, tEnd, tc / 2, tc + 1], "s"), why: `The object changes direction when its velocity changes sign, where the graph crosses the time axis: ${tc} s.` },
+        { q: `At ${tq} s, what is the object doing?`, ch: before ? ["Moving in the positive direction and slowing down", "Moving in the positive direction and speeding up", "Moving in the negative direction and speeding up", "At rest"]
+          : ["Moving in the negative direction and speeding up", "Moving in the negative direction and slowing down", "Moving in the positive direction and slowing down", "At rest"],
+          why: before ? `At ${tq} s the velocity is positive (above the axis) and getting closer to zero, so it is slowing down.` : `At ${tq} s the velocity is negative (below the axis) and getting farther from zero, so it is speeding up.` }] };
+  });
+  add("u1-two-lines-xt", 1, "b", () => {   // two straight position-time lines: which is faster
+    const vA = pick([1, 2, 3, -1, -2]), vB = pick([1, 2, 3, -2, -3].filter(v => Math.abs(v) !== Math.abs(vA)));
+    const A = [[0, vA > 0 ? 0 : 12], [4, (vA > 0 ? 0 : 12) + 4 * vA]], B = [[0, vB > 0 ? 2 : 18], [4, (vB > 0 ? 2 : 18) + 4 * vB]];
+    const fast = Math.abs(vA) > Math.abs(vB) ? "A" : "B";
+    return { fig: graph({ series: [{ pts: A, label: "A" }, { pts: B, label: "B", dy: 12 }], yl: "x (m)", xt: [0, 1, 2, 3, 4], yt: [0, 4, 8, 12, 16, 20] }),
+      qs: [{ q: "The graph shows the position of two objects, A and B. Which object is moving faster?", ch: [`Object ${fast}`, `Object ${fast === "A" ? "B" : "A"}`, "They move at the same speed.", "Unable to determine"], tail: 2,
+        why: `Speed is the size of the slope on a position vs. time graph (ignore the sign). A's slope is ${vA} m/s and B's is ${vB} m/s, so ${fast} is faster. Starting higher on the graph does not matter.` }] };
+  });
+  add("u3-fa-graph", 3, "b", () => {   // net force vs acceleration: slope = mass (Smart Cart)
+    const m = pick([0.5, 0.75, 1.2, 1.5, 2, 2.5]), as = [0, 1, 2, 3, 4], F = as.map(a => +(m * a).toFixed(2));
+    const fig = graph({ series: [{ pts: as.map((a, i) => [a, F[i]]) }], yl: "ΣF (N)", xl: "a (m/s²)", xt: as, yt: [F[2], F[4]] });
+    return { fig, qs: [{ q: "A student pulls a cart with a force sensor and graphs the net force on the cart against its acceleration. What is the mass of the cart?", ...nums(m, [1 / m, F[4], m * 2, m / 2], "kg"),
+      why: `$\\Sigma F = ma$, so on a force vs. acceleration graph the slope is the mass: $m = \\dfrac{${F[4]} - ${F[2]}}{4 - 2} = ${sf(m)}$ kg.` }] };
+  });
   add("u1-two-xt", 1, "h", () => {
     const k = pick([2, 3]), tEnd = 2 * k + 1;
     const B = curve(t => 0.5 * t * t, tEnd, 30), A = [[0, 0], [tEnd, k * tEnd]];
@@ -594,6 +635,8 @@
   const BY_ID = Object.fromEntries(BANK.map(b => [b.id, b]));
   // per-test unit mix, close to last year's exams (honors 15/5/20 of 40, general 12/5/12 of 29)
   const QUOTA = { honors: { 1: 9, 2: 5, 3: 11 }, general: { 1: 9, 2: 6, 3: 10 } }, TOTAL = 25;   // Riley 12-08: 25 questions, like the real midterm
+  const GRAPH = new Set(["u1-xt-read", "u1-vt-read", "u1-pick-xt", "u1-pick-vt", "u1-two-cars-vt", "u1-two-xt", "u1-a-graph", "u1-xt-segs", "u1-vt-turn", "u1-two-lines-xt", "u3-fa-graph"]);
+  const GMIN = { 1: 4, 3: 1 }, GMIN_ONLY = { 3: 1 };   // graph templates per test (most give 2 questions)
   const ONLY_N = 10;   // one-unit mode (#<cls>-midterm-test-u3, linked from the Unit 3 test): 10 questions
 
   function buildTest(cls, seen, only) {
@@ -603,8 +646,11 @@
     Object.keys(quota).map(Number).forEach(u => {
       const pool = BANK.filter(b => b.u === u && lv.includes(b.lv));
       const fresh = shuf(pool.filter(b => !seen.includes(b.id))), old = shuf(pool.filter(b => seen.includes(b.id)));
+      // Riley 12-08: every test has real graph reading. Take GMIN graph templates first, then everything else.
+      const order = [...fresh, ...old], gmin = (only ? GMIN_ONLY : GMIN)[u] || 0;
+      const first = order.filter(b => GRAPH.has(b.id)).slice(0, gmin), list = [...first, ...order.filter(b => !first.includes(b))];
       let n = 0;
-      for (const b of [...fresh, ...old]) {
+      for (const b of list) {
         if (n >= quota[u]) break;
         let made = null; for (let k = 0; k < 6 && !made; k++) made = b.make();
         if (!made) continue;
