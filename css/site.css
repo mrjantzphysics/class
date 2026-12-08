@@ -400,3 +400,5 @@ table.seq a.topic .sec { margin-right: 2px; }
 .setupt td .katex-display { overflow-x: auto; overflow-y: hidden; margin: 2px 0; }
 .setupt td .sfig { justify-content: center; }
 .setupt td .sfig figure svg { max-width: 250px; height: auto; }
+ul.overview { margin: 4px 0 10px; padding-left: 1.2em; }
+ul.overview li { margin: 2px 0; }

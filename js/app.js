@@ -497,8 +497,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     tabs.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
     const cur = tab === "online" && types.length ? "online" : tab === "days" && hasDays ? "day" : hasTopics ? "topics" : "day";
     const body = cur === "online" ? onlineList(c, u, types) : cur === "topics" ? topicTable(u, c) : byDay();
-    if (tabs.length < 2) return body;
-    return `<div class="tabs" role="tablist">${tabs.map(([id, label, href]) => id === cur ? `<span class="on">${label}</span>` : `<span><a href="${href}">${label}</a></span>`).join("")}</div>
+    // Riley 12-08: AP C unit pages open with what each kind of practice is for (shown on every tab).
+    const ov = c.id === "apc" ? `<ul class="overview">
+        <li><b>Problem Sets</b> are a mix of basic questions and AP-style questions for each section. They are best for quiz and test prep.</li>
+        <li><b>Skill Checks</b> are basic, one-step questions meant to hone your skills and practice individual concepts.</li></ul>` : "";
+    if (tabs.length < 2) return ov + body;
+    return `${ov}<div class="tabs" role="tablist">${tabs.map(([id, label, href]) => id === cur ? `<span class="on">${label}</span>` : `<span><a href="${href}">${label}</a></span>`).join("")}</div>
       ${body}`;
   }
   function topicTable(u, c) {
