@@ -12,7 +12,7 @@
   const choice = (ask, options, answer) => ({ type: "choice", ask, options, answer });
   const lines = arr => `$$\\begin{aligned}${arr.join(" \\\\[2pt] ")}\\end{aligned}$$`;
   const DERIVE = "Derive an expression for each quantity first, then solve.";
-  const D = window.DIAG, sb = D.sub;
+  const D = window.DIAG, sb = D.sub, S = window.SOL;
   const fig = (...figs) => `<div class="sfig">${figs.map(([svg, cap]) => `<figure>${svg}${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`).join("")}</div>`;
   const deg = r => r * 180 / Math.PI;
 
@@ -38,13 +38,18 @@
       parts: [num("Weight of the object", "F_g", U.N, mg), num("Normal force from the table on the object", "F_N", U.N, FN)],
       diagram: D.normal({ m, F, dir: c.dir }),
       steps: [
-        fig([D.fbd([[90, c.dir === "down" ? 80 : 45, sb("F", "N"), false, -7], [270, 60, sb("F", "g"), false, -7], c.dir === "down" ? [270, 40, sb("F", "hand"), false, 7] : [90, 40, sb("F", "hand"), false, 7]], { note: fbdNote })]),
-        `<b>Set up.</b> Forces on the object: $F_g$ (Earth, down), $F_N$ (table, up), $F_{\\text{hand}}$ (${c.who}, ${c.dir}). Call up positive.`,
-        `<b>Net force equation (y).</b> At rest, so the forces are balanced: $\\Sigma F_y = 0$.`,
-        lines([`\\Sigma F_y &= F_N - F_g ${c.dir === "down" ? "-" : "+"} F_{\\text{hand}} = 0`, `F_N &= mg ${sign} F_{\\text{hand}}`]),
-        `<b>Solve.</b>`,
-        lines([`F_g &= mg = (${m})(9.8) = ${q(mg, U.N)}`, `F_N &= ${sf(mg)} ${sign} ${F} = ${q(FN, U.N)}`]),
-        `<b>Check.</b> Pushing ${c.dir} makes the table push ${c.dir === "down" ? "harder" : "less"}, so $F_N$ is ${c.dir === "down" ? "more" : "less"} than $mg$.`,
+        S.setup([
+          ["Set up", fig([D.fbd([[90, c.dir === "down" ? 80 : 45, sb("F", "N"), false, -7], [270, 60, sb("F", "g"), false, -7], c.dir === "down" ? [270, 40, sb("F", "hand"), false, 7] : [90, 40, sb("F", "hand"), false, 7]], { note: fbdNote })])],
+          ["Split", S.noSplit],
+          ["Net force equations", S.lines([`\\Sigma F_y &= F_N - F_g ${c.dir === "down" ? "-" : "+"} F_{\\text{hand}} = 0 ${S.bal("at rest")}`])],
+          ["Plan", `$F_g$ is the object's weight, from its mass. Then the y equation gives $F_N$.`],
+        ]),
+        S.part(0, "Weight"),
+        S.lines([`F_g &= mg`, `F_g &= (${m})(9.8) = ${q(mg, U.N)}`]),
+        S.part(1, "Normal force"),
+        S.say("Start from the y equation. Solve for $F_N$:"),
+        S.lines([`F_N - F_g ${c.dir === "down" ? "-" : "+"} F_{\\text{hand}} &= 0`, `F_N &= mg ${sign} F_{\\text{hand}}`, `F_N &= ${sf(mg)} ${sign} ${F} = ${q(FN, U.N)}`]),
+        S.say(`Check: pushing ${c.dir} makes the table push ${c.dir === "down" ? "harder" : "less"}, so $F_N$ is ${c.dir === "down" ? "more" : "less"} than $mg$.`),
       ],
     };
   }
@@ -60,10 +65,18 @@
       parts: [choice("Direction of the hand's force", ["up", "down"], c.dir === "up" ? 0 : 1), num("Size of the hand's force", "F_{\\text{hand}}", U.N, Fh)],
       diagram: D.normal({ m, scale: true }),
       steps: [
-        fig([D.fbd([[90, c.dir === "down" ? 80 : 45, sb("F", "N"), false, -7], [270, 60, sb("F", "g"), false, -7], c.dir === "down" ? [270, 40, sb("F", "hand"), false, 7] : [90, 40, sb("F", "hand"), false, 7]], { note: fbdNote })]),
-        `<b>Which way?</b> The weight is $mg = (${m})(9.8) = ${q(mg, U.N)}$. The scale reads ${c.dir === "down" ? "more" : "less"} than that, so the hand pushes <b>${c.dir}</b>.`,
-        `<b>Net force equation (y).</b> At rest, so $\\Sigma F_y = 0$.`,
-        lines([`\\Sigma F_y &= F_N - F_g ${c.dir === "down" ? "-" : "+"} F_{\\text{hand}} = 0`, `F_{\\text{hand}} &= ${c.dir === "down" ? "F_N - mg" : "mg - F_N"}`, `F_{\\text{hand}} &= ${c.dir === "down" ? `${FNr} - ${sf(mg)}` : `${sf(mg)} - ${FNr}`} = ${q(Fh, U.N)}`]),
+        S.setup([
+          ["Set up", fig([D.fbd([[90, c.dir === "down" ? 80 : 45, sb("F", "N"), false, -7], [270, 60, sb("F", "g"), false, -7], c.dir === "down" ? [270, 40, sb("F", "hand"), false, 7] : [90, 40, sb("F", "hand"), false, 7]], { note: fbdNote })])],
+          ["Split", S.noSplit],
+          ["Net force equations", S.lines([`\\Sigma F_y &= F_N - F_g ${c.dir === "down" ? "-" : "+"} F_{\\text{hand}} = 0 ${S.bal("at rest")}`])],
+          ["Plan", `Compare the scale reading ($F_N$) with the weight to get the direction, then solve the y equation for $F_{\\text{hand}}$.`],
+        ]),
+        S.part(0, "Direction of the hand's force"),
+        S.lines([`F_g &= mg = (${m})(9.8) = ${q(mg, U.N)}`]),
+        S.say(`The scale reads ${c.dir === "down" ? "more" : "less"} than the weight, so the hand pushes <b>${c.dir}</b>.`),
+        S.part(1, "Size of the hand's force"),
+        S.say("Start from the y equation. Solve for $F_{\\text{hand}}$:"),
+        S.lines([`F_N - F_g ${c.dir === "down" ? "-" : "+"} F_{\\text{hand}} &= 0`, `F_{\\text{hand}} &= ${c.dir === "down" ? "F_N - mg" : "mg - F_N"}`, `F_{\\text{hand}} &= ${c.dir === "down" ? `${FNr} - ${sf(mg)}` : `${sf(mg)} - ${FNr}`} = ${q(Fh, U.N)}`]),
       ],
     };
   }
@@ -80,12 +93,19 @@
       parts: [num("Normal force from the box on the top object", "F_{N1}", U.N, g1), num("Normal force from the floor on the bottom box", "F_{N2}", U.N, g1 + g2)],
       diagram: D.normal({ m: m2, m2: m1 }),
       steps: [
-        fig([D.fbd([[90, 50, sb("F", "N1")], [270, 50, sb("F", "g1")]], { note: "Top object" }), D.fbd([[90, 80, sb("F", "N2")], [270, 50, sb("F", "g2"), false, -7], [270, 30, sb("F", "N1") + " (top pushes down)", false, 7]], { note: "Bottom box" })]),
-        `<b>Top object.</b> Forces: $F_{g1}$ (Earth, down) and $F_{N1}$ (box, up). At rest: $\\Sigma F_y = 0$.`,
-        lines([`\\Sigma F_y &= F_{N1} - m_1 g = 0`, `F_{N1} &= m_1 g = (${m1})(9.8) = ${q(g1, U.N)}`]),
-        `<b>Bottom box.</b> Forces: $F_{g2}$ (Earth, down), the top object pushing down with $F_{N1}$ (third law), and $F_{N2}$ (floor, up).`,
-        lines([`\\Sigma F_y &= F_{N2} - m_2 g - F_{N1} = 0`, `F_{N2} &= m_2 g + m_1 g = (${m2} + ${m1})(9.8) = ${q(g1 + g2, U.N)}`]),
-        `<b>Check.</b> The floor holds up everything above it, so $F_{N2}$ equals the weight of both.`,
+        S.setup([
+          ["Set up", fig([D.fbd([[90, 50, sb("F", "N1")], [270, 50, sb("F", "g1")]], { note: "Top object (up is +)" }), D.fbd([[90, 80, sb("F", "N2")], [270, 50, sb("F", "g2"), false, -7], [270, 30, sb("F", "N1") + " (top pushes down)", false, 7]], { note: "Bottom box" })])],
+          ["Split", S.noSplit],
+          ["Net force equations", S.lines([`\\text{Top: } \\Sigma F_y &= F_{N1} - m_1 g = 0 ${S.bal("at rest")}`, `\\text{Bottom: } \\Sigma F_y &= F_{N2} - m_2 g - F_{N1} = 0 ${S.bal("at rest")}`])],
+          ["Plan", `Top object first: it gives $F_{N1}$. The top object pushes down on the box with that same force (third law), so then the bottom equation gives $F_{N2}$.`],
+        ]),
+        S.part(0, "Normal force on the top object"),
+        S.say("Start from the top object's y equation:"),
+        S.lines([`F_{N1} - m_1 g &= 0`, `F_{N1} &= m_1 g`, `F_{N1} &= (${m1})(9.8) = ${q(g1, U.N)}`]),
+        S.part(1, "Normal force from the floor"),
+        S.say("Start from the bottom box's y equation. Substitute $F_{N1} = m_1 g$:"),
+        S.lines([`F_{N2} - m_2 g - F_{N1} &= 0`, `F_{N2} &= m_2 g + m_1 g`, `F_{N2} &= (${m2} + ${m1})(9.8) = ${q(g1 + g2, U.N)}`]),
+        S.say("Check: the floor holds up everything above it, so $F_{N2}$ equals the weight of both."),
       ],
     };
   }
@@ -105,12 +125,18 @@
       parts: [num(`Vertical component of ${c.push ? "the push" : "the pull"}`, `${Fs}\\sin\\theta`, U.N, Fy), num("Normal force from the floor", "F_N", U.N, FN)],
       diagram: D.pull({ m, F, th, mu: "?", push: c.push }).replace(/<text[^>]*><tspan font-style="italic">μ<\/tspan>.*?<\/text>/, ""),
       steps: [
-        fig([D.fbd([[c.push ? -th : th, 80, c.push ? sb("F", "P") : sb("F", "T")], [c.push ? 270 : 90, 80 * Math.sin(th * D2R), `${c.push ? sb("F", "P") : sb("F", "T")} sin θ`, true, 7], [180, 50, sb("F", "sf")], [90, c.push ? 80 : 45, sb("F", "N"), false, -7], [270, 60, sb("F", "g"), false, -7]], { note: "Dashed: the vertical component" })]),
-        `<b>Split.</b> The vertical component of $${Fs}$ is $${Fs}\\sin\\theta$, pointing ${c.push ? "down" : "up"}.`,
-        lines([`${Fs}\\sin\\theta &= (${F})\\sin ${th}^\\circ = ${q(Fy, U.N)}`]),
-        `<b>Net force equation (y).</b> No vertical acceleration, so $\\Sigma F_y = 0$.`,
-        lines([`\\Sigma F_y &= F_N - mg ${c.push ? "-" : "+"} ${Fs}\\sin\\theta = 0`, `F_N &= mg ${sign} ${Fs}\\sin\\theta`, `F_N &= (${m})(9.8) ${sign} ${sf(Fy)} = ${q(FN, U.N)}`]),
-        `<b>Check.</b> ${c.push ? "Pushing down at an angle presses it into the floor, so $F_N > mg$." : "Pulling up at an angle lifts some of the weight, so $F_N < mg$."}`,
+        S.setup([
+          ["Set up", fig([D.fbd([[c.push ? -th : th, 80, c.push ? sb("F", "P") : sb("F", "T")], [c.push ? 270 : 90, 80 * Math.sin(th * D2R), `${c.push ? sb("F", "P") : sb("F", "T")} sin θ`, true, 7], [180, 50, sb("F", "sf")], [90, c.push ? 80 : 45, sb("F", "N"), false, -7], [270, 60, sb("F", "g"), false, -7]], { note: "Dashed: the vertical component (up is +)" })])],
+          ["Split", `$${Fs}$ is angled. $${Fs.slice(0, 2)}{${Fs.slice(2)}y}$ is across from the ${th}° angle, so $${Fs.slice(0, 2)}{${Fs.slice(2)}y} = ${Fs}\\sin\\theta$ (${c.push ? "down" : "up"}). $${Fs.slice(0, 2)}{${Fs.slice(2)}x} = ${Fs}\\cos\\theta$ is next to it.`],
+          ["Net force equations", S.lines([`\\Sigma F_y &= F_N - mg ${c.push ? "-" : "+"} ${Fs}\\sin\\theta = 0 ${S.bal("at rest")}`, `\\Sigma F_x &= ${Fs}\\cos\\theta - F_{sf} = 0 ${S.bal("at rest")}`])],
+          ["Plan", `The component comes from the split. Then the y equation gives $F_N$.`],
+        ]),
+        S.part(0, "Vertical component"),
+        S.lines([`${Fs}\\sin\\theta &= (${F})\\sin ${th}^\\circ = ${q(Fy, U.N)}`]),
+        S.part(1, "Normal force"),
+        S.say("Start from the y equation. Solve for $F_N$:"),
+        S.lines([`F_N - mg ${c.push ? "-" : "+"} ${Fs}\\sin\\theta &= 0`, `F_N &= mg ${sign} ${Fs}\\sin\\theta`, `F_N &= (${m})(9.8) ${sign} ${sf(Fy)} = ${q(FN, U.N)}`]),
+        S.say(`Check: ${c.push ? "pushing down at an angle presses it into the floor, so $F_N > mg$." : "pulling up at an angle lifts some of the weight, so $F_N < mg$."}`),
       ],
     };
   }
@@ -123,13 +149,19 @@
       parts: [num("Normal force from the wall on the book", "F_N", U.N, F), num("Static friction force from the wall on the book", "F_{sf}", U.N, mg)],
       diagram: D.normal({ m, F, wall: true }),
       steps: [
-        fig([D.fbd([[0, 60, sb("F", "P")], [180, 60, sb("F", "N")], [90, 50, sb("F", "sf")], [270, 50, sb("F", "g")]], { note: "+x toward the wall, up is +" })]),
-        `<b>Set up.</b> Forces on the book: $F_P$ (hand, toward the wall), $F_N$ (wall, away from the wall), $F_g$ (Earth, down), $F_{sf}$ (wall, up: it keeps the book from sliding down).`,
-        `<b>Net force equation (x).</b> The book is at rest, so $\\Sigma F_x = 0$.`,
-        lines([`\\Sigma F_x &= F_P - F_N = 0`, `F_N &= F_P = ${q(F, U.N)}`]),
-        `<b>Net force equation (y).</b> $\\Sigma F_y = 0$.`,
-        lines([`\\Sigma F_y &= F_{sf} - mg = 0`, `F_{sf} &= mg = (${m})(9.8) = ${q(mg, U.N)}`]),
-        `<b>Check.</b> The normal force is horizontal here: it is perpendicular to the surface, not always up.`,
+        S.setup([
+          ["Set up", fig([D.fbd([[0, 60, sb("F", "P")], [180, 60, sb("F", "N")], [90, 50, sb("F", "sf")], [270, 50, sb("F", "g")]], { note: "+x toward the wall, up is +" })])],
+          ["Split", S.noSplit],
+          ["Net force equations", S.lines([`\\Sigma F_x &= F_P - F_N = 0 ${S.bal("at rest")}`, `\\Sigma F_y &= F_{sf} - mg = 0 ${S.bal("at rest")}`])],
+          ["Plan", `The x equation gives $F_N$. The y equation gives $F_{sf}$: static friction is what keeps the book from sliding down.`],
+        ]),
+        S.part(0, "Normal force from the wall"),
+        S.say("Start from the x equation:"),
+        S.lines([`F_P - F_N &= 0`, `F_N &= F_P = ${q(F, U.N)}`]),
+        S.part(1, "Static friction"),
+        S.say("Start from the y equation:"),
+        S.lines([`F_{sf} - mg &= 0`, `F_{sf} &= mg`, `F_{sf} &= (${m})(9.8) = ${q(mg, U.N)}`]),
+        S.say("Check: the normal force is horizontal here. It is perpendicular to the surface, not always up."),
       ],
     };
   }
@@ -214,15 +246,22 @@
       parts: [num("Normal force on the object", "F_N", U.N, m * G), num("Kinetic friction force", "F_{kf}", U.N, fk), num("Pulling force needed", "F_T", U.N, fk)],
       diagram: D.pull({ m, F: "?", mu }),
       steps: [
-        fig([D.fbd([[0, 50, sb("F", "T")], [180, 50, sb("F", "kf")], [90, 60, sb("F", "N")], [270, 60, sb("F", "g")]], { note: "Equal arrows: balanced forces" })]),
-        `<b>Set up.</b> Forces: $F_T$ (forward), $F_{kf}$ (backward), $F_N$ (up), $F_g$ (down). Constant speed means no acceleration, so the forces are balanced on both axes.`,
-        `<b>y equation.</b> No vertical acceleration:`,
-        lines([`\\Sigma F_y &= F_N - mg = 0`, `F_N &= mg = (${m})(9.8) = ${q(m * G, U.N)}`]),
-        `<b>Friction.</b>`,
-        lines([`F_{kf} &= \\mu_k F_N = \\mu_k mg = (${mu})(${sf(m * G)}) = ${q(fk, U.N)}`]),
-        `<b>x equation.</b> Balanced forces (constant speed): $\\Sigma F_x = 0$.`,
-        lines([`\\Sigma F_x &= F_T - F_{kf} = 0`, `F_T &= \\mu_k mg = ${q(fk, U.N)}`]),
-        `<b>Check.</b> Constant speed does not mean no force: you still have to pull as hard as friction pushes back.`,
+        S.setup([
+          ["Set up", fig([D.fbd([[0, 50, sb("F", "T")], [180, 50, sb("F", "kf")], [90, 60, sb("F", "N")], [270, 60, sb("F", "g")]], { note: "+x = direction of the pull, up is +" })])],
+          ["Split", S.noSplit],
+          ["Net force equations", S.lines([`\\Sigma F_x &= F_T - F_{kf} = 0 ${S.bal("constant speed")}`, `\\Sigma F_y &= F_N - mg = 0 ${S.bal("no vertical acceleration")}`])],
+          ["Plan", `Friction depends on $F_N$, so find $F_N$ first (y equation). Then $F_{kf} = \\mu_k F_N$. Then the x equation gives $F_T$.`],
+        ]),
+        S.part(0, "Normal force"),
+        S.say("Start from the y equation:"),
+        S.lines([`F_N - mg &= 0`, `F_N &= mg`, `F_N &= (${m})(9.8) = ${q(m * G, U.N)}`]),
+        S.part(1, "Kinetic friction"),
+        S.say("Substitute $F_N = mg$:"),
+        S.lines([`F_{kf} &= \\mu_k F_N`, `F_{kf} &= \\mu_k mg`, `F_{kf} &= (${mu})(${sf(m * G)}) = ${q(fk, U.N)}`]),
+        S.part(2, "Pulling force"),
+        S.say("Start from the x equation. Substitute $F_{kf} = \\mu_k mg$:"),
+        S.lines([`F_T - F_{kf} &= 0`, `F_T &= \\mu_k mg`, `F_T &= ${q(fk, U.N)}`]),
+        S.say("Check: constant speed does not mean no force. You still have to pull as hard as friction pushes back."),
       ],
     };
   }
@@ -237,14 +276,21 @@
       parts: [num("Normal force on the object", "F_N", U.N, m * G), num("Kinetic friction force", "F_{kf}", U.N, fk), num("Acceleration", "a", U.ms2, a)],
       diagram: D.pull({ m, F, mu }),
       steps: [
-        fig([D.fbd([[0, 75, sb("F", "T")], [180, 45, sb("F", "kf")], [90, 60, sb("F", "N")], [270, 60, sb("F", "g")]], { note: "Free-body diagram (+x = direction of the pull)" })]),
-        `<b>Set up.</b> Forces: $F_T$ (forward), $F_{kf}$ (backward), $F_N$ (up), $F_g$ (down). Positive x = direction of the pull, positive y = up.`,
-        `<b>y equation.</b> No vertical acceleration, so $\\Sigma F_y = 0$:`,
-        lines([`\\Sigma F_y &= F_N - mg = 0`, `F_N &= mg = (${m})(9.8) = ${q(m * G, U.N)}`]),
-        `<b>Friction.</b>`,
-        lines([`F_{kf} &= \\mu_k F_N = \\mu_k mg`, `F_{kf} &= (${mu})(${sf(m * G)}) = ${q(fk, U.N)}`]),
-        `<b>Back to the x equation.</b>`,
-        lines([`\\Sigma F_x &= F_T - F_{kf} = ma`, `a &= \\dfrac{F_T - \\mu_k mg}{m}`, `a &= \\dfrac{${F} - ${sf(fk)}}{${m}} = ${q(a, U.ms2)}`]),
+        S.setup([
+          ["Set up", fig([D.fbd([[0, 75, sb("F", "T")], [180, 45, sb("F", "kf")], [90, 60, sb("F", "N")], [270, 60, sb("F", "g")]], { note: "+x = direction of the pull, up is +" })])],
+          ["Split", S.noSplit],
+          ["Net force equations", S.lines([`\\Sigma F_x &= F_T - F_{kf} = ma`, `\\Sigma F_y &= F_N - mg = 0 ${S.bal("no vertical acceleration")}`])],
+          ["Plan", `Friction depends on $F_N$, so find $F_N$ first (y equation). Then $F_{kf} = \\mu_k F_N$. Then the x equation gives $a$.`],
+        ]),
+        S.part(0, "Normal force"),
+        S.say("Start from the y equation:"),
+        S.lines([`F_N - mg &= 0`, `F_N &= mg`, `F_N &= (${m})(9.8) = ${q(m * G, U.N)}`]),
+        S.part(1, "Kinetic friction"),
+        S.say("Substitute $F_N = mg$:"),
+        S.lines([`F_{kf} &= \\mu_k F_N`, `F_{kf} &= \\mu_k mg`, `F_{kf} &= (${mu})(${sf(m * G)}) = ${q(fk, U.N)}`]),
+        S.part(2, "Acceleration"),
+        S.say("Start from the x equation. Substitute $F_{kf} = \\mu_k mg$:"),
+        S.lines([`F_T - \\mu_k mg &= ma`, `a &= \\dfrac{F_T - \\mu_k mg}{m}`, `a &= \\dfrac{${F} - ${sf(fk)}}{${m}} = ${q(a, U.ms2)}`]),
       ],
     };
   }
@@ -272,19 +318,21 @@
       parts: [num("Normal force on the object", "F_N", U.N, FN), num("Acceleration", "a", U.ms2, a)],
       diagram: D.pull({ m, F, th, mu, push }),
       steps: [
-        fig([D.fbd([[push ? -th : th, 80, Fsub], [0, 80 * c, `${Fsub} cos θ`, true], [push ? 270 : 90, 80 * sn, `${Fsub} sin θ`, true, 7], [180, 40, sb("F", "kf")], [90, push ? 75 : 45, sb("F", "N"), false, -7], [270, 65, sb("F", "g"), false, push ? -7 : 0]], { note: `Dashed arrows are the components of ${Fsub}` })]),
-        push
-          ? `<b>Set up.</b> Forces: $F_P$ at $\\theta$ below horizontal, $F_{kf}$ (backward), $F_N$ (up), $F_g$ (down). Split $F_P$: $F_{Px} = F_P\\cos\\theta$ is next to the angle (forward), $F_{Py} = F_P\\sin\\theta$ is across from it (down, into the floor).`
-          : `<b>Set up.</b> Forces: $F_T$ at $\\theta$ above horizontal, $F_{kf}$ (backward), $F_N$ (up), $F_g$ (down). Split $F_T$: $F_{Tx} = F_T\\cos\\theta$ is next to the angle, $F_{Ty} = F_T\\sin\\theta$ is across from it.`,
-        `<b>y equation.</b> No vertical acceleration:`,
-        lines(push
-          ? [`\\Sigma F_y &= F_N - F_P\\sin\\theta - mg = 0`, `F_N &= mg + F_P\\sin\\theta`, `F_N &= (${m})(9.8) + (${F})\\sin ${th}^\\circ = ${q(FN, U.N)}`]
-          : [`\\Sigma F_y &= F_N + F_T\\sin\\theta - mg = 0`, `F_N &= mg - F_T\\sin\\theta`, `F_N &= (${m})(9.8) - (${F})\\sin ${th}^\\circ = ${q(FN, U.N)}`]),
-        `<b>Back to the x equation.</b> Substitute $F_{kf} = \\mu_k F_N$:`,
-        lines([`\\Sigma F_x &= ${Fs}\\cos\\theta - \\mu_k F_N = ma`, `a &= \\dfrac{${Fs}\\cos\\theta - \\mu_k(mg ${push ? "+" : "-"} ${Fs}\\sin\\theta)}{m}`, `a &= \\dfrac{(${F})\\cos ${th}^\\circ - (${mu})(${sf(FN)})}{${m}} = ${q(a, U.ms2)}`]),
-        push
-          ? `<b>Check.</b> Pushing downward presses the object into the floor, so $F_N$ is more than $mg$ and friction is larger than on a horizontal push.`
-          : `<b>Check.</b> Pulling upward lifts some weight off the floor, so $F_N$ is less than $mg$ and friction is smaller than on a horizontal pull.`,
+        S.setup([
+          ["Set up", fig([D.fbd([[push ? -th : th, 80, Fsub], [0, 80 * c, `${Fsub} cos θ`, true], [push ? 270 : 90, 80 * sn, `${Fsub} sin θ`, true, 7], [180, 40, sb("F", "kf")], [90, push ? 75 : 45, sb("F", "N"), false, -7], [270, 65, sb("F", "g"), false, push ? -7 : 0]], { note: `+x forward, up is +. Dashed: the components of ${Fsub}` })])],
+          ["Split", `$${Fs.slice(0, 2)}{${Fs.slice(2)}x}$ is next to the ${th}° angle: $${Fs.slice(0, 2)}{${Fs.slice(2)}x} = ${Fs}\\cos\\theta$ (forward).<br>$${Fs.slice(0, 2)}{${Fs.slice(2)}y}$ is across from the ${th}° angle: $${Fs.slice(0, 2)}{${Fs.slice(2)}y} = ${Fs}\\sin\\theta$ (${push ? "down, into the floor" : "up"}).`],
+          ["Net force equations", S.lines([`\\Sigma F_x &= ${Fs.slice(0, 2)}{${Fs.slice(2)}x} - F_{kf} = ma`, `\\Sigma F_y &= F_N ${push ? "-" : "+"} ${Fs.slice(0, 2)}{${Fs.slice(2)}y} - mg = 0 ${S.bal("no vertical acceleration")}`])],
+          ["Plan", `Friction depends on $F_N$, so find $F_N$ first (y equation). Then substitute $F_{kf} = \\mu_k F_N$ into the x equation for $a$.`],
+        ]),
+        S.part(0, "Normal force"),
+        S.say(`Start from the y equation. Substitute $${Fs.slice(0, 2)}{${Fs.slice(2)}y} = ${Fs}\\sin\\theta$:`),
+        S.lines(push
+          ? [`F_N - F_P\\sin\\theta - mg &= 0`, `F_N &= mg + F_P\\sin\\theta`, `F_N &= (${m})(9.8) + (${F})\\sin ${th}^\\circ = ${q(FN, U.N)}`]
+          : [`F_N + F_T\\sin\\theta - mg &= 0`, `F_N &= mg - F_T\\sin\\theta`, `F_N &= (${m})(9.8) - (${F})\\sin ${th}^\\circ = ${q(FN, U.N)}`]),
+        S.say(push ? "Check: pushing down at an angle presses it into the floor, so $F_N$ is more than $mg$." : "Check: pulling up at an angle lifts some weight off the floor, so $F_N$ is less than $mg$."),
+        S.part(1, "Acceleration"),
+        S.say(`Start from the x equation. Substitute $${Fs.slice(0, 2)}{${Fs.slice(2)}x} = ${Fs}\\cos\\theta$ and $F_{kf} = \\mu_k F_N$:`),
+        S.lines([`${Fs}\\cos\\theta - \\mu_k F_N &= ma`, `a &= \\dfrac{${Fs}\\cos\\theta - \\mu_k F_N}{m}`, `a &= \\dfrac{(${F})\\cos ${th}^\\circ - (${mu})(${sf(FN)})}{${m}} = ${q(a, U.ms2)}`]),
       ],
     };
   }
@@ -304,12 +352,19 @@
       ],
       diagram: D.elevator({ m, moving: /going up/.test(mode[0]) ? "up" : "down" }),
       steps: [
-        fig([D.fbd([[90, a > 0 ? 80 : 45, sb("F", "N")], [270, 60, sb("F", "g")]], { note: `a points ${a > 0 ? "up" : "down"}, so F_N is ${a > 0 ? "longer" : "shorter"} than F_g` })]),
-        `<b>Direction of a.</b> Speeding up: $a$ points the way it moves. Slowing down: $a$ points opposite. Here $a$ points <b>${mode[1] > 0 ? "up" : "down"}</b>, so with up positive $a = ${mode[1] > 0 ? "" : "-"}${A}${U.ms2}$.`,
-        `<b>Set up.</b> Forces on ${who}: $F_N$ (scale, up) and $F_g$ (Earth, down). The scale reads $F_N$.`,
-        `<b>Net force equation (y).</b>`,
-        lines([`\\Sigma F_y &= F_N - mg = ma`, `F_N &= m(g + a)`, `F_N &= (${m})(9.8 + (${sf(a)})) = ${q(FN, U.N)}`]),
-        `<b>Check.</b> Acceleration ${mode[1] > 0 ? "up makes the scale read more" : "down makes the scale read less"} than $mg = ${q(m * G, U.N)}$.`,
+        S.setup([
+          ["Set up", fig([D.fbd([[90, a > 0 ? 80 : 45, sb("F", "N")], [270, 60, sb("F", "g")]], { note: `Up is +. a points ${a > 0 ? "up" : "down"}, so F_N is ${a > 0 ? "longer" : "shorter"} than F_g` })])],
+          ["Split", S.noSplit],
+          ["Net force equations", S.lines([`\\Sigma F_y &= F_N - mg = ma`])],
+          ["Plan", `Decide which way $a$ points (that gives its sign). Then the y equation gives $F_N$, which is what the scale reads.`],
+        ]),
+        S.part(0, "Direction of the acceleration"),
+        S.say("Speeding up: $a$ points the way it moves. Slowing down: $a$ points opposite."),
+        S.say(`It is ${mode[0]}, so $a$ points <b>${mode[1] > 0 ? "up" : "down"}</b>: $a = ${mode[1] > 0 ? "+" : "-"}${A}${U.ms2}$.`),
+        S.part(1, "Scale reading"),
+        S.say("Start from the y equation. Solve for $F_N$:"),
+        S.lines([`F_N - mg &= ma`, `F_N &= m(g + a)`, `F_N &= (${m})(9.8 + (${sf(a)})) = ${q(FN, U.N)}`]),
+        S.say(`Check: acceleration ${mode[1] > 0 ? "up makes the scale read more" : "down makes the scale read less"} than $mg = ${q(m * G, U.N)}$.`),
       ],
     };
   }
@@ -319,11 +374,9 @@
   // Riley 12-07: sometimes from rest, sometimes already moving down the slope
   const rampVi = () => Math.random() < 0.5 ? 0 : rnd(1.0, 5.0, 1);
   const rampIntro = (s, m, th, vi) => `${s[0]} (mass $m = ${m}\\text{ kg}$) ${vi ? `is moving down ${s[1]} at $v_i = ${vi}\\text{ m/s}$. The slope is` : `starts from rest and slides down ${s[1]}`} tilted at $\\theta = ${th}^\\circ$`;
-  const rampKin = (a, d, vi) => vi
-    ? [`<b>Kinematics.</b> We know $a$, the distance and $v_i = ${vi}\\text{ m/s}$, with no time given, so use:`,
-       lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `v_f &= \\sqrt{v_i^2 + 2ad} = \\sqrt{(${vi})^2 + 2(${sf(a)})(${d})} = ${q(Math.sqrt(vi * vi + 2 * a * d), U.ms)}`])]
-    : [`<b>Kinematics.</b> We know $a$, the distance and $v_i = 0$ (from rest), with no time given, so use:`,
-       lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `v_f &= \\sqrt{2ad} = \\sqrt{2(${sf(a)})(${d})} = ${q(Math.sqrt(2 * a * d), U.ms)}`])];
+  const rampKin = (a, d, vi) => [
+    S.say(`Now $a$ is known. We know $v_i = ${vi}\\text{ m/s}$${vi ? "" : " (from rest)"}, $a$ and the distance, with no time given. Use the $v^2$ equation:`),
+    S.lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `v_f &= \\sqrt{v_i^2 + 2a(x_f - x_i)}`, `v_f &= \\sqrt{(${vi})^2 + 2(${sf(a)})(${d})} = ${q(Math.sqrt(vi * vi + 2 * a * d), U.ms)}`])];
   function rampFrictionless() {
     const s = pick(RAMP), th = rnd(10, 40), d = rnd(2, 12, 1), m = rnd(2, 30), vi = rampVi();
     const a = G * Math.sin(th * D2R), v = Math.sqrt(vi * vi + 2 * a * d);
@@ -333,14 +386,21 @@
       parts: [num("Normal force", "F_N", U.N, m * G * Math.cos(th * D2R)), num("Acceleration down the ramp", "a", U.ms2, a), num("Speed after it travels the distance", "v_f", U.ms, v)],
       diagram: D.ramp({ m, th, d, vi }),
       steps: [
-        fig([D.fbd([[90 + th, 60, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true]], { tilt: 180 + th, note: "Tilted axes: +x points down the slope" })]),
-        `<b>Set up.</b> Tilt the axes: x along the ramp (positive down the slope), y perpendicular. Split $F_g$: $F_{gx} = mg\\sin\\theta$ (down the slope), $F_{gy} = mg\\cos\\theta$ (into the ramp).`,
-        `<b>y equation.</b> No acceleration off the ramp:`,
-        lines([`\\Sigma F_y &= F_N - mg\\cos\\theta = 0`, `F_N &= mg\\cos\\theta = (${m})(9.8)\\cos ${th}^\\circ = ${q(m * G * Math.cos(th * D2R), U.N)}`]),
-        `<b>x equation.</b>`,
-        lines([`\\Sigma F_x &= mg\\sin\\theta = ma`, `a &= g\\sin\\theta = (9.8)\\sin ${th}^\\circ = ${q(a, U.ms2)}`]),
+        S.setup([
+          ["Set up", fig([D.fbd([[90 + th, 60, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true]], { tilt: 180 + th, note: "Tilted axes: +x points down the slope" })])],
+          ["Split", `Rotate the axes along the ramp. $F_{gx}$ is across from the ${th}° angle: $F_{gx} = mg\\sin\\theta$ (down the slope).<br>$F_{gy}$ is next to it: $F_{gy} = mg\\cos\\theta$ (into the ramp).`],
+          ["Net force equations", S.lines([`\\Sigma F_x &= F_{gx} = ma`, `\\Sigma F_y &= F_N - F_{gy} = 0 ${S.bal("no acceleration off the ramp")}`])],
+          ["Plan", `The y equation gives $F_N$. The x equation gives $a$. Then use kinematics for the speed.`],
+        ]),
+        S.part(0, "Normal force"),
+        S.say("Start from the y equation. Substitute $F_{gy} = mg\\cos\\theta$:"),
+        S.lines([`F_N - mg\\cos\\theta &= 0`, `F_N &= mg\\cos\\theta`, `F_N &= (${m})(9.8)\\cos ${th}^\\circ = ${q(m * G * Math.cos(th * D2R), U.N)}`]),
+        S.part(1, "Acceleration"),
+        S.say("Start from the x equation. Substitute $F_{gx} = mg\\sin\\theta$:"),
+        S.lines([`mg\\sin\\theta &= ma`, `a &= g\\sin\\theta`, `a &= (9.8)\\sin ${th}^\\circ = ${q(a, U.ms2)}`]),
+        S.say("Check: the mass cancels, so $a$ does not depend on $m$, and it is less than $g$."),
+        S.part(2, "Speed"),
         ...rampKin(a, d, vi),
-        `<b>Check.</b> The mass cancels, so $a$ is less than $g$ and does not depend on $m$.`,
       ],
     };
   }
@@ -356,15 +416,22 @@
       parts: [num("Acceleration (up the ramp is +)", "a", U.ms2, a), num("Distance it slides up the ramp", "d", U.m, d)],
       diagram: D.ramp({ m, th, d: "d = ?", mu, vi, up: true }),
       steps: [
-        fig([D.fbd([[90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], [180 + th, 35, sb("F", "kf"), false, 8]], { tilt: th, flipY: true, note: "Tilted axes: +x points up the slope" })]),
-        `<b>Set up.</b> x along the ramp (positive up the slope, the way it moves), y perpendicular. It slides up, so kinetic friction points down the slope. $F_{gx} = mg\\sin\\theta$ also points down the slope.`,
-        `<b>y equation.</b> No acceleration off the ramp:`,
-        lines([`\\Sigma F_y &= F_N - mg\\cos\\theta = 0`, `F_N &= mg\\cos\\theta`]),
-        `<b>Back to the x equation.</b> Both forces along the ramp point down the slope (negative):`,
-        lines([`\\Sigma F_x &= -mg\\sin\\theta - \\mu_k mg\\cos\\theta = ma`, `a &= -g(\\sin\\theta + \\mu_k\\cos\\theta)`, `a &= -(9.8)(\\sin ${th}^\\circ + (${mu})\\cos ${th}^\\circ) = ${q(a, U.ms2)}`]),
-        `<b>Kinematics.</b> It stops, so $v_f = 0$. No time given:`,
-        lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `0 &= v_i^2 + 2ad`, `d &= \\dfrac{-v_i^2}{2a} = \\dfrac{v_i^2}{2g(\\sin\\theta + \\mu_k\\cos\\theta)}`, `d &= \\dfrac{(${vi})^2}{2(9.8)(\\sin ${th}^\\circ + (${mu})\\cos ${th}^\\circ)} = ${q(d, U.m)}`]),
-        `<b>Check.</b> The mass cancels. Going up, friction and gravity both slow it, so it stops faster than it would going down.`,
+        S.setup([
+          ["Set up", fig([D.fbd([[90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], [180 + th, 35, sb("F", "kf"), false, 8]], { tilt: th, flipY: true, note: "Tilted axes: +x points up the slope, the way it moves" })])],
+          ["Split", `Rotate the axes along the ramp. $F_{gx} = mg\\sin\\theta$ is across from the ${th}° angle (down the slope). $F_{gy} = mg\\cos\\theta$ is next to it (into the ramp). It slides up, so $F_{kf}$ points down the slope too.`],
+          ["Net force equations", S.lines([`\\Sigma F_x &= -F_{gx} - F_{kf} = ma`, `\\Sigma F_y &= F_N - F_{gy} = 0 ${S.bal("no acceleration off the ramp")}`])],
+          ["Plan", `Friction depends on $F_N$, so find $F_N$ first (y equation). Then the x equation gives $a$. Then use kinematics for the distance.`],
+        ]),
+        S.part(0, "Acceleration"),
+        S.say("Friction depends on $F_N$, so start from the y equation:"),
+        S.lines([`F_N - mg\\cos\\theta &= 0`, `F_N &= mg\\cos\\theta`]),
+        S.say("Back to the x equation. Substitute $F_{gx} = mg\\sin\\theta$ and $F_{kf} = \\mu_k F_N = \\mu_k mg\\cos\\theta$:"),
+        S.lines([`-mg\\sin\\theta - \\mu_k mg\\cos\\theta &= ma`, `a &= -g(\\sin\\theta + \\mu_k\\cos\\theta)`, `a &= -(9.8)(\\sin ${th}^\\circ + (${mu})\\cos ${th}^\\circ) = ${q(a, U.ms2)}`]),
+        S.say("Negative: it slows down while moving up the slope."),
+        S.part(1, "Distance"),
+        S.say("Now $a$ is known. It stops, so $v_f = 0$, and no time is given. Use the $v^2$ equation:"),
+        S.lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `0 &= v_i^2 + 2ad`, `d &= \\dfrac{-v_i^2}{2a}`, `d &= \\dfrac{-(${vi})^2}{2(${sf(a)})} = ${q(d, U.m)}`]),
+        S.say("Check: the mass cancels. Going up, friction and gravity both slow it down."),
       ],
     };
   }
@@ -380,14 +447,20 @@
       parts: [num("Acceleration down the ramp", "a", U.ms2, a), num("Speed after it travels the distance", "v_f", U.ms, v)],
       diagram: D.ramp({ m, th, d, mu, vi }),
       steps: [
-        fig([D.fbd([[90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], [th, 35, sb('F', 'kf')]], { tilt: 180 + th, note: "Tilted axes: +x points down the slope" })]),
-        `<b>Set up.</b> x along the ramp (positive down the slope), y perpendicular. $F_{gx} = mg\\sin\\theta$ down the slope, $F_{gy} = mg\\cos\\theta$ into the ramp, $F_{kf}$ up the slope.`,
-        `<b>y equation.</b> No acceleration off the ramp:`,
-        lines([`\\Sigma F_y &= F_N - mg\\cos\\theta = 0`, `F_N &= mg\\cos\\theta`]),
-        `<b>Back to the x equation.</b> Substitute $F_{kf} = \\mu_k F_N = \\mu_k mg\\cos\\theta$:`,
-        lines([`\\Sigma F_x &= mg\\sin\\theta - \\mu_k mg\\cos\\theta = ma`, `a &= g(\\sin\\theta - \\mu_k\\cos\\theta)`, `a &= (9.8)(\\sin ${th}^\\circ - (${mu})\\cos ${th}^\\circ) = ${q(a, U.ms2)}`]),
+        S.setup([
+          ["Set up", fig([D.fbd([[90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], [th, 35, sb('F', 'kf')]], { tilt: 180 + th, note: "Tilted axes: +x points down the slope" })])],
+          ["Split", `Rotate the axes along the ramp. $F_{gx} = mg\\sin\\theta$ is across from the ${th}° angle (down the slope). $F_{gy} = mg\\cos\\theta$ is next to it (into the ramp). $F_{kf}$ points up the slope.`],
+          ["Net force equations", S.lines([`\\Sigma F_x &= F_{gx} - F_{kf} = ma`, `\\Sigma F_y &= F_N - F_{gy} = 0 ${S.bal("no acceleration off the ramp")}`])],
+          ["Plan", `Friction depends on $F_N$, so find $F_N$ first (y equation). Then the x equation gives $a$. Then use kinematics for the speed.`],
+        ]),
+        S.part(0, "Acceleration"),
+        S.say("Friction depends on $F_N$, so start from the y equation:"),
+        S.lines([`F_N - mg\\cos\\theta &= 0`, `F_N &= mg\\cos\\theta`]),
+        S.say("Back to the x equation. Substitute $F_{gx} = mg\\sin\\theta$ and $F_{kf} = \\mu_k F_N = \\mu_k mg\\cos\\theta$:"),
+        S.lines([`mg\\sin\\theta - \\mu_k mg\\cos\\theta &= ma`, `a &= g(\\sin\\theta - \\mu_k\\cos\\theta)`, `a &= (9.8)(\\sin ${th}^\\circ - (${mu})\\cos ${th}^\\circ) = ${q(a, U.ms2)}`]),
+        S.say(`Check: the mass cancels. Friction makes $a$ smaller than $g\\sin\\theta = ${q(G * Math.sin(th * D2R), U.ms2)}$.`),
+        S.part(1, "Speed"),
         ...rampKin(a, d, vi),
-        `<b>Check.</b> The mass cancels. Friction makes $a$ smaller than $g\\sin\\theta = ${q(G * Math.sin(th * D2R), U.ms2)}$.`,
       ],
     };
   }
@@ -402,16 +475,25 @@
       parts: [num("Acceleration of the system", "a", U.ms2, a), num("Tension in the string", "F_T", U.N, FT), num(`Speed after the cart moves ${d} m`, "v_f", U.ms, v)],
       diagram: D.cartHanger({ m1, m2 }),
       steps: [
-        fig([D.fbd([[0, 60, sb("F", "T")], [90, 50, sb("F", "N")], [270, 50, sb("m", "1") + "g"]], { note: "Cart (+ toward the pulley)" }), ""],
-            [D.fbd([[90, 45, sb("F", "T")], [270, 70, sb("m", "2") + "g"]], { note: "Hanging mass (+ down)" }), ""]),
-        `<b>Set up.</b> Positive is toward the pulley for the cart and down for the hanging mass, so positive turns around the pulley. Cart: $F_T$ forward ($F_N$ and $F_g$ balance). Hanging mass: $m_2 g$ down, $F_T$ up.`,
-        `<b>Solve for acceleration: use the system.</b> The tension pulls forward on the cart and backward (up) on the hanging mass, so the pair cancels:`,
-        lines([`\\Sigma F_{\\text{sys}} &= m_2 g + \\cancel{F_T} - \\cancel{F_T} = (m_1 + m_2)a`, `a &= \\dfrac{m_2 g}{m_1 + m_2}`, `a &= \\dfrac{(${m2})(9.8)}{${m1} + ${m2}} = ${q(a, U.ms2)}`]),
-        `<b>Solve for tension: use one object.</b> The cart has only $F_T$ along the track:`,
-        lines([`\\Sigma F_{x} &= F_T = m_1 a`, `F_T &= (${m1})(${sf(a)}) = ${q(FT, U.N)}`]),
-        `<b>Check with the hanging mass.</b> $\\Sigma F = m_2 g - F_T = m_2 a$ gives $F_T = (${m2})(9.8 - ${sf(a)}) = ${q(m2 * (G - a), U.N)}$. Same answer, and $F_T$ is less than $m_2 g$.`,
-        `<b>Kinematics.</b> $v_i = 0$ and no time given:`,
-        lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `v_f &= \\sqrt{2(${sf(a)})(${d})} = ${q(v, U.ms)}`]),
+        S.setup([
+          ["Set up", fig([D.fbd([[0, 60, sb("F", "T")], [90, 50, sb("F", "N")], [270, 50, sb("m", "1") + "g"]], { note: "Cart (+ toward the pulley)" }), ""],
+            [D.fbd([[90, 45, sb("F", "T")], [270, 70, sb("m", "2") + "g"]], { note: "Hanging mass (+ down)" }), ""]) + `<p class="small">Positive turns around the pulley: toward the pulley for the cart, down for the hanging mass.</p>`],
+          ["Split", S.noSplit],
+          ["Net force equations", S.lines([`\\Sigma F_{\\text{sys}} &= m_2 g + \\cancel{F_T} - \\cancel{F_T} = (m_1 + m_2)a`, `\\text{Cart: } \\Sigma F_x &= F_T = m_1 a`, `\\text{Hanging: } \\Sigma F_y &= m_2 g - F_T = m_2 a`])],
+          ["Plan", `Acceleration: use the system (the tension pair is internal and cancels). Tension: use one object, then check with the other. Speed: kinematics last.`],
+        ]),
+        S.part(0, "Acceleration"),
+        S.say("Start from the system equation. $F_T$ is internal, so it cancels. Solve for $a$:"),
+        S.lines([`m_2 g &= (m_1 + m_2)a`, `a &= \\dfrac{m_2 g}{m_1 + m_2}`, `a &= \\dfrac{(${m2})(9.8)}{${m1} + ${m2}} = ${q(a, U.ms2)}`]),
+        S.part(1, "Tension"),
+        S.say("Use one object. Start from the cart's equation:"),
+        S.lines([`F_T &= m_1 a`, `F_T &= (${m1})(${sf(a)}) = ${q(FT, U.N)}`]),
+        S.say("Check with the hanging mass:"),
+        S.lines([`m_2 g - F_T &= m_2 a`, `F_T &= m_2(g - a) = (${m2})(9.8 - ${sf(a)}) = ${q(m2 * (G - a), U.N)}`]),
+        S.say("Same answer, and $F_T$ is less than $m_2 g$: the hanging mass speeds up going down."),
+        S.part(2, "Speed"),
+        S.say("Now $a$ is known. We know $v_i = 0$, $a$ and the distance, with no time given. Use the $v^2$ equation:"),
+        S.lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `v_f &= \\sqrt{2a(x_f - x_i)}`, `v_f &= \\sqrt{2(${sf(a)})(${d})} = ${q(v, U.ms)}`]),
       ],
     };
   }

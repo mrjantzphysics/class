@@ -14,7 +14,8 @@
   const mc = (ask, opts) => { const s = shuffle(opts.map((o, k) => [o, k])); return choice(ask, s.map(x => x[0]), s.findIndex(x => x[1] === 0)); };
   const lines = arr => `$$\\begin{aligned}${arr.join(" \\\\[2pt] ")}\\end{aligned}$$`;
   const DERIVE = "Derive an expression for each quantity first, then solve.";
-  const D = window.DIAG;
+  const D = window.DIAG, sb = D.sub, S = window.SOL;
+  const fig = (...figs) => `<div class="sfig">${figs.map(([g, cap]) => `<figure>${g}${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`).join("")}</div>`;
   const EQS = `<b>Kinematic equations</b> (on your equation sheet): $x_f = \\tfrac{1}{2}at^2 + v_i t + x_i$, $\\;v_f = at + v_i$, $\\;v_f^2 = v_i^2 + 2a(x_f - x_i)$.`;
 
   // ---------- small svg helpers ----------
@@ -236,12 +237,27 @@
       parts: [num("Maximum static friction", "F_{sf,\\max}", U.N, fsMax), num(`Friction force while pushing with ${F1} N`, "F_f", U.N, F1),
         choice(`Does the crate move with the ${F2} N push`, ["Yes", "No"], 0), num(`Acceleration with the ${F2} N push`, "a", U.ms2, a2)],
       diagram: svg(floor(10, 270, 140) + boxR(110, 90, 80, 50, `${m} kg`) + ln(40, 115, 106, 115, { ar: 1 }) + tx(72, 106, "push") + tx(150, 162, `μs = ${ms}   μk = ${mk}`), 280, 175),
-      steps: [`<b>Normal force.</b> No vertical acceleration, so $F_N = mg = (${m})(9.8) = ${q(FN, U.N)}$.`,
-        lines([`F_{sf,\\max} &= \\mu_s F_N = (${ms})(${sf(FN)}) = ${q(fsMax, U.N)}`]),
-        `<b>Push of ${F1} N.</b> That is less than $${sf(fsMax)}\\text{ N}$, so static friction holds. The crate stays at rest, so the forces are balanced and friction equals the push: <b>$${F1}\\text{ N}$</b> (not $${sf(fsMax)}\\text{ N}$).`,
-        `<b>Push of ${F2} N.</b> That is more than $${sf(fsMax)}\\text{ N}$, so the crate breaks loose. Once it slides, kinetic friction acts:`,
-        lines([`F_{kf} &= \\mu_k F_N = (${mk})(${sf(FN)}) = ${q(fk, U.N)}`, `\\Sigma F_x &= F_{\\text{push}} - F_{kf} = ma`, `a &= \\dfrac{F_{\\text{push}} - \\mu_k mg}{m} = \\dfrac{${F2} - ${sf(fk)}}{${m}} = ${q(a2, U.ms2)}`]),
-        `<b>Watch for</b> using $\\mu_s F_N$ as the friction force every time. It is only the most static friction can do.`],
+      steps: [S.setup([
+          ["Set up", fig([D.fbd([[0, 60, sb("F", "push")], [180, 50, sb("F", "f")], [90, 60, sb("F", "N")], [270, 60, sb("F", "g")]], { note: "+x = direction of the push, up is +" })])],
+          ["Split", S.noSplit],
+          ["Net force equations", S.lines([`\\Sigma F_x &= F_{\\text{push}} - F_f = ma`, `\\Sigma F_y &= F_N - mg = 0 ${S.bal("no vertical acceleration")}`])],
+          ["Plan", `Friction depends on $F_N$, so find $F_N$ first. Compare each push with the most static friction can hold, $F_{sf,\\max} = \\mu_s F_N$. If it moves, use kinetic friction in the x equation.`],
+        ]),
+        S.part(0, "Maximum static friction"),
+        S.say("Friction depends on $F_N$, so start from the y equation:"),
+        S.lines([`F_N - mg &= 0`, `F_N &= mg = (${m})(9.8) = ${q(FN, U.N)}`]),
+        S.say("Substitute $F_N = mg$:"),
+        S.lines([`F_{sf,\\max} &= \\mu_s F_N`, `F_{sf,\\max} &= (${ms})(${sf(FN)}) = ${q(fsMax, U.N)}`]),
+        S.part(1, `Friction with the ${F1} N push`),
+        S.say(`$${F1}\\text{ N}$ is less than $${sf(fsMax)}\\text{ N}$, so static friction holds and the crate stays at rest. Start from the x equation with $a = 0$:`),
+        S.lines([`F_{\\text{push}} - F_f &= 0 ${S.bal("at rest")}`, `F_f &= F_{\\text{push}} = ${F1}\\text{ N}`]),
+        S.say(`Not $${sf(fsMax)}\\text{ N}$: that is only the most static friction can do.`),
+        S.part(2, `Does it move with ${F2} N?`),
+        S.say(`Yes. $${F2}\\text{ N}$ is more than $${sf(fsMax)}\\text{ N}$, so the crate breaks loose and kinetic friction acts.`),
+        S.part(3, "Acceleration"),
+        S.say("Start from the x equation. Substitute $F_f = \\mu_k F_N = \\mu_k mg$:"),
+        S.lines([`F_{\\text{push}} - \\mu_k mg &= ma`, `a &= \\dfrac{F_{\\text{push}} - \\mu_k mg}{m}`, `a &= \\dfrac{${F2} - (${mk})(${sf(FN)})}{${m}} = ${q(a2, U.ms2)}`]),
+      ],
     };
   }
 
@@ -254,11 +270,23 @@
       intro: `${ctx[0]} ($m = ${m}\\text{ kg}$) from rest across a level floor with a horizontal force of $${F}\\text{ N}$. $\\mu_k = ${mk}$. ${DERIVE}`,
       parts: [num("Acceleration", "a", U.ms2, a), num(`Speed after ${t} s`, "v_f", U.ms, v), num(`Distance traveled in ${t} s`, "\\Delta x", U.m, dx)],
       diagram: D.pull({ m, F, mu: mk, push: ctx[1] === "push" }),
-      steps: [`<b>Net force equation (x), + in the direction of motion.</b> No vertical acceleration, so $F_N = mg$.`,
-        lines([`\\Sigma F_x &= F - \\mu_k mg = ma`, `a &= \\dfrac{F - \\mu_k mg}{m} = \\dfrac{${F} - (${mk})(${m})(9.8)}{${m}} = ${q(a, U.ms2)}`]),
-        `<b>Kinematics.</b> The acceleration is constant, so the kinematic equations work. Start from rest: $v_i = 0$, $x_i = 0$.`, EQS,
-        lines([`v_f &= at + v_i = (${sf(a)})(${t}) + 0 = ${q(v, U.ms)}`, `x_f &= \\tfrac{1}{2}at^2 + v_i t + x_i = \\tfrac{1}{2}(${sf(a)})(${t})^2 = ${q(dx, U.m)}`]),
-        `<b>Check.</b> Forces give the acceleration; the acceleration is the bridge to the motion.`],
+      steps: [S.setup([
+          ["Set up", fig([D.fbd([[0, 70, sb("F", ctx[1] === "push" ? "P" : "T")], [180, 45, sb("F", "kf")], [90, 60, sb("F", "N")], [270, 60, sb("F", "g")]], { note: "+x = direction of motion, up is +" })])],
+          ["Split", S.noSplit],
+          ["Net force equations", S.lines([`\\Sigma F_x &= F - F_{kf} = ma`, `\\Sigma F_y &= F_N - mg = 0 ${S.bal("no vertical acceleration")}`])],
+          ["Plan", `Friction depends on $F_N$: the y equation gives $F_N = mg$. The x equation gives $a$. Then $a$ is the bridge to the motion: use kinematics.`],
+        ]),
+        S.part(0, "Acceleration"),
+        S.say("Friction depends on $F_N$. From the y equation, $F_N = mg$."),
+        S.say("Start from the x equation. Substitute $F_{kf} = \\mu_k F_N = \\mu_k mg$:"),
+        S.lines([`F - \\mu_k mg &= ma`, `a &= \\dfrac{F - \\mu_k mg}{m}`, `a &= \\dfrac{${F} - (${mk})(${m})(9.8)}{${m}} = ${q(a, U.ms2)}`]),
+        S.part(1, "Speed"),
+        S.say(`Now $a$ is known. We know $v_i = 0$ (from rest), $a$ and $t$, so use the velocity equation:`),
+        S.lines([`v_f &= at + v_i`, `v_f &= (${sf(a)})(${t}) + 0 = ${q(v, U.ms)}`]),
+        S.part(2, "Distance"),
+        S.say("Use the position equation with $v_i = 0$ and $x_i = 0$:"),
+        S.lines([`x_f &= \\tfrac{1}{2}at^2 + v_i t + x_i`, `x_f &= \\tfrac{1}{2}(${sf(a)})(${t})^2 + 0 + 0 = ${q(dx, U.m)}`]),
+      ],
     };
   }
 
@@ -268,20 +296,28 @@
     const FN = m * G * Math.cos(th * D2R), Fgx = m * G * Math.sin(th * D2R), Ff = mk * FN, F = Fgx + Ff;
     const who = pick(["Mr. Jantz", "Mrs. McCarthy", "Mr. Madigan", "Mr. Peck"]);
     const parts = [num("Normal force", "F_N", U.N, FN)];
-    if (fr) parts.push(num("Friction force", "F_f", U.N, Ff));
-    parts.push(num("Push needed to keep it moving up at constant speed", "F", U.N, F));
+    if (fr) parts.push(num("Friction force", "F_{kf}", U.N, Ff));
+    parts.push(num("Push needed to keep it moving up at constant speed", "F_P", U.N, F));
     return {
       title: "Push up a ramp at constant speed",
       intro: `${who} pushes a $${m}\\text{ kg}$ box up a ramp tilted $${th}^\\circ$, pushing parallel to the ramp. The box moves up at a constant speed. ${fr ? `$\\mu_k = ${mk}$.` : "The ramp is frictionless."} ${DERIVE}`,
       parts,
       diagram: D.ramp({ m, th, mu: fr ? mk : undefined, up: true }),
-      steps: [`<b>Tilted axes.</b> +x up the ramp, +y away from the ramp. Gravity splits into $F_{gx} = mg\\sin\\theta$ (down the ramp) and $F_{gy} = mg\\cos\\theta$ (into the ramp).`,
-        `<b>Constant speed means balanced forces</b> in both directions: $\\Sigma F_x = 0$ and $\\Sigma F_y = 0$.`,
-        lines([`\\Sigma F_y &= F_N - mg\\cos\\theta = 0`, `F_N &= mg\\cos\\theta = (${m})(9.8)\\cos ${th}^\\circ = ${q(FN, U.N)}`]),
-        fr ? lines([`F_f &= \\mu_k F_N = (${mk})(${sf(FN)}) = ${q(Ff, U.N)}`]) : "",
-        `<b>Back to the x equation.</b> ${fr ? "Moving up the ramp, so friction points down the ramp." : ""}`,
-        lines([`\\Sigma F_x &= F - mg\\sin\\theta${fr ? " - \\mu_k mg\\cos\\theta" : ""} = 0`, `F &= mg\\sin\\theta${fr ? " + \\mu_k mg\\cos\\theta" : ""} = ${sf(Fgx)}${fr ? ` + ${sf(Ff)}` : ""} = ${q(F, U.N)}`]),
-        `<b>Check.</b> The push is less than the weight ($${sf(m * G)}\\text{ N}$), which is why ramps make lifting easier.`].filter(Boolean),
+      steps: [S.setup([
+          ["Set up", fig([D.fbd([[th, 70, sb("F", "P")], [90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], ...(fr ? [[180 + th, 30, sb("F", "kf"), false, 8]] : [])], { tilt: th, flipY: true, note: "Tilted axes: +x points up the slope" })])],
+          ["Split", `Rotate the axes along the ramp. $F_{gx} = mg\\sin\\theta$ is across from the ${th}° angle (down the slope). $F_{gy} = mg\\cos\\theta$ is next to it (into the ramp).${fr ? " It moves up, so $F_{kf}$ points down the slope." : ""}`],
+          ["Net force equations", S.lines([`\\Sigma F_x &= F_P - F_{gx}${fr ? " - F_{kf}" : ""} = 0 ${S.bal("constant speed")}`, `\\Sigma F_y &= F_N - F_{gy} = 0 ${S.bal("no acceleration off the ramp")}`])],
+          ["Plan", fr ? `Friction depends on $F_N$, so find $F_N$ first (y equation). Then $F_{kf} = \\mu_k F_N$. Then the x equation gives the push.` : `The y equation gives $F_N$. The x equation gives the push.`],
+        ]),
+        S.part(0, "Normal force"),
+        S.say("Start from the y equation. Substitute $F_{gy} = mg\\cos\\theta$:"),
+        S.lines([`F_N - mg\\cos\\theta &= 0`, `F_N &= mg\\cos\\theta`, `F_N &= (${m})(9.8)\\cos ${th}^\\circ = ${q(FN, U.N)}`]),
+        ...(fr ? [S.part(1, "Friction"), S.say("Substitute $F_N = mg\\cos\\theta$:"), S.lines([`F_{kf} &= \\mu_k F_N`, `F_{kf} &= (${mk})(${sf(FN)}) = ${q(Ff, U.N)}`])] : []),
+        S.part(fr ? 2 : 1, "Push"),
+        S.say(`Start from the x equation. Substitute $F_{gx} = mg\\sin\\theta$${fr ? " and $F_{kf} = \\mu_k mg\\cos\\theta$" : ""}:`),
+        S.lines([`F_P - mg\\sin\\theta${fr ? " - \\mu_k mg\\cos\\theta" : ""} &= 0`, `F_P &= mg\\sin\\theta${fr ? " + \\mu_k mg\\cos\\theta" : ""}`, `F_P &= ${sf(Fgx)}${fr ? ` + ${sf(Ff)}` : ""} = ${q(F, U.N)}`]),
+        S.say(`Check: the push is less than the weight ($${sf(m * G)}\\text{ N}$). That is why ramps make lifting easier.`),
+      ],
     };
   }
 
@@ -296,11 +332,21 @@
       intro: `${who} pushes horizontally with $${F}\\text{ N}$ on block 1 ($m_1 = ${m1}\\text{ kg}$), which pushes block 2 ($m_2 = ${m2}\\text{ kg}$) across the floor. ${fr ? `Both blocks have $\\mu_k = ${mk}$ with the floor.` : "The floor is frictionless."} ${DERIVE}`,
       parts: [num("Acceleration of the blocks", "a", U.ms2, a), num("Force block 1 exerts on block 2", "F_{12}", U.N, Fc)],
       diagram: svg(floor(10, 270, 130) + boxR(90, 82, 60, 48, "m₁") + boxR(150, 92, 50, 38, "m₂") + ln(30, 106, 86, 106, { ar: 1 }) + tx(56, 98, `${F} N`), 280, 160),
-      steps: [`<b>Solve for acceleration: use the system.</b> Both blocks move together. The contact forces between them are an internal third-law pair, so they cancel.`,
-        lines([`\\Sigma F_{\\text{sys}} &= F ${fr ? "- \\mu_k(m_1 + m_2)g" : ""} = (m_1 + m_2)a`, `a &= \\dfrac{F${fr ? " - \\mu_k(m_1 + m_2)g" : ""}}{m_1 + m_2} = ${q(a, U.ms2)}`]),
-        `<b>Solve for the contact force: use one object.</b> Block 2 is simplest: the only horizontal forces on it are the push from block 1${fr ? " and friction" : ""}.`,
-        lines([`\\Sigma F_{2} &= F_{12}${fr ? " - \\mu_k m_2 g" : ""} = m_2 a`, `F_{12} &= m_2 a${fr ? " + \\mu_k m_2 g" : ""} = ${q(Fc, U.N)}`]),
-        `<b>Check with block 1:</b> $F - F_{12}${fr ? " - \\mu_k m_1 g" : ""} = ${sf(F - Fc - mk * m1 * G)}\\text{ N}$ and $m_1 a = ${sf(m1 * a)}\\text{ N}$. They match.`],
+      steps: [S.setup([
+          ["Set up", fig([D.fbd([[0, 70, sb("F", "push")], [180, 40, sb("F", "21"), false, -8], ...(fr ? [[180, 28, sb("F", "kf1"), false, 9]] : []), [90, 50, sb("F", "N1")], [270, 50, sb("m", "1") + "g"]], { note: "Block 1 (+ = direction of the push)" }), ""],
+            [D.fbd([[0, 40, sb("F", "12")], ...(fr ? [[180, 25, sb("F", "kf2")]] : []), [90, 45, sb("F", "N2")], [270, 45, sb("m", "2") + "g"]], { note: "Block 2" }), ""])],
+          ["Split", S.noSplit],
+          ["Net force equations", S.lines([`\\Sigma F_{\\text{sys}} &= F_{\\text{push}} + \\cancel{F_{21}} - \\cancel{F_{12}}${fr ? " - \\mu_k(m_1 + m_2)g" : ""} = (m_1 + m_2)a`, `\\text{Block 2: } \\Sigma F_x &= F_{12}${fr ? " - \\mu_k m_2 g" : ""} = m_2 a`, `\\text{Block 1: } \\Sigma F_x &= F_{\\text{push}} - F_{21}${fr ? " - \\mu_k m_1 g" : ""} = m_1 a`])],
+          ["Plan", `Acceleration: use the system (the contact forces are an internal third-law pair and cancel). Contact force: use one object (block 2 is simplest), then check with block 1.`],
+        ]),
+        S.part(0, "Acceleration"),
+        S.say("Start from the system equation. The contact pair is internal, so it cancels. Solve for $a$:"),
+        S.lines([`F_{\\text{push}}${fr ? " - \\mu_k(m_1 + m_2)g" : ""} &= (m_1 + m_2)a`, `a &= \\dfrac{F_{\\text{push}}${fr ? " - \\mu_k(m_1 + m_2)g" : ""}}{m_1 + m_2}`, `a &= \\dfrac{${F}${fr ? ` - (${mk})(${m1} + ${m2})(9.8)` : ""}}{${m1} + ${m2}} = ${q(a, U.ms2)}`]),
+        S.part(1, "Contact force"),
+        S.say("Use one object. Start from block 2's equation:"),
+        S.lines([`F_{12}${fr ? " - \\mu_k m_2 g" : ""} &= m_2 a`, `F_{12} &= m_2 a${fr ? " + \\mu_k m_2 g" : ""}`, `F_{12} &= (${m2})(${sf(a)})${fr ? ` + (${mk})(${m2})(9.8)` : ""} = ${q(Fc, U.N)}`]),
+        S.say(`Check with block 1: $F_{\\text{push}} - F_{21}${fr ? " - \\mu_k m_1 g" : ""} = ${sf(F - Fc - mk * m1 * G)}\\text{ N}$ and $m_1 a = ${sf(m1 * a)}\\text{ N}$. They match.`),
+      ],
     };
   }
 
