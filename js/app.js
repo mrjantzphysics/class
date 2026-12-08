@@ -420,8 +420,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const cells = `<td rowspan="${(g.secs || [0]).length}">${bullets(g.notes)}</td>
         <td rowspan="${(g.secs || [0]).length}">${bullets([...(g.practice || []), ...(g.extra || [])])}</td>
         <td rowspan="${(g.secs || [0]).length}">${bullets(g.keys)}</td>`;
-      if (!g.secs) return `<tr class="grp"><td>${esc(g.label)}</td><td>${g.href ? `<a class="topic" href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}</td>${cells}<td>${bullets(g.more || [])}</td></tr>`;
-      return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${esc(n)}</td><td>${href ? `<a class="topic" href="${href}">${esc(t)}</a>` : esc(t)}</td>
+      if (!g.secs) return `<tr class="grp"><td>${g.href ? `<a class="topic sec" href="${g.href}">${esc(g.label)}</a>` : esc(g.label)}</td><td>${g.href ? `<a class="topic" href="${g.href}">${esc(g.title)} <span aria-hidden="true">›</span></a>` : esc(g.title)}</td>${cells}<td>${bullets(g.more || [])}</td></tr>`;
+      return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${href ? `<a class="topic sec" href="${href}">${esc(n)}</a>` : esc(n)}</td><td>${href ? `<a class="topic" href="${href}">${esc(t)} <span aria-hidden="true">›</span></a>` : esc(t)}</td>
         ${k === 0 ? cells : ""}<td${Array.isArray(g.more[k]) ? "" : ' class="nowrap"'}>${bullets([].concat(g.more[k] || []))}</td></tr>`).join("");
     }).join("");
     return `<p>${esc(u.topicIntro || "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section (answers are on the last page).")}</p>
