@@ -486,30 +486,48 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const href = `#${c.id}-${itemId(it)}`;
     return (u.topics || []).find(g => g.href === href || (g.secs || []).some(x => x[2] === href));
   }
+  // Riley 12-08: each answer key sits indented under the practice (or notes item) it goes with.
+  function withKeys(items, keys) {
+    const base = t => t.replace(/\s*(answers|full solutions|solutions|key)$/i, "").replace(/\s*(practice|examples?)$/i, "").trim().toLowerCase();
+    const left = [...keys];
+    const out = items.map(l => {
+      const b = base(l.title), mine = [];
+      for (let i = left.length - 1; i >= 0; i--) { const kb = base(left[i].title); if (kb && (b === kb || b.endsWith(kb) || b.startsWith(kb))) mine.unshift(...left.splice(i, 1)); }
+      if (l.key) mine.push({ title: "Answers", url: "files/" + l.key });
+      return { ...l, keys: mine };
+    });
+    return { out, left };
+  }
+  // Worked examples in the slides, grouped by online practice problem type (titles can vary by variant).
+  function examplesByType(c, it) {
+    const exm = (SITE.examples || {})[c.id] || {};
+    return (it.practice || []).filter(k => PRACTICE[k]).map(k => {
+      const titles = new Set();
+      for (let n = 0; n < 25; n++) { try { const t = PRACTICE[k].gen().title; if (t) titles.add(t); } catch (e) { break; } }
+      const ex = [];
+      titles.forEach(t => (exm[t] || []).forEach(e => { if (window.deckHref && deckHref(e[0]) && !ex.some(x => x[0] === e[0] && x[1] === e[1])) ex.push(e); }));
+      return [PRACTICE[k].name, ex.sort((a, b) => a[0] === b[0] ? a[1] - b[1] : 0)];
+    }).filter(([, ex]) => ex.length);
+  }
   function hubCards(c, u, it) {
     const g = topicRow(c, u, it) || {};
-    const ex = [];   // worked examples in this deck that match this section's problem types
-    const exm = (SITE.examples || {})[c.id] || {};
-    Object.values(exm).forEach(list => list.forEach(([d, pg, name]) => {
-      if (d === it.deck && (it.practice || []).some(k => true) && !ex.some(e => e[1] === pg)) ex.push([d, pg, name]);
-    }));
-    const used = new Set();
-    (it.practice || []).forEach(k => Object.entries(exm).forEach(([t, list]) => list.forEach(e => { if (e[0] === it.deck) used.add(e[1]); })));
-    const exs = ex.filter(e => used.has(e[1])).sort((a, b) => a[1] - b[1]);
-    const notes = (g.notes && g.notes.length ? g.notes : it.deck && deckHref(it.deck) ? [{ title: `${it.sec || ""} Slides`.trim(), url: deckHref(it.deck) }] : []);
+    const notes0 = (g.notes && g.notes.length ? g.notes : it.deck && deckHref(it.deck) ? [{ title: `${it.sec || ""} Slides`.trim(), url: deckHref(it.deck) }] : [])
+      .map(n => ({ ...n, title: /slides/i.test(n.title) ? n.title + " (PDF)" : n.title }));
     const practice = [...(g.practice || []), ...(g.extra || [])].filter(l => !/sim/i.test(l.title) || !/sims\//.test(l.url));
-    const prints = practice.length ? practice : (it.printables || []).map(f => ({ title: f.title, url: fileHref(f) }));
-    const keys = g.keys && g.keys.length ? g.keys : (it.printables || []).filter(f => f.key).map(f => ({ title: `${f.title} key`, url: "files/" + f.key }));
+    const prints = practice.length ? practice : (it.printables || []).map(f => ({ title: f.title, url: fileHref(f), key: f.key }));
+    const keys = g.keys && g.keys.length ? g.keys : [];
+    const P1 = withKeys(prints, keys), N1 = withKeys(notes0, P1.left);
+    if (N1.left.length && P1.out.length === 1) P1.out[0].keys.push(...N1.left.splice(0));
+    const exs = examplesByType(c, it);
     const online = practiceLinks(c.id, itemId(it), it.practice);
     const sims = it.sims || [];
     const days = ((u.schedule || {}).days || []).filter(r => r[0] !== "break" && r[3] === itemId(it));
     const card = (h, body) => body ? `<div class="hcard2"><h2>${h}</h2>${body}</div>` : "";
-    const list = ls => ls.length ? `<ul>${ls.map(l => `<li>${lk(l)}</li>`).join("")}</ul>` : "";
+    const list = ls => ls.length ? `<ul>${ls.map(l => `<li>${lk(l)}${l.keys && l.keys.length ? `<ul class="keys">${l.keys.map(k => `<li>${lk(k)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>` : "";
     return `<div class="hub">
-      ${card("Notes", list(notes.map(n => ({ ...n, title: /slides/i.test(n.title) ? n.title + " (PDF)" : n.title }))) +
-        (exs.length ? `<p class="small">Examples in the slides</p><ul>${exs.map(([d, pg, name]) => `<li><a ${ext(deckHref(d) + "#page=" + pg)}>${esc(name)}</a> <span class="small">(slide ${pg})</span></li>`).join("")}</ul>` : ""))}
-      ${card("Practice", list(prints))}
-      ${card("Answers", list(keys))}
+      ${card("Notes", list(N1.out))}
+      ${card("Practice", list([...P1.out, ...N1.left]))}
+      ${card("Worked examples", exs.map(([name, ex]) => `<p class="extype">${esc(name)}</p><ul>${ex.map(([d, pg, nm]) => `<li><a ${ext(deckHref(d) + "#page=" + pg)}>${esc(nm)}</a> <span class="small">(${esc(deckSec(c, d))} slide ${pg})</span></li>`).join("")}</ul>`).join(""))}
       ${card("Online practice", online.length ? `<ul>${online.map(l => `<li><a href="${l.url}">${esc(l.title)}</a></li>`).join("")}</ul>` : "")}
       ${card("Simulation", sims.length ? `<ul>${sims.map(x => `<li><a ${ext(x.file)}>${esc(x.title)}</a></li>`).join("")}</ul>` : "")}
       ${card("In class", days.length ? `<ul>${days.map(r => `<li><b>${esc(fmtDate(r[0]))}</b> ${esc(r[1])}</li>`).join("")}</ul>` : "")}
