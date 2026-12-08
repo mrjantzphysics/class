@@ -570,8 +570,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const tc = s => { const o = String(s).split(" "); return titleCase(s).split(" ").map((w, i) => o[i] && o[i].length === 1 ? o[i] : w).join(" "); };   // keep "x and y"
     // Riley 12-08: a basic table like the other tabs (Section | Topic link).
     const arw = t => { const w = String(t).split(" "), last = w.pop(); return `${esc(w.join(" "))}${w.length ? " " : ""}<span class="nowrap">${esc(last)}&nbsp;<span aria-hidden="true">›</span></span>`; };
-    return `<table class="seq sched topics tsimple"><tr><th>Section</th><th>Topic</th></tr>${rows.filter(r => r[2]).map(([n, ti, href]) =>
-      `<tr><td class="nowrap">${esc(n)}</td><td><a class="topic" href="${href}">${arw(tc(ti))}</a></td></tr>`).join("")}</table>`;
+    const tr = ([n, ti, href]) => `<tr><td class="nowrap">${esc(n)}</td><td><a class="topic" href="${href}">${arw(tc(ti))}</a></td></tr>`;
+    const secs = rows.filter(r => r[2] && !r[3]), other = rows.filter(r => r[2] && r[3]);
+    // Riley 12-08: review and test rows go in their own table below the sections.
+    return `<table class="seq sched topics tsimple"><tr><th>Section</th><th>Topic</th></tr>${secs.map(tr).join("")}</table>
+      ${other.length ? `<table class="seq sched topics tsimple tother"><tr><th>Review and Test</th></tr>${other.map(([, ti, href]) => `<tr><td><a class="topic" href="${href}">${arw(tc(ti))}</a></td></tr>`).join("")}</table>` : ""}`;
   }
   function topicTable(u, c) {
     if (c && c.id !== "apc" && u.topics) return topicList(u, c);
