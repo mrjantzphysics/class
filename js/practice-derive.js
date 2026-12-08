@@ -35,7 +35,7 @@
   const tx = (x, y, s, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || "middle"}"${o.c ? ` fill="${o.c}"` : ""} font-size="${o.s || 12}"${o.i ? ' font-style="italic"' : ""}>${s}</text>`;
   const ln = (x1, y1, x2, y2, o = {}) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.c || "#000"}" stroke-width="${o.w || 1.5}"${o.d ? ' stroke-dasharray="4 3"' : ""}${o.ar ? ' marker-end="url(#ahd)"' : ""}/>`;
   const boxR = (x, y, w, h, label, rot) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f2e6cf" stroke="#000" stroke-width="1.5"${rot ? ` transform="rotate(${rot} ${x + w / 2} ${y + h})"` : ""}/>${label ? tx(x + w / 2, y + h / 2 + 4, label, { i: 1 }) : ""}`;
-  const B = "#1a4fb0";
+  const B = "#1a4fb0", S = window.SOL;
 
   // ---------- 1. Angled pull on a rough floor (3.2) ----------
   function derivePull() {
@@ -55,15 +55,22 @@
         num("Solve for the acceleration", "a", U.ms2, a),
         mass ? choice("Use your expression from (a): if the mass doubles, the acceleration becomes", ["Less than half as large", "Half as large", "More than half as large"], 0)
           : choice("Use your expression from (a): if the tension doubles, the acceleration", ["Less than doubles", "Doubles", "More than doubles"], 2)],
-      steps: [`<b>Set up.</b> Forces: gravity $F_g = mg$ down, normal force $F_N$ up, tension $F_T$ at $\\theta$ above horizontal, kinetic friction $F_{kf}$ backward. Split the tension: $F_T\\cos\\theta$ forward, $F_T\\sin\\theta$ up.`,
-        `<b>y equation.</b> No vertical acceleration, so the net force is zero.`,
-        lines([`\\Sigma F_y &= F_N + F_T\\sin\\theta - mg = 0`, `F_N &= mg - F_T\\sin\\theta`]),
-        `<b>Back to the x equation.</b> Substitute $F_{kf} = \\mu_k F_N$.`,
-        lines([`\\Sigma F_x &= F_T\\cos\\theta - \\mu_k F_N = ma`, `F_T\\cos\\theta - \\mu_k(mg - F_T\\sin\\theta) &= ma`, `a &= \\dfrac{F_T\\cos\\theta - \\mu_k(mg - F_T\\sin\\theta)}{m}`]),
-        `<b>Solve.</b>`,
-        lines([`a &= \\dfrac{(${F})\\cos ${th}^\\circ - (${mu})\\left[(${m})(9.8) - (${F})\\sin ${th}^\\circ\\right]}{${m}}`, `a &= ${q(a, U.ms2)}`]),
-        mass ? `<b>Mass doubles.</b> Write it as $a = \\dfrac{F_T(\\cos\\theta + \\mu_k\\sin\\theta)}{m} - \\mu_k g$. The first term is cut in half, but $\\mu_k g$ does not change, so $a$ drops to less than half: $${q(a2, U.ms2)}$.`
-          : `<b>Tension doubles.</b> The forward pull doubles, and the bigger upward pull also lowers the normal force, so friction shrinks. The acceleration more than doubles: $${q(a2, U.ms2)}$.`],
+      steps: [S.setup([
+          ["Set up", "Forces: $F_T$ at $\\theta$ above horizontal, $F_{kf}$ backward, $F_N$ up, $F_g = mg$ down. +x forward, up is +."],
+          ["Split", "$F_{Tx}$ is next to the angle: $F_{Tx} = F_T\\cos\\theta$.<br>$F_{Ty}$ is across from the angle: $F_{Ty} = F_T\\sin\\theta$ (up)."],
+          ["Net force equations", S.lines([`\\Sigma F_x &= F_{Tx} - F_{kf} = ma`, `\\Sigma F_y &= F_N + F_{Ty} - mg = 0 ${S.bal("no vertical acceleration")}`])],
+          ["Plan", "Friction depends on $F_N$, so solve the y equation for $F_N$ first. Then substitute into the x equation and solve for $a$."],
+        ]),
+        S.part(0, "Derive"),
+        S.say("Friction depends on $F_N$, so start from the y equation:"),
+        S.lines([`F_N + F_T\\sin\\theta - mg &= 0`, `F_N &= mg - F_T\\sin\\theta`]),
+        S.say("Back to the x equation. Substitute $F_{kf} = \\mu_k F_N = \\mu_k(mg - F_T\\sin\\theta)$:"),
+        S.lines([`F_T\\cos\\theta - \\mu_k(mg - F_T\\sin\\theta) &= ma`, `a &= \\dfrac{F_T\\cos\\theta - \\mu_k(mg - F_T\\sin\\theta)}{m}`]),
+        S.part(1, "Solve"),
+        S.lines([`a &= \\dfrac{(${F})\\cos ${th}^\\circ - (${mu})\\left[(${m})(9.8) - (${F})\\sin ${th}^\\circ\\right]}{${m}}`, `a &= ${q(a, U.ms2)}`]),
+        S.part(2, mass ? "Mass doubles" : "Tension doubles"),
+        mass ? S.say(`Rewrite the expression as $a = \\dfrac{F_T(\\cos\\theta + \\mu_k\\sin\\theta)}{m} - \\mu_k g$. The first term is cut in half, but $\\mu_k g$ does not change, so $a$ drops to less than half: $${q(a2, U.ms2)}$.`)
+          : S.say(`The forward pull doubles, and the bigger upward pull also lowers $F_N$, so friction shrinks. The acceleration more than doubles: $${q(a2, U.ms2)}$.`)],
     };
   }
 
@@ -80,14 +87,22 @@
         num("Solve for the tension in the cable", "F_T", U.N, F),
         half ? choice("Use your expression from (a): if the same lift takes half the time, the tension", ["Less than quadruples", "Quadruples", "More than quadruples"], 0)
           : choice("Use your expression from (a): if the mass doubles (same height and time), the tension", ["Less than doubles", "Doubles", "More than doubles"], 1)],
-      steps: [`<b>Plan.</b> The tension depends on the acceleration, and kinematics gives the acceleration from the height and time. Starting from rest, $v_i = 0$.`,
-        lines([`y_f &= \\tfrac{1}{2}at^2 + v_i t + y_i`, `h &= \\tfrac{1}{2}at^2`, `a &= \\dfrac{2h}{t^2}`]),
-        `<b>Net force equation</b> (up is positive):`,
-        lines([`\\Sigma F_y &= F_T - mg = ma`, `F_T &= mg + ma`, `F_T &= m\\left(g + \\dfrac{2h}{t^2}\\right)`]),
-        `<b>Solve.</b>`,
-        lines([`F_T &= (${m})\\left(9.8 + \\dfrac{2(${h})}{(${t})^2}\\right) = ${q(F, U.N)}`]),
-        half ? `<b>Half the time.</b> Only the $\\dfrac{2h}{t^2}$ part grows (by 4 times). The $g$ part stays the same, so the tension grows by less than 4 times: $${q(F2, U.N)}$.`
-          : `<b>Mass doubles.</b> $m$ multiplies everything, so the tension doubles: $${q(F2, U.N)}$.`],
+      steps: [S.setup([
+          ["Set up", "Forces: $F_T$ up (cable), $F_g = mg$ down. Up is +."],
+          ["Split", "No angled forces, so there is nothing to split."],
+          ["Net force equations", S.lines([`\\Sigma F_y &= F_T - mg = ma`])],
+          ["Plan", "We need $a$, and kinematics gives it from the height and time (from rest, $v_i = 0$). Then substitute $a$ into the net force equation."],
+        ]),
+        S.part(0, "Derive"),
+        S.say("We know $v_i = 0$, the height and the time, so use the position equation for $a$:"),
+        S.lines([`y_f &= \\tfrac{1}{2}at^2 + v_i t + y_i`, `h &= \\tfrac{1}{2}at^2`, `a &= \\dfrac{2h}{t^2}`]),
+        S.say("Start from the net force equation. Substitute $a = \\dfrac{2h}{t^2}$:"),
+        S.lines([`F_T - mg &= ma`, `F_T &= mg + ma`, `F_T &= m\\left(g + \\dfrac{2h}{t^2}\\right)`]),
+        S.part(1, "Solve"),
+        S.lines([`F_T &= (${m})\\left(9.8 + \\dfrac{2(${h})}{(${t})^2}\\right) = ${q(F, U.N)}`]),
+        S.part(2, half ? "Half the time" : "Mass doubles"),
+        half ? S.say(`Only the $\\dfrac{2h}{t^2}$ part grows (by 4 times). The $g$ part stays the same, so the tension grows by less than 4 times: $${q(F2, U.N)}$.`)
+          : S.say(`$m$ multiplies everything, so the tension doubles: $${q(F2, U.N)}$.`)],
     };
   }
 
@@ -107,15 +122,24 @@
         num("Solve for the distance", "d", U.m, d),
         mass ? choice("Use your expression from (a): if the mass doubles (same push speed), the distance", ["Is cut in half", "Stays the same", "Doubles"], 1)
           : choice(`Use your expression from (a): if the push speed is ${k === 2 ? "doubled" : "tripled"}, the distance is multiplied by`, k === 2 ? ["2", "4", "8"] : ["3", "6", "9"], 1)],
-      steps: [`<b>Set up.</b> Tilt the axes: $+x$ up the ramp. While sliding up, both $F_{gx} = mg\\sin\\theta$ and friction point down the ramp.`,
-        lines([`\\Sigma F_y &= F_N - mg\\cos\\theta = 0`, `F_N &= mg\\cos\\theta`]),
-        lines([`\\Sigma F_x &= -mg\\sin\\theta - \\mu_k F_N = ma`, `-mg\\sin\\theta - \\mu_k mg\\cos\\theta &= ma`, `a &= -g(\\sin\\theta + \\mu_k\\cos\\theta)`]),
-        `<b>Kinematics.</b> It stops, so $v_f = 0$. No time is given, so use the $v^2$ equation.`,
-        lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `0 &= v_i^2 - 2g(\\sin\\theta + \\mu_k\\cos\\theta)\\,d`, `d &= \\dfrac{v_i^2}{2g(\\sin\\theta + \\mu_k\\cos\\theta)}`]),
-        `<b>Solve.</b>`,
-        lines([`d &= \\dfrac{(${v})^2}{2(9.8)(\\sin ${th}^\\circ + ${mu}\\cos ${th}^\\circ)} = ${q(d, U.m)}`]),
-        mass ? `<b>Mass doubles.</b> $m$ is not in the expression (it cancelled), so the distance stays the same.`
-          : `<b>Speed ${k === 2 ? "doubled" : "tripled"}.</b> $v_i$ is squared on top, so the distance is multiplied by $${k}^2 = ${k * k}$: $${q(d * k * k, U.m)}$.`],
+      steps: [S.setup([
+          ["Set up", "Tilted axes: +x up the ramp (the way it moves). Forces: $F_N$, $F_g$, and $F_{kf}$ down the slope (it slides up)."],
+          ["Split", "$F_{gx} = mg\\sin\\theta$ is across from the angle (down the slope).<br>$F_{gy} = mg\\cos\\theta$ is next to it (into the ramp)."],
+          ["Net force equations", S.lines([`\\Sigma F_x &= -F_{gx} - F_{kf} = ma`, `\\Sigma F_y &= F_N - F_{gy} = 0 ${S.bal("no acceleration off the ramp")}`])],
+          ["Plan", "Friction depends on $F_N$: the y equation gives $F_N$. The x equation gives $a$. It stops and no time is given, so the $v^2$ equation gives the distance."],
+        ]),
+        S.part(0, "Derive"),
+        S.say("Friction depends on $F_N$, so start from the y equation:"),
+        S.lines([`F_N - mg\\cos\\theta &= 0`, `F_N &= mg\\cos\\theta`]),
+        S.say("Back to the x equation. Substitute $F_{kf} = \\mu_k mg\\cos\\theta$:"),
+        S.lines([`-mg\\sin\\theta - \\mu_k mg\\cos\\theta &= ma`, `a &= -g(\\sin\\theta + \\mu_k\\cos\\theta)`]),
+        S.say("Now use kinematics with $v_f = 0$. Substitute $a$:"),
+        S.lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `0 &= v_i^2 - 2g(\\sin\\theta + \\mu_k\\cos\\theta)\\,d`, `d &= \\dfrac{v_i^2}{2g(\\sin\\theta + \\mu_k\\cos\\theta)}`]),
+        S.part(1, "Solve"),
+        S.lines([`d &= \\dfrac{(${v})^2}{2(9.8)(\\sin ${th}^\\circ + ${mu}\\cos ${th}^\\circ)} = ${q(d, U.m)}`]),
+        S.part(2, mass ? "Mass doubles" : `Speed ${k === 2 ? "doubled" : "tripled"}`),
+        mass ? S.say("$m$ is not in the expression (it cancelled), so the distance stays the same.")
+          : S.say(`$v_i$ is squared on top, so the distance is multiplied by $${k}^2 = ${k * k}$: $${q(d * k * k, U.m)}$.`)],
     };
   }
 
@@ -126,17 +150,27 @@
     const intro = `A cart (mass $m_1 = ${m1}\\text{ kg}$) sits on a level, frictionless track. A string runs over a light pulley at the end of the track to a hanging mass ($m_2 = ${m2}\\text{ kg}$). The cart is released from rest. ${TYPE}`;
     const diagram = svg(ln(10, 70, 200, 70, { w: 2 }) + boxR(60, 45, 60, 25, "m₁") + ln(120, 55, 200, 55, { w: 1.2 }) + `<circle cx="205" cy="62" r="8" fill="#fff" stroke="#000" stroke-width="1.5"/>` +
       ln(213, 62, 213, 110, { w: 1.2 }) + boxR(198, 110, 30, 28, "m₂") + ln(200, 70, 200, 160, { w: 2 }), 260, 170);
-    const setup = [`<b>Solve for acceleration: use the system.</b> Positive is toward the pulley for the cart and down for the hanging mass. The tension pair is internal and cancels. Gravity on $m_2$ is the only outside force along the string.`,
-      lines([`\\Sigma F_{\\text{sys}} &= m_2 g + \\cancel{F_T} - \\cancel{F_T} = (m_1 + m_2)a`, `a &= \\dfrac{m_2 g}{m_1 + m_2}`])];
+    const setup = [S.setup([
+        ["Set up", "Cart: $F_T$ toward the pulley ($F_N$ and $F_g$ balance). Hanging mass: $m_2 g$ down, $F_T$ up. Positive turns around the pulley: toward the pulley for the cart, down for the hanging mass."],
+        ["Split", "No angled forces, so there is nothing to split."],
+        ["Net force equations", S.lines([`\\Sigma F_{\\text{sys}} &= m_2 g + \\cancel{F_T} - \\cancel{F_T} = (m_1 + m_2)a`, `\\text{Cart: } \\Sigma F_x &= F_T = m_1 a`, `\\text{Hanging: } \\Sigma F_y &= m_2 g - F_T = m_2 a`])],
+        ["Plan", "Acceleration: use the system (the tension pair is internal and cancels). Tension: use one object."],
+      ]),
+      S.part(0, "Derive"),
+      S.say("Start from the system equation. $F_T$ is internal, so it cancels. Solve for $a$:"),
+      S.lines([`m_2 g &= (m_1 + m_2)a`, `a &= \\dfrac{m_2 g}{m_1 + m_2}`])];
     if (ten) return {
       title: "Derive: cart and hanging mass",
       intro, diagram,
       parts: [expr("Derive an expression for the tension in the string", "F_T", "\\dfrac{m_1 m_2 g}{m_1 + m_2}", [V.m1, V.m2, V.g], x => x["m_1"] * x["m_2"] * x.g / (x["m_1"] + x["m_2"])),
         num("Solve for the tension in the string", "F_T", U.N, T),
         choice("Use your expression from (a): compared with the weight of the hanging mass, the tension is", ["Smaller", "The same", "Larger"], 0)],
-      steps: [...setup, `<b>Solve for the tension: use one object.</b> The cart is simplest: the tension is the only horizontal force on it.`,
-        lines([`\\Sigma F_1 &= F_T = m_1 a`, `F_T &= \\dfrac{m_1 m_2 g}{m_1 + m_2}`, `F_T &= \\dfrac{(${m1})(${m2})(9.8)}{${m1} + ${m2}} = ${q(T, U.N)}`]),
-        `<b>Compare.</b> $F_T = m_2 g\\cdot\\dfrac{m_1}{m_1 + m_2}$ and the fraction is less than 1, so the tension ($${q(T, U.N)}$) is smaller than the weight ($${q(m2 * G, U.N)}$). The hanging mass speeds up downward, so the string must pull up on it with less than its weight.`],
+      steps: [...setup, S.say("Use one object. Start from the cart's equation and substitute $a$:"),
+        S.lines([`F_T &= m_1 a`, `F_T &= \\dfrac{m_1 m_2 g}{m_1 + m_2}`]),
+        S.part(1, "Solve"),
+        S.lines([`F_T &= \\dfrac{(${m1})(${m2})(9.8)}{${m1} + ${m2}} = ${q(T, U.N)}`]),
+        S.part(2, "Compare"),
+        S.say(`$F_T = m_2 g\\cdot\\dfrac{m_1}{m_1 + m_2}$, and the fraction is less than 1, so the tension ($${q(T, U.N)}$) is smaller than the weight ($${q(m2 * G, U.N)}$). The hanging mass speeds up downward, so the string pulls up with less than its weight.`)],
     };
     const a2 = which ? 2 * m2 * G / (m1 + 2 * m2) : m2 * G / (2 * m1 + m2);
     return {
@@ -146,9 +180,10 @@
         num("Solve for the acceleration", "a", U.ms2, a),
         which ? choice("Use your expression from (a): if the hanging mass doubles, the acceleration", ["Less than doubles", "Doubles", "More than doubles"], 0)
           : choice("Use your expression from (a): if the cart's mass doubles, the acceleration becomes", ["Less than half as large", "Half as large", "More than half as large"], 2)],
-      steps: [...setup, `<b>Solve.</b>`, lines([`a &= \\dfrac{(${m2})(9.8)}{${m1} + ${m2}} = ${q(a, U.ms2)}`]),
-        which ? `<b>Hanging mass doubles.</b> The top doubles, but the bottom grows too, so $a$ less than doubles: $${q(a2, U.ms2)}$.`
-          : `<b>Cart's mass doubles.</b> Only part of the bottom doubles, so the bottom grows by less than 2 times and $a$ is more than half as large: $${q(a2, U.ms2)}$.`],
+      steps: [...setup, S.part(1, "Solve"), S.lines([`a &= \\dfrac{(${m2})(9.8)}{${m1} + ${m2}} = ${q(a, U.ms2)}`]),
+        S.part(2, which ? "Hanging mass doubles" : "Cart's mass doubles"),
+        which ? S.say(`The top doubles, but the bottom grows too, so $a$ less than doubles: $${q(a2, U.ms2)}$.`)
+          : S.say(`Only part of the bottom doubles, so the bottom grows by less than 2 times and $a$ is more than half as large: $${q(a2, U.ms2)}$.`)],
     };
   }
 
@@ -166,13 +201,21 @@
         num("Solve for the horizontal distance", "x", U.m, x),
         choice(`Use your expression from (a): if the ${vary === "v" ? "launch speed" : "height"} is multiplied by ${k}, the distance is multiplied by`,
           vary === "v" ? (k === 2 ? ["2", "4", "√2"] : ["3", "9", "√3"]) : (k === 4 ? ["2", "4", "16"] : ["3", "9", "81"]), 0)],
-      steps: [`<b>Plan.</b> The time in the air links the two worlds. The y-world has three knowns ($v_{iy} = 0$, $a_y = -g$, $\\Delta y = -h$), so find $t$ there.`,
-        lines([`y_f &= \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `-h &= -\\tfrac{1}{2}gt^2`, `t &= \\sqrt{\\dfrac{2h}{g}}`]),
-        `<b>x-world.</b> No horizontal acceleration, so the speed stays $v_i$.`,
-        lines([`x &= v_i t`, `x &= v_i\\sqrt{\\dfrac{2h}{g}}`]),
-        `<b>Solve.</b>`,
-        lines([`x &= (${v})\\sqrt{\\dfrac{2(${h})}{9.8}} = ${q(x, U.m)}`]),
-        vary === "v" ? `<b>Speed × ${k}.</b> $v_i$ is to the first power, so the distance is multiplied by ${k}.` : `<b>Height × ${k}.</b> $h$ is under a square root, so the distance is multiplied by $\\sqrt{${k}} = ${Math.sqrt(k)}$.`],
+      steps: [S.setup([
+          ["Set up", "Origin on the floor below the edge, up is +. It leaves horizontally, so $v_{iy} = 0$."],
+          ["Split, then fill the table", "Nothing to split. x-world: $x_i = 0$, $v_{ix} = v_i$, $a_x = 0$. y-world: $y_i = h$, $y_f = 0$, $v_{iy} = 0$, $a_y = -g$."],
+          ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The x-world needs that $t$ for the distance."],
+          ["Kinematic equations", S.lines([`\\text{x-world: } x_f = v_{ix}t + x_i`, `\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`])],
+        ]),
+        S.part(0, "Derive"),
+        S.say("Start from the y-world position equation. $v_{iy} = 0$, $y_i = h$, $y_f = 0$:"),
+        S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = -\\tfrac{1}{2}gt^2 + h`, `t = \\sqrt{\\dfrac{2h}{g}}`]),
+        S.say("Now use the x-world equation. No horizontal acceleration, so the speed stays $v_i$:"),
+        S.lines([`x = v_i t`, `x = v_i\\sqrt{\\dfrac{2h}{g}}`]),
+        S.part(1, "Solve"),
+        S.lines([`x = (${v})\\sqrt{\\dfrac{2(${h})}{9.8}}`, `x = ${q(x, U.m)}`]),
+        S.part(2, vary === "v" ? `Speed × ${k}` : `Height × ${k}`),
+        vary === "v" ? S.say(`$v_i$ is to the first power, so the distance is multiplied by ${k}.`) : S.say(`$h$ is under a square root, so the distance is multiplied by $\\sqrt{${k}} = ${Math.sqrt(k)}$.`)],
     };
   }
 
@@ -190,13 +233,20 @@
         : expr("Derive an expression for the horizontal range", "R", "\\dfrac{2v_i^2\\sin\\theta\\cos\\theta}{g}", [V.v, V.th, V.g], x => 2 * x["v_i"] * x["v_i"] * Math.sin(x["θ"]) * Math.cos(x["θ"]) / x.g),
         time ? num("Solve for the time in the air", "t", U.s, T) : num("Solve for the range", "R", U.m, R),
         choice(`Use your expression from (a): if the launch speed is multiplied by ${k} (same angle), the ${time ? "time" : "range"} is multiplied by`, k === 2 ? ["2", "4", "√2"] : ["3", "9", "√3"], time ? 0 : 1)],
-      steps: [`<b>Split.</b> $v_{ix} = v_i\\cos\\theta$ and $v_{iy} = v_i\\sin\\theta$.`,
-        `<b>Plan.</b> Landing at the same height means $\\Delta y = 0$. The y-world has three knowns ($v_{iy}$, $a_y = -g$, $\\Delta y = 0$), so find $t$ there.`,
-        lines([`y_f &= \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 &= -\\tfrac{1}{2}gt^2 + (v_i\\sin\\theta)t`, `t &= \\dfrac{2v_i\\sin\\theta}{g}`]),
-        ...(time ? [] : [`<b>x-world.</b> No horizontal acceleration.`, lines([`R &= v_{ix}t = (v_i\\cos\\theta)\\left(\\dfrac{2v_i\\sin\\theta}{g}\\right)`, `R &= \\dfrac{2v_i^2\\sin\\theta\\cos\\theta}{g}`])]),
-        `<b>Solve.</b>`,
-        time ? lines([`t &= \\dfrac{2(${v})\\sin ${th}^\\circ}{9.8} = ${q(T, U.s)}`]) : lines([`R &= \\dfrac{2(${v})^2\\sin ${th}^\\circ\\cos ${th}^\\circ}{9.8} = ${q(R, U.m)}`]),
-        time ? `<b>Speed × ${k}.</b> $v_i$ is to the first power, so the time is multiplied by ${k}.` : `<b>Speed × ${k}.</b> $v_i$ is squared, so the range is multiplied by $${k}^2 = ${k * k}$.`],
+      steps: [S.setup([
+          ["Set up", "Origin at the launch point, up and forward are +. It lands at the same height, so $y_i = y_f = 0$."],
+          ["Split, then fill the table", S.lines([`v_{ix} = v_i\\cos\\theta`, `v_{iy} = v_i\\sin\\theta`]) + "x-world: $x_i = 0$, $a_x = 0$. y-world: $y_i = y_f = 0$, $a_y = -g$."],
+          ["Plan", `Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$.${time ? "" : " The x-world needs that $t$ for the range."}`],
+          ["Kinematic equations", S.lines([`\\text{x-world: } x_f = v_{ix}t + x_i`, `\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`])],
+        ]),
+        S.part(0, "Derive"),
+        S.say("Start from the y-world position equation with $y_i = y_f = 0$, then factor out $t$:"),
+        S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = -\\tfrac{1}{2}gt^2 + (v_i\\sin\\theta)t`, `t = \\dfrac{2v_i\\sin\\theta}{g}`]),
+        ...(time ? [] : [S.say("Now use the x-world equation. No horizontal acceleration:"), S.lines([`R = v_{ix}t`, `R = (v_i\\cos\\theta)\\left(\\dfrac{2v_i\\sin\\theta}{g}\\right)`, `R = \\dfrac{2v_i^2\\sin\\theta\\cos\\theta}{g}`])]),
+        S.part(1, "Solve"),
+        time ? S.lines([`t = \\dfrac{2(${v})\\sin ${th}^\\circ}{9.8}`, `t = ${q(T, U.s)}`]) : S.lines([`R = \\dfrac{2(${v})^2\\sin ${th}^\\circ\\cos ${th}^\\circ}{9.8}`, `R = ${q(R, U.m)}`]),
+        S.part(2, `Speed × ${k}`),
+        time ? S.say(`$v_i$ is to the first power, so the time is multiplied by ${k}.`) : S.say(`$v_i$ is squared, so the range is multiplied by $${k}^2 = ${k * k}$.`)],
     };
   }
 

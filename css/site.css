@@ -395,3 +395,13 @@ table.seq a.topic .sec { margin-right: 2px; }
 .rk { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; }
 .rk .rkc { flex: 1; }
 .rk select { font: inherit; }
+/* worked-solution format (Riley 12-08): setup table, part headers, gray commentary */
+.setupt { border-collapse: collapse; width: 100%; margin: 4px 0 10px; background: #fff; }
+.setupt th { width: 7.5em; text-align: left; vertical-align: top; padding: 6px 8px; background: #eef3fb; border: 1px solid #d5deec; font-weight: bold; }
+.setupt td { padding: 6px 8px; border: 1px solid #d5deec; vertical-align: top; }
+.setupt td .sfig { margin: 0; }
+.spart { font-weight: bold; margin: 14px 0 2px; padding-top: 6px; border-top: 1px solid #e2e2e2; }
+.say { color: #4a5d7a; margin: 2px 0; }
+.setupt td .katex-display { overflow-x: auto; overflow-y: hidden; margin: 2px 0; }
+.setupt td .sfig { justify-content: center; }
+.setupt td .sfig figure svg { max-width: 250px; height: auto; }
