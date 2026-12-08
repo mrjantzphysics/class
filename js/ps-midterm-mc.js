@@ -1,0 +1,133 @@
+// Physical Science 100-question multiple-choice practice midterm (#ps-midterm-test).
+// Built from each unit's Level 1 and Level 2 online practice (js/ps-practice-uN.js): every blank in those sets
+// becomes one question. Wrong choices come from the same section (other terms, other rows' answers, the other
+// dropdown choices) or, for numbers and charges, from nearby values, so every wrong choice is really wrong.
+(function () {
+  const { esc, shuffle, sample, chem, cap } = window.PSP;
+  const norm = s => String(s).toLowerCase().replace(/[−–]/g, "-").replace(/[\s\-]+/g, "");
+  const chargeText = n => n === 0 ? "0 (neutral)" : `${Math.abs(n)}${n > 0 ? "+" : "−"}`;
+  const QUOTA = { 1: 16, 2: 17, 3: 17, 4: 17, 5: 17, 6: 16 };
+  const PER_SECTION = 7; // no more than this many questions from one kind of section in a unit
+  // directions written for a whole table, reworded for one question
+  const thisify = s => s.replace(/^Part [AB]: /, "").replace(/ (The answers may not be even|Capital letters count|Spelling counts|Round to 3 significant figures)\./g, "")
+    .replace(/^Pick the equation you need, solve, and pick the units\.?/, "").replace(/^Read each measurement, then name the tool and the unit\./, "Look at the measuring tool.")
+    .replace(/the ionic compounds below/, "this ionic compound").replace(/ listed below/, "")
+    .replace(/\beach\b/, "this").replace(/\bEach\b/, "This").trim();
+  const cell = (v, isH) => v == null || v === "" ? "—" : isH ? v : chem(String(v));
+
+  // numbers: nearby wrong values that are clearly outside the answer's tolerance
+  function numChoices(b) {
+    const a = b.num, out = [], add = v => { const t = b.abs != null ? b.abs : Math.abs(a) * (b.tol != null ? b.tol : 0.02);
+      if (v >= 0 && Math.abs(v - a) > t * 3 + 1e-9 && !out.some(x => Math.abs(x - v) < 1e-9)) out.push(v); };
+    if (Number.isInteger(a) && a < 1000) { shuffle([1, -1, 2, -2, 3, 4]).forEach(d => add(a + d)); if (a > 1) add(a * 2); }
+    else { [10, 0.1, 2, 0.5, 100].forEach(k => add(Number((a * k).toPrecision(3)))); }
+    const fmt = v => b.show && v === a ? b.show : String(Number(v.toPrecision(6)));
+    return { a: fmt(a), wrong: sample(out, 3).map(fmt) };
+  }
+  function chargeChoices(q) {
+    const c = [q + 1, q - 1, -q, q + 2, q - 2].filter(v => v !== q && Math.abs(v) <= 3);
+    return { a: chargeText(q), wrong: sample([...new Set(c)], 3).map(chargeText) };
+  }
+
+  // one practice set -> raw questions (stem, answer, a pool key for wrong choices)
+  function fromSet(n, set) {
+    const qs = [];
+    set.forEach(s => {
+      const how = thisify(s.how || ""), key = n + "|" + s.target + "|" + s.kind;
+      if (s.kind === "type") { s.kind = "table"; s.rows = s.rows.map(r => ({ q: r.q, qh: r.qh, cells: [{ a: r.a, alt: r.alt }] })); s.head = s.head || ["", "Answer"]; }
+      if (s.kind === "sim") return;
+      const pre = (s.intro || "") + (s.ref ? `<table class="pfx ref"><tr>${s.ref.map(r => `<td>${chem(r[0])}</td>`).join("")}</tr><tr>${s.ref.map(r => `<td>${esc(r[1])}</td>`).join("")}</tr></table>` : "");
+      if (s.kind === "match") s.rows.forEach(r => qs.push({ n, key, stem: `Which term matches this definition? <i>${esc(r.q)}</i>`, a: r.a, opts: s.bank }));
+      else if (s.kind === "pick") s.items.forEach(r => qs.push({ n, key: key + r.q, stem: `${esc(how)}<div class="mcfig">${r.qh != null ? r.qh : `<b>${chem(r.q)}</b>`}</div>`, a: r.a, opts: s.options }));
+      else s.rows.forEach(r => r.cells.forEach((c, k) => {
+        if (!c) return;
+        const col = s.kind === "grid" ? s.head[k] : s.head[k + 1] || "Answer";
+        let label;
+        if (s.kind === "grid") label = r.q.map((v, j) => r.cells[j] ? null : `${esc(s.head[j] || "")}: ${cell(v, r.qh)}`).filter(x => x && !/: —$/.test(x)).join(" · ");
+        else label = r.qh != null ? r.qh : `<b>${chem(r.q)}</b>`;
+        const stem = `${esc(how)}<div class="mcfig">${label}</div><p class="ask">${esc(col.replace(/\?$/, ""))}${c.unit ? ` (${esc(c.unit)})` : ""}?</p>`;
+        const q = { n, key: key + "|" + col, stem, pre: s.intro || s.ref ? pre : "" };
+        if (c.opts) Object.assign(q, { a: c.a, opts: c.opts });
+        else if (c.charge != null) Object.assign(q, chargeChoices(c.charge), { fixed: 1 });
+        else if (c.num != null) Object.assign(q, numChoices(c), { fixed: 1 });
+        else Object.assign(q, { a: c.a, alt: c.alt || [], pool: 1 });
+        qs.push(q);
+      }));
+    });
+    return qs;
+  }
+
+  window.PS_MC_TEST = function () {
+    const out = [], pools = {};
+    Object.keys(QUOTA).forEach(ns => {
+      const n = +ns, P = window.PS_PRACTICE[n]; if (!P) return;
+      const got = [], seen = new Set(), perKey = {};
+      for (let tries = 0; tries < 40 && got.length < QUOTA[n]; tries++) {
+        const raw = shuffle([...(P[1] ? fromSet(n, P[1]()) : []), ...(P[2] ? fromSet(n, P[2]()) : [])]);
+        raw.forEach(q => { if (q.pool) (pools[q.key] = pools[q.key] || new Set()).add(q.a); });
+        raw.forEach(q => {
+          const sig = q.stem + "|" + q.a, k = q.key.split("|").slice(0, 2).join("|");
+          const cap2 = (q.opts && q.opts.length === 2) ? 3 : PER_SECTION;
+          if (got.length >= QUOTA[n] || seen.has(sig) || (perKey[k] || 0) >= cap2) return;
+          seen.add(sig); perKey[k] = (perKey[k] || 0) + 1; got.push(q);
+        });
+      }
+      out.push(...got);
+    });
+    // build the four choices
+    const ready = out.map(q => {
+      let wrong;
+      if (q.fixed) wrong = q.wrong;
+      else {
+        const ok = [q.a, ...(q.alt || [])].map(norm);
+        const from = q.pool ? [...(pools[q.key] || [])] : q.opts;
+        wrong = sample([...new Set(from)].filter(x => !ok.includes(norm(x))), 3);
+      }
+      if (wrong.length < 1) return null;
+      return { ...q, choices: shuffle([q.a, ...wrong]) };
+    }).filter(Boolean);
+    // keep units together, in order
+    return [1, 2, 3, 4, 5, 6].flatMap(n => ready.filter(q => q.n === n));
+  };
+
+  const L = "ABCD";
+  window.PS_MC_VIEW = function (app, c) {
+    document.title = `Practice Midterm · ${c.name}`;
+    let qs = [];
+    const draw = () => {
+      qs = window.PS_MC_TEST();
+      let last = 0;
+      app.innerHTML = `<div class="ps psp mc">
+        <p class="crumb"><a href="#${c.id}-midterm">Midterm Review</a> › Practice midterm</p>
+        <h2 class="first">Practice Midterm (${qs.length} questions)</h2>
+        <p>Multiple choice, Level 1 and Level 2 material from Units 1-6, like the real midterm. Use your periodic table. Pick one answer for each question, then press Check my answers to see your score for each unit. New test gives you a different set of questions.</p>
+        ${qs.map((q, i) => {
+          const head = q.n !== last ? `<h3 class="qunit">Unit ${q.n}: ${esc(((window.PS_UNITS || []).find(u => u.n === q.n) || {}).name || "")}</h3>` : ""; last = q.n;
+          return `${head}<div class="mcq" data-i="${i}">${q.pre ? `<div class="intro">${q.pre}</div>` : ""}<div class="stem"><b>${i + 1}.</b> ${q.stem}</div>
+            <div class="mco${q.choices.every(o => String(o).length <= 16) ? " row" : ""}">${q.choices.map((o, k) => `<label><input type="radio" name="mc${i}" value="${k}"> ${L[k]}. ${chem(String(o))}</label>`).join("")}</div><span class="fb"></span></div>`;
+        }).join("")}
+        <p class="btns"><button data-a="check">Check my answers</button> <button data-a="show">Show answers</button> <button data-a="new">New test</button> <span class="score" aria-live="polite"></span></p>
+        <div class="unitscore"></div></div>`;
+      app.querySelector('[data-a="check"]').onclick = check;
+      app.querySelector('[data-a="show"]').onclick = show;
+      app.querySelector('[data-a="new"]').onclick = () => { draw(); window.scrollTo(0, 0); };
+    };
+    const right = (q, i) => { const r = app.querySelector(`input[name="mc${i}"]:checked`); return r && q.choices[+r.value] === q.a; };
+    function check() {
+      const by = {}; let ok = 0;
+      qs.forEach((q, i) => {
+        const el = app.querySelector(`.mcq[data-i="${i}"] .fb`), picked = app.querySelector(`input[name="mc${i}"]:checked`), good = right(q, i);
+        el.className = "fb " + (good ? "ok" : "no"); el.textContent = good ? "✓" : picked ? `✗ (answer: ${L[q.choices.indexOf(q.a)]})` : "(blank)";
+        const t = by[q.n] = by[q.n] || [0, 0]; t[1]++; if (good) { t[0]++; ok++; }
+      });
+      app.querySelector(".score").textContent = `${ok} of ${qs.length} correct`;
+      app.querySelector(".unitscore").innerHTML = `<p><b>Your score by unit</b></p><table class="uscore"><tr><th>Unit</th><th>Correct</th><th>Practice more</th></tr>${Object.keys(by).map(n => `<tr><td>Unit ${n}</td><td>${by[n][0]} of ${by[n][1]}</td><td>${by[n][0] < by[n][1] ? `<a href="#${c.id}-unit-${n}-practice-L1">Level 1</a> · <a href="#${c.id}-unit-${n}-practice-L2">Level 2</a>` : "✓"}</td></tr>`).join("")}</table>`;
+    }
+    function show() {
+      qs.forEach((q, i) => { const k = q.choices.indexOf(q.a); app.querySelectorAll(`input[name="mc${i}"]`).forEach(r => r.checked = +r.value === k);
+        const el = app.querySelector(`.mcq[data-i="${i}"] .fb`); el.className = "fb"; el.textContent = ""; });
+      app.querySelector(".score").textContent = "Answers filled in. Press New test for a different set.";
+    }
+    draw();
+  };
+})();
