@@ -697,7 +697,7 @@
     relVelPerp: { name: "Rivers and crosswinds", gen: relVelPerp },
     relVelAngle: { name: "Aim to cancel the current", gen: relVelAngle },
     horizLaunch: { name: "Horizontal launch", gen: horizLaunch },
-    horizBackward: { name: "Horizontal launch, backward", gen: horizBackward },
+    horizBackward: { name: "Horizontal launch: launch speed or height", gen: horizBackward },
     velFlight: { name: "Velocity at impact", gen: velFlight },
     velFlightGeneral: { name: "Velocity at impact", gen: velFlightGeneral },
     angledSplit: { name: "Split and symmetry", gen: angledSplit },
