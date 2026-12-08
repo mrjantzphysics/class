@@ -18,12 +18,12 @@ const AP3 = {
   sl34: [D.pdf("3.3–3.4 Slides", "1hxVAhq9_NQxenxm6dFeMwweTgwuLaRcr")],
   sl58: [D.pdf("3.5–3.8 Slides", "1b-8g_685m4-BhCFPq9JmLJ8CiWuttrF9")],
   sl79: [D.pdf("3.7 and 3.9 Slides", "1HCaLGW7JbHapwgZQuG_xJbgDoZWbpgUH")],
-  ps12: [D.pdf("Problem Set 3.1–3.2", "1wUCZ5Mn01Tuv_6fqwvEL2vjnOZ4lzkUp"), D.pdf("Answers", "1xphLAt4p8u7Qy4BlhpafbR4pPJBlkoIG"), D.pdf("Full Solutions", "1DKyD1xQSL-Pp4jlKBuiSjHXWlalkSkvn")],
-  ps34: [D.pdf("Problem Set 3.3–3.4", "1ax7_QKZiMLNHm4iVtvNocOGALMyc34wC"), D.pdf("Answers", "170bJytqIx4OBmtRj5o6eMrHbNHYTXBk9"), D.pdf("Full Solutions", "1byNg1COVA8ceLNK36IFBzBcbRKXSOzBF")],
+  ps12: [D.pdf("Problem Set 3.1–3.2", "1wUCZ5Mn01Tuv_6fqwvEL2vjnOZ4lzkUp"), D.pdf("Answers", "1xphLAt4p8u7Qy4BlhpafbR4pPJBlkoIG"), D.pdf("Full Solutions", "1k1TWO1RJfItZlG-rYPVkPxRzgpnEUe7f")],
+  ps34: [D.pdf("Problem Set 3.3–3.4", "1ax7_QKZiMLNHm4iVtvNocOGALMyc34wC"), D.pdf("Answers", "170bJytqIx4OBmtRj5o6eMrHbNHYTXBk9"), D.pdf("Full Solutions", "13sFCoY3Vu_LeejmmotJxkQ6s-wQ4OCJO")],
   ps58: [D.pdf("Problem Set 3.5–3.8", "19PP4y-O193JPkdUOpfJPOuNuGdpHY6i9"), D.pdf("Answers", "1rtR3hQ7SeQSuVzSgO-hCZgX_IJL3exyU"), D.pdf("Full Solutions", "1i4iFr_qGOZ1y39et8XnqGnPLVzeYPspq")],
   ps79: [D.pdf("Problem Set 3.7, 3.9", "1ZZ3AB5IS_81lYbNInhNki-BUnHvAN0if"), D.pdf("Answers", "1anjDz9mJ047h_kUbE-xm9K_o7lhfPUxP"), D.pdf("Full Solutions", "1X3DaoSJZEZba8wLfBfRL57YS6mjolQDm")],
   // Full Solutions are held until the set is due (Fri 12/11). Add then: D.pdf("Full Solutions", "16madkKSnpB0WqcbGByLOfF0KPRxmHKyp")
-  mt: [D.pdf("Midterm Review Guide, Units 1–3", "1kvj9Eij-wzLu1579QxFaVxexuUuw2qSZ"), D.pdf("Answers", "1zSVwve4CdHwe3tXOlByjbLdFdAWETSgt")],
+  mt: [D.pdf("Midterm Review Guide, Units 1–3", "1kvj9Eij-wzLu1579QxFaVxexuUuw2qSZ"), D.pdf("Answers", "1zSVwve4CdHwe3tXOlByjbLdFdAWETSgt"), D.pdf("Full Solutions", "1b-4mm_rAzO0o0hdwhAiUC39blQWWdY7m")],
   u3ps: [D.pdf("Unit 3 Problem Set", "1Al9EWQbgjwVn0un5tlh6KTzP2-20T6Pb"), D.pdf("Answers", "1ZHQZR-xuyyEP1cCmIL6XOv6USjRi-xKD"), D.soon("Full Solutions after it's due 12/11")],
 };
 
@@ -92,7 +92,7 @@ const CB = "https://apcentral.collegeboard.org/media/pdf/";
 const FRQ = (t, f, parts) => ({ title: t, url: CB + f, note: parts });
 window.APC_FRQ = {
   page: { title: "All past exams and scoring guidelines (College Board)", url: "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam/past-exam-questions" },
-  1: [{ title: "Unit 1 FRQ Practice", url: "https://drive.google.com/file/d/1fRSu6fN4Gzc1k5CKnRi_rjHaGoMEdlZ-/view?usp=sharing", note: "AP Classroom Progress Check, 3 questions" }],
+  1: [{ title: "Unit 1 FRQ Practice", url: "https://drive.google.com/file/d/1fRSu6fN4Gzc1k5CKnRi_rjHaGoMEdlZ-/view?usp=sharing", note: "AP Classroom Progress Check, 3 questions", keys: [{ title: "Full Solutions", url: "https://drive.google.com/file/d/1xJZM5UHw_OSsUupzllYPPlm_lnrVannc/view?usp=sharing" }] }],
   2: [{ title: "2017 Question 2", url: "https://secure-media.collegeboard.org/ap/pdf/ap-physics-c-mech-frq-2017.pdf", note: "parts (d)–(e): drag force bv²" }],
   3: [FRQ("2026 Question 3", "ap26-frq-physics-c-mech.pdf", "all parts"),
       FRQ("2025 Question 3", "ap25-frq-physics-c-mech.pdf", "all parts"),
@@ -103,20 +103,24 @@ window.APC_FRQ = {
       { title: "2017 Question 2", url: "https://secure-media.collegeboard.org/ap/pdf/ap-physics-c-mech-frq-2017.pdf", note: "parts (a)–(b)" }],
 };
 const U2PS = [{ title: "Unit 2 Problem Set - AP Practice", url: "https://drive.google.com/file/d/1f6jHbByRCyaqEet2nFpq8SnmYjNbGgqn/view?usp=sharing" },
-  { title: "Full Solutions", url: "https://drive.google.com/file/d/1-zDAVM-fhq1rBDGDzm0XwtMaaxsrLvuX/view?usp=sharing" }];
+  { title: "Answers", url: "https://drive.google.com/file/d/1_bbxCwPUyzzObpYVpdsReyZ1GBsDalPp/view?usp=sharing" },
+  { title: "Full Solutions", url: "https://drive.google.com/file/d/1ccPEJiLyMCCjDDLHW3wEhsF9eoPGjEyM/view?usp=sharing" }];
+const U1PS = [{ title: "Unit 1 Problem Set - AP Practice", url: "https://drive.google.com/file/d/1f9bJmOIAD8IAa3ruACsGJjhuR521XrtI/view?usp=sharing" },
+  { title: "Answers", url: "https://drive.google.com/file/d/1aaQhOXJKjjISbx5zifzSdkxWKnaIsEjT/view?usp=sharing" },
+  { title: "Full Solutions", url: "https://drive.google.com/file/d/177r6rIlkY7Z7IZHRyqC7c7v_yEr8VdSc/view?usp=sharing" }];
 CLASSES.find(c => c.id === "apc").midterm = {
   title: "Midterm Review: Units 1–3",
   intro: "The midterm is during exam week (Wed 12/16 – Fri 12/18; check the exam schedule for our day). It covers Units 1–3 (no circular motion): 22 multiple-choice questions and 2 free-response questions in 90 minutes. We review in class Mon 12/14 and Tue 12/15.",
   steps: [
-    "Work the Midterm Review Guide like a test, then check it with the Answers.",
+    "Work the Midterm Review Guide like a test, then check it with the Answers and the Full Solutions.",
     "For each question you missed, find its section in the table below and reread that section's slides, especially the More examples at the end.",
-    "Redo the AP practice for that unit (the Unit 2 and Unit 3 Problem Sets). Check with the Answers first, then the Full Solutions.",
+    "Redo the AP practice for that unit (the Unit 1, Unit 2 and Unit 3 Problem Sets). Check with the Answers first, then the Full Solutions.",
     "When one concept is still shaky, do that section's Skill Check.",
     "Finish with a few past AP free-response questions, timed at about 20–25 minutes each.",
   ],
   blocks: [
-    { h: "Review guide", links: [{ title: "Midterm Review Guide, Units 1–3", url: "https://drive.google.com/file/d/1kvj9Eij-wzLu1579QxFaVxexuUuw2qSZ/view?usp=sharing" }, { title: "Answers", url: "https://drive.google.com/file/d/1zSVwve4CdHwe3tXOlByjbLdFdAWETSgt/view?usp=sharing" }] },   // Riley approved 12-08
-    { h: "AP practice", links: [...U2PS, AP3.u3ps[0], AP3.u3ps[1]] },
+    { h: "Review guide", links: [{ title: "Midterm Review Guide, Units 1–3", url: "https://drive.google.com/file/d/1kvj9Eij-wzLu1579QxFaVxexuUuw2qSZ/view?usp=sharing" }, { title: "Answers", url: "https://drive.google.com/file/d/1zSVwve4CdHwe3tXOlByjbLdFdAWETSgt/view?usp=sharing" }, { title: "Full Solutions", url: "https://drive.google.com/file/d/1b-4mm_rAzO0o0hdwhAiUC39blQWWdY7m/view?usp=sharing" }] },   // Riley approved 12-08
+    { h: "AP practice", links: [...U1PS, ...U2PS, AP3.u3ps[0], AP3.u3ps[1]] },
   ],
 };
 })();
