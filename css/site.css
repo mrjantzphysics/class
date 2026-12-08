@@ -328,3 +328,9 @@ table.helpbox ul { margin: 0; padding-left: 18px; } table.helpbox li { margin: 4
 .skh:focus, .skh.f { fill: var(--acc); outline: none; }
 .anim { margin: 4px 0 10px; }
 .anim svg { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 6px; background: #fafafa; }
+/* midterm review quiz */
+.psp h3.qunit { margin-top: 1.6em; border-bottom: 2px solid currentColor; }
+.psp .unitscore table { margin-top: .6em; }
+.psp table.uscore { border-collapse: collapse; }
+.psp table.uscore th, .psp table.uscore td { border: 1px solid #999; padding: 4px 10px; text-align: left; }
+.psp table.uscore th { background: #f2f2f2; }
