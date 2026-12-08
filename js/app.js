@@ -44,6 +44,7 @@
       if (c.ps) {
         const us = window.PS_UNITS || [];
         if (hash === c.id) return { view: "landing", c };
+        if (hash === `${c.id}-calendar`) return { view: "calendar", c };   // Riley 12-08: exam schedule
         if (hash === `${c.id}-midterm` && window.PS_MIDTERM) return { view: "psmid", c };
         if (hash === `${c.id}-midterm-quiz` && window.PS_QUIZ_SET) return { view: "psquiz", c };
         if (hash === `${c.id}-midterm-test` && window.PS_MC_VIEW) return { view: "psmc", c };
@@ -64,7 +65,7 @@
       // Riley 12-08: past AP FRQs are their own page, linked in the top bar next to Midterm review.
       if (hash === `${c.id}-frq` && c.id === "apc" && window.APC_FRQ) return { view: "frqpage", c };
       // Riley 12-08: the top tab is a Calendar of every unit (each unit keeps its own By day).
-      if (!c.ps && (hash === `${c.id}-calendar` || hash === `${c.id}-schedule`)) return { view: "calendar", c };
+      if ((hash === `${c.id}-calendar` || hash === `${c.id}-schedule`)) return { view: "calendar", c };
       if (hash === c.id) return { view: "landing", c };
       for (const u of c.units) {
         if (hash === `${c.id}-unit-${u.num}`) return { view: "unit", c, u, tab };
@@ -167,7 +168,7 @@
       if (f.u && f.view !== "schedule" && f.view !== "calendar" && !f.sched) { const n = c.ps ? f.u.n : f.u.num, t = c.ps ? f.u.name : f.u.title;
         ls.push(f.view === "item" || f.view === "psprac" ? `<a href="#${c.id}-unit-${n}">Unit ${n}: ${esc(t)}</a>` : `<b>Unit ${n}: ${esc(t)}</b>`); }
       if (c.ps && window.PS_MIDTERM) ls.push(f.view === "psmid" ? `<b>Midterm Review</b>` : f.view === "psquiz" ? `<a href="#${c.id}-midterm">Midterm Review</a> › <b>Review Quiz</b>` : f.view === "psmc" ? `<a href="#${c.id}-midterm">Midterm Review</a> › <b>Practice Midterm</b>` : `<a href="#${c.id}-midterm">Midterm Review</a>`);
-      if (!c.ps && liveUnits(c).some(u => u.schedule || u.dated)) ls.push(f.view === "calendar" ? `<b>Calendar</b>` : `<a href="#${c.id}-calendar">Calendar</a>`);
+      if (c.ps || liveUnits(c).some(u => u.schedule || u.dated)) ls.push(f.view === "calendar" ? `<b>Calendar</b>` : `<a href="#${c.id}-calendar">Calendar</a>`);
       if ((window.MIDTERM || {})[c.id]) ls.push(f.view === "hgmid" ? `<b>Midterm review</b>` : f.view === "hgmc" && !f.only ? `<a href="#${c.id}-midterm">Midterm review</a> › <b>Multiple Choice Practice</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       else if (c.midterm) ls.push(f.view === "midterm" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       if (c.id === "apc" && window.APC_FRQ) ls.push(f.view === "frqpage" ? `<b>Past AP FRQs</b>` : `<a href="#${c.id}-frq">Past AP FRQs</a>`);
@@ -400,7 +401,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   // Events: Honors/General from schedule.days, AP from dated items ("Thu 11/12"; Aug-Dec = fall year).
   function calEvents(c) {
     const ev = [];
-    liveUnits(c).forEach(u => {
+    (c.ps ? [] : liveUnits(c)).forEach(u => {   // Physical Science: exam days only (Riley 12-08)
       ((u.schedule || {}).days || []).forEach(r => { if (r[0] !== "break") ev.push({ iso: r[0], u, text: r[1], bold: r[4], mats: r[5] || [], hw: r[2], hwl: r[6] || [] }); });
       if (u.dated) (u.items || []).forEach(it => {
         const m = String(it.date || "").match(/(\d+)\/(\d+)/); if (!m) return;
