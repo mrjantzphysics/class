@@ -57,7 +57,7 @@ const MPID = { "3.1": "1sbmUiAMHvLfsvlxAOAyZ7C1wi4cCLwjF", "3.2": "1YcxkovDVH2Jb
   "3.4": "1Li2kektYTq7c8FJhvYR-39mj0WoQT-qg", "3.5": "1Gy3nD1yFbNanf60eY4E9PdhcFzDPzg3y", "3.6": "1LB3kzaGTTwD48c7BBDomXSphMsotq9zs",
   "3.7": "1wcZuZEltkrB1g8NmPoi4Wx5BkNI-M5Mc", "3.8": "1uujc2ioAwR2X4WWRzZRhpJs89rc5zGQ2", "3.9": "1ziRKisnUyamPWDAeeZDAOwzp3IwLV54m" };
 U.noMore = true;
-U.topicIntro = "Study from the slides, then check your work with the Answers and Full Solutions under each problem set. Each Skill Check has its answers at the end.";
+U.topicIntro = "Study from the slides, then check your work with the Answers and Full Solutions under each problem set. Each Skill Check has its answers at the end. Sections are grouped the way we covered them in class, so 3.8 comes before 3.7.";
 const MP = n => D.pdf(`Skill Check ${n}`, MPID[n]);
 U.topics = [
   { secs: [["3.1", "Energy, systems, and kinetic energy"], ["3.2", "Work and the work–energy theorem"]],
@@ -82,12 +82,36 @@ U.intro = "Each class day links to its slides. Study from the slides: every deck
 U.printables = [AP3.sched];
 
 // Midterm review page (#apc-midterm). Units 1–3. The review guide is a draft until Riley approves it.
+// Past AP free-response questions (College Board PDFs, read 2026-10-19; see frq/unit3-ap-frq-catalog.md).
+// Only parts that need Units 1–3 are listed. Scoring guidelines are on College Board's past exam questions page.
+const CB = "https://apcentral.collegeboard.org/media/pdf/";
+const FRQ = (t, f, parts) => ({ title: t, url: CB + f, note: parts });
+window.APC_FRQ = {
+  page: { title: "All past exams and scoring guidelines (College Board)", url: "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam/past-exam-questions" },
+  2: [{ title: "2017 Question 2", url: "https://secure-media.collegeboard.org/ap/pdf/ap-physics-c-mech-frq-2017.pdf", note: "parts (d)–(e): drag force bv²" }],
+  3: [FRQ("2026 Question 3", "ap26-frq-physics-c-mech.pdf", "all parts"),
+      FRQ("2025 Question 3", "ap25-frq-physics-c-mech.pdf", "all parts"),
+      FRQ("2025 Question 2", "ap25-frq-physics-c-mech.pdf", "parts A–B"),
+      FRQ("2024 Set 1, Question 1", "ap24-frq-physics-c-mech-set-1.pdf", "parts (a)(i) and (b)"),
+      FRQ("2024 Set 2, Question 1", "ap24-frq-physics-c-mech-set-2.pdf", "part (a)(i)"),
+      FRQ("2023 Set 1, Question 1", "ap23-frq-physics-c-mechanics-set-1.pdf", "parts (a), (b) and (d)"),
+      { title: "2017 Question 2", url: "https://secure-media.collegeboard.org/ap/pdf/ap-physics-c-mech-frq-2017.pdf", note: "parts (a)–(b)" }],
+};
+const U2PS = [{ title: "Unit 2 Problem Set - AP Practice", url: "https://drive.google.com/file/d/1f6jHbByRCyaqEet2nFpq8SnmYjNbGgqn/view?usp=sharing" },
+  { title: "Full Solutions", url: "https://drive.google.com/file/d/1-zDAVM-fhq1rBDGDzm0XwtMaaxsrLvuX/view?usp=sharing" }];
 CLASSES.find(c => c.id === "apc").midterm = {
   title: "Midterm Review: Units 1–3",
-  intro: "The midterm covers Units 1–3 (no circular motion): 22 multiple-choice questions and 2 free-response questions in 90 minutes. Start with the review guide, then use each unit's problem sets and Skill Checks for the topics you missed.",
+  intro: "The midterm is during exam week (Wed 12/16 – Fri 12/18; check the exam schedule for our day). It covers Units 1–3 (no circular motion): 22 multiple-choice questions and 2 free-response questions in 90 minutes.",
+  steps: [
+    "Work the Midterm Review Guide like a test, then check it with the Answers.",
+    "For each question you missed, find its section in the table below and reread that section's slides, especially the More examples at the end.",
+    "Redo the AP practice for that unit (the Unit 2 and Unit 3 Problem Sets). Check with the Answers first, then the Full Solutions.",
+    "When one concept is still shaky, do that section's Skill Check.",
+    "Finish with a few past AP free-response questions, timed at about 20–25 minutes each.",
+  ],
   blocks: [
     { h: "Review guide", links: [D.soon("Midterm Review Guide, Units 1–3 (coming soon)"), D.soon("Answers (coming soon)")] },
-    { h: "Unit 3 review", links: [AP3.u3ps[0], AP3.u3ps[1]] },
+    { h: "AP practice", links: [...U2PS, AP3.u3ps[0], AP3.u3ps[1]] },
   ],
 };
 })();
