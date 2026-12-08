@@ -57,7 +57,7 @@ const MPID = { "3.1": "1sbmUiAMHvLfsvlxAOAyZ7C1wi4cCLwjF", "3.2": "1YcxkovDVH2Jb
   "3.4": "1Li2kektYTq7c8FJhvYR-39mj0WoQT-qg", "3.5": "1Gy3nD1yFbNanf60eY4E9PdhcFzDPzg3y", "3.6": "1LB3kzaGTTwD48c7BBDomXSphMsotq9zs",
   "3.7": "1wcZuZEltkrB1g8NmPoi4Wx5BkNI-M5Mc", "3.8": "1uujc2ioAwR2X4WWRzZRhpJs89rc5zGQ2", "3.9": "1ziRKisnUyamPWDAeeZDAOwzp3IwLV54m" };
 U.noMore = true;
-U.topicIntro = "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Each section also has a Skill Check, with its answers at the end.";
+U.topicIntro = "Study from the slides, then check your work with the Answers and Full Solutions under each problem set. Each Skill Check has its answers at the end.";
 const MP = n => D.pdf(`Skill Check ${n}`, MPID[n]);
 U.topics = [
   { secs: [["3.1", "Energy, systems, and kinetic energy"], ["3.2", "Work and the work–energy theorem"]],
