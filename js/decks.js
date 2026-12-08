@@ -1,25 +1,6 @@
 // Slide decks: id -> PDF under files/ (Riley 12-07: students get the PDF link, no built-in viewer).
 // Add a deck: copy its PDF into files/<class>/unitN/ and add a line here, then set deck: "<id>" on the section.
-// Old Unit 2 ids (h01-h06, g01-g11 except g09) point at the restyled decks until js/examples.js is re-mapped.
 window.DECKS = {
- "h01": {
-  "pdf": "honors/unit2/Sections_2.1-2.4_Vectors_and_Components_Honors.pdf"
- },
- "h02": {
-  "pdf": "honors/unit2/Sections_2.1-2.4_Vectors_and_Components_Honors.pdf"
- },
- "h03": {
-  "pdf": "honors/unit2/Sections_2.1-2.4_Vectors_and_Components_Honors.pdf"
- },
- "h04": {
-  "pdf": "honors/unit2/Sections_2.1-2.4_Vectors_and_Components_Honors.pdf"
- },
- "h05": {
-  "pdf": "honors/unit2/Sections_2.5-2.6_Relative_Velocity_Honors.pdf"
- },
- "h06": {
-  "pdf": "honors/unit2/Sections_2.5-2.6_Relative_Velocity_Honors.pdf"
- },
  "h10": {
   "pdf": "honors/unit2/Sections_2.10-2.12_Angled_Launches_Honors.pdf"
  },
@@ -29,38 +10,8 @@ window.DECKS = {
  "h14": {
   "pdf": "honors/unit2/14_Projectile_Launch_Project_Kickoff.pdf"
  },
- "g01": {
-  "pdf": "general/unit2/Sections_2.1-2.4_Vectors_and_Components_General.pdf"
- },
- "g02": {
-  "pdf": "general/unit2/Sections_2.1-2.4_Vectors_and_Components_General.pdf"
- },
- "g03": {
-  "pdf": "general/unit2/Sections_2.1-2.4_Vectors_and_Components_General.pdf"
- },
- "g04": {
-  "pdf": "general/unit2/Sections_2.1-2.4_Vectors_and_Components_General.pdf"
- },
- "g05": {
-  "pdf": "general/unit2/Section_2.5_Relative_Velocity_General.pdf"
- },
- "g06": {
-  "pdf": "general/unit2/Sections_2.6-2.8_Horizontal_Launches_General.pdf"
- },
- "g07": {
-  "pdf": "general/unit2/Sections_2.6-2.8_Horizontal_Launches_General.pdf"
- },
- "g08": {
-  "pdf": "general/unit2/Sections_2.6-2.8_Horizontal_Launches_General.pdf"
- },
  "g09": {
   "pdf": "general/unit2/09_Section_2.9_Marble_off_the_Table_Lab.pdf"
- },
- "g10": {
-  "pdf": "general/unit2/Sections_2.10-2.11_Angled_Launches_General.pdf"
- },
- "g11": {
-  "pdf": "general/unit2/Sections_2.10-2.11_Angled_Launches_General.pdf"
  },
  "g12": {
   "pdf": "general/unit2/12_Unit_2_Review.pdf"
