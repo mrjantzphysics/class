@@ -702,7 +702,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const draw = tt => {
       const x = a.xAt(tt); let b = `<line x1="${L - 10}" y1="62" x2="${R + 10}" y2="62" stroke="#555" stroke-width="2"/>`;
       if (!a.noScale) { for (let v = a.lo; v <= a.hi; v += 2) b += `<line x1="${X(v)}" y1="62" x2="${X(v)}" y2="68" stroke="#555"/><text x="${X(v)}" y="82" text-anchor="middle" font-size="11">${v}</text>`;
-        b += `<text x="${R + 10}" y="56" text-anchor="end" font-size="11">x (m)</text>`; } else b += `<text x="${R + 10}" y="82" text-anchor="end" font-size="11">+ forward →</text>`;
+        b += `<text x="${R + 10}" y="56" text-anchor="end" font-size="11">x (m)</text>`; } else b += `<line x1="${R - 60}" y1="78" x2="${R}" y2="78" stroke="#555" stroke-width="1.5"/><path d="M${R},78 l-7,-4 v8 z" fill="#555"/><text x="${R - 66}" y="82" text-anchor="end" font-size="11">forward (+)</text>`;
       b += dots.map(d => `<circle cx="${X(d)}" cy="52" r="3.2" fill="#a23b16"/>`).join("");
       b += `<g transform="translate(${X(x) - 16},24)"><rect width="32" height="20" rx="3" fill="var(--acc)"/><circle cx="8" cy="22" r="4" fill="#333"/><circle cx="24" cy="22" r="4" fill="#333"/></g>`;
       svg.innerHTML = b; el.querySelector("[data-clock]").textContent = `t = ${tt.toFixed(1)} s`;

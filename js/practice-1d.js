@@ -409,12 +409,12 @@
         { type: "sketch", kind: "v", shape: true, ask: "Velocity-time graph", times: m.ts, ans: m.vs, yr: [-6, 6], step: 1, ylab: "v" },
         { type: "sketch", kind: "a", shape: true, ask: "Acceleration-time graph", times: m.ts, ans: m.as, yr: [-3, 3], step: 0.5, ylab: "a" },
       ],
-      diagram: D.mg({ pts: m.xpts, ylab: "x", ticks: [] }),
+      diagram: D.mg({ pts: m.xpts, ylab: "x", ticks: m.ts, nolabels: true }),
       steps: [
         `<b>Velocity = slope of the x-t graph.</b> Going up is forward (+), going down is backward (−), flat is at rest. Getting steeper means the speed is growing; getting flatter means it is shrinking.`,
         `<b>Acceleration = slope of the v-t graph.</b> If the v-t graph rises, $a$ is above the axis; if it falls, $a$ is below; if it is flat, $a = 0$.`,
         pieceTable(m),
-        `<div class="sfig">${[[m.xpts, "x"], [m.vpts, "v"], [m.apts, "a"]].map(([p, yl]) => `<figure>${D.mg({ pts: p, ylab: yl, ticks: [], small: true })}</figure>`).join("")}</div>`,
+        `<div class="sfig">${[[m.xpts, "x"], [m.vpts, "v"], [m.apts, "a"]].map(([p, yl]) => `<figure>${D.mg({ pts: p, ylab: yl, ticks: m.ts, nolabels: true, small: true })}</figure>`).join("")}</div>`,
       ],
     };
   }
