@@ -77,7 +77,7 @@ H.items = [
   { kind: "section", sec: "2.10–2.12", title: "Angled Launches", deck: "h10", videos: [V.longjump, V.monkey],
     sims: [SIM.projectile], printables: WB("honors", ["2.10", "2.11", "2.12"]), practice: ["angledLevel", "cliffAngled", "workBackward", "clearWall", "deriveAngled", "propU2"],
     summary: "Launches at an angle on level ground and from a height. Find t with the quadratic formula or with Desmos, and work backward to a launch speed." },
-  { kind: "event", id: "review", title: "Review and Reassessment Workshop", deck: "h13", printables: [P.hReviewG],
+  { kind: "event", id: "review", title: "Unit 2 Review", deck: "h13", printables: [P.hReviewG],
     summary: "Targeted practice before the unit test." },
   { kind: "event", id: "test", title: "Unit Test",
     summary: "The Unit 2 test." },
