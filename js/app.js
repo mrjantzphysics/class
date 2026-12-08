@@ -75,7 +75,9 @@
   const otherClasses = c => CLASSES.filter(x => x.id !== c.id);
   const fileHref = f => f.url || `files/${f.file}`;
   const fileLink = f => `<a href="${fileHref(f)}" target="_blank" rel="noopener">${esc(f.title)}${f.file ? " (PDF)" : ""}</a>` +
-    (f.key ? ` · <a href="files/${f.key}" target="_blank" rel="noopener">answer key</a>` : "");
+    (f.key ? ` · <a href="files/${f.key}" target="_blank" rel="noopener">${keyLabel(f.key).toLowerCase()}</a>` : "");
+  // Riley 12-08: "Answers" = short answers only, "Full Solutions" = a full worked key.
+  const keyLabel = path => /answers/i.test(path) ? "Answers" : "Full Solutions";
 
   // ---------- dates ----------
   const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -207,7 +209,7 @@
           ${(window.MIDTERM || {})[c.id] ? `<p class="mlink"><a href="#${c.id}-midterm"><b>Midterm Review</b></a> · Units 1 to 3: review guide, practice with answers, and online practice for every unit</p>` : ""}
         </div>
         <div>
-          ${c.ps && window.PS_MIDTERM ? `<div class="box"><b class="t">Midterm</b><a href="#${c.id}-midterm"><b>${esc(window.PS_MIDTERM.title)}</b></a><p class="small">Study guide, answer key and review practice for Units 1-6.</p></div>` : ""}
+          ${c.ps && window.PS_MIDTERM ? `<div class="box"><b class="t">Midterm</b><a href="#${c.id}-midterm"><b>${esc(window.PS_MIDTERM.title)}</b></a><p class="small">Study guide, full solutions and review practice for Units 1-6.</p></div>` : ""}
           ${cu ? todayBox(c, cu) : ""}
           ${every.length ? `<div class="box"><b class="t">Tools</b>${every.map(fileLink).join("<br>")}</div>` : ""}
           ${((SITE.landingLinks || {})[c.id] || []).length ? `<div class="box"><b class="t">Links</b>${SITE.landingLinks[c.id].map(fileLink).join("<br>")}</div>` : ""}
@@ -289,13 +291,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <span class="small">Both show your score for each unit so you know what to study.</span></div>` : ""}
         <h3>How to study</h3>
         <ol><li>Work through the study guide one unit at a time.</li>
-          <li>Check your answers with the answer key and circle what you missed.</li>
+          <li>Check your work with the full solutions and circle what you missed.</li>
           <li>Take the Practice Midterm or the Midterm Review Quiz to see which units you still need to work on.</li>
           <li>For each unit you missed things in, do its Levels 1-4 Practice (Level 1 and 2 pages) and check it with the last page.</li>
           <li>Use Target Practice for that unit to keep practicing the targets you missed.</li></ol>
         <h3>Study guide</h3>
         <ul>${M.guide.map(x => `<li>${dl(x)}</li>`).join("")}</ul>
-        <p class="small">The study guide's last two pages have short answers to check your work. The answer key shows every answer in place.</p>
+        <p class="small">The study guide's last two pages have short answers to check your work. The full solutions show every answer in place.</p>
         <h3>Answer key</h3>
         <ul>${M.key.map(x => `<li>${dl(x)}</li>`).join("")}</ul>
         <h3>Review by unit</h3>
@@ -487,8 +489,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const moreH = c && c.id === "apc" ? "More Practice" : "Online Practice";
     const rows = u.topics.map(g => {
       const cells = `<td rowspan="${(g.secs || [0]).length}">${bullets(g.notes)}</td>
-        <td rowspan="${(g.secs || [0]).length}">${bullets([...(g.practice || []), ...(g.extra || [])])}</td>
-        <td rowspan="${(g.secs || [0]).length}">${bullets(g.keys)}</td>`;
+        <td rowspan="${(g.secs || [0]).length}">${u.noMore
+          // AP C (Riley 12-08): the set's Answers / Full Solutions sit indented under it, then the Skill Checks.
+          ? dayCell("", [...(g.practice || []).slice(0, 1), ...(g.keys || []), ...(g.practice || []).slice(1), ...(g.extra || [])])
+          : bullets([...(g.practice || []), ...(g.extra || [])])}</td>
+        ${u.noMore ? "" : `<td rowspan="${(g.secs || [0]).length}">${bullets(g.keys)}</td>`}`;
       // The last word and the › stay together so the arrow never wraps onto its own line.
       const arrowed = t => { const w = String(t).split(" "), last = w.pop(); return `${esc(w.join(" "))}${w.length ? " " : ""}<span class="nowrap">${esc(last)}&nbsp;<span aria-hidden="true">›</span></span>`; };
       // Riley 12-08: Section and Topic are one column, one link ("2.1 Scalars and Vectors ›").
@@ -499,7 +504,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     }).join("");
     return `<p>${esc(u.topicIntro || "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section (answers are on the last page).")}</p>
       <table class="seq sched topics">
-        <tr><th>Section</th><th>Notes</th><th>Practice</th><th>Answers</th>${u.noMore ? "" : `<th>${moreH}</th>`}</tr>
+        <tr><th>Section</th><th>Notes</th><th>Practice</th>${u.noMore ? "" : `<th>Answers</th><th>${moreH}</th>`}</tr>
         ${rows}
       </table>`;
   }
@@ -538,7 +543,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const ext = h => `href="${h}" target="_blank" rel="noopener"`;
     const chips = [];
     if (it.deck && window.deckHref && deckHref(it.deck)) chips.push(`<a class="chip main" ${ext(deckHref(it.deck))}>${esc(it.sec ? it.sec + " Slides" : "Slides")} (PDF)</a>`);
-    (it.printables || []).forEach(f => chips.push(`<span class="chip"><a ${ext(fileHref(f))}>${esc(f.title)}</a>${f.key ? ` · <a ${ext("files/" + f.key)}>key</a>` : ""}</span>`));
+    (it.printables || []).forEach(f => chips.push(`<span class="chip"><a ${ext(fileHref(f))}>${esc(f.title)}</a>${f.key ? ` · <a ${ext("files/" + f.key)}>${keyLabel(f.key)}</a>` : ""}</span>`));
     (it.sims || []).forEach(x => chips.push(`<a class="chip" ${ext(x.file)}>${esc(x.title)}</a>`));
     const wb = wbLine(c, it);
     return (chips.length ? `<div class="ibar">${chips.join("")}</div>` : "") + wb;
@@ -573,7 +578,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const out = items.map(l => {
       const b = base(l.title), mine = [];
       for (let i = left.length - 1; i >= 0; i--) { const kb = base(left[i].title); if (kb && (b === kb || b.endsWith(kb) || b.startsWith(kb))) mine.unshift(...left.splice(i, 1)); }
-      if (l.key) mine.push({ title: "Answers", url: "files/" + l.key });
+      if (l.key) mine.push({ title: keyLabel(l.key), url: "files/" + l.key });
       return { ...l, keys: mine };
     });
     return { out, left };
