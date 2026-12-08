@@ -107,4 +107,20 @@ const NS = [["2026-09-07", "No school"], ["2026-09-24", "No school"], ["2026-09-
   ["2027-03-29", "No school"], ["2027-03-30", "No school"], ["2027-03-31", "No school"], ["2027-04-01", "No school"], ["2027-04-02", "No school"],
   ["2027-05-24", "Exams"], ["2027-05-25", "Exams"], ["2027-05-26", "Exams"], ["2027-05-27", "Last day of school"], ["2027-05-28", "No school: teacher work day"]];
 SITE.noSchool = { honors: NS, general: NS };
+// Riley 12-08: semester exam schedule (90-minute blocks). Every period shows on each exam day; the class's own periods are bold.
+// Periods: 1 AP, 2 Physical Science, 4 + 8 Honors, 6 General.
+SITE.examDays = {
+  "2026-12-16": [[1, "7:25–8:55 AM"], [4, "9:00–10:30 AM"]],
+  "2026-12-17": [[2, "7:25–8:55 AM"], [5, "9:00–10:30 AM"], [7, "10:35 AM–12:05 PM"]],
+  "2026-12-18": [[3, "7:25–8:55 AM"], [6, "9:00–10:30 AM"], [8, "10:35 AM–12:05 PM"]],
+};
+SITE.examPeriods = { apc: [1], ps: [2], honors: [4, 8], general: [6] };
+const ORD = n => n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th");
+// Each class's own exam slots (used for the "Exam:" line on midterm pages).
+SITE.exams = {};
+Object.keys(SITE.examPeriods).forEach(cls => { SITE.exams[cls] = [];
+  Object.entries(SITE.examDays).forEach(([iso, ps]) => ps.forEach(([n, t]) => { if (SITE.examPeriods[cls].includes(n)) SITE.exams[cls].push([iso, `Semester exam · ${ORD(n)}: ${t}`]); })); });
+SITE.examDays.ord = ORD;
+const RD = [["2026-12-14", "Midterm review"], ["2026-12-15", "Midterm review"]];
+SITE.reviewDays = { honors: RD, general: RD };
 })();

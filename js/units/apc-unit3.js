@@ -23,6 +23,7 @@ const AP3 = {
   ps58: [D.pdf("Problem Set 3.5–3.8", "19PP4y-O193JPkdUOpfJPOuNuGdpHY6i9"), D.pdf("Answers", "1rtR3hQ7SeQSuVzSgO-hCZgX_IJL3exyU"), D.pdf("Full Solutions", "1i4iFr_qGOZ1y39et8XnqGnPLVzeYPspq")],
   ps79: [D.pdf("Problem Set 3.7, 3.9", "1ZZ3AB5IS_81lYbNInhNki-BUnHvAN0if"), D.pdf("Answers", "1anjDz9mJ047h_kUbE-xm9K_o7lhfPUxP"), D.pdf("Full Solutions", "1X3DaoSJZEZba8wLfBfRL57YS6mjolQDm")],
   // Full Solutions are held until the set is due (Fri 12/11). Add then: D.pdf("Full Solutions", "16madkKSnpB0WqcbGByLOfF0KPRxmHKyp")
+  mt: [D.pdf("Midterm Review Guide, Units 1–3", "1kvj9Eij-wzLu1579QxFaVxexuUuw2qSZ"), D.pdf("Answers", "1zSVwve4CdHwe3tXOlByjbLdFdAWETSgt")],
   u3ps: [D.pdf("Unit 3 Problem Set", "1Al9EWQbgjwVn0un5tlh6KTzP2-20T6Pb"), D.pdf("Answers", "1ZHQZR-xuyyEP1cCmIL6XOv6USjRi-xKD"), D.soon("Full Solutions after it's due 12/11")],
 };
 
@@ -44,11 +45,13 @@ U.items = [
   { kind: "day", date: "Wed 12/2", title: "Work day: 3.5–3.9", hw: "Study for Quiz 2" },
   { kind: "day", date: "Thu 12/3", title: "Work day: 3.5–3.9", hw: "Study for Quiz 2" },
   { kind: "day", date: "Fri 12/4", title: "Quiz 2 (3.5–3.9) · Then start the Unit 3 Problem Set", test: true, hwLinks: AP3.u3ps },
-  { kind: "day", date: "Mon 12/7", title: "Review: work on the Unit 3 Problem Set", hw: "Unit 3 Problem Set" },
-  { kind: "day", date: "Tue 12/8", title: "Review: work on the Unit 3 Problem Set. Skill Checks for each section are on the By Topic tab.", hw: "Study for the unit test" },
-  { kind: "day", date: "Wed 12/9", title: "Review stations", hw: "Study for the unit test" },
-  { kind: "day", date: "Thu 12/10", title: "Unit test, day 1: multiple choice", test: true, hw: "Finish the Unit 3 Problem Set" },
+  { kind: "day", date: "Mon 12/7", title: "Review: work on the Unit 3 Problem Set", hw: "Unit 3 Problem Set", hwLinks: AP3.u3ps },
+  { kind: "day", date: "Tue 12/8", title: "Review: work on the Unit 3 Problem Set. Skill Checks for each section are on the By Topic tab.", hw: "Study for the unit test", hwLinks: AP3.u3ps },
+  { kind: "day", date: "Wed 12/9", title: "Review stations", hw: "Study for the unit test", hwLinks: AP3.u3ps },
+  { kind: "day", date: "Thu 12/10", title: "Unit test, day 1: multiple choice", test: true, hw: "Finish the Unit 3 Problem Set", hwLinks: AP3.u3ps },
   { kind: "day", date: "Fri 12/11", title: "Unit test, day 2: free response", test: true },
+  { kind: "day", date: "Mon 12/14", title: "Midterm review", links: AP3.mt, hw: "Midterm Review Guide" },
+  { kind: "day", date: "Tue 12/15", title: "Midterm review", links: AP3.mt, hw: "Finish the Midterm Review Guide" },
 ];
 // By-topic view: one group per slide deck. Each group lists its sections, the deck, the problem set and its keys.
 // more: one entry per section, in the same order as secs. More Practice sets (approved 12-07): one PDF each,
@@ -57,7 +60,7 @@ const MPID = { "3.1": "1sbmUiAMHvLfsvlxAOAyZ7C1wi4cCLwjF", "3.2": "1YcxkovDVH2Jb
   "3.4": "1Li2kektYTq7c8FJhvYR-39mj0WoQT-qg", "3.5": "1Gy3nD1yFbNanf60eY4E9PdhcFzDPzg3y", "3.6": "1LB3kzaGTTwD48c7BBDomXSphMsotq9zs",
   "3.7": "1wcZuZEltkrB1g8NmPoi4Wx5BkNI-M5Mc", "3.8": "1uujc2ioAwR2X4WWRzZRhpJs89rc5zGQ2", "3.9": "1ziRKisnUyamPWDAeeZDAOwzp3IwLV54m" };
 U.noMore = true;
-U.topicIntro = "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Each section also has a Skill Check, with its answers at the end.";
+U.topicIntro = "Study from the slides, then check your work with the Answers and Full Solutions under each problem set. Each Skill Check has its answers at the end. Sections are grouped the way we covered them in class, so 3.8 comes before 3.7.";
 const MP = n => D.pdf(`Skill Check ${n}`, MPID[n]);
 U.topics = [
   { secs: [["3.1", "Energy, systems, and kinetic energy"], ["3.2", "Work and the work–energy theorem"]],
@@ -77,17 +80,43 @@ U.due = [
   ["Thu 12/10", "Unit test, day 1 (22 multiple choice)"],
   ["Fri 12/11", "Unit test, day 2 (2 free response)"],
   ["Fri 12/11", "Unit 3 Problem Set, due at the start of class"],
+  ["Wed 12/16 – Fri 12/18", "Midterm exam (Units 1–3), check the exam schedule for our day"],
 ];
 U.intro = "Each class day links to its slides. Study from the slides: every deck ends with More examples that match the problem set. Each problem set has answers and solutions so you can check your work.";
 U.printables = [AP3.sched];
 
 // Midterm review page (#apc-midterm). Units 1–3. The review guide is a draft until Riley approves it.
+// Past AP free-response questions (College Board PDFs, read 2026-10-19; see frq/unit3-ap-frq-catalog.md).
+// Only parts that need Units 1–3 are listed. Scoring guidelines are on College Board's past exam questions page.
+const CB = "https://apcentral.collegeboard.org/media/pdf/";
+const FRQ = (t, f, parts) => ({ title: t, url: CB + f, note: parts });
+window.APC_FRQ = {
+  page: { title: "All past exams and scoring guidelines (College Board)", url: "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam/past-exam-questions" },
+  1: [{ title: "Unit 1 FRQ Practice", url: "https://drive.google.com/file/d/1fRSu6fN4Gzc1k5CKnRi_rjHaGoMEdlZ-/view?usp=sharing", note: "AP Classroom Progress Check, 3 questions" }],
+  2: [{ title: "2017 Question 2", url: "https://secure-media.collegeboard.org/ap/pdf/ap-physics-c-mech-frq-2017.pdf", note: "parts (d)–(e): drag force bv²" }],
+  3: [FRQ("2026 Question 3", "ap26-frq-physics-c-mech.pdf", "all parts"),
+      FRQ("2025 Question 3", "ap25-frq-physics-c-mech.pdf", "all parts"),
+      FRQ("2025 Question 2", "ap25-frq-physics-c-mech.pdf", "parts A–B"),
+      FRQ("2024 Set 1, Question 1", "ap24-frq-physics-c-mech-set-1.pdf", "parts (a)(i) and (b)"),
+      FRQ("2024 Set 2, Question 1", "ap24-frq-physics-c-mech-set-2.pdf", "part (a)(i)"),
+      FRQ("2023 Set 1, Question 1", "ap23-frq-physics-c-mechanics-set-1.pdf", "parts (a), (b) and (d)"),
+      { title: "2017 Question 2", url: "https://secure-media.collegeboard.org/ap/pdf/ap-physics-c-mech-frq-2017.pdf", note: "parts (a)–(b)" }],
+};
+const U2PS = [{ title: "Unit 2 Problem Set - AP Practice", url: "https://drive.google.com/file/d/1f6jHbByRCyaqEet2nFpq8SnmYjNbGgqn/view?usp=sharing" },
+  { title: "Full Solutions", url: "https://drive.google.com/file/d/1-zDAVM-fhq1rBDGDzm0XwtMaaxsrLvuX/view?usp=sharing" }];
 CLASSES.find(c => c.id === "apc").midterm = {
   title: "Midterm Review: Units 1–3",
-  intro: "The midterm covers Units 1–3 (no circular motion): 22 multiple-choice questions and 2 free-response questions in 90 minutes. Start with the review guide, then use each unit's problem sets and Skill Checks for the topics you missed.",
+  intro: "The midterm is during exam week (Wed 12/16 – Fri 12/18; check the exam schedule for our day). It covers Units 1–3 (no circular motion): 22 multiple-choice questions and 2 free-response questions in 90 minutes. We review in class Mon 12/14 and Tue 12/15.",
+  steps: [
+    "Work the Midterm Review Guide like a test, then check it with the Answers.",
+    "For each question you missed, find its section in the table below and reread that section's slides, especially the More examples at the end.",
+    "Redo the AP practice for that unit (the Unit 2 and Unit 3 Problem Sets). Check with the Answers first, then the Full Solutions.",
+    "When one concept is still shaky, do that section's Skill Check.",
+    "Finish with a few past AP free-response questions, timed at about 20–25 minutes each.",
+  ],
   blocks: [
-    { h: "Review guide", links: [D.soon("Midterm Review Guide, Units 1–3 (coming soon)"), D.soon("Answers (coming soon)")] },
-    { h: "Unit 3 review", links: [AP3.u3ps[0], AP3.u3ps[1]] },
+    { h: "Review guide", links: [{ title: "Midterm Review Guide, Units 1–3", url: "https://drive.google.com/file/d/1kvj9Eij-wzLu1579QxFaVxexuUuw2qSZ/view?usp=sharing" }, { title: "Answers", url: "https://drive.google.com/file/d/1zSVwve4CdHwe3tXOlByjbLdFdAWETSgt/view?usp=sharing" }] },   // Riley approved 12-08
+    { h: "AP practice", links: [...U2PS, AP3.u3ps[0], AP3.u3ps[1]] },
   ],
 };
 })();

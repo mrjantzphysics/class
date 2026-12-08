@@ -41,16 +41,16 @@
   function derivePull() {
     const m = rnd(15, 40), F = rnd(120, 300, -1), th = pick([20, 25, 30, 35, 40]), mu = pick([0.15, 0.2, 0.25, 0.3, 0.35]);
     const c = Math.cos(th * D2R), s = Math.sin(th * D2R), FN = m * G - F * s, a = (F * c - mu * FN) / m;
-    if (a < 0.4) return derivePull();
-    const who = pick(["Mr. Graham pulls a sled", "Mrs. Codding pulls a wagon of dog food", "Mr. White drags a tackling sled"]);
+    if (a < 0.4 || a > 6 || FN < 0.25 * m * G || m * G - 2 * F * s < 0.1 * m * G) return derivePull();   // realistic a; it stays on the floor even when the tension doubles
+    const [who, obj] = pick([["Mr. Graham pulls a sled", "sled"], ["Mrs. Codding pulls a wagon of dog food", "wagon"], ["Mr. White drags a tackling sled", "sled"]]);
     const mass = Math.random() < 0.5;
     const a2 = mass ? (F * c - mu * (2 * m * G - F * s)) / (2 * m) : (2 * F * c - mu * (m * G - 2 * F * s)) / m;
     return {
       title: "Derive: angled pull",
-      intro: `${who} (mass $${m}\\text{ kg}$) across a level floor with a rope that pulls with tension $${F}\\text{ N}$ at $${th}^\\circ$ above the horizontal. The coefficient of kinetic friction is $${mu}$. ${TYPE}`,
+      intro: `${who} (mass $m = ${m}\\text{ kg}$) across a level floor with a rope that pulls with tension $F_T = ${F}\\text{ N}$ at $\\theta = ${th}^\\circ$ above the horizontal. The coefficient of kinetic friction is $\\mu_k = ${mu}$. ${TYPE}`,
       diagram: svg(ln(10, 130, 250, 130, { w: 2 }) + boxR(60, 95, 60, 35, "m") + ln(120, 105, 120 + 90 * c, 105 - 90 * s, { c: B, ar: 1, w: 2 }) + tx(205, 105 - 90 * s, "F<tspan baseline-shift=\"sub\" font-size=\"9\">T</tspan>", { c: B, i: 1 }) +
         ln(120, 105, 200, 105, { d: 1, w: 1 }) + tx(150, 101, `${th}°`, { s: 11 }) + tx(90, 155, `μ<tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}`, { i: 1 })),
-      parts: [expr("Derive an expression for the acceleration of the sled", "a", "\\dfrac{F_T\\cos\\theta - \\mu_k(mg - F_T\\sin\\theta)}{m}", [V.FT, V.th, V.mu, V.m, V.g],
+      parts: [expr(`Derive an expression for the acceleration of the ${obj} ($a$) in terms of $F_T$, $\\theta$, $\\mu_k$, $m$, and $g$`, "a", "\\dfrac{F_T\\cos\\theta - \\mu_k(mg - F_T\\sin\\theta)}{m}", [V.FT, V.th, V.mu, V.m, V.g],
         x => (x["F_T"] * Math.cos(x["θ"]) - x["μ_k"] * (x.m * x.g - x["F_T"] * Math.sin(x["θ"]))) / x.m),
         num("Solve for the acceleration", "a", U.ms2, a),
         mass ? choice("Use your expression from (a): if the mass doubles, the acceleration becomes", ["Less than half as large", "Half as large", "More than half as large"], 0)
@@ -81,9 +81,9 @@
     const half = Math.random() < 0.5, F2 = half ? m * (G + 8 * h / (t * t)) : 2 * F;
     return {
       title: "Derive: lifting with a cable",
-      intro: `${who} (mass $${m}\\text{ kg}$) straight up from rest with a cable. It rises $${h}\\text{ m}$ in $${t}\\text{ s}$ with constant acceleration. ${TYPE}`,
+      intro: `${who} (mass $m = ${m}\\text{ kg}$) straight up from rest with a cable. It rises a height $h = ${h}\\text{ m}$ in a time $t = ${t}\\text{ s}$ with constant acceleration. ${TYPE}`,
       diagram: svg(ln(130, 10, 130, 85, { w: 2 }) + boxR(105, 85, 50, 35, "m") + ln(175, 120, 175, 40, { c: B, ar: 1 }) + tx(195, 85, "h", { i: 1 }) + tx(130, 150, "starts from rest", { s: 11 }), 260, 160),
-      parts: [expr("Derive an expression for the tension in the cable", "F_T", "m\\left(g + \\dfrac{2h}{t^2}\\right)", [V.m, V.h, V.t, V.g], x => x.m * (x.g + 2 * x.h / (x.t * x.t))),
+      parts: [expr("Derive an expression for the tension in the cable ($F_T$) in terms of $m$, $h$, $t$, and $g$", "F_T", "m\\left(g + \\dfrac{2h}{t^2}\\right)", [V.m, V.h, V.t, V.g], x => x.m * (x.g + 2 * x.h / (x.t * x.t))),
         num("Solve for the tension in the cable", "F_T", U.N, F),
         half ? choice("Use your expression from (a): if the same lift takes half the time, the tension", ["Less than quadruples", "Quadruples", "More than quadruples"], 0)
           : choice("Use your expression from (a): if the mass doubles (same height and time), the tension", ["Less than doubles", "Doubles", "More than doubles"], 1)],
@@ -114,10 +114,10 @@
     const mass = Math.random() < 0.4, k = pick([2, 3]);
     return {
       title: "Derive: shoved up a rough ramp",
-      intro: `${who} up a ramp tilted $${th}^\\circ$ above horizontal. It leaves the push moving at $${v}\\text{ m/s}$ and slides up until it stops. The coefficient of kinetic friction is $${mu}$. ${TYPE}`,
+      intro: `${who} up a ramp tilted $\\theta = ${th}^\\circ$ above horizontal. It leaves the push moving at $v_i = ${v}\\text{ m/s}$ and slides up until it stops. The coefficient of kinetic friction is $\\mu_k = ${mu}$. ${TYPE}`,
       diagram: svg(`<polygon points="20,140 240,140 240,${140 - 220 * Math.tan(th * D2R)}" fill="#eee" stroke="#000" stroke-width="1.5"/>` + boxR(80, 140 - 60 * Math.tan(th * D2R) - 28, 36, 26, "", -th) +
         tx(55, 135, `${th}°`, { s: 11 }) + tx(170, 160, `μ<tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}`, { i: 1 }) + ln(70, 140 - 50 * Math.tan(th * D2R) - 40, 70 + 60 * c, 140 - 50 * Math.tan(th * D2R) - 40 - 60 * s, { c: B, ar: 1 }) + tx(60, 140 - 50 * Math.tan(th * D2R) - 48, `v = ${v} m/s`, { c: B, s: 11 }), 260, 170),
-      parts: [expr("Derive an expression for the distance it slides up the ramp", "d", "\\dfrac{v_i^2}{2g(\\sin\\theta + \\mu_k\\cos\\theta)}", [V.v, V.th, V.mu, V.g],
+      parts: [expr("Derive an expression for the distance it slides up the ramp ($d$) in terms of $v_i$, $\\theta$, $\\mu_k$, and $g$", "d", "\\dfrac{v_i^2}{2g(\\sin\\theta + \\mu_k\\cos\\theta)}", [V.v, V.th, V.mu, V.g],
         x => x["v_i"] * x["v_i"] / (2 * x.g * (Math.sin(x["θ"]) + x["μ_k"] * Math.cos(x["θ"])))),
         num("Solve for the distance", "d", U.m, d),
         mass ? choice("Use your expression from (a): if the mass doubles (same push speed), the distance", ["Is cut in half", "Stays the same", "Doubles"], 1)
@@ -134,7 +134,7 @@
         S.say("Back to the x equation. Substitute $F_{kf} = \\mu_k mg\\cos\\theta$:"),
         S.lines([`-mg\\sin\\theta - \\mu_k mg\\cos\\theta &= ma`, `a &= -g(\\sin\\theta + \\mu_k\\cos\\theta)`]),
         S.say("Now use kinematics with $v_f = 0$. Substitute $a$:"),
-        S.lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `0 &= v_i^2 - 2g(\\sin\\theta + \\mu_k\\cos\\theta)\\,d`, `d &= \\dfrac{v_i^2}{2g(\\sin\\theta + \\mu_k\\cos\\theta)}`]),
+        S.lines([`v_f^2 &= v_i^2 + 2ax_f`, `0 &= v_i^2 - 2g(\\sin\\theta + \\mu_k\\cos\\theta)\\,d`, `d &= \\dfrac{v_i^2}{2g(\\sin\\theta + \\mu_k\\cos\\theta)}`]),
         S.part(1, "Solve"),
         S.lines([`d &= \\dfrac{(${v})^2}{2(9.8)(\\sin ${th}^\\circ + ${mu}\\cos ${th}^\\circ)} = ${q(d, U.m)}`]),
         S.part(2, mass ? "Mass doubles" : `Speed ${k === 2 ? "doubled" : "tripled"}`),
@@ -162,7 +162,7 @@
     if (ten) return {
       title: "Derive: cart and hanging mass",
       intro, diagram,
-      parts: [expr("Derive an expression for the tension in the string", "F_T", "\\dfrac{m_1 m_2 g}{m_1 + m_2}", [V.m1, V.m2, V.g], x => x["m_1"] * x["m_2"] * x.g / (x["m_1"] + x["m_2"])),
+      parts: [expr("Derive an expression for the tension in the string ($F_T$) in terms of $m_1$, $m_2$, and $g$", "F_T", "\\dfrac{m_1 m_2 g}{m_1 + m_2}", [V.m1, V.m2, V.g], x => x["m_1"] * x["m_2"] * x.g / (x["m_1"] + x["m_2"])),
         num("Solve for the tension in the string", "F_T", U.N, T),
         choice("Use your expression from (a): compared with the weight of the hanging mass, the tension is", ["Smaller", "The same", "Larger"], 0)],
       steps: [...setup, S.say("Use one object. Start from the cart's equation and substitute $a$:"),
@@ -176,7 +176,7 @@
     return {
       title: "Derive: cart and hanging mass",
       intro, diagram,
-      parts: [expr("Derive an expression for the acceleration of the cart", "a", "\\dfrac{m_2 g}{m_1 + m_2}", [V.m1, V.m2, V.g], x => x["m_2"] * x.g / (x["m_1"] + x["m_2"])),
+      parts: [expr("Derive an expression for the acceleration of the cart ($a$) in terms of $m_1$, $m_2$, and $g$", "a", "\\dfrac{m_2 g}{m_1 + m_2}", [V.m1, V.m2, V.g], x => x["m_2"] * x.g / (x["m_1"] + x["m_2"])),
         num("Solve for the acceleration", "a", U.ms2, a),
         which ? choice("Use your expression from (a): if the hanging mass doubles, the acceleration", ["Less than doubles", "Doubles", "More than doubles"], 0)
           : choice("Use your expression from (a): if the cart's mass doubles, the acceleration becomes", ["Less than half as large", "Half as large", "More than half as large"], 2)],
@@ -194,16 +194,16 @@
     const vary = pick(["v", "h"]), k = vary === "v" ? pick([2, 3]) : pick([4, 9]);
     return {
       title: "Derive: horizontal launch",
-      intro: `${who} at $${v}\\text{ m/s}$, a height $h = ${h}\\text{ m}$ above the floor. ${TYPE}`,
+      intro: `${who} at $v_i = ${v}\\text{ m/s}$, a height $h = ${h}\\text{ m}$ above the floor. ${TYPE}`,
       diagram: svg(boxR(10, 50, 90, 90, "") + ln(10, 140, 250, 140, { w: 2 }) + `<circle cx="96" cy="44" r="6" fill="#888"/>` + ln(104, 36, 140, 36, { c: B, ar: 1 }) + tx(125, 28, `${v} m/s`, { c: B, s: 11 }) +
         `<path d="M100,44 Q150,44 195,138" fill="none" stroke="#888" stroke-dasharray="4 3"/>` + ln(108, 140, 108, 50, { w: 1 }) + tx(118, 100, "h", { i: 1, a: "start" }) + ln(100, 158, 195, 158, { w: 1 }) + tx(148, 170, "x = ?", { i: 1, s: 11 }), 260, 175),
-      parts: [expr("Derive an expression for the horizontal distance it travels before it lands", "x", "v_i\\sqrt{\\dfrac{2h}{g}}", [V.v, V.h, V.g], x => x["v_i"] * Math.sqrt(2 * x.h / x.g)),
+      parts: [expr("Derive an expression for the horizontal distance it travels before it lands ($x$) in terms of $v_i$, $h$, and $g$", "x", "v_i\\sqrt{\\dfrac{2h}{g}}", [V.v, V.h, V.g], x => x["v_i"] * Math.sqrt(2 * x.h / x.g)),
         num("Solve for the horizontal distance", "x", U.m, x),
         choice(`Use your expression from (a): if the ${vary === "v" ? "launch speed" : "height"} is multiplied by ${k}, the distance is multiplied by`,
           vary === "v" ? (k === 2 ? ["2", "4", "√2"] : ["3", "9", "√3"]) : (k === 4 ? ["2", "4", "16"] : ["3", "9", "81"]), 0)],
       steps: [S.setup([
           ["Set up", "Origin on the floor below the edge, up is +. It leaves horizontally, so $v_{iy} = 0$."],
-          ["Split, then fill the table", "Nothing to split. x-world: $x_i = 0$, $v_{ix} = v_i$, $a_x = 0$. y-world: $y_i = h$, $y_f = 0$, $v_{iy} = 0$, $a_y = -g$."],
+          ["Split, then fill the table", "Nothing to split. x-world: $v_{ix} = v_i$, $a_x = 0$. y-world: $y_i = h$, $y_f = 0$, $v_{iy} = 0$, $a_y = -g$."],
           ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The x-world needs that $t$ for the distance."],
           ["Kinematic equations", S.lines([`\\text{x-world: } x_f = v_{ix}t + x_i`, `\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`])],
         ]),
@@ -226,16 +226,16 @@
     const who = pick(["Mr. Vincenzo tosses a basketball", "Mr. Madigan throws a baseball", "Mr. Graham chips a golf ball"]);
     return {
       title: "Derive: angled launch",
-      intro: `${who} from ground level at $${v}\\text{ m/s}$, $${th}^\\circ$ above the horizontal. It lands back at the same height. ${TYPE}`,
+      intro: `${who} from ground level at $v_i = ${v}\\text{ m/s}$, $\\theta = ${th}^\\circ$ above the horizontal. It lands back at the same height. ${TYPE}`,
       diagram: svg(ln(10, 140, 250, 140, { w: 2 }) + `<path d="M30,140 Q130,${140 - 180 * s} 230,140" fill="none" stroke="#888" stroke-dasharray="4 3"/>` + ln(30, 140, 30 + 60 * c, 140 - 60 * s, { c: B, ar: 1, w: 2 }) +
         tx(40 + 60 * c, 132 - 60 * s, `${v} m/s`, { c: B, s: 11, a: "start" }) + ln(30, 140, 90, 140, { d: 1, w: 1 }) + tx(70, 134, `${th}°`, { s: 11 }), 260, 160),
-      parts: [time ? expr("Derive an expression for the time in the air", "t", "\\dfrac{2v_i\\sin\\theta}{g}", [V.v, V.th, V.g], x => 2 * x["v_i"] * Math.sin(x["θ"]) / x.g)
-        : expr("Derive an expression for the horizontal range", "R", "\\dfrac{2v_i^2\\sin\\theta\\cos\\theta}{g}", [V.v, V.th, V.g], x => 2 * x["v_i"] * x["v_i"] * Math.sin(x["θ"]) * Math.cos(x["θ"]) / x.g),
+      parts: [time ? expr("Derive an expression for the time in the air ($t$) in terms of $v_i$, $\\theta$, and $g$", "t", "\\dfrac{2v_i\\sin\\theta}{g}", [V.v, V.th, V.g], x => 2 * x["v_i"] * Math.sin(x["θ"]) / x.g)
+        : expr("Derive an expression for the horizontal range ($R$) in terms of $v_i$, $\\theta$, and $g$", "R", "\\dfrac{2v_i^2\\sin\\theta\\cos\\theta}{g}", [V.v, V.th, V.g], x => 2 * x["v_i"] * x["v_i"] * Math.sin(x["θ"]) * Math.cos(x["θ"]) / x.g),
         time ? num("Solve for the time in the air", "t", U.s, T) : num("Solve for the range", "R", U.m, R),
         choice(`Use your expression from (a): if the launch speed is multiplied by ${k} (same angle), the ${time ? "time" : "range"} is multiplied by`, k === 2 ? ["2", "4", "√2"] : ["3", "9", "√3"], time ? 0 : 1)],
       steps: [S.setup([
           ["Set up", "Origin at the launch point, up and forward are +. It lands at the same height, so $y_i = y_f = 0$."],
-          ["Split, then fill the table", S.lines([`v_{ix} = v_i\\cos\\theta`, `v_{iy} = v_i\\sin\\theta`]) + "x-world: $x_i = 0$, $a_x = 0$. y-world: $y_i = y_f = 0$, $a_y = -g$."],
+          ["Split, then fill the table", S.lines([`v_{ix} = v_i\\cos\\theta`, `v_{iy} = v_i\\sin\\theta`]) + "x-world: $a_x = 0$. y-world: $y_i = y_f = 0$, $a_y = -g$."],
           ["Plan", `Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$.${time ? "" : " The x-world needs that $t$ for the range."}`],
           ["Kinematic equations", S.lines([`\\text{x-world: } x_f = v_{ix}t + x_i`, `\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`])],
         ]),

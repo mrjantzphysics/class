@@ -71,8 +71,21 @@
     if (s.prefixes) body = PREFIX_TABLE + body;
     if (s.ref) body = `<p class="small">${esc(s.refTitle || "Reference")}:</p><table class="pfx ref"><tr>${s.ref.map(r => `<td>${chem(r[0])}</td>`).join("")}</tr><tr>${s.ref.map(r => `<td>${esc(r[1])}</td>`).join("")}</tr></table>` + body;
     if (s.intro) body = `<div class="intro">${s.intro}</div>` + body;
-    return `<div class="psq" data-n="${n}"><p class="qh"><b>${n + 1}. ${esc(s.target)}.</b> <i>${esc(s.how)}</i></p>${body}${s.tip ? `<p class="tip hidden small">${esc(s.tip)}</p>` : ""}</div>`;
+    const tip = s.tip || help("hints", s.target), ex = help("examples", s.target);
+    return `<div class="psq" data-n="${n}"><p class="qh"><b>${n + 1}. ${esc(s.target)}.</b> <i>${esc(s.how)}</i></p>${ex ? `<details class="ex"><summary>See a worked example</summary>${ex}</details>` : ""}${body}${tip ? `<p class="tip hidden small"><b>Hint:</b> ${esc(tip)}</p>` : ""}</div>`;
   }
+
+  // hints + worked examples by target (js/ps-help.js); first entry whose key starts the target wins
+  const help = (k, t) => { const H = (window.PS_HELP || {})[k] || [], hit = H.find(([key]) => String(t || "").startsWith(key)); return hit ? hit[1] : ""; };
+  // the targets a level practices, from its sections ("Recognize or recall terms: accuracy..." counts as "Recognize or recall terms")
+  const levelTargets = (n, l) => {
+    const P = (window.PS_PRACTICE || {})[n]; if (!P || !P[l]) return [];
+    const all = [];
+    for (let k = 0; k < 6; k++) P[l]().forEach(s => { const t = String(s.target || "").replace(/:.*$/, ""); if (t && !all.includes(t)) all.push(t); });
+    return all.filter(t => !all.some(o => o !== t && o.startsWith(t)));
+  };
+  window.PS_LEVEL_TARGETS = levelTargets;
+  const targetBox = (n, l) => { const ts = levelTargets(n, l); return ts.length ? `<div class="lvt"><b>Level ${l}: you should be able to</b><ul>${ts.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""; };
 
   // every blank in order
   function blanks(s) {
@@ -122,9 +135,9 @@
   // the same level's printed practice (from js/ps.js PS_UNITS), so students can switch between online and printed
   const DRIVE = { d: i => `https://docs.google.com/document/d/${i}/edit?usp=sharing`, s: i => `https://docs.google.com/presentation/d/${i}/edit?usp=sharing`, f: i => `https://drive.google.com/file/d/${i}/view?usp=sharing` };
   function printed(u, lv) {
-    const pr = u.pr || {}, xs = [...(pr[lv] || []), ...(pr.m || []).filter(x => /Levels 1-4/.test(x.t))].filter(x => !x.x);
-    return `<div class="box prt"><b class="t">Printed practice for Level ${lv}</b>${xs.length ? xs.map(x => `<a href="${DRIVE[x.k](x.i)}" target="_blank" rel="noopener">${esc(x.t)}</a>${/Levels 1-4/.test(x.t) ? ` <span class="small">(every level, answers on the last page)</span>` : ""}`).join("<br>") : `<span class="gray">None yet</span>`}
-      <br><a href="#ps-unit-${u.n}">All Unit ${u.n} practice and notes</a></div>`;
+    const xs = (u.notes || []).filter(x => !x.x && (!x.lv || x.lv.includes(lv)));
+    return `<div class="box prt"><b class="t">Notes for Level ${lv}</b>${xs.length ? xs.map(x => `<a href="${DRIVE[x.k](x.i)}" target="_blank" rel="noopener">${esc(x.t)}</a>${x.lv ? ` <span class="small">(Level${x.lv.length > 1 ? "s" : ""} ${x.lv.join(", ")})</span>` : ""}`).join("<br>") : `<span class="gray">None yet</span>`}
+      <br><a href="#ps-unit-${u.n}">All Unit ${u.n} notes and practice</a></div>`;
   }
 
   // Midterm review quiz: Level 1 vocabulary + two Level 2 sections from each unit, a few rows of each.
@@ -159,6 +172,7 @@
           ${opt ? opt.head : `<p class="crumb"><a href="#${c.id}-unit-${u.n}">Unit ${u.n}: ${esc(u.name)}</a> › Online practice</p>
           <h2 class="first">Unit ${u.n} Online Practice: Level ${lv}</h2>
           <p class="lvnav">${[1, 2, 3, 4].map(l => l === lv ? `<b>Level ${l}</b>` : P[l] ? `<a href="#${c.id}-unit-${u.n}-practice-L${l}">Level ${l}</a>` : `<span class="gray">Level ${l}</span>`).join(" | ")}</p>
+          ${targetBox(u.n, lv)}
           ${printed(u, lv)}
           <p class="small">${lv === 1 ? "Level 1 is the unit's vocabulary." : `These questions are set up like the Level ${lv} part of the unit assessment.`} Answer every blank, then check your answers. New questions gives you a fresh set.</p>`}
           ${set.map((s, n) => (s.unitHead ? `<h3 class="qunit">${esc(s.unitHead)}</h3>` : "") + sectionHTML(s, n)).join("")}
@@ -185,7 +199,7 @@
         if (ok) right++;
         fb.className = "fb " + (ok ? "ok" : "no"); fb.textContent = ok ? "✓" : "✗";
       });
-      app.querySelectorAll(".tip").forEach(t => t.classList.remove("hidden"));
+      app.querySelectorAll(".psq").forEach(q => { const t = q.querySelector(".tip"); if (t) t.classList.toggle("hidden", !q.querySelector(".fb.no")); });
       app.querySelector(".score").textContent = `${right} of ${total} correct`;
       if (set.some(s => s.unit)) {
         const by = {}; each((el, b, s) => { const t = by[s.unit] = by[s.unit] || [0, 0]; t[1]++; if (el.querySelector(".fb.ok")) t[0]++; });

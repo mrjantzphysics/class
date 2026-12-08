@@ -183,7 +183,7 @@ table.units tr.cur td { background: var(--tint); }
 /* midterm review (honors + general) */
 .mid h1 { margin-bottom: 2px; }
 h2.mh { margin: 22px 0 8px; font-size: 20px; }
-.mtiles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 1040px; }
+.mtiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; max-width: 1200px; }
 @media (max-width: 760px) { .mtiles { grid-template-columns: 1fr; } }
 .mtile { display: flex; gap: 14px; border: 2px solid var(--acc); border-radius: 6px; padding: 16px 18px; background: var(--tint); }
 .mtile h3 { margin: 0 0 4px; font-size: 20px; }
@@ -405,3 +405,70 @@ table.seq a.topic .sec { margin-right: 2px; }
 .setupt td .katex-display { overflow-x: auto; overflow-y: hidden; margin: 2px 0; }
 .setupt td .sfig { justify-content: center; }
 .setupt td .sfig figure svg { max-width: 250px; height: auto; }
+
+/* midterm multiple choice practice test (js/hg-midterm-mc.js) */
+.mctest { max-width: 980px; padding: 6px 18px; }
+.mcgroup { border: 1px solid #bbb; border-radius: 6px; padding: 6px 12px; margin: 12px 0; }
+.mclead { font-style: italic; margin: 4px 0 !important; }
+.mcbody { display: flex; gap: 18px; align-items: flex-start; }
+.mcbody > div:first-child { flex: 1; min-width: 0; }
+.mcfig { flex: none; }
+.mcfig svg { max-width: 100%; height: auto; }
+@media (max-width: 760px) { .mcbody { flex-direction: column-reverse; } }
+.mcstem { margin: 4px 0 !important; }
+.mctest .why { margin: 6px 0 0 22px; padding: 4px 10px; background: #f6f6f6; border-left: 3px solid #999; max-width: 640px; }
+.mctest .why .ok { color: #070; } .mctest .why .no { color: #b00; }
+table.uscore { border-collapse: collapse; margin-top: 6px; }
+table.uscore th, table.uscore td { border: 1px solid #999; padding: 4px 10px; text-align: left; }
+table.uscore th { background: #f2f2f2; }
+.mctest .opts.row { max-width: 640px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+ul.overview { margin: 4px 0 10px; padding-left: 1.2em; }
+ul.overview li { margin: 2px 0; }
+ol.steps { margin: 4px 0 10px; padding-left: 1.4em; } ol.steps li { margin: 3px 0; }
+
+/* Midterm Review "Start here" as one list of link rows (Riley 12-08, option A) */
+.mlist { max-width: 1040px; border: 1.5px solid var(--acc); border-radius: 6px; background: #fff; }
+.mlist a.mr { display: flex; align-items: baseline; gap: 14px; padding: 13px 18px; border-top: 1px solid #d6deea; text-decoration: none; color: inherit; }
+.mlist a.mr:first-child { border-top: none; }
+.mlist a.mr:hover { background: var(--tint); }
+.mlist .n { color: var(--acc); font-weight: bold; width: 20px; flex: none; }
+.mlist .t { font-weight: bold; font-size: 18px; color: var(--acc); }
+.mlist .d { color: #555; flex: 1; }
+.mlist .go { color: var(--acc); font-weight: bold; }
+.mlist .mk { padding: 0 18px 12px 52px; margin-top: -6px; font-size: 15px; }
+.mlist .mk a { font-weight: bold; color: var(--acc); }
+@media (max-width: 600px) { .mlist a.mr { flex-wrap: wrap; } .mlist .d { flex-basis: 100%; padding-left: 34px; } }
+
+/* Riley 12-08: in-class labs/activities set apart in the Practice cell */
+p.icl { margin: 6px 0 0; font-size: 10.5px; font-weight: bold; text-transform: uppercase; letter-spacing: .05em; color: #666; }
+/* practice midterm: reference tables (metric prefix ladder) */
+.mcq table.pfx { border-collapse: collapse; font-size: 13px; margin: 4px 0 8px; }
+.mcq table.pfx td, .mcq table.pfx th { border: 1px solid #aaa; padding: 2px 6px; text-align: center; }
+/* PS level targets, worked examples, hints (site review 12-08) */
+.lvt { margin: 2px 0 6px; color: #333; }
+div.lvt { border-left: 3px solid #6b3fa0; padding: 4px 10px; margin: 8px 0 12px; background: #faf8fd; max-width: 760px; }
+div.lvt ul { margin: 4px 0 0; padding-left: 20px; }
+details.ex { margin: 4px 0 10px; max-width: 760px; }
+details.ex summary { cursor: pointer; color: #4b2a7a; font-weight: bold; font-size: 14px; }
+details.ex[open] { border: 1px solid #ccc; padding: 6px 12px; background: #fafafa; }
+details.ex ol { margin: 4px 0; }
+.psq p.tip { border-left: 3px solid #999; padding-left: 8px; }
+/* phones: wide practice tables scroll inside themselves instead of the whole page */
+@media (max-width: 640px) {
+  .psp table.pq, .psp table.pfx, .mc table.pfx { display: block; overflow-x: auto; max-width: 100%; }
+  .psp .pgrid { overflow-x: auto; }
+  .psp iframe.psim { max-width: 100%; }
+  .psp svg { max-width: 100%; height: auto; }
+}
+
+/* Riley 12-08: exam day/time on midterm pages */
+p.examwhen { margin: 4px 0 10px; font-size: 17px; }
+/* Riley 12-08: By Topic as one list of topic links */
+.tlist { max-width: 760px; margin-top: 14px; }
+.tlist .n { width: 64px; }
+.tlist a.mr.gap { border-top: 2px solid var(--acc); }
+.tlist .t { flex: 1; }
+
+.box.fmt p.fsub { margin: 10px 0 0; }
+.box.fmt b.t2 { margin-top: 16px; }
+.box.fmt li.ind { margin-left: 18px; list-style: circle; }

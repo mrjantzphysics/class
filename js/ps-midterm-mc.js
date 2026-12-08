@@ -12,7 +12,22 @@
   const thisify = s => s.replace(/^Part [AB]: /, "").replace(/ (The answers may not be even|Capital letters count|Spelling counts|Round to 3 significant figures)\./g, "")
     .replace(/^Pick the equation you need, solve, and pick the units\.?/, "").replace(/^Read each measurement, then name the tool and the unit\./, "Look at the measuring tool.")
     .replace(/the ionic compounds below/, "this ionic compound").replace(/ listed below/, "")
-    .replace(/\beach\b/, "this").replace(/\bEach\b/, "This").trim();
+    .replace(/^Use your periodic table to fill in the table \(neutral atoms\)\./, "Use your periodic table. This is a neutral atom.")
+    .replace(/^Fill in the table \(neutral atoms\)\./, "This is a neutral atom.").replace(/^Fill in the table from each nuclear symbol\./, "Use the nuclear symbol.")
+    .replace(/^Pick the tool and a unit for each quantity\./, "Think about how you would measure this quantity.").replace(/ Write the charge \(write 0 for a neutral atom\)\./, "")
+    .replace(/\beach\b/, "this").replace(/\bEach\b/, "This").trim().replace(/^[a-z]/, x => x.toUpperCase());
+  // the question under a figure, written as a question ("How many protons?", "What is the unit?")
+  const askFor = (col, unit) => {
+    const c = col.replace(/\?$/, "").trim(), lc = c.toLowerCase();
+    if (/^(answer|final answer)$/i.test(c)) return `What is the answer${unit ? ` in ${unit}` : ""}?`;
+    if (/^units?$/i.test(c)) return "What are the units?";
+    if (/^equation used$/i.test(c)) return "Which equation do you use?";
+    if (/^(protons|neutrons|electrons)$/i.test(c)) return `How many ${lc}?`;
+    if (/^part$/i.test(c)) return "What is this part called?";
+    if (/ or |,/.test(c)) return c + "?";
+    if (/^atomic #$/i.test(c)) return "What is the atomic number?";
+    return `What is the ${/^[A-Z][a-z]/.test(c) ? lc : c}${unit ? ` (${unit})` : ""}?`;
+  };
   const cell = (v, isH) => v == null || v === "" ? "—" : isH ? v : chem(String(v));
 
   // numbers: nearby wrong values that are clearly outside the answer's tolerance
@@ -42,11 +57,12 @@
       else s.rows.forEach(r => r.cells.forEach((c, k) => {
         if (!c) return;
         const col = s.kind === "grid" ? s.head[k] : s.head[k + 1] || "Answer";
+        if (/^units?\??$/i.test(col) && r.cells.filter(Boolean).length > 1) return; // the unit is given away by the problem
         let label;
         if (s.kind === "grid") label = r.q.map((v, j) => r.cells[j] ? null : `${esc(s.head[j] || "")}: ${cell(v, r.qh)}`).filter(x => x && !/: —$/.test(x)).join(" · ");
         else label = r.qh != null ? r.qh : `<b>${chem(r.q)}</b>`;
-        const stem = `${esc(how)}<div class="mcfig">${label}</div><p class="ask">${esc(col.replace(/\?$/, ""))}${c.unit ? ` (${esc(c.unit)})` : ""}?</p>`;
-        const q = { n, key: key + "|" + col, stem, pre: s.intro || s.ref ? pre : "" };
+        const stem = `${esc(how)}<div class="mcfig">${label}</div><p class="ask">${esc(askFor(col, c.unit))}</p>`;
+        const q = { n, key: key + "|" + col, row: key + "|" + JSON.stringify(r.q), capOpt: /^element$/i.test(col), stem, pre: s.intro || s.ref ? pre : "" };
         if (c.opts) Object.assign(q, { a: c.a, opts: c.opts });
         else if (c.charge != null) Object.assign(q, chargeChoices(c.charge), { fixed: 1 });
         else if (c.num != null) Object.assign(q, numChoices(c), { fixed: 1 });
@@ -61,15 +77,17 @@
     const out = [], pools = {};
     Object.keys(QUOTA).forEach(ns => {
       const n = +ns, P = window.PS_PRACTICE[n]; if (!P) return;
-      const got = [], seen = new Set(), perKey = {};
-      for (let tries = 0; tries < 40 && got.length < QUOTA[n]; tries++) {
+      const got = [], seen = new Set(), perKey = {}, rows = new Set();
+      // first pass: one question per table row; second pass (only if the unit is still short): rows may repeat
+      for (let tries = 0; tries < 60 && got.length < QUOTA[n]; tries++) {
+        const oneRow = tries < 40;
         const raw = shuffle([...(P[1] ? fromSet(n, P[1]()) : []), ...(P[2] ? fromSet(n, P[2]()) : [])]);
         raw.forEach(q => { if (q.pool) (pools[q.key] = pools[q.key] || new Set()).add(q.a); });
         raw.forEach(q => {
           const sig = q.stem + "|" + q.a, k = q.key.split("|").slice(0, 2).join("|");
           const cap2 = (q.opts && q.opts.length === 2) ? 3 : PER_SECTION;
-          if (got.length >= QUOTA[n] || seen.has(sig) || (perKey[k] || 0) >= cap2) return;
-          seen.add(sig); perKey[k] = (perKey[k] || 0) + 1; got.push(q);
+          if (got.length >= QUOTA[n] || seen.has(sig) || (oneRow && q.row && rows.has(q.row)) || (perKey[k] || 0) >= cap2) return;
+          seen.add(sig); if (q.row) rows.add(q.row); perKey[k] = (perKey[k] || 0) + 1; got.push(q);
         });
       }
       out.push(...got);
@@ -84,7 +102,8 @@
         wrong = sample([...new Set(from)].filter(x => !ok.includes(norm(x))), 3);
       }
       if (wrong.length < 1) return null;
-      return { ...q, choices: shuffle([q.a, ...wrong]) };
+      const up = x => q.capOpt ? cap(String(x)) : x;
+      return { ...q, a: up(q.a), choices: shuffle([q.a, ...wrong]).map(up) };
     }).filter(Boolean);
     // keep units together, in order
     return [1, 2, 3, 4, 5, 6].flatMap(n => ready.filter(q => q.n === n));
