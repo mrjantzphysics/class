@@ -181,12 +181,14 @@
 
   // ---------- midterm review page (#<class>-midterm) ----------
   // c.midterm = { title, intro, blocks: [{ h, links }] }, then each live unit's Skill Checks from its By topic table.
+  // Riley 12-08: the exam day and time, from SITE.exams, on each class's midterm page.
+  const examLine = c => { const ex = (SITE.exams || {})[c.id] || []; return ex.length ? `<p class="examwhen"><b>Exam:</b> ${ex.map(([iso, t]) => `${esc(fmtDate(iso))}, ${esc(t.split(" · ")[1] || t)}`).join(" &nbsp;·&nbsp; ")}</p>` : ""; };
   function midtermView({ c }) {
     const m = c.midterm;
     document.title = `${c.name} · ${m.title}`;
     const units = liveUnits(c).filter(u => u.topics);
     app.innerHTML = `
-      <h2 class="first">${esc(m.title)}</h2>
+      <h2 class="first">${esc(m.title)}</h2>${examLine(c)}
       ${m.intro ? `<p>${esc(m.intro)}</p>` : ""}
       ${m.steps ? `<h3>How to review</h3><ol class="steps">${m.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
       ${m.blocks.map(b => `<h3>${esc(b.h)}</h3>${b.links.length > 1 ? dayCell("", b.links) : `<p>${bullets(b.links)}</p>`}`).join("")}
@@ -324,7 +326,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const cell = xs => xs.length ? xs.map(dl).join("<br>") : "";
     app.innerHTML = `
       <div class="ps">
-        <h2 class="first">${esc(M.title)}</h2>
+        <h2 class="first">${esc(M.title)}</h2>${examLine(c)}
         <p>${esc(M.about)}</p>
         ${window.PS_QUIZ_SET ? `<div class="box"><b class="t">Practice online</b>
           ${window.PS_MC_VIEW ? `<a href="#${c.id}-midterm-test"><b>Practice Midterm</b></a> (100 multiple-choice questions like the real midterm, a new test each time)<br>` : ""}
@@ -406,7 +408,15 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         ev.push({ iso: `${y}-${pad(mo)}-${pad(+m[2])}`, u, text: it.title, bold: it.test || it.kind === "off", off: it.kind === "off", mats: it.links || [], hw: it.hw, hwl: it.hwLinks || [] });
       });
     });
-    ((SITE.noSchool || {})[c.id] || []).forEach(([iso, t]) => ev.push({ iso, text: t, off: true, mats: [], hwl: [] }));
+    const ex = (SITE.exams || {})[c.id] || [];
+    ((SITE.noSchool || {})[c.id] || []).filter(([iso]) => !ex.some(e => e[0] === iso)).forEach(([iso, t]) => ev.push({ iso, text: t, off: true, mats: [], hwl: [] }));
+    ex.forEach(([iso, t]) => ev.push({ iso, text: t, bold: true, mats: [], hwl: [] }));   // Riley 12-08: exam schedule
+    // Riley 12-08: midterm review days, with the review links (SITE.reviewDays in early-calendar.js).
+    const M = (window.MIDTERM || {})[c.id];
+    ((SITE.reviewDays || {})[c.id] || []).forEach(([iso, t]) => ev.push({ iso, text: t, mats: [
+      { title: "Midterm Review page", url: `#${c.id}-midterm` },
+      ...(M ? [{ title: "Review Guide", url: M.files[0].url }, { title: "Midterm Practice", url: M.files[1].url }] : []),
+      ...(window.HG_MC_VIEW && M ? [{ title: "Multiple Choice Practice Test", url: `#${c.id}-midterm-test` }] : [])], hwl: [] }));
     return ev.sort((a, b) => a.iso < b.iso ? -1 : 1);
   }
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -1113,7 +1123,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const unitPage = n => { const u = unit(c.id, n); return u && isLive(u) ? `#${c.id}-unit-${n}${u.topics ? "-topics" : ""}` : null; };
     app.innerHTML = `
       <div class="mid">
-        <h1>Midterm Review</h1>
+        <h1>Midterm Review</h1>${examLine(c)}
         <p class="sub">Units 1 to 3 · about 1.5 hours: multiple choice first, then lab practical stations. Bring your equation sheet and a calculator.</p>
         <h2 class="mh">Start here</h2>
         <div class="mlist">
