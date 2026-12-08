@@ -5,6 +5,7 @@
 
 (function () {
   const G = 9.8;
+  const S = window.SOL;
   const AY = -9.8;
   const D2R = Math.PI / 180;
 
@@ -93,7 +94,7 @@
     const ctx = pick([
       { who: "Mr. Peck", verb: "jogs", u: "m", lo: 150, hi: 900, dp: 0 },
       { who: "A delivery drone", verb: "flies", u: "m", lo: 200, hi: 1500, dp: 0 },
-      { who: "Ivy, Mr. Jantz's dog,", verb: "runs", u: "m", lo: 10, hi: 60, dp: 0 },
+      { who: "Ivy", verb: "runs", u: "m", lo: 10, hi: 60, dp: 0 },
       { who: "A hiker", verb: "walks", u: "km", lo: 1.0, hi: 6.0, dp: 1 },
       { who: "An orienteering runner", verb: "runs", u: "m", lo: 100, hi: 800, dp: 0 },
     ]);
@@ -112,11 +113,16 @@
         num(`Direction: angle measured from ${d1} toward ${d2}`, "\\theta", U.deg, th, { abs: 0.6 }),
       ],
       steps: [
-        `Distance is a scalar, so just add the path lengths: $$d = ${As} + ${Bs} = ${q(A + B, u)}$$`,
-        `Displacement is a vector. Draw the two moves tip-to-tail. They make a right triangle, and the resultant $R$ is the hypotenuse.`,
-        `$$R = \\sqrt{A^2 + B^2} = \\sqrt{(${As})^2 + (${Bs})^2} = ${q(R, u)}$$`,
-        `The angle at the start sits between the ${d1} leg (adjacent) and the resultant. The ${d2} leg is opposite: $$\\theta = \\tan^{-1}\\!\\left(\\dfrac{\\text{opp}}{\\text{adj}}\\right) = \\tan^{-1}\\!\\left(\\dfrac{${Bs}}{${As}}\\right) = ${q(th, U.deg)}$$`,
-        `So the displacement is $${q(R, u)}$ at $${q(th, U.deg)}$ ${D2} of ${D1}.`,
+        S.part(0, "Distance"),
+        S.say("Distance is a scalar, so add the path lengths:"),
+        S.lines([`d &= ${As} + ${Bs} = ${q(A + B, u)}`]),
+        S.part(1, "Size of the displacement"),
+        S.say("Displacement is a vector. Draw the moves tip-to-tail. They make a right triangle, and the resultant $R$ is the hypotenuse:"),
+        S.lines([`R &= \\sqrt{A^2 + B^2}`, `R &= \\sqrt{(${As})^2 + (${Bs})^2} = ${q(R, u)}`]),
+        S.part(2, "Direction"),
+        S.say(`The angle at the start sits between the ${d1} leg (adjacent) and the resultant. The ${d2} leg is opposite:`),
+        S.lines([`\\theta &= \\tan^{-1}\\left(\\dfrac{\\text{opp}}{\\text{adj}}\\right)`, `\\theta &= \\tan^{-1}\\left(\\dfrac{${Bs}}{${As}}\\right) = ${q(th, U.deg)}`]),
+        S.say(`The displacement is $${q(R, u)}$ at $${q(th, U.deg)}$ ${D2} of ${D1}.`),
       ],
     };
   }
@@ -135,10 +141,12 @@
         intro: `A hiker's displacement is ${ds} km at ${th}° north of east. Calculate how far east and how far north the hiker ended up.`,
         parts: [num("East part", "d_x", U.km, x), num("North part", "d_y", U.km, y)],
         steps: [
-          `Sketch it: the displacement is the hypotenuse. The angle is measured from east, so the east part is adjacent and the north part is opposite.`,
-          `$$d_x = d\\cos\\theta = (${ds})\\cos ${th}^\\circ = ${q(x, U.km)}$$`,
-          `$$d_y = d\\sin\\theta = (${ds})\\sin ${th}^\\circ = ${q(y, U.km)}$$`,
-          `Check: both parts are shorter than ${ds} km, and the bigger part is ${th > 45 ? "north" : "east"} because the angle is ${th > 45 ? "more" : "less"} than 45°.`,
+          S.say(`Sketch it: the displacement is the hypotenuse. The angle is measured from east, so the east part is next to the angle (cos) and the north part is across from it (sin).`),
+          S.part(0, "East part"),
+          S.lines([`d_x &= d\\cos\\theta`, `d_x &= (${ds})\\cos ${th}^\\circ`, `d_x &= ${q(x, U.km)}`]),
+          S.part(1, "North part"),
+          S.lines([`d_y &= d\\sin\\theta`, `d_y &= (${ds})\\sin ${th}^\\circ`, `d_y &= ${q(y, U.km)}`]),
+          S.say(`Check: both parts are shorter than ${ds} km, and the bigger part is ${th > 45 ? "north" : "east"} because the angle is ${th > 45 ? "more" : "less"} than 45°.`),
         ],
       };
     }
@@ -156,10 +164,12 @@
       intro: `${who} at ${vs} m/s, ${thp}° above the horizontal. Calculate the horizontal and vertical parts of the velocity.`,
       parts: [num("Horizontal part", "v_{ix}", U.ms, x), num("Vertical part", "v_{iy}", U.ms, y)],
       steps: [
-        `Sketch the velocity as the hypotenuse of a right triangle. The angle is measured from the horizontal, so the horizontal part is adjacent (CAH) and the vertical part is opposite (SOH).`,
-        `$$v_{ix} = v_i\\cos\\theta = (${vs})\\cos ${thp}^\\circ = ${q(x, U.ms)}$$`,
-        `$$v_{iy} = v_i\\sin\\theta = (${vs})\\sin ${thp}^\\circ = ${q(y, U.ms)}$$`,
-        `Check with Pythagoras: $\\sqrt{(${sf(x)})^2 + (${sf(y)})^2} \\approx ${vs}$ m/s.`,
+        S.say(`Sketch the velocity as the hypotenuse of a right triangle. The angle is measured from the horizontal, so the horizontal part is next to the angle (cos) and the vertical part is across from it (sin).`),
+        S.part(0, "Horizontal part"),
+        S.lines([`v_{ix} &= v_i\\cos\\theta`, `v_{ix} &= (${vs})\\cos ${thp}^\\circ`, `v_{ix} &= ${q(x, U.ms)}`]),
+        S.part(1, "Vertical part"),
+        S.lines([`v_{iy} &= v_i\\sin\\theta`, `v_{iy} &= (${vs})\\sin ${thp}^\\circ`, `v_{iy} &= ${q(y, U.ms)}`]),
+        S.say(`Check with the Pythagorean theorem: $\\sqrt{(${sf(x)})^2 + (${sf(y)})^2} \\approx ${vs}\\text{ m/s}$.`),
       ],
     };
   }
@@ -179,10 +189,12 @@
       intro: `A hiker's displacement is ${ds} km at ${th}° ${CDIR[tow][2]} of ${CDIR[ref][2]}. Call east and north positive. Calculate the east and north parts, with signs.`,
       parts: [num("East part (east is +)", "d_x", U.km, x), num("North part (north is +)", "d_y", U.km, y)],
       steps: [
-        `<b>Read the angle.</b> "${th}° ${CDIR[tow][2]} of ${CDIR[ref][2]}" means start pointing ${CDIR[ref][2]}, then turn ${th}° toward ${CDIR[tow][2]}. The angle is measured from the ${CDIR[ref][2]} line, so the ${adjIsX ? "east-west" : "north-south"} part is adjacent (cos) and the ${adjIsX ? "north-south" : "east-west"} part is opposite (sin).`,
-        `$$${adjIsX ? "|d_x|" : "|d_y|"} = d\\cos\\theta = (${ds})\\cos ${th}^\\circ = ${q(Math.abs(adjIsX ? x : y), U.km)}$$`,
-        `$$${adjIsX ? "|d_y|" : "|d_x|"} = d\\sin\\theta = (${ds})\\sin ${th}^\\circ = ${q(Math.abs(adjIsX ? y : x), U.km)}$$`,
-        `<b>Signs.</b> West and south are negative: $d_x = ${q(x, U.km)}$, $d_y = ${q(y, U.km)}$.`,
+        S.say(`Read the angle: "${th}° ${CDIR[tow][2]} of ${CDIR[ref][2]}" means start pointing ${CDIR[ref][2]}, then turn ${th}° toward ${CDIR[tow][2]}. The angle is measured from the ${CDIR[ref][2]} line, so the ${adjIsX ? "east-west" : "north-south"} part is next to the angle (cos) and the ${adjIsX ? "north-south" : "east-west"} part is across from it (sin).`),
+        S.say(`Sketch it: it points ${x < 0 ? "west" : "east"} and ${y < 0 ? "south" : "north"}, so $d_x$ is ${x < 0 ? "negative" : "positive"} and $d_y$ is ${y < 0 ? "negative" : "positive"}.`),
+        S.part(0, "East part"),
+        S.lines([`d_x &= ${x < 0 ? "-" : ""}d${adjIsX ? "\\cos" : "\\sin"}\\theta`, `d_x &= ${x < 0 ? "-" : ""}(${ds})${adjIsX ? "\\cos" : "\\sin"} ${th}^\\circ`, `d_x &= ${q(x, U.km)}`]),
+        S.part(1, "North part"),
+        S.lines([`d_y &= ${y < 0 ? "-" : ""}d${adjIsX ? "\\sin" : "\\cos"}\\theta`, `d_y &= ${y < 0 ? "-" : ""}(${ds})${adjIsX ? "\\sin" : "\\cos"} ${th}^\\circ`, `d_y &= ${q(y, U.km)}`]),
       ],
     };
   }
@@ -197,9 +209,11 @@
       intro: `${who} at ${vs} m/s, ${th}° below the horizontal. Call up positive. Calculate the horizontal and vertical parts of the velocity.`,
       parts: [num("Horizontal part", "v_{ix}", U.ms, x), num("Vertical part (up is +)", "v_{iy}", U.ms, y)],
       steps: [
-        `The angle is measured from the horizontal, so the horizontal part is adjacent (cos) and the vertical part is opposite (sin). It points down, so $v_{iy}$ is negative.`,
-        `$$v_{ix} = v_i\\cos\\theta = (${vs})\\cos ${th}^\\circ = ${q(x, U.ms)}$$`,
-        `$$v_{iy} = -v_i\\sin\\theta = -(${vs})\\sin ${th}^\\circ = ${q(y, U.ms)}$$`,
+        S.say(`The angle is measured from the horizontal, so the horizontal part is next to the angle (cos) and the vertical part is across from it (sin). It points down, so $v_{iy}$ is negative.`),
+        S.part(0, "Horizontal part"),
+        S.lines([`v_{ix} &= v_i\\cos\\theta`, `v_{ix} &= (${vs})\\cos ${th}^\\circ`, `v_{ix} &= ${q(x, U.ms)}`]),
+        S.part(1, "Vertical part"),
+        S.lines([`v_{iy} &= -v_i\\sin\\theta`, `v_{iy} &= -(${vs})\\sin ${th}^\\circ`, `v_{iy} &= ${q(y, U.ms)}`]),
       ],
     };
   }
@@ -214,9 +228,12 @@
         intro: `A ball leaves the ground with $v_{ix} = ${g3(x)}${U.ms}$ and $v_{iy} = ${g3(y)}${U.ms}$. Calculate its launch speed and launch angle above the horizontal.`,
         parts: [num("Launch speed", "v_i", U.ms, v), num("Launch angle above horizontal", "\\theta", U.deg, th, { abs: 0.6 })],
         steps: [
-          `The parts are the legs of a right triangle and the velocity is the hypotenuse.`,
-          `$$v_i = \\sqrt{v_{ix}^2 + v_{iy}^2} = \\sqrt{(${g3(x)})^2 + (${g3(y)})^2} = ${q(v, U.ms)}$$`,
-          `$$\\theta = \\tan^{-1}\\!\\left(\\dfrac{v_{iy}}{v_{ix}}\\right) = \\tan^{-1}\\!\\left(\\dfrac{${g3(y)}}{${g3(x)}}\\right) = ${q(th, U.deg)}$$`,
+          S.say("The parts are the legs of a right triangle and the velocity is the hypotenuse."),
+          S.part(0, "Launch speed"),
+          S.lines([`v_i &= \\sqrt{v_{ix}^2 + v_{iy}^2}`, `v_i &= \\sqrt{(${g3(x)})^2 + (${g3(y)})^2} = ${q(v, U.ms)}`]),
+          S.part(1, "Launch angle"),
+          S.say("$v_{iy}$ is across from the angle and $v_{ix}$ is next to it:"),
+          S.lines([`\\theta &= \\tan^{-1}\\left(\\dfrac{v_{iy}}{v_{ix}}\\right)`, `\\theta &= \\tan^{-1}\\left(\\dfrac{${g3(y)}}{${g3(x)}}\\right) = ${q(th, U.deg)}`]),
         ],
       };
     }
@@ -229,9 +246,13 @@
       intro: `A drone ends up ${x} m ${dx} and ${y} m ${dy} of where it took off. Calculate the size of its displacement and the angle measured from ${dx} toward ${dy}.`,
       parts: [num("Size of the displacement", "R", U.m, R), num(`Angle from ${dx} toward ${dy}`, "\\theta", U.deg, th, { abs: 0.6 })],
       steps: [
-        `$$R = \\sqrt{(${x})^2 + (${y})^2} = ${q(R, U.m)}$$`,
-        `The ${dx} part is adjacent to the angle and the ${dy} part is opposite: $$\\theta = \\tan^{-1}\\!\\left(\\dfrac{${y}}{${x}}\\right) = ${q(th, U.deg)}$$`,
-        `Displacement: $${q(R, U.m)}$ at $${q(th, U.deg)}$ ${dy[0].toUpperCase()} of ${dx[0].toUpperCase()}.`,
+        S.part(0, "Size of the displacement"),
+        S.say("The two parts are the legs of a right triangle and the displacement is the hypotenuse:"),
+        S.lines([`R &= \\sqrt{d_x^2 + d_y^2}`, `R &= \\sqrt{(${x})^2 + (${y})^2} = ${q(R, U.m)}`]),
+        S.part(1, "Angle"),
+        S.say(`The angle is measured from ${dx}, so the ${dx} part is next to it and the ${dy} part is across from it:`),
+        S.lines([`\\theta &= \\tan^{-1}\\left(\\dfrac{\\text{opp}}{\\text{adj}}\\right)`, `\\theta &= \\tan^{-1}\\left(\\dfrac{${y}}{${x}}\\right) = ${q(th, U.deg)}`]),
+        S.say(`The displacement is $${q(R, U.m)}$ at $${q(th, U.deg)}$ ${dy[0].toUpperCase()} of ${dx[0].toUpperCase()}.`),
       ],
     };
   }
@@ -254,8 +275,8 @@
   function compStep(name, v, u) {
     const xf = v.ew ? "\\cos" : "\\sin", yf = v.ew ? "\\sin" : "\\cos";
     const xs = v.x < 0 ? "-" : "", ys = v.y < 0 ? "-" : "";
-    return `$\\vec ${name}$: ${v.mag} ${u} at ${v.label}. Sketch it: it points ${v.x < 0 ? "west" : "east"} and ${v.y < 0 ? "south" : "north"}, so $${name}_x$ is ${v.x < 0 ? "negative" : "positive"} and $${name}_y$ is ${v.y < 0 ? "negative" : "positive"}.
-      $$${name}_x = ${xs}(${v.mag})${xf} ${v.th}^\\circ = ${q(v.x, "")} \\qquad ${name}_y = ${ys}(${v.mag})${yf} ${v.th}^\\circ = ${q(v.y, "")}$$`;
+    return [S.say(`$\\vec ${name}$: ${v.mag} ${u} at ${v.label}. Sketch it: it points ${v.x < 0 ? "west" : "east"} and ${v.y < 0 ? "south" : "north"}, so $${name}_x$ is ${v.x < 0 ? "negative" : "positive"} and $${name}_y$ is ${v.y < 0 ? "negative" : "positive"}. The angle is measured from ${({ E: "east", W: "west", N: "north", S: "south" })[v.base]}, so ${v.ew ? "x" : "y"} uses cos.`),
+      S.lines([`${name}_x &= ${xs}(${v.mag})${xf} ${v.th}^\\circ = ${q(v.x, "")}\\text{ ${u}}`, `${name}_y &= ${ys}(${v.mag})${yf} ${v.th}^\\circ = ${q(v.y, "")}\\text{ ${u}}`])];
   }
   function quadrant(x, y) {
     return (y >= 0 ? "N" : "S") + " of " + (x >= 0 ? "E" : "W");
@@ -273,9 +294,13 @@
         choice("Direction", QUADS, QUADS.indexOf(quadrant(Rx, Ry))),
       ],
       tail: [
-        `$$R = \\sqrt{R_x^2 + R_y^2} = \\sqrt{(${sf(Rx)})^2 + (${sf(Ry)})^2} = ${q(R, U[u === U.km ? "km" : "m"])}$$`,
-        `Use sizes for the angle, then read the direction from the signs: $$\\theta = \\tan^{-1}\\!\\left(\\dfrac{|R_y|}{|R_x|}\\right) = \\tan^{-1}\\!\\left(\\dfrac{${sf(Math.abs(Ry))}}{${sf(Math.abs(Rx))}}\\right) = ${q(th, U.deg)}$$`,
-        `$R_x$ is ${Rx < 0 ? "negative (west)" : "positive (east)"} and $R_y$ is ${Ry < 0 ? "negative (south)" : "positive (north)"}, so the resultant points $${q(th, U.deg)}$ <b>${quadrant(Rx, Ry)}</b>.`,
+        S.part(2, "Size of the resultant"),
+        S.lines([`R &= \\sqrt{R_x^2 + R_y^2}`, `R &= \\sqrt{(${sf(Rx)})^2 + (${sf(Ry)})^2} = ${q(R, U[u === U.km ? "km" : "m"])}`]),
+        S.part(3, "Angle"),
+        S.say("Use the sizes of the parts for the angle from the east-west line (the x-axis):"),
+        S.lines([`\\theta &= \\tan^{-1}\\left(\\dfrac{|R_y|}{|R_x|}\\right)`, `\\theta &= \\tan^{-1}\\left(\\dfrac{${sf(Math.abs(Ry))}}{${sf(Math.abs(Rx))}}\\right) = ${q(th, U.deg)}`]),
+        S.part(4, "Direction"),
+        S.say(`Read the direction from the signs. $R_x$ is ${Rx < 0 ? "negative (west)" : "positive (east)"} and $R_y$ is ${Ry < 0 ? "negative (south)" : "positive (north)"}, so the resultant points $${q(th, U.deg)}$ <b>${quadrant(Rx, Ry)}</b>.`),
       ],
     };
   }
@@ -295,10 +320,13 @@
       intro: `${ctx[0]} ${ctx[1]} ${A.mag} m at ${A.label}, then ${B.mag} m at ${B.label}. Calculate the resultant displacement.`,
       parts: r.parts,
       steps: [
-        `Resolve each vector into x (east +) and y (north +) parts. Sine or cosine depends on which axis the angle is measured from.`,
-        compStep("A", A, "m"),
-        compStep("B", B, "m"),
-        `Add the parts: $$R_x = A_x + B_x = ${q(Rx, U.m)} \\qquad R_y = A_y + B_y = ${q(Ry, U.m)}$$`,
+        S.say("Split each vector into x (east +) and y (north +) parts. Sine or cosine depends on which line the angle is measured from."),
+        ...compStep("A", A, "m"),
+        ...compStep("B", B, "m"),
+        S.part(0, "x part of the resultant"),
+        S.lines([`R_x &= A_x + B_x`, `R_x &= (${sf(A.x)}) + (${sf(B.x)}) = ${q(Rx, U.m)}`]),
+        S.part(1, "y part of the resultant"),
+        S.lines([`R_y &= A_y + B_y`, `R_y &= (${sf(A.y)}) + (${sf(B.y)}) = ${q(Ry, U.m)}`]),
         ...r.tail,
       ],
     };
@@ -313,7 +341,7 @@
       Ry = legs.reduce((s, [d, m]) => s + SGN[d][1] * m, 0);
     } while (Math.abs(Rx) < 80 || Math.abs(Ry) < 80);
     const name = { E: "east", W: "west", N: "north", S: "south" };
-    const who = pick(["Mr. Peck walks his route", "A delivery robot drives", "Mrs. Gordon's runner jogs", "Ivy, Mr. Jantz's dog, wanders"]);
+    const who = pick(["Mr. Peck walks his route", "A delivery robot drives", "Mrs. Gordon's runner jogs", "Ivy wanders"]);
     const r = resultantParts(Rx, Ry, U.m);
     const xs = legs.filter(([d]) => d === "E" || d === "W").map(([d, m]) => (d === "W" ? "-" : "+") + m).join(" ").replace(/^\+/, "");
     const ys = legs.filter(([d]) => d === "N" || d === "S").map(([d, m]) => (d === "S" ? "-" : "+") + m).join(" ").replace(/^\+/, "");
@@ -322,8 +350,11 @@
       intro: `${who}: ${legs.map(([d, m]) => `${m} m ${name[d]}`).join(", then ")}. Calculate the resultant displacement.`,
       parts: r.parts,
       steps: [
-        `Make a table: east and north are positive, west and south are negative.`,
-        `$$R_x = ${xs} = ${q(Rx, U.m)} \\qquad R_y = ${ys} = ${q(Ry, U.m)}$$`,
+        S.say("East and north are positive, west and south are negative."),
+        S.part(0, "x part of the resultant"),
+        S.lines([`R_x &= ${xs} = ${q(Rx, U.m)}`]),
+        S.part(1, "y part of the resultant"),
+        S.lines([`R_y &= ${ys} = ${q(Ry, U.m)}`]),
         ...r.tail,
       ],
     };
@@ -433,7 +464,7 @@
     { s: "A marble rolls off a lab table", h: [0.75, 1.10, 2], v: [0.80, 2.50, 2], end: "the floor" },
     { s: "Mrs. Luksic throws a softball horizontally from the top of the dugout roof", h: [2.0, 4.0, 2], v: [4.0, 9.0, 2], end: "the ground" },
     { s: "Mr. Lehman drives his motorcycle horizontally off a ramp", h: [5.0, 20.0, 1], v: [15.0, 30.0, 1], end: "the landing area" },
-    { s: "Ivy, Mr. Jantz's dog, leaps horizontally off a dock", h: [0.50, 1.50, 2], v: [3.0, 7.0, 1], end: "the water" },
+    { s: "Ivy leaps horizontally off a dock", h: [0.50, 1.50, 2], v: [3.0, 7.0, 1], end: "the water" },
     { s: "A cliff diver runs horizontally off a cliff", h: [12.0, 28.0, 1], v: [2.0, 5.0, 1], end: "the water" },
     { s: "A package slides horizontally off the back of a delivery truck bed", h: [0.90, 1.40, 2], v: [1.0, 4.0, 1], end: "the road" },
   ];
