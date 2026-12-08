@@ -108,7 +108,7 @@
     return `<table class="helpbox"><caption>Need help?</caption>
       ${row("Notes", notes)}
       ${row("Examples", ex.map(([d, pg, name]) => `<li><a ${ext(deckHref(d) + "#page=" + pg)}>${esc(name)}</a> <span class="small">(${deckSec(c, d)} slide ${pg})</span></li>`).join(""))}
-      ${row("Every day", every.map(f => `<li><a ${ext(fileHref(f))}>${esc(f.title)}</a></li>`).join(""))}
+      ${row("Tools", every.map(f => `<li><a ${ext(fileHref(f))}>${esc(f.title)}</a></li>`).join(""))}
     </table>`;
   };
   const everyFor = (c, u) => [...((SITE.everyday || {})[c.id] || []), ...(u.everyday || [])];
