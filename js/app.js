@@ -850,7 +850,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   const titleCase = t => String(t).split(" ").map((w, i, a) => /^[xva]-t,?$/.test(w) || (i && !a[i - 1].endsWith(":") && SMALLW.has(w.toLowerCase())) ? w
     : w.split("-").map(x => x.charAt(0).toUpperCase() + x.slice(1)).join("-")).join(" ");
   const PTYPE_GROUPS = [
-    ["Units", ["metricConvert", "sciNotation", "sigFigs"]],
+    ["Units", ["metricConvert", "sciNotation"]],
     ["Algebra", ["solveFor", "solveSystem"]],
     ["Trig", ["trigSides", "trigAngle"]],
     ["Graphs", ["graphFit", "propReason"]],
@@ -965,7 +965,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       if (rest.length) groups.push(["More", rest]);
       // Riley 12-08: grouped buttons were too clunky -> plain links sorted into one column per topic.
       $(".ptypes", p).innerHTML = `${it.mix ? `<p class="ptmix">${mixing ? `<b>Practicing a mix</b> · this one: ${esc(PRACTICE[shown].name)}` : `<a href="#" data-k="mix">Practice a Mix</a>`}</p>` : ""}<div class="ptcols">${(groups.length > 1 ? groups : [["Problem Type", types]]).map(([g, ks]) => `<div class="ptc"><p class="ptg">${esc(g)}</p><ul>${ks.map(k => lnk(k, groups.length > 1 ? g : "")).join("")}</ul></div>`).join("")}</div>
-        <span class="small">${s.tried ? `Score so far: ${s.right} of ${s.tried} <a href="#" id="resetStats">reset</a>` : "Round to three significant figures."}</span>`;
+        <span class="small">${s.tried ? `Score so far: ${s.right} of ${s.tried} <a href="#" id="resetStats">reset</a>` : ""}</span>`;
       const pt = $("#ptools"); if (pt) pt.innerHTML = toolsBox(c, shown, prob && prob.title);
       p.querySelectorAll(".ptypes [data-k]").forEach(a => a.onclick = e => { e.preventDefault();
         if (a.dataset.k === "mix") { mixing = true; history.replaceState(null, "", location.hash.replace(/\.[^.]*$/, "")); fresh(); return; }
@@ -1050,7 +1050,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           const x = parseFloat(raw);
           if (isNaN(x)) { ok = false; msg = "Enter a number."; }
           else {
-            const tol = Math.max(Math.abs(pt.value) * (pt.tol || 0.02), pt.abs || 0.005);
+            // Riley 12-08: sig figs never count. Any answer that rounds the right value to the digits typed (2+) is right.
+            const dig = Math.max(2, raw.replace(/^[-+]/, "").replace(/e.*$/i, "").replace(".", "").replace(/^0+/, "").length);
+            const place = x ? Math.pow(10, Math.floor(Math.log10(Math.abs(x))) - dig + 1) : 0;
+            const tol = Math.max(Math.abs(pt.value) * (pt.tol || 0.02), pt.abs || 0.005, 0.51 * place);
             ok = Math.abs(x - pt.value) <= tol;
             if (!ok && Math.abs(x + pt.value) <= tol && Math.abs(pt.value) > 1e-9) msg = "Right size, wrong sign.";
             else if (!ok) msg = "Not quite. Check your setup.";

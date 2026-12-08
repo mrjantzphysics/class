@@ -89,7 +89,6 @@
     propReason: "Something doubles or triples: how does the other quantity change?",
     metricConvert: "Convert metric prefixes, times and speeds with a conversion factor.",
     sciNotation: "Write numbers in scientific notation and multiply or divide them.",
-    sigFigs: "Count significant figures and round a calculated answer.",
     outBack: "Go out and come back (sometimes past the start): calculate distance, displacement, average speed and average velocity.",
     speedUp: "A car speeds up, brakes, leaves skid marks, or drives in the negative direction. Fill the variable table, pick the equation, and solve.",
     readGraph: "Look at a position-time or velocity-time graph and pick what the object is doing in each piece.",
