@@ -390,7 +390,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     // Riley 12-08: same format as before, but the activities go on separate lines instead of one " · " block.
     const lines = t => String(t || "").split(" · ").map(x => x.trim()).filter(Boolean);
     const cell = e => `<div class="cev${e.off ? " off" : ""}">${e.u ? `<a class="cu" href="#${c.id}-unit-${e.u.num}">Unit ${e.u.num}</a>` : ""}
-        ${lines(e.text).map(t => `<div class="ct">${e.bold ? `<b>${esc(t)}</b>` : esc(t)}</div>`).join("")}
+        ${lines(e.text).map((t, i) => `<div class="ct">${e.bold && i === 0 ? `<b>${esc(t)}</b>` : esc(t)}</div>`).join("")}
         ${e.mats.length ? `<div class="cl">${linkList(e.mats, " · ")}</div>` : ""}
         ${e.hw || e.hwl.length ? `<div class="ch"><b>HW:</b> ${dayCell(e.hw, e.hwl)}</div>` : ""}</div>`;
     const render = () => {
@@ -452,14 +452,14 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const groups = [];
     (links || []).forEach(l => { if (isSub(l) && groups.length) groups[groups.length - 1].subs.push(l); else groups.push({ l, subs: [] }); });
     const subList = g => g.subs.length ? `<ul class="cell sub">${g.subs.map(x => `<li>${linkList([x])}</li>`).join("")}</ul>` : "";
-    const items = parts.map(t => {
+    const items = parts.map((t, i) => {
       let h;
       const g = groups.find(g => !g.used && g.l.title && t.toLowerCase().includes(g.l.title.toLowerCase()));
       if (href) h = `<a href="${href}">${esc(t)}</a>`;
       else if (g) { g.used = true; const k = t.toLowerCase().indexOf(g.l.title.toLowerCase()), n = g.l.title.length;
         h = esc(t.slice(0, k)) + linkList([{ ...g.l, title: t.slice(k, k + n) }]) + esc(t.slice(k + n)) + subList(g); }
       else h = esc(t);
-      return bold ? `<b>${h}</b>` : h;
+      return bold && i === 0 ? `<b>${h}</b>` : h;   // only the first line is bold (Riley 12-08: test row + its format)
     }).concat(groups.filter(g => !g.used).map(g => linkList([g.l]) + subList(g)));
     if (!items.length) return "";
     if (items.length === 1 && !groups.some(g => g.subs.length)) return items[0];
@@ -523,6 +523,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const arrowed = t => { const w = String(t).split(" "), last = w.pop(); return `${esc(w.join(" "))}${w.length ? " " : ""}<span class="nowrap">${esc(last)}&nbsp;<span aria-hidden="true">›</span></span>`; };
       // Riley 12-08: Section and Topic are one column, one link ("2.1 Scalars and Vectors ›").
       const name = (href, n, t) => href ? `<a class="topic" href="${href}">${n ? `<span class="sec">${esc(n)}</span> ` : ""}${arrowed(t)}</a>` : `${n ? `<span class="sec">${esc(n)}</span> ` : ""}${esc(t)}`;
+      // Riley 12-08: the test row shows only its format, across the other columns.
+      if (g.info) return `<tr class="grp"><td>${name(g.href, "", g.title)}</td><td colspan="${u.noMore ? 2 : 4}"><ul class="cell">${g.info.map(x => `<li>${esc(x)}</li>`).join("")}</ul></td></tr>`;
       if (!g.secs) return `<tr class="grp"><td>${name(g.href, "", g.title)}</td>${cells}${u.noMore ? "" : `<td>${one ? "" : bullets(g.more || [])}</td>`}</tr>`;
       return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${name(href, n, t)}</td>
         ${k === 0 ? cells : split ? secCells(k) : ""}${u.noMore ? "" : one ? `<td class="nowrap">${onl(href, k)}</td>` : `<td${Array.isArray(g.more[k]) ? "" : ' class="nowrap"'}>${bullets([].concat(g.more[k] || []))}</td>`}</tr>`).join("");
