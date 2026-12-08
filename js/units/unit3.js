@@ -228,9 +228,10 @@ function build(U, cls, P, d, hasBoard, has34) {
       practice: [F("3.1 Practice", P.P31.file)], extra: [F("Hover Pucks", P.Pucks.file), { title: "FBD Lab sim", url: "sims/fbd-lab.html" }],
       keys: [key(P.P31, "3.1 Answers")], more: [MP("3-1")] },
     { secs: [["3.2", "Newton's second law", `#${cls}-3-2`]],
-      notes: [S("3-2"), F("Board examples", hasBoard ? "honors/unit3/3.1-3.2_Board_Examples.pdf" : d + "3.1-3.2_Board_Examples_Solutions.pdf")],
+      notes: [S("3-2"), { ...F("Board examples", hasBoard ? "honors/unit3/3.1-3.2_Board_Examples.pdf" : d + "3.1-3.2_Board_Examples_Solutions.pdf"),
+        sub: hasBoard ? [F("Full Solutions", d + "3.1-3.2_Board_Examples_Solutions.pdf")] : [] }],   // Riley 12-08: indented under Board examples in Notes
       practice: [F("3.2 Practice", P.P32.file)], extra: [F("3.1–3.2 Group Practice", P.Group.file)],
-      keys: [F("3.2 Answers", d + "3.2_Practice_Answers.pdf"), key(P.P32, "3.2 Full Solutions"), F("Board Examples Full Solutions", d + "3.1-3.2_Board_Examples_Solutions.pdf")], more: [MP("3-2")] },
+      keys: [F("3.2 Answers", d + "3.2_Practice_Answers.pdf"), key(P.P32, "3.2 Full Solutions")], more: [MP("3-2")] },
     { secs: [["3.3", "Ramps and friction", `#${cls}-3-3`]],
       notes: [S("3-3")],
       practice: [F("3.1–3.3 Practice", P.P313.file)],
