@@ -371,3 +371,5 @@ table.cal .cu { font-size: 0.8em; color: #666; }
 table.cal .cl, table.cal .ch { margin-top: 3px; }
 table.cal ul.cell { margin: 0; padding-left: 1.1em; }
 table.cal .cev.off { color: #777; font-style: italic; }
+table.cal .ct + .ct { margin-top: 3px; }
+table.seq a.topic .sec { margin-right: 2px; }

@@ -376,8 +376,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const byDay = {}; ev.forEach(e => (byDay[e.iso] = byDay[e.iso] || []).push(e));
     const months = [...new Set(ev.map(e => e.iso.slice(0, 7)))];
     let cur = months.includes(todayISO.slice(0, 7)) ? todayISO.slice(0, 7) : months[months.length - 1];
+    // Riley 12-08: same format as before, but the activities go on separate lines instead of one " · " block.
+    const lines = t => String(t || "").split(" · ").map(x => x.trim()).filter(Boolean);
     const cell = e => `<div class="cev${e.off ? " off" : ""}">${e.u ? `<a class="cu" href="#${c.id}-unit-${e.u.num}">Unit ${e.u.num}</a>` : ""}
-        <div class="ct">${e.bold ? `<b>${esc(e.text)}</b>` : esc(e.text)}</div>
+        ${lines(e.text).map(t => `<div class="ct">${e.bold ? `<b>${esc(t)}</b>` : esc(t)}</div>`).join("")}
         ${e.mats.length ? `<div class="cl">${linkList(e.mats, " · ")}</div>` : ""}
         ${e.hw || e.hwl.length ? `<div class="ch"><b>HW:</b> ${dayCell(e.hw, e.hwl)}</div>` : ""}</div>`;
     const render = () => {
@@ -473,13 +475,17 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const cells = `<td rowspan="${(g.secs || [0]).length}">${bullets(g.notes)}</td>
         <td rowspan="${(g.secs || [0]).length}">${bullets([...(g.practice || []), ...(g.extra || [])])}</td>
         <td rowspan="${(g.secs || [0]).length}">${bullets(g.keys)}</td>`;
-      if (!g.secs) return `<tr class="grp"><td>${g.href ? `<a class="topic sec" href="${g.href}">${esc(g.label)}</a>` : esc(g.label)}</td><td>${g.href ? `<a class="topic" href="${g.href}">${esc(g.title)} <span aria-hidden="true">›</span></a>` : esc(g.title)}</td>${cells}<td>${bullets(g.more || [])}</td></tr>`;
-      return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${href ? `<a class="topic sec" href="${href}">${esc(n)}</a>` : esc(n)}</td><td>${href ? `<a class="topic" href="${href}">${esc(t)} <span aria-hidden="true">›</span></a>` : esc(t)}</td>
+      // The last word and the › stay together so the arrow never wraps onto its own line.
+      const arrowed = t => { const w = String(t).split(" "), last = w.pop(); return `${esc(w.join(" "))}${w.length ? " " : ""}<span class="nowrap">${esc(last)}&nbsp;<span aria-hidden="true">›</span></span>`; };
+      // Riley 12-08: Section and Topic are one column, one link ("2.1 Scalars and Vectors ›").
+      const name = (href, n, t) => href ? `<a class="topic" href="${href}">${n ? `<span class="sec">${esc(n)}</span> ` : ""}${arrowed(t)}</a>` : `${n ? `<span class="sec">${esc(n)}</span> ` : ""}${esc(t)}`;
+      if (!g.secs) return `<tr class="grp"><td>${name(g.href, "", g.title)}</td>${cells}<td>${bullets(g.more || [])}</td></tr>`;
+      return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${name(href, n, t)}</td>
         ${k === 0 ? cells : ""}<td${Array.isArray(g.more[k]) ? "" : ' class="nowrap"'}>${bullets([].concat(g.more[k] || []))}</td></tr>`).join("");
     }).join("");
     return `<p>${esc(u.topicIntro || "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section (answers are on the last page).")}</p>
       <table class="seq sched topics">
-        <tr><th>Section</th><th>Topic</th><th>Notes</th><th>Practice</th><th>Answers</th><th>More practice</th></tr>
+        <tr><th>Section</th><th>Notes</th><th>Practice</th><th>Answers</th><th>More practice</th></tr>
         ${rows}
       </table>`;
   }
