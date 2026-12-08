@@ -160,9 +160,7 @@ function topics(U, cls, wb) {
   U.items.forEach(it => {
     const id = it.kind === "section" ? it.sec.replace(/[.–]/g, "-").replace(/-+/g, "-") : it.id;
     const href = `#${cls}-${id}`;
-    // Riley 12-08: sims go in the Online practice column with the built-in problems
-    const sim = (it.sims || []).map(x => ({ title: x.title + " sim", url: x.file }));
-    const gens = it.kind === "section" ? [...practiceLinks(cls, id, it.practice), ...sim] : practiceLinks(cls, id, it.practice);
+    const gens = practiceLinks(cls, id, it.practice);
     const practice = (it.printables || []).map(f => ({ title: f.title, url: "files/" + f.file }));
     if (it.kind === "section") {
       const last = out[out.length - 1];
@@ -178,7 +176,7 @@ function topics(U, cls, wb) {
     } else {
       out.push({ label: it.id.startsWith("quiz") ? "Quiz" : it.id === "test" ? "Test" : it.id === "review" ? "Review" : it.id === "project" ? "Project" : "Lab",
         title: it.title, href, notes: it.deck && deckHref(it.deck) ? [{ title: `${it.id === "review" ? "Review" : it.id === "project" ? "Project" : it.title} Slides`, url: deckHref(it.deck) }] : [], practice,
-        keys: (it.printables || []).flatMap(f => [f.answers && { title: "Answers", url: "files/" + f.answers }, f.key && { title: "Full Solutions", url: "files/" + f.key }]).filter(Boolean), more: gens.length ? gens : (it.sims || []).map(x => ({ title: x.title, url: x.file })) });
+        keys: (it.printables || []).flatMap(f => [f.answers && { title: "Answers", url: "files/" + f.answers }, f.key && { title: "Full Solutions", url: "files/" + f.key }]).filter(Boolean), more: gens });
     }
   });
   U.topics = out;

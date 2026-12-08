@@ -466,7 +466,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       ${byTopic ? topicTable(u, c) : byDay()}`;
   }
   function topicTable(u, c) {
-    // Riley 12-08: Honors/General call this column Online practice (built-in problems + sims); AP C keeps More practice (PDF sets).
+    // Riley 12-08: Honors/General call this column Online practice (built-in problems; Riley: keep sims out of it); AP C keeps More practice (PDF sets).
     const moreH = c && c.id === "apc" ? "More practice" : "Online practice";
     const rows = u.topics.map(g => {
       const cells = `<td rowspan="${(g.secs || [0]).length}">${bullets(g.notes)}</td>

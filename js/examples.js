@@ -65,7 +65,7 @@ window.SITE = window.SITE || {};
     "Connected objects: cart and hanging mass": [["h34", 13, "A cart pulled by a hanging mass"], ["h34", 30, "A pulley on a rough table"]],
   });
   const G = Object.assign(U12("g"), {
-    "Resultant of several moves": [["g2vec", 28, "Example 3"], ["g2vec", 22, "Example 1"]],
+    "Adding several displacements": [["g2vec", 28, "Example 3"], ["g2vec", 22, "Example 1"]],
     "Horizontal launch": [["g2hor", 10, "Example 1"], ["g2hor", 28, "Example 4"], ["g2hor", 32, "Example 6"]],
     "Horizontal launch: calculate the launch speed": [["g2hor", 30, "Example 5"]],
     "Horizontal launch: how high was it?": [["g2hor", 34, "Example 7"]],

@@ -176,8 +176,8 @@ function build(U, cls, P, d, hasBoard, has34) {
   U.topics = [
     { secs: [["3.1", "Forces and free-body diagrams", `#${cls}-3-1`]],
       notes: [S("3-1")],
-      practice: [F("3.1 Practice", P.P31.file)], extra: [F("Hover Pucks", P.Pucks.file)],
-      keys: [key(P.P31, "3.1 Answers")], more: [[...MP("3-1"), { title: "FBD Lab sim", url: "sims/fbd-lab.html" }]] },
+      practice: [F("3.1 Practice", P.P31.file)], extra: [F("Hover Pucks", P.Pucks.file), { title: "FBD Lab sim", url: "sims/fbd-lab.html" }],
+      keys: [key(P.P31, "3.1 Answers")], more: [MP("3-1")] },
     { secs: [["3.2", "Newton's second law", `#${cls}-3-2`]],
       notes: [S("3-2"), F("Board examples", hasBoard ? "honors/unit3/3.1-3.2_Board_Examples.pdf" : d + "3.1-3.2_Board_Examples_Solutions.pdf")],
       practice: [F("3.2 Practice", P.P32.file)], extra: [F("3.1–3.2 Group Practice", P.Group.file)],

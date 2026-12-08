@@ -318,7 +318,7 @@
     const xs = legs.filter(([d]) => d === "E" || d === "W").map(([d, m]) => (d === "W" ? "-" : "+") + m).join(" ").replace(/^\+/, "");
     const ys = legs.filter(([d]) => d === "N" || d === "S").map(([d, m]) => (d === "S" ? "-" : "+") + m).join(" ").replace(/^\+/, "");
     return {
-      title: "Resultant of several moves",
+      title: "Adding several displacements",
       intro: `${who}: ${legs.map(([d, m]) => `${m} m ${name[d]}`).join(", then ")}. Calculate the resultant displacement.`,
       parts: r.parts,
       steps: [
@@ -693,7 +693,7 @@
     components: { name: "Resolve into components", gen: components },
     fromComponents: { name: "Resultant from components", gen: fromComponents },
     addComponents: { name: "Add vectors with components", gen: addComponents },
-    multiLeg: { name: "Several moves", gen: multiLeg },
+    multiLeg: { name: "Adding several displacements", gen: multiLeg },
     relVelPerp: { name: "Rivers and crosswinds", gen: relVelPerp },
     relVelAngle: { name: "Aim to cancel the current", gen: relVelAngle },
     horizLaunch: { name: "Horizontal launch", gen: horizLaunch },
