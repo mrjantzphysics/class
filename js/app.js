@@ -28,7 +28,6 @@
   const itemLabel = it => it.kind === "section" ? `Section ${it.sec}` : "";
   const TABS = [
     ["practice", "Online Practice", it => it.practice && it.practice.length],
-    ["videos", "Video", it => it.videos && it.videos.length],
     ["sims", "Simulation", it => it.sims && it.sims.length],
     ["printables", "Printed Practice", it => it.printables && it.printables.length],
   ];
