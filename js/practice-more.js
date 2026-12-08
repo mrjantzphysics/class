@@ -195,7 +195,7 @@
         num("Size of the resultant", "R", U.m, R), num("Angle from the east-west line", "\\theta", U.deg, th, { abs: 0.6 }), choice("Direction", QUADS, QUADS.indexOf(quad))],
       diagram: diag,
       steps: [
-        S.say(`Count squares from the start to the tip of $\\vec B$: ${Math.abs(ax + bx)} squares ${ax + bx > 0 ? "right (east)" : "left (west)"} and ${Math.abs(ay + by)} squares ${ay + by > 0 ? "up (north)" : "down (south)"}.`),
+        S.say(`Count squares from the start to the tip of $\\vec B$: ${Math.abs(ax + bx)} square${Math.abs(ax + bx) === 1 ? "" : "s"} ${ax + bx > 0 ? "right (east)" : "left (west)"} and ${Math.abs(ay + by)} square${Math.abs(ay + by) === 1 ? "" : "s"} ${ay + by > 0 ? "up (north)" : "down (south)"}.`),
         S.part(0, "x part"),
         S.eqs([`R_x = (${ax + bx})(${sc}) = ${Rx}\\text{ m}`]),
         S.part(1, "y part"),
@@ -399,7 +399,7 @@
   function twoBlocks() {
     const m1 = rnd(2, 12, 1), m2 = rnd(2, 12, 1), F = rnd(20, 80), fr = Math.random() < 0.4, mk = fr ? rnd(0.10, 0.25, 2) : 0;
     const a = F / (m1 + m2) - mk * G, Fc = m2 * (a + mk * G);
-    if (a <= 0.2) return twoBlocks();
+    if (a <= 0.2 || a > 8) return twoBlocks();
     const who = pick(["Mr. Graham", "Mrs. Kraus", "Dr. Shafer", "Mr. White"]);
     return {
       title: "Two blocks pushed together",
@@ -441,7 +441,7 @@
           num(`${P.yw[0].toUpperCase() + P.yw.slice(1)} is multiplied by`, "\\text{factor}", "", f, { tol: 0.01 })],
         steps: [`<b>Identify the power.</b> In $${P.eq}$, $${P.x}$ is ${POW(P.p)}.`,
           P.p === 0 ? `<b>${P.yw[0].toUpperCase() + P.yw.slice(1)} does not depend on ${P.xw}</b>, so the factor is 1. ${P.why || ""}` :
-            lines([`\\text{factor} &= (${FR(k)})^{${P.p === 0.5 ? "1/2" : P.p === -0.5 ? "-1/2" : P.p}} = ${FR(f)}`]),
+            lines([P.p === 0.5 ? `\\text{factor} &= \\sqrt{${FR(k)}} = ${FR(f)}` : P.p === -0.5 ? `\\text{factor} &= \\dfrac{1}{\\sqrt{${FR(k)}}} = ${FR(f)}` : `\\text{factor} &= (${FR(k)})^{${P.p}} = ${FR(f)}`]),
           P.why && P.p !== 0 ? P.why : ""].filter(Boolean),
       };
     };

@@ -124,9 +124,9 @@
   });
   add("u1-rest-on-graph", 1, "b", () => {
     const xt = Math.random() < 0.5;
-    return { qs: [{ q: `How would you use a ${xt ? "position" : "velocity"} vs. time graph to find when the object is momentarily at rest (velocity is 0 m/s)?`,
-      ch: xt ? ["Find where the graph has a slope of zero.", "Find where the graph crosses the time axis.", "Find where the graph crosses the position axis.", "Find where the graph is steepest."]
-        : ["Find where the graph crosses the time axis.", "Find where the graph has a slope of zero.", "Find where the graph crosses the velocity axis.", "Find where the graph is steepest."],
+    return { qs: [{ q: `How would you use a ${xt ? "position" : "velocity"} vs. time graph to tell when the object is momentarily at rest (velocity is 0 m/s)?`,
+      ch: xt ? ["Look for where the graph has a slope of zero.", "Look for where the graph crosses the time axis.", "Look for where the graph crosses the position axis.", "Look for where the graph is steepest."]
+        : ["Look for where the graph crosses the time axis.", "Look for where the graph has a slope of zero.", "Look for where the graph crosses the velocity axis.", "Look for where the graph is steepest."],
       why: xt ? "On a position vs. time graph, velocity is the slope. Velocity is zero where the graph is flat (slope of zero). Crossing the time axis only means the object is at x = 0." : "On a velocity vs. time graph you read velocity straight off the vertical axis, so v = 0 where the graph touches or crosses the time axis. A slope of zero means the acceleration is zero." }] };
   });
   add("u1-slope-area", 1, "b", () => {
@@ -151,7 +151,7 @@
       why: `On a velocity vs. time graph you read the velocity off the vertical axis. Above the time axis is positive, below is negative; moving away from the axis is speeding up, moving toward it is slowing down. ${{ rest: "At rest: the line sits on the time axis (v = 0).", cpos: "Flat line above the axis.", cneg: "Flat line below the axis.", supos: "Above the axis and moving away from it.", sdpos: "Above the axis and moving toward it.", suneg: "Below the axis and moving away from it.", sdneg: "Below the axis and moving toward it.", turn: "Starts above the axis and crosses below it." }[k]}` }] };
   });
   add("u1-vector", 1, "b", () => {
-    const V = ["38 m/s north", "9.8 m/s² downward", "40 N to the left", "12 m west", "3 m/s² east", "250 N up"], S = ["55 kg", "3.2 s", "18 m/s", "98 mL", "45 m walked", "$1.27", "21°C"];
+    const V = ["38 m/s north", "9.8 m/s² downward", "40 N to the left", "12 m west", "3 m/s² east", "250 N up"], S = ["55 kg", "3.2 s", "18 m/s", "98 mL", "45 m walked", "75 cents", "21°C"];
     const askV = Math.random() < 0.6;
     return askV ? { qs: [{ q: "Which measurement is an example of a vector?", ch: [pick(V), ...shuf(S).slice(0, 3)], why: "A vector has a size and a direction. Only one choice gives a direction." }] }
       : { qs: [{ q: "Which measurement is an example of a scalar?", ch: [pick(S), ...shuf(V).slice(0, 3)], why: "A scalar has a size only, with no direction. The other choices all include a direction." }] };
@@ -323,7 +323,7 @@
   });
   add("u2-1d-add", 2, "b", () => {
     const a = rnd(6, 15), b = rnd(2, 5), dir = pick([["north", "south"], ["east", "west"]]);
-    return { qs: [{ q: `A dog walks ${a} m ${dir[0]} and then ${b} m ${dir[1]}. What is the dog's displacement?`, ch: [`${a - b} m ${dir[0]}`, `${a + b} m ${dir[0]}`, `${a - b} m ${dir[1]}`, `${sf(Math.hypot(a, b))} m ${dir[0]}`],
+    return { qs: [{ q: `${pick(["Phoebe", "Ivy"])} walks ${a} m ${dir[0]} and then ${b} m ${dir[1]}. What is the displacement?`, ch: [`${a - b} m ${dir[0]}`, `${a + b} m ${dir[0]}`, `${a - b} m ${dir[1]}`, `${sf(Math.hypot(a, b))} m ${dir[0]}`],
       why: `The vectors point in opposite directions along one line, so subtract: ${a} − ${b} = ${a - b} m, in the direction of the bigger one (${dir[0]}).` }] };
   });
   add("u2-same-height", 2, "b", () => {
@@ -416,7 +416,7 @@
     why: "The x-motion and y-motion happen at the same time, so $t$ is shared. That is why you solve for $t$ in one world and use it in the other." }] }));
   add("u2-angle-name", 2, "b", () => {
     const a = pick([3, 4, 5, 6, 8]), b = pick([3, 4, 5, 6, 8]), th = Math.round(deg(Math.atan(b / a)));
-    return { qs: [{ q: `${pick(["Phoebe", "Ivy"])} runs ${a} m east and then ${b} m north. What is the direction of her displacement?`, ch: [`${th}° north of east`, `${90 - th}° north of east`, `${th}° east of north`, `${th}° south of east`].filter((x, i, A) => A.indexOf(x) === i),
+    return { qs: [{ q: `${pick(["Phoebe", "Ivy"])} runs ${a} m east and then ${b} m north. What is the direction of the displacement?`, ch: [`${th}° north of east`, `${90 - th}° north of east`, `${th}° east of north`, `${th}° south of east`].filter((x, i, A) => A.indexOf(x) === i),
       why: `$\theta = \tan^{-1}\left(\dfrac{${b}}{${a}}\right) = ${th}°$, measured from east toward north (north of east).` }] };
   });
 

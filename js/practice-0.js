@@ -245,7 +245,7 @@
       diagram: scatter(pts, f.xl, f.yl) + tbl,
       steps: [`<b>Desmos.</b> Add a table, type the data, then on a new line type $${f.y}_1 \\sim m${f.x}_1 + b$. Desmos reports the best-fit values:`,
         lines([`m &= ${sf(M)}`, `b &= ${sf(B)}`]),
-        `<b>Meaning.</b> Write the line with the real variables: $${f.y} = ${sf(M)}\\,${f.x} + ${sf(B)}$. The slope is rise over run, $\\dfrac{\\Delta ${f.y}}{\\Delta ${f.x}}$, so its units are ${f.yu} per ${f.xu}: <b>${f.unit}</b>. ${f.mean}. The intercept is the value of $${f.y}$ when $${f.x} = 0$: ${f.bmean.charAt(0).toLowerCase() + f.bmean.slice(1)}.`,
+        `<b>Meaning.</b> Write the line with the real variables: $${f.y} = ${sf(M)}\\,${f.x} + ${sf(B)}$. The slope is rise over run, $\\dfrac{\\Delta ${f.y}}{\\Delta ${f.x}}$, so its units are <b>${f.unit}</b>. ${f.mean}. The intercept is the value of $${f.y}$ when $${f.x} = 0$: ${f.bmean.charAt(0).toLowerCase() + f.bmean.slice(1)}.`,
         `<b>Predict</b> by substituting into the line:`,
         lines([`${f.y} &= (${sf(M)})(${xNew}) + ${sf(B)} = ${sf(yNew)}\\text{ ${f.yu}}`])],
     };
@@ -276,7 +276,7 @@
         num(`${P.yw.charAt(0).toUpperCase() + P.yw.slice(1)} is multiplied by`, "\\text{factor}", "", f, { tol: 0.01 })],
       steps: [`<b>Identify the power.</b> ${P.p === 1 ? `$${P.x}$ is to the first power on top: linear.` : P.p === -1 ? `$${P.x}$ is in the bottom: inverse.` : P.p === 2 ? `$${P.x}$ is squared on top: quadratic.` : P.p === -2 ? `$${P.x}$ is squared in the bottom: inverse square.` : `$${P.x}$ is under a square root: square root.`}`,
         `<b>Apply the change</b> to that power:`,
-        lines([`\\text{factor} &= (${FR(k)})^{${P.p === 0.5 ? "1/2" : P.p}} = ${FR(f)}`]),
+        lines([P.p === 0.5 ? `\\text{factor} &= \\sqrt{${FR(k)}} = ${FR(f)}` : `\\text{factor} &= (${FR(k)})^{${P.p}} = ${FR(f)}`]),
         `<b>Check.</b> ${f > 1 ? "The answer is bigger than 1, so " + P.yw + " increases." : "The answer is less than 1, so " + P.yw + " decreases."}`],
     };
   }
