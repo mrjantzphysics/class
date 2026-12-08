@@ -63,9 +63,9 @@ H.items = [
       "One class period (40 minutes), four pages. Bring your equation sheet and a calculator.",
       "<b>Part 1: Multiple choice (2 pages).</b> 10 quick questions on Newton's laws. Plan on 10 to 15 minutes.",
       "<b>Part 2: Problems (2 pages).</b> 4 problems with two parts each. (a) Derive an expression in symbols, then solve with numbers. (b) Use your expression from (a) to decide how a quantity changes when something is changed, and justify your answer.",
-      "The four problems match the four types on the review guide: pulling or pushing on a level floor, moving straight up or down with kinematics, a ramp with friction, and a cart on a track pulled by a hanging mass.",
+      "The four problems match the four types on the review guide:<ul><li>Pulling or pushing on a level floor</li><li>Moving straight up or down, with kinematics</li><li>A ramp with friction</li><li>A cart on a track pulled by a hanging mass</li></ul>",
       "Show all work. Circle or box your answers and include units.",
-    ] },
+    ], study: "honors" },
 ];
 H.printables = [P.hP31, P.hP32, P.hP313, P.hReview];
 
@@ -96,13 +96,26 @@ Gn.items = [
       "One class period (40 minutes). Bring your equation sheet and a calculator.",
       "<b>Part 1: Multiple choice.</b> 8 quick questions on Newton's laws, including one on connected objects.",
       "<b>Part 2: Problems.</b> 3 problems with two parts each. (a) Draw the free-body diagram and calculate. (b) A follow-up question on the same situation.",
-      "The problems cover the same ideas as the Unit 3 Review Guide: the second law on a level floor, moving up or down, and ramps. Connected objects are not in the problems.",
+      "The three problems cover the same ideas as the Unit 3 Review Guide:<ul><li>Pulling or pushing on a level floor</li><li>Moving straight up or down</li><li>A ramp</li></ul>Connected objects are not in the problems.",
       "Show all work. Circle or box your answers and include units.",
-    ] },
+    ], study: "general" },
 ];
 Gn.printables = [P.gP31, P.gP32, P.gP313, P.gReview];
 
 H.everyday = Gn.everyday = [];
+
+// Riley 12-08: "make some recommendations ... of where they can go to study and prep" (Unit 3 Test page)
+window.STUDY = (cls) => {
+  const f = cls + "/unit3/", a = (h, t) => `<a href="${h}">${t}</a>`, x = (h, t) => `<a href="files/${h}" target="_blank" rel="noopener">${t}</a>`;
+  const hon = cls === "honors";
+  return [
+    `<b>Start with the review guide.</b> Work the ${x(f + "Unit3_Review_Guide.pdf", "Unit 3 Review Guide")} without notes, check with the answers at the end, then compare your work to the ${x(f + "Unit3_Review_Guide_Key.pdf", "Full Solutions")}.`,
+    `<b>Practice online.</b> ${a(`#${cls}-unit-3-online`, "Unit 3 Online Practice")} checks your answers as you go. Use ${a(`#${cls}-unit-3-practice`, "Practice a Mix")} to get the types in random order like a test.`,
+    `<b>Review the worked examples.</b> ${["3.1", "3.2", "3.3", "3.4"].map(s => x(f + s + "_Slides.pdf", s + " slides")).join(" · ")}${hon ? " · " + x(f + "3.1-3.2_Board_Examples_Solutions.pdf", "Board Examples Full Solutions") : ""}`,
+    `<b>Redo the practice sets, then check with the keys.</b> ${[["3.1_Practice", "3.1 Practice"], ["3.2_Practice", "3.2 Practice"], ["3.1-3.3_Practice", "3.1–3.3 Practice"]].map(([n, t]) => `${x(f + n + ".pdf", t)} (${x(f + n + "_Key.pdf", "key")})`).join(" · ")}`,
+    `<b>Study with your ${x("Physics_Equation_Sheet.pdf", "equation sheet")}.</b> It is the same sheet you get on the test, so know where each equation is.`,
+  ];
+};
 
 // Riley 12-08: the test format, short, on By Day and By Topic
 const H_FMT = ["40 minutes, one class period", "10 multiple choice on Newton's laws", "4 problems, two parts each: (a) derive an expression, then solve; (b) use your expression to decide how a quantity changes"];
