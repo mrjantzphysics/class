@@ -419,3 +419,16 @@ table.uscore th { background: #f2f2f2; }
 .mctest .opts.row { max-width: 640px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 ul.overview { margin: 4px 0 10px; padding-left: 1.2em; }
 ul.overview li { margin: 2px 0; }
+
+/* Midterm Review "Start here" as one list of link rows (Riley 12-08, option A) */
+.mlist { max-width: 1040px; border: 1.5px solid var(--acc); border-radius: 6px; background: #fff; }
+.mlist a.mr { display: flex; align-items: baseline; gap: 14px; padding: 13px 18px; border-top: 1px solid #d6deea; text-decoration: none; color: inherit; }
+.mlist a.mr:first-child { border-top: none; }
+.mlist a.mr:hover { background: var(--tint); }
+.mlist .n { color: var(--acc); font-weight: bold; width: 20px; flex: none; }
+.mlist .t { font-weight: bold; font-size: 18px; color: var(--acc); }
+.mlist .d { color: #555; flex: 1; }
+.mlist .go { color: var(--acc); font-weight: bold; }
+.mlist .mk { padding: 0 18px 12px 52px; margin-top: -6px; font-size: 15px; }
+.mlist .mk a { font-weight: bold; color: var(--acc); }
+@media (max-width: 600px) { .mlist a.mr { flex-wrap: wrap; } .mlist .d { flex-basis: 100%; padding-left: 34px; } }
