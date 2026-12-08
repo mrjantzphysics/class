@@ -357,25 +357,34 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         </table>
       </div>`;
   }
+  // Riley 12-08 "notes separate, then practice organized by level, in class practice + key, online practice".
   function psView({ c, u }) {
     document.title = `${c.name} · Unit ${u.n}`;
-    const us = window.PS_UNITS;
+    const lp = (u.pr.m || []).filter(isLP), mixed = (u.pr.m || []).filter(x => !isLP(x));
+    const hasKey = x => !x.x && (isLP(x) || (window.PS_HAS_KEY || []).includes(x.i));
+    const cls = xs => xs.length ? xs.map(x => `<div class="li">${dl(x)}${hasKey(x) ? ` <span class="small">(key: last page)</span>` : (window.PS_KEYS || {})[x.i] ? ` · <a href="${DRIVE.f(PS_KEYS[x.i])}" target="_blank" rel="noopener">Key</a>` : ""}</div>`).join("") : `<span class="gray">None</span>`;
+    const ol = l => window.PS_PRACTICE && (PS_PRACTICE[u.n] || {})[l] ? `<div class="li"><a href="#ps-unit-${u.n}-practice-L${l}">Online Practice: Level ${l}</a></div>` : `<span class="gray">None</span>`;
+    const allOnl = [window.PS_PRACTICE && PS_PRACTICE[u.n] ? `<div class="li"><a href="#ps-unit-${u.n}-practice">Online Practice: all levels</a></div>` : "",
+      !window.PS_TP ? "" : u.tp === 0 ? `<div class="li gray">Target Practice (coming soon)</div>` : `<div class="li"><a href="${window.PS_TP}?unit=${u.n}" target="_blank" rel="noopener">Target Practice</a></div>`].join("");
     app.innerHTML = `
       <div class="cols">
         <div class="ps">
           <h2 class="first">Unit ${u.n}: ${esc(u.name)}</h2>
-          <h3>Scale</h3>
           <p><a href="${DRIVE[u.scale[0]](u.scale[1])}" target="_blank" rel="noopener">Unit ${u.n} Scale</a></p>
           <h3>Notes</h3>
-          <ul><li>${dl(u.pk)} (all levels)${u.pkKey ? ` · ${dl(u.pkKey)}` : ""}</li>${u.notes.map(x => `<li>${dl(x)} (${lvText(x.lv)})</li>`).join("")}</ul>
+          <h4>Notes packet</h4>
+          <ul><li>${dl({ ...u.pk, t: `Unit ${u.n} Notes Packet` })} (all levels)${u.pkKey ? `<ul><li>${dl({ ...u.pkKey, t: `Unit ${u.n} Notes Packet Key` })}</li></ul>` : ""}</li></ul>
+          <h4>Slides</h4>
+          <ul>${u.notes.map(x => `<li>${dl(x)} (${lvText(x.lv)})</li>`).join("")}</ul>
           <h3>Practice</h3>
-          ${tpLine(u)}
-          ${[1, 2, 3, 4].map(l => `<h4>Level ${l}</h4>${onl(u, l) ? `<ul>${onl(u, l)}${(u.pr[l] || []).map(x => `<li>${dl(x)}${keyNote(x)}</li>`).join("")}</ul>` : dlist(u.pr[l])}`).join("")}
-          <h4>Mixed Review</h4>${(u.pr.m || []).some(x => !isLP(x)) ? `<ul>${(u.pr.m || []).filter(x => !isLP(x)).map(x => `<li>${dl(x)}${keyNote(x)}</li>`).join("")}</ul>` : dlist([])}
+          <table class="seq lvtab">
+            <tr><th>Level</th><th>In-class practice</th><th>Online practice</th></tr>
+            ${[1, 2, 3, 4].map(l => `<tr><td class="nowrap"><b>Level ${l}</b></td><td>${cls(u.pr[l] || [])}</td><td>${ol(l)}</td></tr>`).join("")}
+            <tr><td class="nowrap"><b>All levels</b></td><td>${cls(lp.concat(mixed))}</td><td>${allOnl || `<span class="gray">None</span>`}</td></tr>
+          </table>
         </div>
         <div>
           ${annBox(c)}
-          ${window.PS_TP ? `<div class="box"><b class="t">Target Practice</b><a href="${window.PS_TP}" target="_blank" rel="noopener">Open Target Practice</a><p class="small">Sign in with your school Google account. Your progress saves as you go.</p></div>` : ""}
         </div>
       </div>`;
   }

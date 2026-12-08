@@ -470,3 +470,7 @@ p.examwhen { margin: 4px 0 10px; font-size: 17px; }
 .olnav { margin: 4px 0 6px; }
 h2.olh { margin-top: 28px; }
 table.tother { margin-top: 18px; }
+
+/* PS unit page practice table (Riley 12-08) */
+.lvtab td { vertical-align: top; line-height: 1.5; }
+.lvtab .li { margin: 0 0 6px; line-height: 1.3; }
