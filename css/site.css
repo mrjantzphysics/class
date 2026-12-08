@@ -336,3 +336,10 @@ table.helpbox ul { margin: 0; padding-left: 18px; } table.helpbox li { margin: 4
 .ptc ul { list-style: none; margin: 0; padding: 0; }
 .ptc li { margin: 3px 0; font-size: 15px; line-height: 1.3; }
 .ptc li b { color: var(--acc); }
+
+/* midterm review quiz */
+.psp h3.qunit { margin-top: 1.6em; border-bottom: 2px solid currentColor; }
+.psp .unitscore table { margin-top: .6em; }
+.psp table.uscore { border-collapse: collapse; }
+.psp table.uscore th, .psp table.uscore td { border: 1px solid #999; padding: 4px 10px; text-align: left; }
+.psp table.uscore th { background: #f2f2f2; }

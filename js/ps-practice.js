@@ -127,25 +127,45 @@
       <br><a href="#ps-unit-${u.n}">All Unit ${u.n} practice and notes</a></div>`;
   }
 
-  window.PS_PRACTICE_VIEW = function (app, c, u, lv) {
-    const P = window.PS_PRACTICE[u.n] || {};
+  // Midterm review quiz: Level 1 vocabulary + two Level 2 sections from each unit, a few rows of each.
+  const trim = (s, k) => {
+    const key = s.kind === "pick" ? "items" : "rows";
+    if (s[key] && s[key].length > k) { const keep = sample(s[key].map((_, i) => i), k).sort((a, b) => a - b); s[key] = keep.map(i => s[key][i]); }
+    return s;
+  };
+  window.PS_QUIZ_SET = function (units) {
+    const out = [];
+    units.forEach(n => {
+      const P = window.PS_PRACTICE[n]; if (!P) return;
+      const name = ((window.PS_UNITS || []).find(u => u.n === n) || {}).name || "";
+      const l1 = (P[1] ? P[1]() : []).filter(s => s.kind === "match").slice(0, 1).map(s => trim(s, 4));
+      const l2 = sample((P[2] ? P[2]() : []).filter(s => s.kind !== "sim"), 2).map(s => trim(s, s.kind === "grid" ? 2 : 3));
+      [...l1, ...l2].forEach((s, i) => { s.unit = n; if (!i) s.unitHead = `Unit ${n}: ${name}`; out.push(s); });
+    });
+    return out;
+  };
+
+  window.PS_PRACTICE_VIEW = function (app, c, u, lv, opt) {
+    const P = u ? (window.PS_PRACTICE[u.n] || {}) : {};
     const levels = [1, 2, 3, 4].filter(l => P[l]);
-    if (!levels.includes(lv)) lv = levels[0];
-    document.title = `Unit ${u.n} Online Practice · ${c.name}`;
+    if (!opt && !levels.includes(lv)) lv = levels[0];
+    document.title = opt ? `${opt.title} · ${c.name}` : `Unit ${u.n} Online Practice · ${c.name}`;
     let set = [];
     const draw = () => {
-      set = P[lv]();
+      set = opt ? opt.gen() : P[lv]();
       set.forEach(s => { if (s.kind === "type") { s.kind = "table"; s.rows = s.rows.map(r => ({ q: r.q, qh: r.qh, cells: [{ a: r.a, alt: r.alt }] })); } });
       app.innerHTML = `
         <div class="ps psp">
-          <p class="crumb"><a href="#${c.id}-unit-${u.n}">Unit ${u.n}: ${esc(u.name)}</a> › Online practice</p>
+          ${opt ? opt.head : `<p class="crumb"><a href="#${c.id}-unit-${u.n}">Unit ${u.n}: ${esc(u.name)}</a> › Online practice</p>
           <h2 class="first">Unit ${u.n} Online Practice: Level ${lv}</h2>
           <p class="lvnav">${[1, 2, 3, 4].map(l => l === lv ? `<b>Level ${l}</b>` : P[l] ? `<a href="#${c.id}-unit-${u.n}-practice-L${l}">Level ${l}</a>` : `<span class="gray">Level ${l}</span>`).join(" | ")}</p>
           ${printed(u, lv)}
-          <p class="small">${lv === 1 ? "Level 1 is the unit's vocabulary." : `These questions are set up like the Level ${lv} part of the unit assessment.`} Answer every blank, then check your answers. New questions gives you a fresh set.</p>
-          ${set.map(sectionHTML).join("")}
+          <p class="small">${lv === 1 ? "Level 1 is the unit's vocabulary." : `These questions are set up like the Level ${lv} part of the unit assessment.`} Answer every blank, then check your answers. New questions gives you a fresh set.</p>`}
+          ${set.map((s, n) => (s.unitHead ? `<h3 class="qunit">${esc(s.unitHead)}</h3>` : "") + sectionHTML(s, n)).join("")}
+
           <p class="btns"><button data-a="check">Check my answers</button> <button data-a="show">Show answers</button> <button data-a="new">New questions</button>
             <span class="score" aria-live="polite"></span></p>
+          <div class="unitscore"></div>
         </div>`;
       app.querySelector('[data-a="check"]').onclick = check;
       app.querySelector('[data-a="show"]').onclick = show;
@@ -167,6 +187,10 @@
       });
       app.querySelectorAll(".tip").forEach(t => t.classList.remove("hidden"));
       app.querySelector(".score").textContent = `${right} of ${total} correct`;
+      if (set.some(s => s.unit)) {
+        const by = {}; each((el, b, s) => { const t = by[s.unit] = by[s.unit] || [0, 0]; t[1]++; if (el.querySelector(".fb.ok")) t[0]++; });
+        app.querySelector(".unitscore").innerHTML = `<p><b>Your score by unit</b></p><table class="uscore"><tr><th>Unit</th><th>Correct</th><th>Practice more</th></tr>${Object.keys(by).map(n => `<tr><td>Unit ${n}</td><td>${by[n][0]} of ${by[n][1]}</td><td>${by[n][0] < by[n][1] ? `<a href="#${c.id}-unit-${n}-practice-L1">Level 1</a> · <a href="#${c.id}-unit-${n}-practice-L2">Level 2</a>` : "✓"}</td></tr>`).join("")}</table>`;
+      }
     }
     function show() {
       each((el, b, s) => {
