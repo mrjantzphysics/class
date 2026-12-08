@@ -16,14 +16,18 @@
   const fig = (...figs) => `<div class="sfig">${figs.map(([svg, cap]) => `<figure>${svg}${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`).join("")}</div>`;
   const deg = r => r * 180 / Math.PI;
 
-  // ---------- 3.1 balanced forces: normal force ----------
+  // ---------- 3.1 balanced forces: normal force (Riley 12-08: more variety) ----------
   const PUSH = [
     { who: "Mr. Jantz", obj: "a box of lab supplies", dir: "down", verb: "pushes down on" },
     { who: "Mrs. Codding", obj: "a crate of chemistry glassware", dir: "down", verb: "presses down on" },
     { who: "Mr. Graham", obj: "a bag of footballs", dir: "up", verb: "pulls up on" },
     { who: "Mrs. McCarthy", obj: "a model bridge", dir: "up", verb: "lifts up on" },
+    { who: "Mr. Madigan", obj: "a stack of math books", dir: "down", verb: "leans on" },
+    { who: "Mr. Peck", obj: "a bag of dog food", dir: "up", verb: "tugs up on" },
   ];
-  function normalForce() {
+  const fbdNote = "Free-body diagram (up is +)";
+  // Variant 1: hand pushes straight down or pulls straight up.
+  function nfHand() {
     const c = pick(PUSH), m = rnd(4, 25), mg = m * G;
     const F = c.dir === "down" ? rnd(10, 80) : rnd(5, Math.floor(mg * 0.7));
     const FN = c.dir === "down" ? mg + F : mg - F;
@@ -34,13 +38,142 @@
       parts: [num("Weight of the object", "F_g", U.N, mg), num("Normal force from the table on the object", "F_N", U.N, FN)],
       diagram: D.normal({ m, F, dir: c.dir }),
       steps: [
-        fig([D.fbd([[90, c.dir === "down" ? 80 : 45, sb("F", "N"), false, -7], [270, 60, sb("F", "g"), false, -7], c.dir === "down" ? [270, 40, sb("F", "hand"), false, 7] : [90, 40, sb("F", "hand"), false, 7]], { note: "Free-body diagram (up is +)" })]),
+        fig([D.fbd([[90, c.dir === "down" ? 80 : 45, sb("F", "N"), false, -7], [270, 60, sb("F", "g"), false, -7], c.dir === "down" ? [270, 40, sb("F", "hand"), false, 7] : [90, 40, sb("F", "hand"), false, 7]], { note: fbdNote })]),
         `<b>Set up.</b> Forces on the object: $F_g$ (Earth, down), $F_N$ (table, up), $F_{\\text{hand}}$ (${c.who}, ${c.dir}). Call up positive.`,
         `<b>Net force equation (y).</b> At rest, so the forces are balanced: $\\Sigma F_y = 0$.`,
         lines([`\\Sigma F_y &= F_N - F_g ${c.dir === "down" ? "-" : "+"} F_{\\text{hand}} = 0`, `F_N &= mg ${sign} F_{\\text{hand}}`]),
         `<b>Solve.</b>`,
         lines([`F_g &= mg = (${m})(9.8) = ${q(mg, U.N)}`, `F_N &= ${sf(mg)} ${sign} ${F} = ${q(FN, U.N)}`]),
         `<b>Check.</b> Pushing ${c.dir} makes the table push ${c.dir === "down" ? "harder" : "less"}, so $F_N$ is ${c.dir === "down" ? "more" : "less"} than $mg$.`,
+      ],
+    };
+  }
+  // Variant 2: work backward from the scale reading to the hand force.
+  function nfScale() {
+    const c = pick(PUSH), m = rnd(3, 15), mg = m * G;
+    const F = c.dir === "down" ? rnd(10, 60) : rnd(5, Math.floor(mg * 0.7));
+    const FN = c.dir === "down" ? mg + F : mg - F, FNr = +sf(FN);
+    const Fh = c.dir === "down" ? FNr - mg : mg - FNr;
+    return {
+      title: "Balanced forces: what is the hand doing?",
+      intro: `${c.obj[0].toUpperCase() + c.obj.slice(1)} (mass $m = ${m}\\text{ kg}$) sits at rest on a bathroom scale. ${c.who} ${c.verb} it, and the scale reads $F_N = ${FNr}\\text{ N}$. ${DERIVE}`,
+      parts: [choice("Direction of the hand's force", ["up", "down"], c.dir === "up" ? 0 : 1), num("Size of the hand's force", "F_{\\text{hand}}", U.N, Fh)],
+      diagram: D.normal({ m, scale: true }),
+      steps: [
+        fig([D.fbd([[90, c.dir === "down" ? 80 : 45, sb("F", "N"), false, -7], [270, 60, sb("F", "g"), false, -7], c.dir === "down" ? [270, 40, sb("F", "hand"), false, 7] : [90, 40, sb("F", "hand"), false, 7]], { note: fbdNote })]),
+        `<b>Which way?</b> The weight is $mg = (${m})(9.8) = ${q(mg, U.N)}$. The scale reads ${c.dir === "down" ? "more" : "less"} than that, so the hand pushes <b>${c.dir}</b>.`,
+        `<b>Net force equation (y).</b> At rest, so $\\Sigma F_y = 0$.`,
+        lines([`\\Sigma F_y &= F_N - F_g ${c.dir === "down" ? "-" : "+"} F_{\\text{hand}} = 0`, `F_{\\text{hand}} &= ${c.dir === "down" ? "F_N - mg" : "mg - F_N"}`, `F_{\\text{hand}} &= ${c.dir === "down" ? `${FNr} - ${sf(mg)}` : `${sf(mg)} - ${FNr}`} = ${q(Fh, U.N)}`]),
+      ],
+    };
+  }
+  // Variant 3: one object stacked on another.
+  const STACK = [
+    ["Mr. Madigan's baseball glove", "a box of baseballs"], ["Mrs. Codding's knitting bag", "a storage bin"],
+    ["Mrs. McCarthy's sketchbook", "a crate of art supplies"], ["a bag of Phoebe's treats", "a box of dog toys"],
+  ];
+  function nfStack() {
+    const [top, bot] = pick(STACK), m1 = rnd(1, 4, 1), m2 = rnd(5, 20), g1 = m1 * G, g2 = m2 * G;
+    return {
+      title: "Balanced forces: a stack",
+      intro: `${top[0].toUpperCase() + top.slice(1)} (mass $m_1 = ${m1}\\text{ kg}$) sits on top of ${bot} (mass $m_2 = ${m2}\\text{ kg}$), and both sit at rest on the floor. ${DERIVE}`,
+      parts: [num("Normal force from the box on the top object", "F_{N1}", U.N, g1), num("Normal force from the floor on the bottom box", "F_{N2}", U.N, g1 + g2)],
+      diagram: D.normal({ m: m2, m2: m1 }),
+      steps: [
+        fig([D.fbd([[90, 50, sb("F", "N1")], [270, 50, sb("F", "g1")]], { note: "Top object" }), D.fbd([[90, 80, sb("F", "N2")], [270, 50, sb("F", "g2"), false, -7], [270, 30, sb("F", "N1") + " (top pushes down)", false, 7]], { note: "Bottom box" })]),
+        `<b>Top object.</b> Forces: $F_{g1}$ (Earth, down) and $F_{N1}$ (box, up). At rest: $\\Sigma F_y = 0$.`,
+        lines([`\\Sigma F_y &= F_{N1} - m_1 g = 0`, `F_{N1} &= m_1 g = (${m1})(9.8) = ${q(g1, U.N)}`]),
+        `<b>Bottom box.</b> Forces: $F_{g2}$ (Earth, down), the top object pushing down with $F_{N1}$ (third law), and $F_{N2}$ (floor, up).`,
+        lines([`\\Sigma F_y &= F_{N2} - m_2 g - F_{N1} = 0`, `F_{N2} &= m_2 g + m_1 g = (${m2} + ${m1})(9.8) = ${q(g1 + g2, U.N)}`]),
+        `<b>Check.</b> The floor holds up everything above it, so $F_{N2}$ equals the weight of both.`,
+      ],
+    };
+  }
+  // Variant 4: push down at an angle or pull up at an angle, at rest.
+  const NANG = [
+    { who: "Mr. Jantz", obj: "a cart of lab equipment", push: true }, { who: "Mrs. Gordon", obj: "a heavy gym bag", push: false },
+    { who: "Mr. White", obj: "a tackling sled", push: true }, { who: "Mrs. Codding", obj: "a crate of dog food", push: false },
+  ];
+  function nfAngle() {
+    const c = pick(NANG), m = rnd(10, 40), mg = m * G, th = pick([20, 25, 30, 35, 40, 45]);
+    const F = rnd(30, Math.min(150, Math.floor(c.push ? 150 : mg * 0.8 / Math.sin(th * D2R))));
+    const Fy = F * Math.sin(th * D2R), FN = c.push ? mg + Fy : mg - Fy, sign = c.push ? "+" : "-";
+    const Fs = c.push ? "F_P" : "F_T";
+    return {
+      title: "Balanced forces: an angled force",
+      intro: `${c.who} ${c.push ? "pushes" : "pulls"} on ${c.obj} (mass $m = ${m}\\text{ kg}$) with a force $${Fs} = ${F}\\text{ N}$ at $${th}^\\circ$ ${c.push ? "below" : "above"} the horizontal. Static friction keeps it at rest on the level floor. ${DERIVE}`,
+      parts: [num(`Vertical component of ${c.push ? "the push" : "the pull"}`, `${Fs}\\sin\\theta`, U.N, Fy), num("Normal force from the floor", "F_N", U.N, FN)],
+      diagram: D.pull({ m, F, th, mu: "?", push: c.push }).replace(/<text[^>]*><tspan font-style="italic">μ<\/tspan>.*?<\/text>/, ""),
+      steps: [
+        fig([D.fbd([[c.push ? -th : th, 80, c.push ? sb("F", "P") : sb("F", "T")], [c.push ? 270 : 90, 80 * Math.sin(th * D2R), `${c.push ? sb("F", "P") : sb("F", "T")} sin θ`, true, 7], [180, 50, sb("F", "sf")], [90, c.push ? 80 : 45, sb("F", "N"), false, -7], [270, 60, sb("F", "g"), false, -7]], { note: "Dashed: the vertical component" })]),
+        `<b>Split.</b> The vertical component of $${Fs}$ is $${Fs}\\sin\\theta$, pointing ${c.push ? "down" : "up"}.`,
+        lines([`${Fs}\\sin\\theta &= (${F})\\sin ${th}^\\circ = ${q(Fy, U.N)}`]),
+        `<b>Net force equation (y).</b> No vertical acceleration, so $\\Sigma F_y = 0$.`,
+        lines([`\\Sigma F_y &= F_N - mg ${c.push ? "-" : "+"} ${Fs}\\sin\\theta = 0`, `F_N &= mg ${sign} ${Fs}\\sin\\theta`, `F_N &= (${m})(9.8) ${sign} ${sf(Fy)} = ${q(FN, U.N)}`]),
+        `<b>Check.</b> ${c.push ? "Pushing down at an angle presses it into the floor, so $F_N > mg$." : "Pulling up at an angle lifts some of the weight, so $F_N < mg$."}`,
+      ],
+    };
+  }
+  // Variant 5: a book pressed against a wall.
+  function nfWall() {
+    const who = pick(["Mr. Jantz", "Mrs. Kraus", "Mr. Vincenzo", "Mrs. Luksic"]), m = rnd(0.5, 2.5, 1), F = rnd(15, 60), mg = m * G;
+    return {
+      title: "Balanced forces: pressed against a wall",
+      intro: `${who} presses a book (mass $m = ${m}\\text{ kg}$) against a wall with a horizontal push $F_P = ${F}\\text{ N}$. The book does not slide. ${DERIVE}`,
+      parts: [num("Normal force from the wall on the book", "F_N", U.N, F), num("Static friction force from the wall on the book", "F_{sf}", U.N, mg)],
+      diagram: D.normal({ m, F, wall: true }),
+      steps: [
+        fig([D.fbd([[0, 60, sb("F", "P")], [180, 60, sb("F", "N")], [90, 50, sb("F", "sf")], [270, 50, sb("F", "g")]], { note: "+x toward the wall, up is +" })]),
+        `<b>Set up.</b> Forces on the book: $F_P$ (hand, toward the wall), $F_N$ (wall, away from the wall), $F_g$ (Earth, down), $F_{sf}$ (wall, up: it keeps the book from sliding down).`,
+        `<b>Net force equation (x).</b> The book is at rest, so $\\Sigma F_x = 0$.`,
+        lines([`\\Sigma F_x &= F_P - F_N = 0`, `F_N &= F_P = ${q(F, U.N)}`]),
+        `<b>Net force equation (y).</b> $\\Sigma F_y = 0$.`,
+        lines([`\\Sigma F_y &= F_{sf} - mg = 0`, `F_{sf} &= mg = (${m})(9.8) = ${q(mg, U.N)}`]),
+        `<b>Check.</b> The normal force is horizontal here: it is perpendicular to the surface, not always up.`,
+      ],
+    };
+  }
+  const normalForce = () => pick([nfHand, nfHand, nfScale, nfStack, nfAngle, nfWall])();
+
+  // ---------- 3.1 draw the free-body diagram (interactive; Riley 12-08) ----------
+  // Directions in degrees: 0 right, 90 up, 180 left, 270 down, 45 up-right, ...
+  const FBDS = [
+    ["A book sits at rest on a table.", "the book", { Fg: 270, FN: 90 }, "zero"],
+    ["Mr. Jantz pushes a box to the right across a rough floor at a constant speed. His push is horizontal.", "the box", { FP: 0, Fkf: 180, FN: 90, Fg: 270 }, "zero"],
+    ["A lamp hangs at rest from a cord.", "the lamp", { FT: 90, Fg: 270 }, "zero"],
+    ["Mrs. Codding pulls a wagon to the right with a rope angled up and to the right. The wagon moves at a constant speed on a rough sidewalk.", "the wagon", { FT: 45, Fkf: 180, FN: 90, Fg: 270 }, "zero"],
+    ["Mr. Vincenzo's basketball is in the air, still moving up after his shot. Ignore air resistance.", "the basketball", { Fg: 270 }, "down"],
+    ["Ivy slides to the right across the kitchen floor, slowing down. Nothing is pushing her.", "Ivy", { Fkf: 180, FN: 90, Fg: 270 }, "left"],
+    ["Mrs. Kraus stands still in an elevator that moves up at a constant speed.", "Mrs. Kraus", { FN: 90, Fg: 270 }, "zero"],
+    ["A skydiver falls straight down at a constant speed.", "the skydiver", { Fair: 90, Fg: 270 }, "zero"],
+    ["Mr. Graham pushes to the right on a heavy crate, but it does not move. His push is horizontal.", "the crate", { FP: 0, Fsf: 180, FN: 90, Fg: 270 }, "zero"],
+    ["A string pulls a lab cart to the right along a level, frictionless track. The cart speeds up.", "the cart", { FT: 0, FN: 90, Fg: 270 }, "right"],
+    ["A hockey puck slides to the right across frictionless ice.", "the puck", { FN: 90, Fg: 270 }, "zero"],
+    ["Mr. White pushes down and to the right on a tackling sled's handle. The sled slides to the right at a constant speed on rough turf.", "the sled", { FP: -45, Fkf: 180, FN: 90, Fg: 270 }, "zero"],
+    ["Mrs. Luksic's softball is falling straight down. Air resistance is not small.", "the softball", { Fair: 90, Fg: 270 }, "down"],
+    ["Phoebe pulls on her leash, to the left. Mr. Jantz holds the other end, and Phoebe stays in place on the grass.", "Phoebe", { FT: 0, Fsf: 180, FN: 90, Fg: 270 }, "zero"],
+  ];
+  const FWHO = { Fg: "Earth pulls down (gravity)", FN: "the surface pushes, perpendicular to it", FT: "the rope, string or cord pulls", FP: "a hand pushes", Fkf: "kinetic friction from the surface, opposite the sliding", Fsf: "static friction from the surface, opposite the way it would slide", Fair: "air resistance, opposite the motion" };
+  const FLBL = { Fg: ["F", "g"], FN: ["F", "N"], FT: ["F", "T"], FP: ["F", "P"], Fkf: ["F", "kf"], Fsf: ["F", "sf"], Fair: ["F", "air"] };
+  const dirWord = a => ({ 0: "right", 45: "up and to the right", 90: "up", 135: "up and to the left", 180: "left", 225: "down and to the left", 270: "down", 315: "down and to the right" })[(a + 360) % 360];
+  function drawFBD() {
+    const [text, obj, forces, net] = pick(FBDS);
+    const nets = ["zero (balanced forces)", "up", "down", "left", "right"];
+    const ans = Object.fromEntries(Object.entries(forces).map(([k, a]) => [k, (a + 360) % 360]));
+    return {
+      title: "Draw the free-body diagram",
+      intro: `${text} Draw the free-body diagram for ${obj}: pick a force, then click the direction it points.`,
+      parts: [
+        { type: "fbd", ask: `Free-body diagram for ${obj}`, forces: ans, palette: Object.keys(FLBL), labels: FLBL },
+        choice(`Net force on ${obj}`, nets, net === "zero" ? 0 : nets.indexOf(net)),
+      ],
+      steps: [
+        fig([D.fbd(Object.entries(ans).map(([k, a]) => [a, k === "FT" && a === 45 ? 70 : 60, sb(...FLBL[k])]), { note: `Free-body diagram: ${obj}` })]),
+        `<b>Forces on ${obj}:</b>`,
+        `<ul>${Object.entries(ans).map(([k, a]) => `<li>$${FLBL[k][0]}_{${FLBL[k][1]}}$, ${dirWord(a)}: ${FWHO[k]}.</li>`).join("")}</ul>`,
+        `<b>Only real pushes and pulls.</b> Each force needs something exerting it. There is no "force of motion": an object can keep moving with no forward force (first law).`,
+        net === "zero" ? `<b>Net force.</b> ${/constant speed|at rest|still|not move|stays/.test(text) ? "It is at rest or moving at a constant speed" : "Its velocity is not changing"}, so the forces are balanced: net force is zero.`
+          : `<b>Net force.</b> ${obj[0].toUpperCase() + obj.slice(1)} ${net === "down" ? "speeds up going down" : net === "right" ? "speeds up to the right" : "slows down while moving right"}, so the net force points <b>${net}</b>.`,
       ],
     };
   }
@@ -285,6 +418,7 @@
 
   Object.assign(window.PRACTICE, {
     normalForce: { name: "Normal force", gen: normalForce },
+    drawFBD: { name: "Draw the free-body diagram", gen: drawFBD },
     thirdLaw: { name: "Third-law pairs", gen: thirdLaw },
     levelPull: { name: "Level floor with friction", gen: levelPull },
     angledPull: { name: "Pulling or pushing at an angle", gen: angledPull },

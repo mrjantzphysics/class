@@ -31,7 +31,7 @@
           practice: ["components", "fromComponents", "addComponents", "relVelPerp", "horizLaunch", "velFlight", "angledLevel", "cliffAngled"] },
         { n: 3, title: "Forces and Newton's Laws", topics: "Free-body diagrams, Newton's three laws, friction, ramps, connected objects",
           review: [F("Unit 3 Review Guide", "honors/unit3/Unit3_Review_Guide.pdf"), F("Full Solutions", "honors/unit3/Unit3_Review_Guide_Key.pdf")],
-          practice: ["normalForce", "thirdLaw", "levelPull", "angledPull", "elevator", "rampFrictionless", "rampFriction", "cartHanger"] },
+          practice: ["drawFBD", "normalForce", "thirdLaw", "levelPull", "angledPull", "elevator", "rampFrictionless", "rampFriction", "cartHanger"] },
       ],
     },
     general: {
@@ -47,7 +47,7 @@
           practice: ["components", "fromComponents", "multiLeg", "relVelPerp", "horizLaunch", "velFlightGeneral", "angledSplit", "angledLevel"] },
         { n: 3, title: "Forces and Newton's Laws", topics: "Free-body diagrams, Newton's three laws, friction, ramps, connected objects",
           review: [F("Unit 3 Review Guide", "general/unit3/Unit3_Review_Guide.pdf"), F("Full Solutions", "general/unit3/Unit3_Review_Guide_Key.pdf")],
-          practice: ["normalForce", "thirdLaw", "levelPull", "elevator", "rampFrictionless", "cartHanger"] },
+          practice: ["drawFBD", "normalForce", "thirdLaw", "levelPull", "elevator", "rampFrictionless", "cartHanger"] },
       ],
     },
   };
@@ -73,7 +73,8 @@
     angledSplit: "Split an angled launch and use symmetry: time to the top and total time.",
     angledLevel: "Launched at an angle on level ground: time in the air, range and maximum height.",
     cliffAngled: "Launched at an angle (above or below the horizontal) from a height: when and where it lands.",
-    normalForce: "Something sits on a table while a hand pushes or pulls on it. Calculate the normal force.",
+    drawFBD: "Pick the forces acting on an object and the direction of each, then decide the net force.",
+    normalForce: "Something at rest on a table, scale, floor or wall. Calculate the normal force.",
     thirdLaw: "Match each force with its third-law partner.",
     levelPull: "Pull a box across a floor with friction, speeding up or at constant speed. Calculate the friction force and the acceleration or pull.",
     angledPull: "Pull or push at an angle above or below the horizontal. Calculate the normal force and the acceleration.",

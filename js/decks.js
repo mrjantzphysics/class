@@ -83,10 +83,16 @@ window.DECKS = {
   "pdf": "general/unit3/3.2_Slides.pdf"
  },
  "h33": {
-  "pdf": "honors/unit3/3.3-3.4_Slides.pdf"
+  "pdf": "honors/unit3/3.3_Slides.pdf"
+ },
+ "h34": {
+  "pdf": "honors/unit3/3.4_Slides.pdf"
  },
  "g33": {
-  "pdf": "general/unit3/3.3-3.4_Slides.pdf"
+  "pdf": "general/unit3/3.3_Slides.pdf"
+ },
+ "g34": {
+  "pdf": "general/unit3/3.4_Slides.pdf"
  },
  "hb1": {
   "pdf": "honors/unit3/3.1-3.2_Board_Examples.pdf"

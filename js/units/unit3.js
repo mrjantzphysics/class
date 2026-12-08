@@ -35,7 +35,7 @@ const P = {
 
 H.items = [
   { kind: "section", sec: "3.1", title: "Forces and Free-Body Diagrams", deck: "h31", sims: [SIM.fbd],
-    printables: [P.hP31, P.hPucks], practice: ["normalForce", "thirdLaw"],
+    printables: [P.hP31, P.hPucks], practice: ["drawFBD", "normalForce"],
     summary: "Name every force and who exerts it, draw free-body diagrams, and decide when forces are balanced." },
   { kind: "event", id: "quiz-1", title: "Quiz 1: Section 3.1", printables: [P.hP31], practice: ["normalForce"],
     summary: "Full-period quiz on forces and free-body diagrams." },
@@ -45,9 +45,12 @@ H.items = [
   { kind: "event", id: "board-examples", title: "3.1–3.2 Board Examples", deck: "hb1",
     printables: [{ file: h + "3.1-3.2_Board_Examples_Solutions.pdf", title: "Board example solutions" }], practice: ["levelPull", "angledPull", "elevator"],
     summary: "The example problems we worked at the board. Every one starts with a derivation." },
-  { kind: "section", sec: "3.3–3.4", title: "Ramps and Interacting Objects", deck: "h33", videos: [V.pairs], sims: [SIM.fbd],
-    printables: [P.hP313, P.hP34], practice: ["rampFrictionless", "rampFriction", "cartHanger", "thirdLaw"],
-    summary: "Tilt the axes on a ramp. For connected objects, use the system for acceleration and one object for the internal forces." },
+  { kind: "section", sec: "3.3", title: "Ramps and Friction", deck: "h33", sims: [SIM.fbd],
+    printables: [P.hP313], practice: ["rampFrictionless", "rampFriction"],
+    summary: "Tilt the axes on a ramp." },
+  { kind: "section", sec: "3.4", title: "Interacting Objects", deck: "h34", videos: [V.pairs], sims: [SIM.fbd],
+    printables: [P.hP34], practice: ["thirdLaw", "cartHanger"],
+    summary: "Third-law pairs. For connected objects, use the system for acceleration and one object for the internal forces." },
   { kind: "event", id: "quiz-2", title: "Quiz 2: Sections 3.2–3.3", printables: [P.hP313], practice: ["levelPull", "angledPull", "rampFriction", "thirdLaw"],
     summary: "Full-period quiz on the second law, ramps and third-law concepts." },
   { kind: "event", id: "carts-lab", title: "3.4 Connected Carts Lab", printables: [P.hLab], practice: ["cartHanger"],
@@ -68,16 +71,19 @@ H.printables = [P.hP31, P.hP32, P.hP313, P.hP34, P.hReview];
 
 Gn.items = [
   { kind: "section", sec: "3.1", title: "Forces and Free-Body Diagrams", deck: "g31", sims: [SIM.fbd],
-    printables: [P.gP31, P.gPucks], practice: ["normalForce", "thirdLaw"],
+    printables: [P.gP31, P.gPucks], practice: ["drawFBD", "normalForce"],
     summary: "Name every force and who exerts it, draw free-body diagrams, and decide when forces are balanced." },
   { kind: "event", id: "quiz-1", title: "Quiz 1: Section 3.1", printables: [P.gP31], practice: ["normalForce"],
     summary: "Full-period quiz on forces and free-body diagrams." },
   { kind: "section", sec: "3.2", title: "Newton's Second Law", deck: "g32", sims: [SIM.fbd],
     printables: [P.gP32, P.gGroup], practice: ["levelPull", "elevator"],
     summary: "Write the net force equation, then solve for the acceleration or a force." },
-  { kind: "section", sec: "3.3–3.4", title: "Ramps and Interacting Objects", deck: "g33", videos: [V.pairs], sims: [SIM.fbd],
-    printables: [P.gP313], practice: ["rampFrictionless", "cartHanger", "thirdLaw"],
-    summary: "Split gravity on a ramp into parts. Third-law pairs, and objects that move together." },
+  { kind: "section", sec: "3.3", title: "Ramps", deck: "g33", sims: [SIM.fbd],
+    printables: [P.gP313], practice: ["rampFrictionless"],
+    summary: "Split gravity on a ramp into parts." },
+  { kind: "section", sec: "3.4", title: "Interacting Objects", deck: "g34", videos: [V.pairs], sims: [SIM.fbd],
+    printables: [], practice: ["thirdLaw", "cartHanger"],
+    summary: "Third-law pairs, and objects that move together." },
   { kind: "event", id: "quiz-2", title: "Quiz 2: Sections 3.2–3.3", printables: [P.gP313], practice: ["levelPull", "elevator", "rampFrictionless", "thirdLaw"],
     summary: "Full-period quiz on the second law, ramps and third-law concepts." },
   { kind: "event", id: "carts-lab", title: "3.4 Connected Carts Lab", printables: [P.gLab], practice: ["cartHanger"],
@@ -119,9 +125,9 @@ H.schedule = {
     ["2026-11-24", "Quiz 1 (3.1)", "", "quiz-1", true],
     ["break", "Wed 11/25 – Fri 11/27 · No school (Thanksgiving)"],
     ["2026-11-30", "3.2 example problems at the board", "Finish 3.2 Practice", "board-examples"],
-    ["2026-12-01", "3.3 Friction and inclines · Newton's third law concepts", "3.1–3.3 Practice", "3-3-3-4"],
-    ["2026-12-02", "Work day: 3.1–3.3 Practice", "Finish 3.1–3.3 Practice · Study for Quiz 2", "3-3-3-4"],
-    ["2026-12-03", "3.4 Interacting objects: systems and pulleys", "3.4 Practice · Study for Quiz 2", "3-3-3-4"],
+    ["2026-12-01", "3.3 Friction and inclines · Newton's third law concepts", "3.1–3.3 Practice", "3-3"],
+    ["2026-12-02", "Work day: 3.1–3.3 Practice", "Finish 3.1–3.3 Practice · Study for Quiz 2", "3-3"],
+    ["2026-12-03", "3.4 Interacting objects: systems and pulleys", "3.4 Practice · Study for Quiz 2", "3-4"],
     ["2026-12-04", "Quiz 2 (3.2–3.3, third law concepts)", "3.4 Practice", "quiz-2", true],
     ["2026-12-07", "3.4 Connected Carts Lab", "Finish the lab analysis", "carts-lab"],
     ["2026-12-08", "Finish the 3.4 Connected Carts Lab · Begin reviewing", "Unit 3 Review Guide", "carts-lab"],
@@ -148,9 +154,9 @@ Gn.schedule = {
     ["2026-11-24", "Quiz 1 (3.1)", "", "quiz-1", true],
     ["break", "Wed 11/25 – Fri 11/27 · No school (Thanksgiving)"],
     ["2026-11-30", "3.2 example problems at the board", "Finish 3.2 Practice", "board-examples"],
-    ["2026-12-01", "3.3 Frictionless inclines · Newton's third law concepts", "3.1–3.3 Practice", "3-3-3-4"],
-    ["2026-12-02", "Work day: 3.1–3.3 Practice", "Finish 3.1–3.3 Practice · Study for Quiz 2", "3-3-3-4"],
-    ["2026-12-03", "3.4 Interacting objects: third law pairs", "Study for Quiz 2", "3-3-3-4"],
+    ["2026-12-01", "3.3 Frictionless inclines · Newton's third law concepts", "3.1–3.3 Practice", "3-3"],
+    ["2026-12-02", "Work day: 3.1–3.3 Practice", "Finish 3.1–3.3 Practice · Study for Quiz 2", "3-3"],
+    ["2026-12-03", "3.4 Interacting objects: third law pairs", "Study for Quiz 2", "3-4"],
     ["2026-12-04", "Quiz 2 (3.2–3.3, third law concepts)", "", "quiz-2", true],
     ["2026-12-07", "3.4 Connected Carts Lab", "Finish the lab analysis", "carts-lab"],
     ["2026-12-08", "Finish the 3.4 Connected Carts Lab · Begin reviewing", "Unit 3 Review Guide", "carts-lab"],
@@ -176,11 +182,16 @@ function build(U, cls, P, d, hasBoard, has34) {
       notes: [S("3-2"), F("Board examples", hasBoard ? "honors/unit3/3.1-3.2_Board_Examples.pdf" : d + "3.1-3.2_Board_Examples_Solutions.pdf")],
       practice: [F("3.2 Practice", P.P32.file)], extra: [F("3.1–3.2 Group Practice", P.Group.file)],
       keys: [F("3.2 Answers", d + "3.2_Practice_Answers.pdf"), key(P.P32, "3.2 Full Solutions"), F("Board example solutions", d + "3.1-3.2_Board_Examples_Solutions.pdf")], more: [MP("3-2")] },
-    { secs: [["3.3", "Ramps and friction", `#${cls}-3-3-3-4`], ["3.4", "Interacting objects", `#${cls}-3-3-3-4`]],
-      notes: [S("3-3-3-4")],
-      practice: [F("3.1–3.3 Practice", P.P313.file), ...(has34 ? [F("3.4 Practice", P.P34.file)] : [])],
-      keys: [key(P.P313, "3.1–3.3 Full Solutions"), ...(has34 ? [key(P.P34, "3.4 Full Solutions")] : [])],
-      more: [MP("3-3-3-4").filter(l => /ramp/i.test(l.title)), MP("3-3-3-4").filter(l => !/ramp/i.test(l.title))] },
+    { secs: [["3.3", "Ramps and friction", `#${cls}-3-3`]],
+      notes: [S("3-3")],
+      practice: [F("3.1–3.3 Practice", P.P313.file)],
+      keys: [key(P.P313, "3.1–3.3 Full Solutions")],
+      more: [MP("3-3")] },
+    { secs: [["3.4", "Interacting objects", `#${cls}-3-4`]],
+      notes: [S("3-4")],
+      practice: has34 ? [F("3.4 Practice", P.P34.file)] : [],
+      keys: has34 ? [key(P.P34, "3.4 Full Solutions")] : [],
+      more: [MP("3-4")] },
     { label: "Lab", title: "3.4 Connected Carts Lab", href: `#${cls}-carts-lab`, notes: [], practice: [F("Lab handout", P.Lab.file)], keys: [], more: [] },
     { label: "Review", title: "Unit 3 review", href: `#${cls}-unit3-review`, notes: [], practice: [F("Unit 3 Review Guide", P.Review.file)],
       keys: [key(P.Review, "Full Solutions")], more: [] },
@@ -189,13 +200,13 @@ function build(U, cls, P, d, hasBoard, has34) {
   U.intro = "Each class day links to its slides and homework. Answers for every practice set are on the By topic tab.";
   // By day: materials come from the day's section, homework links from the HW text.
   const MAT = { "3-1": [S("3-1")], "3-2": [S("3-2")], "board-examples": [F("Board examples", hasBoard ? "honors/unit3/3.1-3.2_Board_Examples.pdf" : d + "3.1-3.2_Board_Examples_Solutions.pdf"), F("Solutions", d + "3.1-3.2_Board_Examples_Solutions.pdf")],
-    "3-3-3-4": [S("3-3-3-4")], "carts-lab": [F("Lab handout", P.Lab.file)], "unit3-review": [F("Review guide", P.Review.file)] };
+    "3-3": [S("3-3")], "3-4": [S("3-4")], "carts-lab": [F("Lab handout", P.Lab.file)], "unit3-review": [F("Review guide", P.Review.file)] };
   const HW = [[/3\.1–3\.3 Practice/, F("3.1–3.3 Practice", P.P313.file)], [/3\.4 Practice/, has34 ? F("3.4 Practice", P.P34.file) : null],
     [/3\.2 Practice/, F("3.2 Practice", P.P32.file)], [/3\.1 Practice/, F("3.1 Practice", P.P31.file)], [/[Rr]eview [Gg]uide/, F("Review guide", P.Review.file)]];
   U.schedule.days.forEach(r => {
     if (r[0] === "break") return;
     // Riley 12-08: In class is plain text; activity handouts and sims go in Materials.
-    r[5] = [...(MAT[r[3]] || []), ...(/Hover Pucks/i.test(r[1]) ? [F("Hover Pucks handout", P.Pucks.file)] : []), ...(/FBD Lab|free-body diagram lab/i.test(r[1]) ? [{ title: "FBD Lab sim", url: "sims/fbd-lab.html" }] : [])];
+    r[5] = [...(MAT[r[3]] || []), ...(r[3] === "3-3" && /third law/i.test(r[1]) ? MAT["3-4"] : []), ...(/Hover Pucks/i.test(r[1]) ? [F("Hover Pucks handout", P.Pucks.file)] : []), ...(/FBD Lab|free-body diagram lab/i.test(r[1]) ? [{ title: "FBD Lab sim", url: "sims/fbd-lab.html" }] : [])];
     r[6] = HW.filter(([re, l]) => l && re.test(r[2] || "")).map(([, l]) => l).filter((l, i, a) => a.findIndex(x => x.url === l.url) === i);
   });
 }
