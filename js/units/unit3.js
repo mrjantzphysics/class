@@ -250,7 +250,8 @@ function build(U, cls, P, d, hasBoard, has34) {
   U.intro = "Each class day links to its slides and homework. Answers for every practice set are on the By Topic tab.";
   // By day: materials come from the day's section, homework links from the HW text.
   const MAT = { "3-1": [S("3-1")], "3-2": [S("3-2")], "board-examples": [F("Board examples", hasBoard ? "honors/unit3/3.1-3.2_Board_Examples.pdf" : d + "3.1-3.2_Board_Examples_Solutions.pdf"), F("Full Solutions", d + "3.1-3.2_Board_Examples_Solutions.pdf")],
-    "3-3": [S("3-3")], "3-4": [S("3-4")], "carts-lab": [F("Lab handout", P.Lab.file)], "unit3-review": [F("Review guide", P.Review.file)] };
+    "3-3": [S("3-3")], "3-4": [S("3-4")], "carts-lab": [F("Lab handout", P.Lab.file)], "unit3-review": [F("Review guide", P.Review.file), { title: "Unit 3 Test page", url: `#${cls}-unit3-test` }],
+    "unit3-test": [{ title: "Unit 3 Test page", url: `#${cls}-unit3-test` }] };   // Riley 12-08: link the test page from By Day
   const HW = [[/3\.1–3\.3 Practice/, F("3.1–3.3 Practice", P.P313.file)], [/3\.4 Practice/, has34 ? F("3.4 Practice", P.P34.file) : null],
     [/3\.2 Practice/, F("3.2 Practice", P.P32.file)], [/3\.1 Practice/, F("3.1 Practice", P.P31.file)], [/[Rr]eview [Gg]uide/, F("Review guide", P.Review.file)]];
   U.schedule.days.forEach(r => {
