@@ -318,7 +318,7 @@
     const xs = legs.filter(([d]) => d === "E" || d === "W").map(([d, m]) => (d === "W" ? "-" : "+") + m).join(" ").replace(/^\+/, "");
     const ys = legs.filter(([d]) => d === "N" || d === "S").map(([d, m]) => (d === "S" ? "-" : "+") + m).join(" ").replace(/^\+/, "");
     return {
-      title: "Resultant of several moves",
+      title: "Adding several displacements",
       intro: `${who}: ${legs.map(([d, m]) => `${m} m ${name[d]}`).join(", then ")}. Calculate the resultant displacement.`,
       parts: r.parts,
       steps: [
@@ -445,7 +445,7 @@
     const c = pick(HCTX), { h, v, hs, vs } = hGiven(c);
     const t = Math.sqrt(2 * h / G), x = v * t;
     return {
-      title: "Horizontal launch",
+      title: "Horizontal launch: time and distance",
       diagram: DIAG.launch({ h, hl: hs, v: vs }),
       intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}. Derive an expression for each quantity first, then solve.`,
       parts: [num("Time in the air", "t", U.s, t), num("Horizontal distance from the edge to where it lands", "x_f", U.m, x)],
@@ -459,6 +459,30 @@
         `<b>Follow the route.</b> y-world: $$\\begin{gathered}y_f = \\tfrac{1}{2}a_y t^2 + v_{iy} t + y_i \\\\[2pt] 0 = \\tfrac{1}{2}a_y t^2 + y_i \\\\[2pt] t = \\sqrt{\\dfrac{-2y_i}{a_y}} = \\sqrt{\\dfrac{-2(${hs})}{-9.8}} = ${q(t, U.s)}\\end{gathered}$$`,
         `x-world: $$\\begin{gathered}x_f = v_{ix} t + x_i \\\\[2pt] x_f = v_{ix} t = (${vs})(${sf(t)}) = ${q(x, U.m)}\\end{gathered}$$`,
         `<b>Check.</b> Units work, $t$ is positive, and the same $t$ was used in both worlds.`,
+      ],
+    };
+  }
+
+  // Marble off the Table Lab (general 2.9): time the roll on the table, measure the height, predict the landing spot
+  function marbleTable() {
+    const d = rnd(0.40, 1.00, 2), troll = rnd(0.35, 1.20, 2), h = rnd(0.75, 1.10, 2);
+    const ds = d.toFixed(2), ts = troll.toFixed(2), hs = h.toFixed(2);
+    const v = d / troll, t = Math.sqrt(2 * h / G), x = v * t;
+    return {
+      title: "Marble off the table: predict the landing spot",
+      diagram: DIAG.launch({ h, hl: hs, vLabel: "v = ?", x: "x = ?" }),
+      intro: `In the lab, a marble rolls ${ds} m across the table at a steady speed in ${ts} s, then rolls off the edge. The table is ${hs} m tall. Predict where to put the target. Derive an expression for each quantity first, then solve.`,
+      parts: [num("Speed of the marble on the table", "v_{ix}", U.ms, v), num("Time in the air", "t", U.s, t), num("Horizontal distance from the edge to where it lands", "x_f", U.m, x)],
+      steps: [
+        `<b>Speed on the table.</b> It rolls at a steady speed, so speed = distance ÷ time. That speed is $v_{ix}$ when it leaves the edge.`,
+        `$$v_{ix} = \\dfrac{d}{t_{\\text{roll}}} = \\dfrac{${ds}}{${ts}} = ${q(v, U.ms)}$$`,
+        xyTable(
+          [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", qg(sf(v), U.ms), "q"], ["a_x", "0", "a"]],
+          [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
+          ["?", ""]),
+        `y-world: $$\\begin{gathered}0 = \\tfrac{1}{2}a_y t^2 + y_i \\\\[2pt] t = \\sqrt{\\dfrac{-2y_i}{a_y}} = \\sqrt{\\dfrac{-2(${hs})}{-9.8}} = ${q(t, U.s)}\\end{gathered}$$`,
+        `x-world: $$\\begin{gathered}x_f = v_{ix} t + x_i \\\\[2pt] x_f = (${sf(v)})(${sf(t)}) = ${q(x, U.m)}\\end{gathered}$$`,
+        `<b>Check.</b> Put the target ${sf(x)} m from the edge of the table, measured along the floor.`,
       ],
     };
   }
@@ -688,22 +712,23 @@
   }
 
   window.PRACTICE = {
-    scalarVector: { name: "Scalar or vector?", gen: scalarVector },
-    perpWalk: { name: "Perpendicular vectors", gen: perpWalk },
-    components: { name: "Resolve into components", gen: components },
-    fromComponents: { name: "Resultant from components", gen: fromComponents },
-    addComponents: { name: "Add vectors with components", gen: addComponents },
-    multiLeg: { name: "Several moves", gen: multiLeg },
-    relVelPerp: { name: "Rivers and crosswinds", gen: relVelPerp },
-    relVelAngle: { name: "Aim to cancel the current", gen: relVelAngle },
-    horizLaunch: { name: "Horizontal launch", gen: horizLaunch },
-    horizBackward: { name: "Horizontal launch: launch speed or height", gen: horizBackward },
-    velFlight: { name: "Velocity at impact", gen: velFlight },
-    velFlightGeneral: { name: "Velocity at impact", gen: velFlightGeneral },
-    angledSplit: { name: "Split and symmetry", gen: angledSplit },
-    angledLevel: { name: "Angled launch, level ground", gen: angledLevel },
-    cliffAngled: { name: "Angled launch from a height", gen: cliffAngled },
-    workBackward: { name: "Work backward", gen: workBackward },
+    scalarVector: { name: "Vectors: Scalar or Vector", gen: scalarVector },
+    perpWalk: { name: "Vectors: Add Perpendicular Vectors", gen: perpWalk },
+    components: { name: "Vectors: Split into Components", gen: components },
+    fromComponents: { name: "Vectors: Resultant from Components", gen: fromComponents },
+    addComponents: { name: "Vectors: Add Two Vectors", gen: addComponents },
+    multiLeg: { name: "Vectors: Add Several Displacements", gen: multiLeg },
+    relVelPerp: { name: "Relative Velocity: River or Crosswind", gen: relVelPerp },
+    relVelAngle: { name: "Relative Velocity: Aim Upstream", gen: relVelAngle },
+    horizLaunch: { name: "Horizontal Launch: Time and Distance", gen: horizLaunch },
+    horizBackward: { name: "Horizontal Launch: Launch Speed or Height", gen: horizBackward },
+    marbleTable: { name: "Horizontal Launch: Marble off the Table", gen: marbleTable },
+    velFlight: { name: "Horizontal Launch: Velocity at Impact", gen: velFlight },
+    velFlightGeneral: { name: "Horizontal Launch: Velocity at Impact", gen: velFlightGeneral },
+    angledSplit: { name: "Angled Launch: Split the Launch Velocity", gen: angledSplit },
+    angledLevel: { name: "Angled Launch: Level Ground", gen: angledLevel },
+    cliffAngled: { name: "Angled Launch: From a Height", gen: cliffAngled },
+    workBackward: { name: "Angled Launch: Work Backward", gen: workBackward },
   };
   window.PRACTICE_UTIL = { sf };
 })();

@@ -44,7 +44,7 @@ window.SITE = window.SITE || {};
     "Kinematic equations: speeding up": [["h1eqs", 15, "Example 1"], ["h1eqs", 29, "Example 4"], ["h1eqs", 33, "Example 6"]],
     "Land directly across": [["h2rel", 22, "Example 3"], ["h2rel", 38, "Example 8"], ["h2rel", 40, "Example 9"]],
     "Fly due north in a crosswind": [["h2rel", 26, "Example 4"]],
-    "Horizontal launch": [["h79", 14, "Example 1"], ["h79", 34, "Example 5"], ["h79", 38, "Example 7"]],
+    "Horizontal launch: time and distance": [["h79", 14, "Example 1"], ["h79", 34, "Example 5"], ["h79", 38, "Example 7"]],
     "Horizontal launch: calculate the launch speed": [["h79", 20, "Example 3"], ["h79", 36, "Example 6"]],
     "Horizontal launch: how high was it?": [["h79", 40, "Example 8"]],
     "Velocity at impact": [["h79", 25, "Example 4"], ["h79", 42, "Example 9"]],
@@ -65,8 +65,9 @@ window.SITE = window.SITE || {};
     "Connected objects: cart and hanging mass": [["h34", 13, "A cart pulled by a hanging mass"], ["h34", 30, "A pulley on a rough table"]],
   });
   const G = Object.assign(U12("g"), {
-    "Resultant of several moves": [["g2vec", 28, "Example 3"], ["g2vec", 22, "Example 1"]],
-    "Horizontal launch": [["g2hor", 10, "Example 1"], ["g2hor", 28, "Example 4"], ["g2hor", 32, "Example 6"]],
+    "Adding several displacements": [["g2vec", 28, "Example 3"], ["g2vec", 22, "Example 1"]],
+    "Horizontal launch: time and distance": [["g2hor", 10, "Example 1"], ["g2hor", 28, "Example 4"], ["g2hor", 32, "Example 6"]],
+    "Marble off the table: predict the landing spot": [["g2hor", 10, "Example 1"], ["g2hor", 28, "Example 4"]],
     "Horizontal launch: calculate the launch speed": [["g2hor", 30, "Example 5"]],
     "Horizontal launch: how high was it?": [["g2hor", 34, "Example 7"]],
     "Velocity at impact": [["g2hor", 19, "Example 3"], ["g2hor", 36, "Example 8"]],

@@ -116,13 +116,13 @@ Gn.items = [
     sims: [SIM.projectile], printables: WB("general", ["2.6"]), practice: ["horizLaunch"],
     summary: "Split the motion into an x column and a y column linked by time." },
   { kind: "section", sec: "2.7", title: "Horizontal Launch Practice", deck: "g2hor",
-    sims: [SIM.projectile], printables: [...WB("general", ["2.7"]), P.gHoriz], practice: ["horizLaunch", "horizBackward"],
+    sims: [SIM.projectile], printables: [...WB("general", ["2.7"]), P.gHoriz], practice: ["horizBackward"],
     summary: "More horizontal launches, including working from where it lands." },
   { kind: "section", sec: "2.8", title: "Velocity During Flight", deck: "g2hor", videos: [V.cliff],
     sims: [SIM.projectile], printables: WB("general", ["2.8"]), practice: ["velFlightGeneral"],
     summary: "The horizontal velocity stays the same. The vertical velocity changes by 9.8 m/s every second." },
   { kind: "section", sec: "2.9", title: "Marble off the Table Lab", deck: "g09",
-    sims: [SIM.projectile], printables: WB("general", ["2.9"]), practice: ["horizLaunch"],
+    sims: [SIM.projectile], printables: WB("general", ["2.9"]), practice: ["marbleTable"],
     summary: "Predict where a marble will land, then test it." },
   { kind: "section", sec: "2.10", title: "Angled Launches: Split and Symmetry", deck: "g2ang",
     sims: [SIM.projectile], printables: WB("general", ["2.10"]), practice: ["angledSplit"],
@@ -180,11 +180,11 @@ function topics(U, cls, wb) {
     } else {
       out.push({ label: it.id.startsWith("quiz") ? "Quiz" : it.id === "test" ? "Test" : it.id === "review" ? "Review" : it.id === "project" ? "Project" : "Lab",
         title: it.title, href, notes: it.deck && deckHref(it.deck) ? [{ title: `${it.id === "review" ? "Review" : it.id === "project" ? "Project" : it.title} Slides`, url: deckHref(it.deck) }] : [], practice,
-        keys: (it.printables || []).flatMap(f => [f.answers && { title: "Answers", url: "files/" + f.answers }, f.key && { title: "Full Solutions", url: "files/" + f.key }]).filter(Boolean), more: gens.length ? gens : (it.sims || []).map(x => ({ title: x.title, url: x.file })) });
+        keys: (it.printables || []).flatMap(f => [f.answers && { title: "Answers", url: "files/" + f.answers }, f.key && { title: "Full Solutions", url: "files/" + f.key }]).filter(Boolean), more: gens });
     }
   });
   U.topics = out;
-  U.topicIntro = "Everything for each section in one place. Study from the slides, then work that section's workbook problems (listed on each section page). Practice problems give you new numbers every time, with worked solutions.";
+  U.topicIntro = "Everything for each section in one place. Study from the slides, then work that section's workbook problems (listed on each section page). Online practice gives you new numbers every time, with worked solutions.";
 }
 topics(H, "honors", { title: "Workbook", url: "files/" + P.hWorkbook.file });
 topics(Gn, "general", { title: "Workbook", url: "files/" + P.gWorkbook.file });

@@ -196,8 +196,8 @@ function build(U, cls, P, d, hasBoard, has34) {
     { label: "Review", title: "Unit 3 review", href: `#${cls}-unit3-review`, notes: [], practice: [F("Unit 3 Review Guide", P.Review.file)],
       keys: [key(P.Review, "Full Solutions")], more: [] },
   ];
-  U.topicIntro = "Everything for each section in one place. Study from the slides, work the practice set, then check it with the answers. Practice problems give you new numbers every time, with worked solutions.";
-  U.intro = "Each class day links to its slides and homework. Answers for every practice set are on the By topic tab.";
+  U.topicIntro = "Everything for each section in one place. Study from the slides, work the practice set, then check it with the answers. Online practice gives you new numbers every time, with worked solutions.";
+  U.intro = "Each class day links to its slides and homework. Answers for every practice set are on the By Topic tab.";
   // By day: materials come from the day's section, homework links from the HW text.
   const MAT = { "3-1": [S("3-1")], "3-2": [S("3-2")], "board-examples": [F("Board examples", hasBoard ? "honors/unit3/3.1-3.2_Board_Examples.pdf" : d + "3.1-3.2_Board_Examples_Solutions.pdf"), F("Full Solutions", d + "3.1-3.2_Board_Examples_Solutions.pdf")],
     "3-3": [S("3-3")], "3-4": [S("3-4")], "carts-lab": [F("Lab handout", P.Lab.file)], "unit3-review": [F("Review guide", P.Review.file)] };
