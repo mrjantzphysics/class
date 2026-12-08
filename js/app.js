@@ -237,7 +237,7 @@
               : `<tr class="gray"><td class="nowrap">Unit ${u.num}</td><td>${esc(u.title)} <span class="small">(coming later)</span></td></tr>`).join("")}
           </table>
           ${(window.MIDTERM || {})[c.id] ? `<p class="mlink"><a href="#${c.id}-midterm"><b>Midterm Review</b></a> · Units 1 to 3: review guide, practice with answers, and online practice for every unit</p>` : ""}
-          ${c.ps && window.PS_MIDTERM ? `<p class="mlink"><a href="#${c.id}-midterm"><b>Midterm Review</b></a> · Units 1 to 6: study guide with answers, a 100-question practice midterm, a review quiz, and practice for every unit</p>` : ""}
+          ${c.ps && window.PS_MIDTERM ? `<p class="mlink"><a href="#${c.id}-midterm"><b>Midterm Review</b></a>${window.PS_MIDTERM.date ? ` (midterm ${esc(window.PS_MIDTERM.date)})` : ""} · Units 1 to 6: study guide with answers, a 100-question practice midterm, a review quiz, and practice for every unit</p>` : ""}
         </div>
         <div>
           ${cu ? todayBox(c, cu) : ""}
@@ -532,7 +532,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     // Riley 12-08: units open on By topic; By day is #<class>-unit-N-days.
     if (hasDays) tabs.push(["day", "By Day", hasTopics ? `${base}-days` : base]);
     if (hasTopics) tabs.push(["topics", "By Topic", base]);
-    if (types.length) tabs.push(["online", "Online Practice", `${base}-online`]);
+    // Riley 12-08: with By Topic as topic links, the Online Practice tab is gone (each topic page lists its practice;
+    // "Practice a Mix" is the last row of the list). #<cls>-unit-N-online still works for old links.
+    if (types.length && (c.id === "apc" || !u.topics)) tabs.push(["online", "Online Practice", `${base}-online`]);
     const order = ["topics", "day", "online"];   // tab order: By topic, By day, Online Practice
     tabs.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
     const cur = tab === "online" && types.length ? "online" : tab === "days" && hasDays ? "day" : hasTopics ? "topics" : "day";
@@ -545,7 +547,22 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     return `${ov}<div class="tabs" role="tablist">${tabs.map(([id, label, href]) => id === cur ? `<span class="on">${label}</span>` : `<span><a href="${href}">${label}</a></span>`).join("")}</div>
       ${body}`;
   }
+  // Riley 12-08: By Topic for Honors/General = one list of topic links; each topic's page has everything.
+  function topicList(u, c) {
+    const rows = [];
+    u.topics.forEach(g => {
+      if (g.secs) g.secs.forEach(([n, ti, href]) => rows.push([n, ti, href, false]));
+      else rows.push(["", g.title, g.href, true]);
+    });
+    let gap = false;
+    const tc = s => { const o = String(s).split(" "); return titleCase(s).split(" ").map((w, i) => o[i] && o[i].length === 1 ? o[i] : w).join(" "); };   // keep "x and y"
+    if (unitTypes(c, u).length) rows.push(["", "Practice a Mix", `#${c.id}-unit-${u.num}-practice`, true]);
+    return `<div class="mlist tlist">${rows.filter(r => r[2]).map(([n, ti, href, other]) => {
+      const cls = other && !gap ? ' gap' : ""; if (other) gap = true;
+      return `<a class="mr${cls}" href="${href}"><span class="n">${esc(n)}</span><span class="t">${esc(tc(ti))}</span><span class="go">›</span></a>`; }).join("")}</div>`;
+  }
   function topicTable(u, c) {
+    if (c && c.id !== "apc" && u.topics) return topicList(u, c);
     // Riley 12-08: Honors/General call this column Online practice (built-in problems; Riley: keep sims out of it); AP C keeps More practice (PDF sets).
     const moreH = c && c.id === "apc" ? "More Practice" : "Online Practice";
     // Riley 12-08 ("unit 2 feels busy"): a lone workbook key in its own section row is just "Full Solutions".

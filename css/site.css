@@ -458,3 +458,8 @@ details.ex ol { margin: 4px 0; }
 
 /* Riley 12-08: exam day/time on midterm pages */
 p.examwhen { margin: 4px 0 10px; font-size: 17px; }
+/* Riley 12-08: By Topic as one list of topic links */
+.tlist { max-width: 760px; margin-top: 14px; }
+.tlist .n { width: 64px; }
+.tlist a.mr.gap { border-top: 2px solid var(--acc); }
+.tlist .t { flex: 1; }
