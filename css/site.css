@@ -269,7 +269,7 @@ a.chip.main { background: var(--acc); color: #fff; }
 .hcard[data-c="general"] { --acc: #2e7d32; --tint: #e6f3e7; }
 .hcard[data-c="ps"] { --acc: #6a3d9a; --tint: #efe8f6; }
 .hcard[data-c="apc"] { --acc: #a23b16; --tint: #fbebe3; }
-.hcard b { display: block; font-size: 23px; color: var(--acc); margin-bottom: 4px; }
+.hcard b { display: block; font-size: 23px; color: var(--acc); }
 .hcard span { font-size: 16px; }
 table.periods { width: auto; min-width: 320px; }
 table.periods td { padding: 5px 14px; }

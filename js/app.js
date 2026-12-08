@@ -208,11 +208,11 @@
   }
 
   // ---------- home ----------
-  // Home (Riley 12-08): one card per class, name + one-line description, no extra links. The whole card opens the class.
+  // Home (Riley 12-08): one card per class, name only (Riley: no descriptions, no extra links). The whole card opens the class.
   function home() {
     document.title = SITE.title;
     const per = SITE.periods || [];
-    app.innerHTML = `<div class="hcards">${CLASSES.map(c => `<a class="hcard" data-c="${c.id}" href="#${c.id}"><b>${esc(c.name)}</b><span>${esc(c.blurb)}</span></a>`).join("")}</div>
+    app.innerHTML = `<div class="hcards">${CLASSES.map(c => `<a class="hcard" data-c="${c.id}" href="#${c.id}"><b>${esc(c.name)}</b></a>`).join("")}</div>
       ${per.length ? `<h2>Mr. Jantz's schedule</h2><table class="seq periods">${per.map(([p, w, id]) => `<tr${id ? ` data-c="${id}"` : ' class="gray"'}><td class="nowrap">${esc(p)}</td><td>${id ? `<a href="#${id}">${esc(w)}</a>` : esc(w)}</td></tr>`).join("")}</table>` : ""}`;
   }
 
