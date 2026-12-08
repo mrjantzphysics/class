@@ -6,9 +6,19 @@
 (function () {
   const L = "abcdefgh";
   window.SOL = {
-    // every equation on its own line
     // every equation on its own line, left-aligned like the decks' derive-then-solve boxes
     lines: arr => `$$\\begin{aligned}${arr.map(l => "&" + l.replace(/&/g, "")).filter((l, i, a) => !i || l !== a[i - 1]).join(" \\\\[4pt] ")}\\end{aligned}$$`,
+    // like lines, but a chain "t = A = B = 3.2 s" becomes "t = A", "t = B", "t = 3.2 s" (split on top-level " = ")
+    eqs: arr => window.SOL.lines(arr.flatMap(l => {
+      const segs = [], t = l.replace(/&/g, ""); let d = 0, last = 0;
+      for (let i = 0; i < t.length; i++) {
+        const c = t[i];
+        if (c === "{") d++; else if (c === "}") d--;
+        else if (d === 0 && t.startsWith(" = ", i)) { segs.push(t.slice(last, i)); last = i + 3; i += 2; }
+      }
+      segs.push(t.slice(last));
+      return segs.length < 3 ? [t] : segs.slice(1).map(x => `${segs[0].trim()} = ${x.trim()}`);
+    })),
     // rows: [heading, body]; falsy rows are skipped and the rest renumbered
     setup: rows => `<table class="setupt">${rows.filter(Boolean).map(([h, b], i) => `<tr><th>${i + 1}. ${h}</th><td>${b}</td></tr>`).join("")}</table>`,
     part: (j, t) => `<p class="spart">(${L[j]}) ${t}</p>`,

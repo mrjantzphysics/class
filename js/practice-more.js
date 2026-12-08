@@ -18,6 +18,7 @@
   const fig = (...figs) => `<div class="sfig">${figs.map(([g, cap]) => `<figure>${g}${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`).join("")}</div>`;
   const EQS = `<b>Kinematic equations</b> (on your equation sheet): $x_f = \\tfrac{1}{2}at^2 + v_i t + x_i$, $\\;v_f = at + v_i$, $\\;v_f^2 = v_i^2 + 2a(x_f - x_i)$.`;
 
+  const setup1 = (set, knowns, plan, eqs) => S.setup([["Set up", set], ["List the knowns", knowns], ["Plan", plan], ["Equations", S.lines(eqs) + S.say("From your equation sheet.")]]);
   // ---------- small svg helpers ----------
   const svg = (body, w = 280, h = 185) => `<svg class="pdiagram" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
     <defs><marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
@@ -41,11 +42,20 @@
         parts: [num("Time until they meet", "t", U.s, t), num("Where they meet, measured from the motorcycle's start", "x", U.m, x)],
         diagram: svg(ln(10, 120, 270, 120, { w: 2 }) + boxR(20, 98, 36, 18, "M") + boxR(224, 98, 36, 18, "C") + ln(60, 88, 105, 88, { ar: 1, c: "#1a4fb0" }) + tx(80, 80, `${vA} m/s`, { c: "#1a4fb0" }) +
           ln(220, 88, 175, 88, { ar: 1, c: "#1a4fb0" }) + tx(200, 80, `${vB} m/s`, { c: "#1a4fb0" }) + ln(38, 150, 242, 150, { w: 1.2, ar: 1 }) + ln(242, 150, 38, 150, { w: 1.2, ar: 1 }) + tx(140, 168, `${d} m`)),
-        steps: [`<b>Set up.</b> Each vehicle has its own position equation. Constant speed means $a = 0$, so $x_f = v_i t + x_i$.`,
-          lines([`\\text{Motorcycle: } x &= (+${vA})t + 0`, `\\text{Car: } x &= (-${vB})t + ${d}`]),
-          `<b>Plan.</b> They meet when they are at the same position, so set the two equations equal.`,
-          lines([`${vA}t &= ${d} - ${vB}t`, `t &= \\dfrac{${d}}{${vA} + ${vB}} = ${q(t, U.s)}`, `x &= (${vA})(${sf(t)}) = ${q(x, U.m)}`]),
-          `<b>Check</b> with the car: $x = ${d} - (${vB})(${sf(t)}) = ${q(d - vB * t, U.m)}$. Same spot.`],
+        steps: [
+          setup1("Origin at the motorcycle's start, toward the car is +. Each vehicle gets its own position equation.",
+            "Motorcycle: $x_i = 0$, $v = +" + vA + "\\text{ m/s}$, $a = 0$.<br>Car: $x_i = " + d + "\\text{ m}$, $v = -" + vB + "\\text{ m/s}$, $a = 0$.",
+            "They meet when they are at the same position at the same time, so set the two position equations equal and solve for $t$.",
+            ["x_f = v_i t + x_i \\quad (a = 0)"]),
+          S.say("Write a position equation for each vehicle:"),
+          S.lines([`\\text{Motorcycle: } x = (+${vA})t + 0`, `\\text{Car: } x = (-${vB})t + ${d}`]),
+          S.part(0, "Time until they meet"),
+          S.say("Set the two positions equal:"),
+          S.eqs([`${vA}t = ${d} - ${vB}t`, `t = \\dfrac{${d}}{${vA} + ${vB}} = ${q(t, U.s)}`]),
+          S.part(1, "Where they meet"),
+          S.say("Put $t$ into the motorcycle's equation:"),
+          S.eqs([`x = (${vA})(${sf(t)}) = ${q(x, U.m)}`]),
+          S.say(`Check with the car: $x = ${d} - (${vB})(${sf(t)}) = ${q(d - vB * t, U.m)}$. Same spot.`)],
       };
     }
     const v = rnd(20, 35), a = rnd(2, 5, 1), t = 2 * v / a, x = v * t, vp = a * t;
@@ -54,11 +64,22 @@
       intro: `A speeder passes a parked police car at a constant $${v}\\text{ m/s}$. At that moment the police car starts from rest and speeds up at $${a}\\text{ m/s}^2$. Put the police car at $x = 0$. ${DERIVE}`,
       parts: [num("Time for the police car to catch the speeder", "t", U.s, t), num("Distance from the start where it catches up", "x", U.m, x), num("Speed of the police car when it catches up", "v", U.ms, vp)],
       diagram: D.road({ who: "car", vi: `${v} m/s (speeder)`, a: `${a} m/s² (police)`, dx: "x = ?" }),
-      steps: [`<b>Set up.</b> Write a position equation for each car, both starting at $x_i = 0$ at the same moment.`, EQS,
-        lines([`\\text{Speeder: } x &= ${v}t`, `\\text{Police: } x &= \\tfrac{1}{2}(${a})t^2`]),
-        `<b>Plan.</b> Caught means same position at the same time. Set them equal and divide by $t$ (the answer $t = 0$ is the start).`,
-        lines([`\\tfrac{1}{2}at^2 &= vt`, `t &= \\dfrac{2v}{a} = \\dfrac{2(${v})}{${a}} = ${q(t, U.s)}`, `x &= vt = (${v})(${sf(t)}) = ${q(x, U.m)}`, `v_f &= at + v_i = (${a})(${sf(t)}) + 0 = ${q(vp, U.ms)}`]),
-        `<b>Check.</b> The police car ends up going exactly twice the speeder's speed. It started slower, so it must finish faster to cover the same distance in the same time.`],
+      steps: [
+        setup1("Origin at the police car, forward is +. Both start at $x_i = 0$ at the same moment.",
+          "Speeder: $v = " + v + "\\text{ m/s}$, $a = 0$.<br>Police: $v_i = 0$, $a = " + a + "\\text{ m/s}^2$.",
+          "Caught means the same position at the same time. Set the two position equations equal and solve for $t$. Then the velocity equation gives the police car's speed.",
+          ["x_f = \\tfrac{1}{2}at^2 + v_i t + x_i", "v_f = at + v_i"]),
+        S.say("Write a position equation for each car:"),
+        S.lines([`\\text{Speeder: } x = ${v}t`, `\\text{Police: } x = \\tfrac{1}{2}(${a})t^2`]),
+        S.part(0, "Time to catch the speeder"),
+        S.say("Set them equal and divide by $t$ (the answer $t = 0$ is the start):"),
+        S.eqs([`\\tfrac{1}{2}at^2 = vt`, `t = \\dfrac{2v}{a} = \\dfrac{2(${v})}{${a}} = ${q(t, U.s)}`]),
+        S.part(1, "Where it catches up"),
+        S.eqs([`x = vt = (${v})(${sf(t)}) = ${q(x, U.m)}`]),
+        S.part(2, "Speed of the police car"),
+        S.say("Use the velocity equation for the police car:"),
+        S.eqs([`v_f = at + v_i = (${a})(${sf(t)}) + 0 = ${q(vp, U.ms)}`]),
+        S.say("The police car ends up going exactly twice the speeder's speed. It started slower, so it must finish faster to cover the same distance in the same time.")],
     };
   }
 
@@ -71,11 +92,19 @@
       intro: `${who} is driving at $${v}\\text{ m/s}$ and sees a deer on the road. It takes $${tr}\\text{ s}$ to react and hit the brakes. Then the car slows at $a = ${a}\\text{ m/s}^2$ until it stops. ${DERIVE}`,
       parts: [num("Distance traveled while reacting", "\\Delta x_1", U.m, dr), num("Braking distance", "\\Delta x_2", U.m, db), num("Total stopping distance", "\\Delta x", U.m, dr + db)],
       diagram: D.road({ who: "car", vi: `${v} m/s`, vf: 0, dx: "Δx = ?" }),
-      steps: [`<b>Two parts.</b> While reacting the car still moves at constant speed ($a = 0$). Then it brakes. Solve each part, then add.`,
-        `<b>Part 1, reacting:</b>`, lines([`x_f &= v_i t + x_i`, `\\Delta x_1 &= v_i t = (${v})(${tr}) = ${q(dr, U.m)}`]),
-        `<b>Part 2, braking.</b> Knowns $v_i$, $v_f = 0$ and $a$, no time, so use the $v^2$ equation.`, EQS,
-        lines([`v_f^2 &= v_i^2 + 2a\\Delta x_2`, `\\Delta x_2 &= \\dfrac{v_f^2 - v_i^2}{2a} = \\dfrac{0 - ${v}^2}{2(${a})} = ${q(db, U.m)}`, `\\Delta x &= ${sf(dr)} + ${sf(db)} = ${q(dr + db, U.m)}`]),
-        `<b>Check.</b> The reaction part grows with speed, but the braking part grows with speed squared, so speeding hurts most during braking.`],
+      steps: [
+        setup1("Origin where the driver sees the deer, forward is +. Two parts: reacting (constant speed, $a = 0$), then braking.",
+          "Reacting: $v = " + v + "\\text{ m/s}$, $t = " + tr + "\\text{ s}$, $a = 0$.<br>Braking: $v_i = " + v + "\\text{ m/s}$, $v_f = 0$, $a = " + a + "\\text{ m/s}^2$.",
+          "Reacting has constant speed, so distance = speed × time. Braking has three knowns ($v_i$, $v_f$, $a$) and no time, so use the v² equation. Then add.",
+          ["x_f = v_i t + x_i \\quad (a = 0)", "v_f^2 = v_i^2 + 2a(x_f - x_i)"]),
+        S.part(0, "Reacting"),
+        S.eqs([`x_f = v_i t + x_i`, `\\Delta x_1 = v_i t = (${v})(${tr}) = ${q(dr, U.m)}`]),
+        S.part(1, "Braking"),
+        S.say("Start from the v² equation with $v_f = 0$:"),
+        S.eqs([`v_f^2 = v_i^2 + 2a\\Delta x_2`, `\\Delta x_2 = \\dfrac{v_f^2 - v_i^2}{2a} = \\dfrac{0 - ${v}^2}{2(${a})} = ${q(db, U.m)}`]),
+        S.part(2, "Total stopping distance"),
+        S.eqs([`\\Delta x = \\Delta x_1 + \\Delta x_2 = ${sf(dr)} + ${sf(db)} = ${q(dr + db, U.m)}`]),
+        S.say("The reaction part grows with speed, but the braking part grows with speed squared, so speeding hurts most during braking.")],
     };
   }
 
@@ -88,14 +117,21 @@
       intro: `${who} throws a rock straight up at $${v}\\text{ m/s}$ from the edge of a cliff $${h}\\text{ m}$ above the water. It goes up, comes back down past the edge, and falls into the water. Put the origin at the water, up positive. ${DERIVE}`,
       parts: [num("Highest point above the water", "y_{\\max}", U.m, hTop), num("Velocity just before it hits the water", "v_f", U.ms, vf), num("Total time in the air", "t", U.s, t)],
       diagram: D.vertical({ h, v, up: true }),
-      steps: [`<b>Set up.</b> $y_i = ${h}\\text{ m}$, $y_f = 0$, $v_i = +${v}\\text{ m/s}$, $a = -9.8\\text{ m/s}^2$. The whole trip (up and down) is one free-fall motion.`, EQS.replace(/x_/g, "y_"),
-        `<b>Highest point.</b> At the top $v = 0$:`,
-        lines([`0 &= v_i^2 + 2a(y_{\\max} - y_i)`, `y_{\\max} &= y_i - \\dfrac{v_i^2}{2a} = ${h} - \\dfrac{${v}^2}{2(-9.8)} = ${q(hTop, U.m)}`]),
-        `<b>Final velocity.</b> Use the whole trip with the $v^2$ equation. Take the negative root because the rock is moving down.`,
-        lines([`v_f^2 &= v_i^2 + 2a(y_f - y_i) = ${v}^2 + 2(-9.8)(0 - ${h})`, `v_f &= -\\sqrt{${sf(disc, 4)}} = ${q(vf, U.ms)}`]),
-        `<b>Time.</b> Now that $v_f$ is known, the velocity equation avoids the quadratic:`,
-        lines([`v_f &= at + v_i`, `t &= \\dfrac{v_f - v_i}{a} = \\dfrac{${sf(vf)} - ${v}}{-9.8} = ${q(t, U.s)}`]),
-        `<b>Check.</b> It takes $${sf(tTop)}\\text{ s}$ just to reach the top, so the total time must be longer than that.`],
+      steps: [
+        setup1("Origin at the water, up is +. The whole trip, up and down, is one free-fall motion.",
+          "$y_i = " + h + "\\text{ m}$, $y_f = 0$, $v_i = +" + v + "\\text{ m/s}$, $a = -9.8\\text{ m/s}^2$.",
+          "For the top, $v_f = 0$, so the v² equation gives $y_{\\max}$. For the landing, the v² equation gives $v_f$, then the velocity equation gives $t$ without a quadratic.",
+          ["y_f = \\tfrac{1}{2}at^2 + v_i t + y_i", "v_f = at + v_i", "v_f^2 = v_i^2 + 2a(y_f - y_i)"]),
+        S.part(0, "Highest point"),
+        S.say("At the top $v = 0$. Use the v² equation:"),
+        S.eqs([`0 = v_i^2 + 2a(y_{\\max} - y_i)`, `y_{\\max} = y_i - \\dfrac{v_i^2}{2a} = ${h} - \\dfrac{${v}^2}{2(-9.8)} = ${q(hTop, U.m)}`]),
+        S.part(1, "Final velocity"),
+        S.say("Use the whole trip with the v² equation. Take the negative root because the rock is moving down:"),
+        S.eqs([`v_f^2 = v_i^2 + 2a(y_f - y_i) = ${v}^2 + 2(-9.8)(0 - ${h})`, `v_f = -\\sqrt{${sf(disc, 4)}} = ${q(vf, U.ms)}`]),
+        S.part(2, "Time"),
+        S.say("Now $v_f$ is known. Use the velocity equation:"),
+        S.eqs([`v_f = at + v_i`, `t = \\dfrac{v_f - v_i}{a} = \\dfrac{${sf(vf)} - ${v}}{-9.8} = ${q(t, U.s)}`]),
+        S.say(`It takes $${sf(tTop)}\\text{ s}$ just to reach the top, so the total time must be longer than that.`)],
     };
   }
 
@@ -123,10 +159,15 @@
       parts: [mc("Name of the direction", [right, ...wrong]),
         num(`Same direction measured from the ${CMP[tow]} axis: ___° ${CMP[base]} of ${CMP[tow]}`, "\\theta", U.deg, 90 - th, { abs: 0.5 })],
       diagram: D.compass({ std, ref: base, label: `${mag} m`, th }),
-      steps: [`<b>Read the name backward.</b> "${right}" means: start pointing ${CMP[base]}, then turn ${th}° toward ${CMP[tow]}. The LAST word is where you start.`,
-        `<b>Check the sketch.</b> The arc starts on the ${CMP[base]} axis and opens toward ${CMP[tow]}, so the name is <b>${right}</b>.`,
-        `<b>From the other axis.</b> The two angles in the corner add to 90°: $90^\\circ - ${th}^\\circ = ${90 - th}^\\circ$, so the same direction is <b>${90 - th}° ${CMP[base]} of ${CMP[tow]}</b>.`,
-        `<b>Watch for</b> "${wrong[0]}": it swaps the words, so it starts on the wrong axis.`],
+      steps: [
+        S.part(0, "Name of the direction"),
+        S.say(`Read the name backward. "${right}" means: start pointing ${CMP[base]}, then turn ${th}° toward ${CMP[tow]}. The LAST word is where you start.`),
+        S.say(`The arc starts on the ${CMP[base]} axis and opens toward ${CMP[tow]}, so the name is <b>${right}</b>.`),
+        S.say(`Watch for "${wrong[0]}": it swaps the words, so it starts on the wrong axis.`),
+        S.part(1, "From the other axis"),
+        S.say("The two angles in the corner add to 90°:"),
+        S.eqs([`\\theta = 90^\\circ - ${th}^\\circ = ${90 - th}^\\circ`]),
+        S.say(`The same direction is <b>${90 - th}° ${CMP[base]} of ${CMP[tow]}</b>.`)],
     };
   }
 
@@ -153,10 +194,18 @@
       parts: [num("x part of the resultant (east is +)", "R_x", U.m, Rx, { abs: 0.01 }), num("y part of the resultant (north is +)", "R_y", U.m, Ry, { abs: 0.01 }),
         num("Size of the resultant", "R", U.m, R), num("Angle from the east-west line", "\\theta", U.deg, th, { abs: 0.6 }), choice("Direction", QUADS, QUADS.indexOf(quad))],
       diagram: diag,
-      steps: [`<b>Count squares</b> from the start to the tip of $\\vec B$: ${Math.abs(ax + bx)} squares ${ax + bx > 0 ? "right (east)" : "left (west)"} and ${Math.abs(ay + by)} squares ${ay + by > 0 ? "up (north)" : "down (south)"}.`,
-        lines([`R_x &= (${ax + bx})(${sc}) = ${Rx}\\text{ m}`, `R_y &= (${ay + by})(${sc}) = ${Ry}\\text{ m}`]),
-        lines([`R &= \\sqrt{R_x^2 + R_y^2} = \\sqrt{(${Rx})^2 + (${Ry})^2} = ${q(R, U.m)}`, `\\theta &= \\tan^{-1}\\left(\\dfrac{${Math.abs(Ry)}}{${Math.abs(Rx)}}\\right) = ${q(th, U.deg)}`]),
-        `$R_x$ is ${Rx < 0 ? "negative (west)" : "positive (east)"} and $R_y$ is ${Ry < 0 ? "negative (south)" : "positive (north)"}: <b>${sf(th)}° ${quad}</b>.`],
+      steps: [
+        S.say(`Count squares from the start to the tip of $\\vec B$: ${Math.abs(ax + bx)} squares ${ax + bx > 0 ? "right (east)" : "left (west)"} and ${Math.abs(ay + by)} squares ${ay + by > 0 ? "up (north)" : "down (south)"}.`),
+        S.part(0, "x part"),
+        S.eqs([`R_x = (${ax + bx})(${sc}) = ${Rx}\\text{ m}`]),
+        S.part(1, "y part"),
+        S.eqs([`R_y = (${ay + by})(${sc}) = ${Ry}\\text{ m}`]),
+        S.part(2, "Size of the resultant"),
+        S.eqs([`R = \\sqrt{R_x^2 + R_y^2} = \\sqrt{(${Rx})^2 + (${Ry})^2} = ${q(R, U.m)}`]),
+        S.part(3, "Angle"),
+        S.eqs([`\\theta = \\tan^{-1}\\left(\\dfrac{${Math.abs(Ry)}}{${Math.abs(Rx)}}\\right) = ${q(th, U.deg)}`]),
+        S.part(4, "Direction"),
+        S.say(`$R_x$ is ${Rx < 0 ? "negative (west)" : "positive (east)"} and $R_y$ is ${Ry < 0 ? "negative (south)" : "positive (north)"}: <b>${sf(th)}° ${quad}</b>.`)],
     };
   }
 
@@ -169,11 +218,16 @@
       intro: `${who} straight across a river $${w}\\text{ m}$ wide, aimed directly at the far bank at $${vb}\\text{ m/s}$ relative to the water. The current flows downstream at $${vr}\\text{ m/s}$. ${DERIVE}`,
       parts: [num("Time to cross", "t", U.s, t), num("Distance carried downstream", "d", U.m, dd), num("Speed relative to the shore", "v", U.ms, vres)],
       diagram: D.river({ vb, vr, w }),
-      steps: [`<b>Split into two worlds.</b> Across: only the boat's own speed moves it across. Downstream: only the current carries it downstream. Both happen during the same time.`,
-        lines([`\\text{Across: } t &= \\dfrac{w}{v_b} = \\dfrac{${w}}{${vb}} = ${q(t, U.s)}`, `\\text{Downstream: } d &= v_r t = (${vr})(${sf(t)}) = ${q(dd, U.m)}`]),
-        `<b>Speed relative to the shore</b> adds the two perpendicular velocities:`,
-        lines([`v &= \\sqrt{v_b^2 + v_r^2} = \\sqrt{${vb}^2 + ${vr}^2} = ${q(vres, U.ms)}`]),
-        `<b>Check.</b> A faster current carries the boat farther downstream but does not change the crossing time. The boat lands $\\sqrt{${w}^2 + ${sf(dd)}^2} = ${q(land, U.m)}$ from where it started.`],
+      steps: [
+        S.say("Split into two worlds. Across: only the boat's own speed moves it across. Downstream: only the current carries it downstream. Both happen during the same time."),
+        S.part(0, "Time to cross"),
+        S.eqs([`t = \\dfrac{w}{v_b} = \\dfrac{${w}}{${vb}} = ${q(t, U.s)}`]),
+        S.part(1, "Distance downstream"),
+        S.eqs([`d = v_r t = (${vr})(${sf(t)}) = ${q(dd, U.m)}`]),
+        S.part(2, "Speed relative to the shore"),
+        S.say("Add the two perpendicular velocities:"),
+        S.eqs([`v = \\sqrt{v_b^2 + v_r^2} = \\sqrt{${vb}^2 + ${vr}^2} = ${q(vres, U.ms)}`]),
+        S.say(`A faster current carries the boat farther downstream but does not change the crossing time. The boat lands $${q(land, U.m)}$ from where it started.`)],
     };
   }
 
@@ -188,12 +242,22 @@
         ln(90, 50, 135, 50, { ar: 1, c: "#1a4fb0" }) + tx(115, 42, `${v.toFixed(2)} m/s`, { c: "#1a4fb0" }) + tx(50, 110, `${h.toFixed(2)} m`) +
         `<path d="M222,160 L218,132 L246,132 L242,160 Z" fill="#fff" stroke="#000" stroke-width="1.5"/>` + tx(258, 150, `${hc.toFixed(2)} m`, { a: "start", s: 10 }) +
         `<path d="M90,50 Q190,52 232,132" fill="none" stroke="#888" stroke-dasharray="5 4"/>` + ln(90, 176, 232, 176, { w: 1.2, ar: 1 }) + tx(160, 190, "x = ?"), 290, 195),
-      steps: [`<b>Set up.</b> Put the origin on the floor below the edge. The marble starts at $y_i = ${h.toFixed(2)}\\text{ m}$ and must end at the TOP of the cup, $y_f = ${hc.toFixed(2)}\\text{ m}$, not at the floor.`,
-        lines([`\\Delta y &= y_f - y_i = ${hc.toFixed(2)} - ${h.toFixed(2)} = ${sf(-drop)}\\text{ m}`]),
-        `<b>y-world</b> ($v_{iy} = 0$) gives the time:`,
-        lines([`y_f &= \\tfrac{1}{2}a_y t^2 + y_i`, `t &= \\sqrt{\\dfrac{2(y_f - y_i)}{a_y}} = \\sqrt{\\dfrac{2(${sf(-drop)})}{-9.8}} = ${q(t, U.s)}`]),
-        `<b>x-world</b> gives where to put the cup:`, lines([`x_f &= v_{ix} t = (${v.toFixed(2)})(${sf(t)}) = ${q(x, U.m)}`]),
-        `<b>Check.</b> Aiming for the floor instead would give $${sf(v * Math.sqrt(2 * h / G))}\\text{ m}$: too far, and the marble would hit the side of the cup.`],
+      steps: [
+        S.setup([
+          ["Set up", `Origin on the floor below the edge, up is +. The marble must end at the TOP of the cup, $y_f = ${hc.toFixed(2)}\\text{ m}$, not at the floor.`],
+          ["Split, then fill the table", `It leaves horizontally, so there is nothing to split.<br>x-world: $x_i = 0$, $v_{ix} = ${v.toFixed(2)}\\text{ m/s}$, $a_x = 0$.<br>y-world: $y_i = ${h.toFixed(2)}\\text{ m}$, $y_f = ${hc.toFixed(2)}\\text{ m}$, $v_{iy} = 0$, $a_y = -9.8\\text{ m/s}^2$.`],
+          ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The x-world needs that $t$ to place the cup."],
+          ["Kinematic equations", S.lines(["\\text{x-world: } x_f = v_{ix}t + x_i", "\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i"])],
+        ]),
+        S.part(0, "Vertical displacement"),
+        S.eqs([`\\Delta y = y_f - y_i = ${hc.toFixed(2)} - ${h.toFixed(2)} = ${sf(-drop)}\\text{ m}`]),
+        S.part(1, "Time to fall"),
+        S.say("Start from the y-world position equation with $v_{iy} = 0$:"),
+        S.eqs([`y_f = \\tfrac{1}{2}a_y t^2 + y_i`, `t = \\sqrt{\\dfrac{2(y_f - y_i)}{a_y}} = \\sqrt{\\dfrac{2(${sf(-drop)})}{-9.8}} = ${q(t, U.s)}`]),
+        S.part(2, "Distance to the cup"),
+        S.say("Now $t$ is known. Use the x-world equation:"),
+        S.eqs([`x_f = v_{ix} t = (${v.toFixed(2)})(${sf(t)}) = ${q(x, U.m)}`]),
+        S.say(`Aiming for the floor instead would give $${sf(v * Math.sqrt(2 * h / G))}\\text{ m}$: too far, and the marble would hit the side of the cup.`)],
     };
   }
 
@@ -215,11 +279,21 @@
       diagram: svg(floor(0, 280, 160) + `<circle cx="30" cy="160" r="5"/>` + ln(30, 160, 30 + 50 * Math.cos(th * D2R), 160 - 50 * Math.sin(th * D2R), { ar: 1, c: "#1a4fb0" }) +
         tx(36 + 55 * Math.cos(th * D2R), 152 - 50 * Math.sin(th * D2R), `${v} m/s, ${th}°`, { a: "start", c: "#1a4fb0" }) + `<rect x="226" y="95" width="6" height="65" fill="#888"/>` +
         tx(240, 128, `${c.H.toFixed(2)} m`, { a: "start" }) + ln(30, 176, 229, 176, { w: 1.2, ar: 1 }) + tx(130, 190, `${d} m`), 290, 195),
-      steps: [`<b>Split the launch velocity.</b>`, lines([`v_{ix} &= v\\cos\\theta = (${v})\\cos ${th}^\\circ = ${q(vx, U.ms)}`, `v_{iy} &= v\\sin\\theta = (${v})\\sin ${th}^\\circ = ${q(vy, U.ms)}`]),
-        `<b>Plan.</b> The x-world has three knowns ($x_f$, $v_{ix}$, $a_x = 0$), so it gives the time to reach the wall. Then the y-world gives the height at that time.`,
-        lines([`x_f &= v_{ix}t`, `t &= \\dfrac{x_f}{v_{ix}} = \\dfrac{${d}}{${sf(vx)}} = ${q(t, U.s)}`]),
-        lines([`y_f &= \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `y_f &= \\tfrac{1}{2}(-9.8)(${sf(t)})^2 + (${sf(vy)})(${sf(t)}) + 0 = ${q(y, U.m)}`]),
-        `<b>Compare.</b> $${sf(y)}\\text{ m}$ ${clears ? ">" : "<"} $${c.H.toFixed(2)}\\text{ m}$, so it <b>${clears ? "clears" : "does not clear"}</b> ${c.bar}.`],
+      steps: [
+        S.setup([
+          ["Set up", "Origin at the launch point on the ground, up and forward are +."],
+          ["Split, then fill the table", S.eqs([`v_{ix} = v\\cos\\theta = (${v})\\cos ${th}^\\circ = ${q(vx, U.ms)}`, `v_{iy} = v\\sin\\theta = (${v})\\sin ${th}^\\circ = ${q(vy, U.ms)}`]) + `x-world: $x_i = 0$, $x_f = ${d}\\text{ m}$, $a_x = 0$.<br>y-world: $y_i = 0$, $a_y = -9.8\\text{ m/s}^2$.`],
+          ["Plan", "Which world has three knowns? The x-world ($x_i$, $x_f$, $v_{ix}$), so it gives the time to reach the wall. Then the y-world gives the height at that time."],
+          ["Kinematic equations", S.lines(["\\text{x-world: } x_f = v_{ix}t + x_i", "\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i"])],
+        ]),
+        S.part(0, "Time to reach the wall"),
+        S.say("Start from the x-world equation:"),
+        S.eqs([`x_f = v_{ix}t`, `t = \\dfrac{x_f}{v_{ix}} = \\dfrac{${d}}{${sf(vx)}} = ${q(t, U.s)}`]),
+        S.part(1, "Height at the wall"),
+        S.say("Now $t$ is known. Use the y-world position equation:"),
+        S.eqs([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `y_f = \\tfrac{1}{2}(-9.8)(${sf(t)})^2 + (${sf(vy)})(${sf(t)}) + 0`, `y_f = ${q(y, U.m)}`]),
+        S.part(2, "Does it clear it"),
+        S.say(`$${sf(y)}\\text{ m}$ is ${clears ? "more" : "less"} than $${c.H.toFixed(2)}\\text{ m}$, so it <b>${clears ? "clears" : "does not clear"}</b> ${c.bar}.`)],
     };
   }
 
@@ -241,7 +315,7 @@
           ["Set up", fig([D.fbd([[0, 60, sb("F", "push")], [180, 50, sb("F", "f")], [90, 60, sb("F", "N")], [270, 60, sb("F", "g")]], { note: "+x = direction of the push, up is +" })])],
           ["Split", S.noSplit],
           ["Net force equations", S.lines([`\\Sigma F_x &= F_{\\text{push}} - F_f = ma`, `\\Sigma F_y &= F_N - mg = 0 ${S.bal("no vertical acceleration")}`])],
-          ["Plan", `Friction depends on $F_N$, so find $F_N$ first. Compare each push with the most static friction can hold, $F_{sf,\\max} = \\mu_s F_N$. If it moves, use kinetic friction in the x equation.`],
+          ["Plan", `Friction depends on $F_N$, so calculate $F_N$ first. Compare each push with the most static friction can hold, $F_{sf,\\max} = \\mu_s F_N$. If it moves, use kinetic friction in the x equation.`],
         ]),
         S.part(0, "Maximum static friction"),
         S.say("Friction depends on $F_N$, so start from the y equation:"),
@@ -307,7 +381,7 @@
           ["Set up", fig([D.fbd([[th, 70, sb("F", "P")], [90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], ...(fr ? [[180 + th, 30, sb("F", "kf"), false, 8]] : [])], { tilt: th, flipY: true, note: "Tilted axes: +x points up the slope" })])],
           ["Split", `Rotate the axes along the ramp. $F_{gx} = mg\\sin\\theta$ is across from the ${th}° angle (down the slope). $F_{gy} = mg\\cos\\theta$ is next to it (into the ramp).${fr ? " It moves up, so $F_{kf}$ points down the slope." : ""}`],
           ["Net force equations", S.lines([`\\Sigma F_x &= F_P - F_{gx}${fr ? " - F_{kf}" : ""} = 0 ${S.bal("constant speed")}`, `\\Sigma F_y &= F_N - F_{gy} = 0 ${S.bal("no acceleration off the ramp")}`])],
-          ["Plan", fr ? `Friction depends on $F_N$, so find $F_N$ first (y equation). Then $F_{kf} = \\mu_k F_N$. Then the x equation gives the push.` : `The y equation gives $F_N$. The x equation gives the push.`],
+          ["Plan", fr ? `Friction depends on $F_N$, so calculate $F_N$ first (y equation). Then $F_{kf} = \\mu_k F_N$. Then the x equation gives the push.` : `The y equation gives $F_N$. The x equation gives the push.`],
         ]),
         S.part(0, "Normal force"),
         S.say("Start from the y equation. Substitute $F_{gy} = mg\\cos\\theta$:"),
@@ -365,7 +439,7 @@
         intro: `${P.ctx} Use $${P.eq}$. If ${P.xw} ($${P.x}$) ${KW[k]} and everything else stays the same, how does ${P.yw} change?`,
         parts: [choice(`${P.yw[0].toUpperCase() + P.yw.slice(1)}`, ["Increases", "Decreases", "Stays the same"], dir),
           num(`${P.yw[0].toUpperCase() + P.yw.slice(1)} is multiplied by`, "\\text{factor}", "", f, { tol: 0.01 })],
-        steps: [`<b>Find the power.</b> In $${P.eq}$, $${P.x}$ is ${POW(P.p)}.`,
+        steps: [`<b>Identify the power.</b> In $${P.eq}$, $${P.x}$ is ${POW(P.p)}.`,
           P.p === 0 ? `<b>${P.yw[0].toUpperCase() + P.yw.slice(1)} does not depend on ${P.xw}</b>, so the factor is 1. ${P.why || ""}` :
             lines([`\\text{factor} &= (${FR(k)})^{${P.p === 0.5 ? "1/2" : P.p === -0.5 ? "-1/2" : P.p}} = ${FR(f)}`]),
           P.why && P.p !== 0 ? P.why : ""].filter(Boolean),
