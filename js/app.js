@@ -38,7 +38,7 @@
     pendingType = null;
     const pm = hash.match(/^(.*-practice)\.(\w+)$/);   // #honors-3-2-practice.levelPull opens that problem type
     if (pm) { hash = pm[1]; pendingType = pm[2]; }
-    const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics|online)$/);
+    const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics|days|online)$/);
     if (m) { hash = m[1]; tab = m[2]; }
     for (const c of CLASSES) {
       if (c.ps) {
@@ -132,7 +132,7 @@
     if (!it) return "";
     const iso = dayISO(it.date), hw = [it.hw, ...(it.hwLinks || []).slice(0, 1).map(l => l.title)].filter(Boolean)[0];
     return `<div class="box today"><b class="t">${iso === todayISO ? "Today" : "Next class"} · ${fmtDate(iso)}</b>
-      <p>${esc(it.title)}</p>${hw ? `<p><b>HW:</b> ${esc(hw)}</p>` : ""}<a href="#${c.id}-unit-${u.num}">Full schedule</a></div>`;
+      <p>${esc(it.title)}</p>${hw ? `<p><b>HW:</b> ${esc(hw)}</p>` : ""}<a href="#${c.id}-unit-${u.num}-days">Full schedule</a></div>`;
   }
   function todayBox(c, u) {
     if (u.dated) return datedTodayBox(c, u);
@@ -141,7 +141,7 @@
     if (!r) return "";
     const isToday = r[0] === todayISO;
     return `<div class="box today"><b class="t">${isToday ? "Today" : "Next class"} · ${fmtDate(r[0])}</b>
-      <p>${esc(r[1])}</p>${(r[5] || []).length ? `<p><b>Materials:</b> ${linkList(r[5], ", ")}</p>` : ""}${r[2] ? `<p><b>HW:</b> ${dayCell(r[2], r[6])}</p>` : ""}<a href="#${c.id}-${u.topics ? "unit-" + u.num : "unit-" + u.num + "-schedule"}">Full schedule</a></div>`;
+      <p>${esc(r[1])}</p>${(r[5] || []).length ? `<p><b>Materials:</b> ${linkList(r[5], ", ")}</p>` : ""}${r[2] ? `<p><b>HW:</b> ${dayCell(r[2], r[6])}</p>` : ""}<a href="#${c.id}-${u.topics ? "unit-" + u.num + "-days" : "unit-" + u.num + "-schedule"}">Full schedule</a></div>`;
   }
 
   // ---------- site menu (every page) ----------
@@ -473,12 +473,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const types = unitTypes(c, u), base = `#${c.id}-unit-${u.num}`;
     const hasTopics = !!u.topics, hasDays = !u.topics || !!(u.dated || u.schedule);
     const tabs = [];
-    if (hasDays) tabs.push(["day", "By Day", base]);
-    if (hasTopics) tabs.push(["topics", "By Topic", hasDays ? `${base}-topics` : base]);
+    // Riley 12-08: units open on By topic; By day is #<class>-unit-N-days.
+    if (hasDays) tabs.push(["day", "By Day", hasTopics ? `${base}-days` : base]);
+    if (hasTopics) tabs.push(["topics", "By Topic", base]);
     if (types.length) tabs.push(["online", "Online Practice", `${base}-online`]);
     const order = ["topics", "day", "online"];   // tab order: By topic, By day, Online Practice
     tabs.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
-    const cur = tab === "online" && types.length ? "online" : tab === "topics" && hasTopics ? "topics" : hasDays ? "day" : "topics";
+    const cur = tab === "online" && types.length ? "online" : tab === "days" && hasDays ? "day" : hasTopics ? "topics" : "day";
     const body = cur === "online" ? onlineList(c, u, types) : cur === "topics" ? topicTable(u, c) : byDay();
     if (tabs.length < 2) return body;
     return `<div class="tabs" role="tablist">${tabs.map(([id, label, href]) => id === cur ? `<span class="on">${label}</span>` : `<span><a href="${href}">${label}</a></span>`).join("")}</div>
