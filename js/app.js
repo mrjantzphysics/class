@@ -219,7 +219,7 @@
   // Past AP FRQs (AP C): one list per unit, each with the parts that fit Units 1–3.
   function frqList(c, nums, bare) {
     const F = window.APC_FRQ || {};
-    const one = n => (F[n] || []).length ? `<ul class="cell">${F[n].map(f => `<li><a href="${f.url}" target="_blank" rel="noopener">${esc(f.title)}</a>${f.note ? ` <span class="small">(${esc(f.note)})</span>` : ""}</li>`).join("")}</ul>` : `<p class="gray">Coming soon</p>`;
+    const one = n => (F[n] || []).length ? `<ul class="cell">${F[n].map(f => `<li><a href="${f.url}" target="_blank" rel="noopener">${esc(f.title)}</a>${f.note ? ` <span class="small">(${esc(f.note)})</span>` : ""}${(f.keys || []).length ? `<ul class="cell sub">${f.keys.map(k => `<li>${linkList([k])}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>` : `<p class="gray">Coming soon</p>`;
     const body = nums.length === 1 ? one(nums[0]) : nums.map(n => `<p><b>Unit ${n}</b></p>${one(n)}`).join("");
     return body + (!bare && F.page ? `<p class="small">Scoring guidelines for each year: <a href="${F.page.url}" target="_blank" rel="noopener">${esc(F.page.title)}</a></p>` : "");
   }
