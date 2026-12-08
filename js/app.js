@@ -228,6 +228,17 @@
 
   // ---------- class / unit page (E1) ----------
   function unitView({ c, u, tab }) {
+    // Riley 12-08: "a button in each unit for the kids to practice a mix" -> #<cls>-unit-N-practice = every type in the unit, random order.
+    const mixTypes = unitTypes(c, u).map(([k]) => k);
+    if (tab === "practice" && mixTypes.length) {
+      document.title = `Unit ${u.num} Online Practice · ${c.name}`;
+      app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-unit-${u.num}">Unit ${u.num}</a> › <a href="#${c.id}-unit-${u.num}-online">Online Practice</a> › Mix</p>
+        <h1>Unit ${u.num}: ${esc(u.title)} · Online Practice</h1>
+        <div id="panel"></div>
+        <p class="inav"><span></span><a href="#${c.id}-unit-${u.num}-online">Back to Unit ${u.num} Online Practice</a><span></span></p>`;
+      practicePanel($("#panel"), { kind: "event", id: `unit-${u.num}-mix`, title: `Unit ${u.num}`, practice: mixTypes, mix: true }, c);
+      return;
+    }
     document.title = `${c.name} · Unit ${u.num}`;
     const sims = [...new Set(u.items.flatMap(it => it.sims || []))];
     const every = everyFor(c, u);
@@ -471,6 +482,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const listed = new Set(secs.flatMap(it => it.practice));
     const rest = types.filter(([k]) => !listed.has(k));
     return `<p class="sub">Pick a problem type. Each one gives you new numbers every time, a diagram, a Check button, and a worked solution.</p>
+      <p class="mixbtn"><a class="mbtn" href="#${c.id}-unit-${u.num}-practice">Practice a Mix</a></p>
       <div class="mmenu">${secs.map(it => `<div class="mhd"><a href="#${c.id}-${itemId(it)}">${esc(it.sec)} ${esc(it.title)}</a></div>${it.practice.filter(k => PRACTICE[k]).map(k => row(k, it)).join("")}`).join("")}
       ${rest.length ? `<div class="mhd">More</div>${rest.map(([k, it]) => row(k, it)).join("")}` : ""}</div>`;
   }
@@ -495,7 +507,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     // Riley 12-08: Honors/General call this column Online practice (built-in problems; Riley: keep sims out of it); AP C keeps More practice (PDF sets).
     const moreH = c && c.id === "apc" ? "More Practice" : "Online Practice";
     const rows = u.topics.map(g => {
-      const cells = `<td rowspan="${(g.secs || [0]).length}">${bullets(g.notes)}</td>
+      // Riley 12-08: when sections share a deck (g.psec/g.ksec), only Notes spans the rows; Practice and Answers go section by section.
+      const split = g.psec && g.secs && g.secs.length > 1;
+      const secCells = k => `<td>${bullets(g.psec[k] || [])}</td><td>${bullets(g.ksec[k] || [])}</td>`;
+      const cells = split ? `<td rowspan="${g.secs.length}">${bullets(g.notes)}</td>${secCells(0)}` : `<td rowspan="${(g.secs || [0]).length}">${bullets(g.notes)}</td>
         <td rowspan="${(g.secs || [0]).length}">${u.noMore
           // AP C (Riley 12-08): the set's Answers / Full Solutions sit indented under it, then the Skill Checks.
           ? dayCell("", [...(g.practice || []).slice(0, 1), ...(g.keys || []), ...(g.practice || []).slice(1), ...(g.extra || [])])
@@ -507,7 +522,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const name = (href, n, t) => href ? `<a class="topic" href="${href}">${n ? `<span class="sec">${esc(n)}</span> ` : ""}${arrowed(t)}</a>` : `${n ? `<span class="sec">${esc(n)}</span> ` : ""}${esc(t)}`;
       if (!g.secs) return `<tr class="grp"><td>${name(g.href, "", g.title)}</td>${cells}${u.noMore ? "" : `<td>${bullets(g.more || [])}</td>`}</tr>`;
       return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${name(href, n, t)}</td>
-        ${k === 0 ? cells : ""}${u.noMore ? "" : `<td${Array.isArray(g.more[k]) ? "" : ' class="nowrap"'}>${bullets([].concat(g.more[k] || []))}</td>`}</tr>`).join("");
+        ${k === 0 ? cells : split ? secCells(k) : ""}${u.noMore ? "" : `<td${Array.isArray(g.more[k]) ? "" : ' class="nowrap"'}>${bullets([].concat(g.more[k] || []))}</td>`}</tr>`).join("");
     }).join("");
     return `<p>${esc(u.topicIntro || "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section (answers are on the last page).")}</p>
       <table class="seq sched topics">
@@ -754,6 +769,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     ["Friction", ["staticKinetic"]],
     ["Ramps", ["rampFrictionless", "rampFriction", "rampPushConst"]],
     ["Connected Objects", ["cartHanger", "twoBlocks"]],
+    ["Derive an Expression", ["deriveHoriz", "deriveAngled", "derivePull", "deriveLift", "deriveRamp", "deriveCart"]],
     ["Proportional Reasoning", ["propU1", "propU2", "propU3"]],
   ];
   let prob_of = () => null;
@@ -762,6 +778,28 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   function sketchBuilder(pt) {
     const n = pt.kind === "v" ? pt.times.length : pt.times.length - 1;
     return `<span class="fb" aria-live="polite"></span><div class="skb" data-vals="${esc(JSON.stringify(Array(n).fill(0)))}"><svg viewBox="0 0 ${SK.W} ${SK.H}" width="${SK.W}" height="${SK.H}" role="application" aria-label="${esc(pt.ask)}: drag the points"></svg></div>`;
+  }
+  // Riley 12-08: derive problems = type the expression. Symbol buttons insert this problem's symbols; live typeset preview.
+  function exprBuilder(pt, j) {
+    const keys = [...pt.vars.map(v => [v.n, v.tex]), ["√(", "\\sqrt{\\phantom{x}}"], ["sin(", "\\sin"], ["cos(", "\\cos"], ["^2", "x^2"], ["(", "("], [")", ")"], ["/", "\\div"]];
+    return `<div class="xwrap"><span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" class="xin" autocomplete="off" autocapitalize="off" spellcheck="false" id="ans-${j}" aria-label="${esc(pt.ask)}"></span>
+      <div class="xbar">${keys.map(([ins, t]) => `<button type="button" class="xk" data-ins="${esc(ins)}">${renderMath("$" + t + "$")}</button>`).join("")}</div>
+      <div class="xprev" aria-live="polite"></div></div>`;
+  }
+  function wireExpr(el, pt) {
+    const inp = el.querySelector(".xin"), prev = el.querySelector(".xprev");
+    const show = () => {
+      const raw = inp.value.trim();
+      if (!raw) { prev.innerHTML = ""; return; }
+      try { prev.innerHTML = renderMath("$" + pt.sym + " = " + EXPR.tex(EXPR.parse(raw, pt.vars), pt.vars) + "$"); prev.classList.remove("bad"); }
+      catch (err) { prev.textContent = "…"; prev.classList.add("bad"); }
+    };
+    inp.addEventListener("input", show);
+    el.querySelectorAll(".xk").forEach(b => b.onclick = () => {
+      const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? a, ins = b.dataset.ins;
+      inp.value = inp.value.slice(0, a) + ins + inp.value.slice(z);
+      inp.focus(); inp.setSelectionRange(a + ins.length, a + ins.length); show();
+    });
   }
   function wireSketch(el) {
     const pt = prob_of(el), svg = el.querySelector("svg"), [lo, hi] = pt.yr, T = pt.times[pt.times.length - 1];
@@ -817,25 +855,29 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const types = it.practice.filter(k => PRACTICE[k]);
     const statsKey = `stats:${c.id}-${itemId(it)}`;
     let type = types.includes(pendingType) ? pendingType : types[0], prob = null;
+    let mixing = !!it.mix && !types.includes(pendingType), shown = type;   // shown = the type on screen (differs from type while mixing)
     p.innerHTML = `<div class="pwrap"><div class="pmain"><p class="ptypes"></p><div id="prob"></div></div><aside id="ptools"></aside></div>`;
     const header = () => {
       const s = store.get(statsKey, { right: 0, tried: 0 });
       // Riley 12-08: the type list was clunky when long -> grouped buttons, one labeled row per topic.
       const lnk = (k, g) => { const nm = g && PRACTICE[k].name.toLowerCase().startsWith(g.toLowerCase() + ": ") ? PRACTICE[k].name.slice(g.length + 2).replace(/^./, ch => ch.toUpperCase()) : PRACTICE[k].name;
-        return k === type ? `<li><b aria-current="true">${esc(nm)}</b></li>` : `<li><a href="#" data-k="${k}">${esc(nm)}</a></li>`; };
+        return k === type && !mixing ? `<li><b aria-current="true">${esc(nm)}</b></li>` : `<li><a href="#" data-k="${k}">${esc(nm)}</a></li>`; };
       const groups = PTYPE_GROUPS.map(([g, ks]) => [g, types.filter(k => ks.includes(k))]).filter(([, ks]) => ks.length);
       const rest = types.filter(k => !PTYPE_GROUPS.some(([, ks]) => ks.includes(k)));
       if (rest.length) groups.push(["More", rest]);
       // Riley 12-08: grouped buttons were too clunky -> plain links sorted into one column per topic.
-      $(".ptypes", p).innerHTML = `<div class="ptcols">${(groups.length > 1 ? groups : [["Problem Type", types]]).map(([g, ks]) => `<div class="ptc"><p class="ptg">${esc(g)}</p><ul>${ks.map(k => lnk(k, groups.length > 1 ? g : "")).join("")}</ul></div>`).join("")}</div>
+      $(".ptypes", p).innerHTML = `${it.mix ? `<p class="ptmix">${mixing ? `<b>Practicing a mix</b> · this one: ${esc(PRACTICE[shown].name)}` : `<a href="#" data-k="mix">Practice a Mix</a>`}</p>` : ""}<div class="ptcols">${(groups.length > 1 ? groups : [["Problem Type", types]]).map(([g, ks]) => `<div class="ptc"><p class="ptg">${esc(g)}</p><ul>${ks.map(k => lnk(k, groups.length > 1 ? g : "")).join("")}</ul></div>`).join("")}</div>
         <span class="small">${s.tried ? `Score so far: ${s.right} of ${s.tried} <a href="#" id="resetStats">reset</a>` : "Round to three significant figures."}</span>`;
-      const pt = $("#ptools"); if (pt) pt.innerHTML = toolsBox(c, type, prob && prob.title);
-      p.querySelectorAll(".ptypes [data-k]").forEach(a => a.onclick = e => { e.preventDefault(); type = a.dataset.k; history.replaceState(null, "", location.hash.replace(/\.[^.]*$|$/, "." + type)); fresh(); });
+      const pt = $("#ptools"); if (pt) pt.innerHTML = toolsBox(c, shown, prob && prob.title);
+      p.querySelectorAll(".ptypes [data-k]").forEach(a => a.onclick = e => { e.preventDefault();
+        if (a.dataset.k === "mix") { mixing = true; history.replaceState(null, "", location.hash.replace(/\.[^.]*$/, "")); fresh(); return; }
+        mixing = false; type = a.dataset.k; history.replaceState(null, "", location.hash.replace(/\.[^.]*$|$/, "." + type)); fresh(); });
       const r = $("#resetStats", p); if (r) r.onclick = e => { e.preventDefault(); store.set(statsKey, { right: 0, tried: 0 }); header(); };
     };
     const bump = ok => { const s = store.get(statsKey, { right: 0, tried: 0 }); s.tried++; if (ok) s.right++; store.set(statsKey, s); header(); };
     function fresh() {
-      prob = PRACTICE[type].gen();
+      if (mixing) { const pool = types.length > 1 ? types.filter(k => k !== shown) : types; shown = pool[Math.floor(Math.random() * pool.length)]; } else shown = type;
+      prob = PRACTICE[shown].gen();
       prob_of = el => prob.parts[+el.closest(".part").dataset.j];
       header();
       const box = $("#prob", p);
@@ -843,8 +885,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <div class="prob">
           ${prob.diagram ? `<div class="pstem"><p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p><div class="pdiag">${prob.diagram}</div></div>` : `<p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>`}
           ${prob.anim ? animBlock(prob.anim) : ""}
-          ${prob.parts.map((pt, j) => `<div class="part${pt.type === "num" ? "" : " mc"}" data-j="${j}">(${String.fromCharCode(97 + j)}) ${esc(pt.ask)}:
-            ${pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
+          ${prob.parts.map((pt, j) => `<div class="part${pt.type === "num" || pt.type === "expr" ? "" : " mc"}" data-j="${j}">(${String.fromCharCode(97 + j)}) ${esc(pt.ask)}:
+            ${pt.type === "expr" ? exprBuilder(pt, j) : pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
               ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}</span>`
               : pt.type === "sketch" ? sketchBuilder(pt)
               : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : pt.math ? renderMath(o) : esc(o)}</span></label>`).join("")}</div>`}
@@ -856,6 +898,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       box.querySelectorAll("input[type=radio]").forEach(r => r.addEventListener("change", () => check(+r.closest(".part").dataset.j)));
       box.querySelectorAll(".fbdb").forEach(wireFbd);
       box.querySelectorAll(".skb").forEach(wireSketch);
+      box.querySelectorAll(".xwrap").forEach(el => wireExpr(el, prob.parts[+el.closest(".part").dataset.j]));
       if (prob.anim) wireAnim(box.querySelector(".anim"), prob.anim);
       box.querySelector('[data-a="check"]').onclick = check;
       box.querySelector('[data-a="new"]').onclick = fresh;
@@ -864,7 +907,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (s.classList.toggle("hidden")) { e.target.textContent = "Show solution"; return; }
         e.target.textContent = "Hide solution";
         s.innerHTML = prob.steps.map(st => `<div class="step">${renderMath(st)}</div>`).join("") +
-          `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}: ${esc(pt.options[pt.answer])}`).join("; ")}</p>`;
+          `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}: ${esc(pt.options[pt.answer])}`).join("; ")}</p>`;
       };
     }
     function check(only) {
@@ -898,6 +941,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
             : missing.length ? `Something is missing. Check gravity and everything touching the object.`
             : `Check the direction of ${fbdLbl(pt, wrong[0])}.`;
           row.querySelector(".fbdb").classList.toggle("done", ok);
+        } else if (pt.type === "expr") {
+          const raw = row.querySelector(".xin").value.trim();
+          if (!raw) { fb.textContent = ""; fb.className = "fb"; return; }
+          try { const r = EXPR.check(EXPR.parse(raw, pt.vars), pt); ok = r === "ok"; msg = r === "sign" ? "Close: check your signs." : "Not quite. Check your net force equation and your algebra."; }
+          catch (err) { ok = false; msg = err.message; }
         } else if (pt.type === "num") {
           const raw = row.querySelector("input").value.trim().replace(/[−–]/g, "-").replace(/,/g, "").replace(/\s/g, "");
           if (!raw) { fb.textContent = ""; fb.className = "fb"; return; }

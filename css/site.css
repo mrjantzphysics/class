@@ -377,3 +377,14 @@ table.cal ul.cell { margin: 0; padding-left: 1.1em; }
 table.cal .cev.off { color: #777; font-style: italic; }
 table.cal .ct + .ct { margin-top: 3px; }
 table.seq a.topic .sec { margin-right: 2px; }
+
+/* derive-an-expression input (Riley 12-08) */
+.xwrap { display: block; margin: 6px 0 2px; }
+.prob .xwrap input.xin { width: min(420px, 90%); font-size: 1.05em; font-family: Cambria, Caladea, serif; }
+.xbar { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.xbar .xk { min-width: 38px; padding: 3px 8px; background: #fff; border: 1px solid #bbb; border-radius: 6px; cursor: pointer; }
+.xbar .xk:hover { background: #f1f1f1; }
+.xprev { min-height: 2.6em; padding: 4px 8px; background: #fafafa; border-left: 3px solid #ccc; font-size: 1.1em; }
+.xprev.bad { color: #999; }
+.mixbtn { margin: 4px 0 12px; }
+.ptmix { margin: 0 0 8px; }

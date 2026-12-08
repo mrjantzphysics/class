@@ -54,6 +54,12 @@
   window.midtermDecks = deckLinks;
   // one-line descriptions for the problem-type menu on each unit's practice page
   window.PRACTICE_BLURB = {
+    derivePull: "A rope pulls at an angle on a rough floor: type the expression for the acceleration.",
+    deriveLift: "A cable lifts a load from rest a height in a time: type the expression for the tension.",
+    deriveRamp: "A box is shoved up a rough ramp: type the expression for how far it slides.",
+    deriveCart: "A cart on a track pulled by a hanging mass: type the expression for the acceleration or tension.",
+    deriveHoriz: "Something leaves a table horizontally: type the expression for how far it lands.",
+    deriveAngled: "A launch on level ground: type the expression for the range or time in the air.",
     meetCars: "Two cars head toward each other, or a police car chases a speeder: when and where do they meet?",
     reactionDistance: "A driver reacts, then brakes: reaction distance plus braking distance.",
     rockCliff: "A rock thrown up off a cliff: highest point, speed at the bottom, and time in the air.",

@@ -69,13 +69,13 @@ H.items = [
     sims: [SIM.projectile],
     summary: "Ping-pong balls off the bridge: does horizontal speed change the fall time?" },
   { kind: "section", sec: "2.7–2.8", title: "Horizontal Launches", deck: "h79", videos: [V.cart],
-    sims: [SIM.projectile], printables: [...WB("honors", ["2.7", "2.8"]), P.hHoriz], practice: ["horizLaunch", "horizBackward", "hitTarget", "propU2"],
+    sims: [SIM.projectile], printables: [...WB("honors", ["2.7", "2.8"]), P.hHoriz], practice: ["horizLaunch", "horizBackward", "hitTarget", "deriveHoriz", "propU2"],
     summary: "Split a launch into an x-world and a y-world, then solve with the four-step routine: set up, map the route, follow it, check." },
   { kind: "section", sec: "2.9", title: "Velocity During Flight", deck: "h79", videos: [V.cliff],
     sims: [SIM.projectile], printables: WB("honors", ["2.9"]), practice: ["velFlight"],
     summary: "Find the velocity components, speed and direction at any moment, including at impact." },
   { kind: "section", sec: "2.10–2.12", title: "Angled Launches", deck: "h10", videos: [V.longjump, V.monkey],
-    sims: [SIM.projectile], printables: WB("honors", ["2.10", "2.11", "2.12"]), practice: ["angledLevel", "cliffAngled", "workBackward", "clearWall", "propU2"],
+    sims: [SIM.projectile], printables: WB("honors", ["2.10", "2.11", "2.12"]), practice: ["angledLevel", "cliffAngled", "workBackward", "clearWall", "deriveAngled", "propU2"],
     summary: "Launches at an angle on level ground and from a height. Find t with the quadratic formula or with Desmos, and work backward to a launch speed." },
   { kind: "event", id: "review", title: "Review and Reassessment Workshop", deck: "h13", printables: [P.hReviewG],
     summary: "Targeted practice before the unit test." },
@@ -170,13 +170,13 @@ function topics(U, cls, wb) {
       if (last && last.deck && last.deck === it.deck) {   // same deck: add the section to that group
         last.secs.push([it.sec, it.title, href]); last.more.push(gens);
         last.notes.forEach(n => { n.title = `${last.secs[0][0].split("–")[0]}–${it.sec.split("–").pop()} Slides`; });
-        practice.forEach(x => { if (!last.practice.some(y => y.url === x.url)) last.practice.push(x); });
-        full.forEach(x => { if (!last.keys.some(y => y.url === x.url)) last.keys.push(x); });
+        // Riley 12-08: the slides span the group, but Practice and Answers stay in their own section's row.
+        last.psec.push(practice); last.ksec.push(full);
         return;
       }
       out.push({ deck: it.deck, secs: [[it.sec, it.title, href]],
         notes: it.deck && deckHref(it.deck) ? [{ title: `${it.sec} Slides`, url: deckHref(it.deck) }] : [],
-        practice, keys: full, more: [gens] });
+        practice, keys: full, psec: [practice], ksec: [full], more: [gens] });
     } else {
       out.push({ label: it.id.startsWith("quiz") ? "Quiz" : it.id === "test" ? "Test" : it.id === "review" ? "Review" : it.id === "project" ? "Project" : "Lab",
         title: it.title, href, notes: it.deck && deckHref(it.deck) ? [{ title: `${it.id === "review" ? "Review" : it.id === "project" ? "Project" : it.title} Slides`, url: deckHref(it.deck) }] : [], practice,
