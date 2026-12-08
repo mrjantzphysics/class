@@ -88,6 +88,7 @@ const CB = "https://apcentral.collegeboard.org/media/pdf/";
 const FRQ = (t, f, parts) => ({ title: t, url: CB + f, note: parts });
 window.APC_FRQ = {
   page: { title: "All past exams and scoring guidelines (College Board)", url: "https://apcentral.collegeboard.org/courses/ap-physics-c-mechanics/exam/past-exam-questions" },
+  1: [{ title: "Unit 1 FRQ Practice", url: "https://drive.google.com/file/d/1fRSu6fN4Gzc1k5CKnRi_rjHaGoMEdlZ-/view?usp=sharing", note: "AP Classroom Progress Check, 3 questions" }],
   2: [{ title: "2017 Question 2", url: "https://secure-media.collegeboard.org/ap/pdf/ap-physics-c-mech-frq-2017.pdf", note: "parts (d)–(e): drag force bv²" }],
   3: [FRQ("2026 Question 3", "ap26-frq-physics-c-mech.pdf", "all parts"),
       FRQ("2025 Question 3", "ap25-frq-physics-c-mech.pdf", "all parts"),
