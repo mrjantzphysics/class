@@ -35,7 +35,7 @@
     const [name, D] = pick(STUFF), solid = !/oil|syrup|alcohol|water|mercury/.test(name), vu = solid ? "cm³" : "mL", du = `g/${vu}`;
     const V = solid ? rint(20, 90) / 10 : rint(15, 250), m = sf3(D * V);
     if (goal === "m") return { q: `${name[0].toUpperCase() + name.slice(1)} has a density of ${D} ${du}. What is the mass of ${V} ${vu} of ${name}?`, eq: EQ[1], ans: sf3(D * V), unit: "g" };
-    if (goal === "V") return { q: `A ${m} g piece of ${name} has a density of ${D} ${du}. What volume does it take up?`, eq: EQ[2], ans: sf3(m / D), unit: vu };
+    if (goal === "V") return { q: `A ${m} g ${solid ? "piece" : "sample"} of ${name} has a density of ${D} ${du}. What volume does it take up?`, eq: EQ[2], ans: sf3(m / D), unit: vu };
     return { q: `A sample of ${name} has a mass of ${m} g and a volume of ${V} ${vu}. What is its density?`, eq: EQ[0], ans: sf3(m / V), unit: du };
   }
   const PROCESSES = [

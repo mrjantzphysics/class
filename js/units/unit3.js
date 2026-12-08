@@ -35,7 +35,7 @@ const P = {
 
 H.items = [
   { kind: "section", sec: "3.1", title: "Forces and Free-Body Diagrams", deck: "h31", sims: [SIM.fbd],
-    printables: [P.hP31, P.hPreview, P.hPucks], practice: ["normalForce", "thirdLaw"],
+    printables: [P.hP31, P.hPucks], practice: ["normalForce", "thirdLaw"],
     summary: "Name every force and who exerts it, draw free-body diagrams, and decide when forces are balanced." },
   { kind: "event", id: "quiz-1", title: "Quiz 1: Section 3.1", printables: [P.hP31], practice: ["normalForce"],
     summary: "Full-period quiz on forces and free-body diagrams." },
@@ -68,7 +68,7 @@ H.printables = [P.hP31, P.hP32, P.hP313, P.hP34, P.hReview];
 
 Gn.items = [
   { kind: "section", sec: "3.1", title: "Forces and Free-Body Diagrams", deck: "g31", sims: [SIM.fbd],
-    printables: [P.gP31, P.gPreview, P.gPucks], practice: ["normalForce", "thirdLaw"],
+    printables: [P.gP31, P.gPucks], practice: ["normalForce", "thirdLaw"],
     summary: "Name every force and who exerts it, draw free-body diagrams, and decide when forces are balanced." },
   { kind: "event", id: "quiz-1", title: "Quiz 1: Section 3.1", printables: [P.gP31], practice: ["normalForce"],
     summary: "Full-period quiz on forces and free-body diagrams." },
@@ -170,8 +170,8 @@ function build(U, cls, P, d, hasBoard, has34) {
   U.topics = [
     { secs: [["3.1", "Forces and free-body diagrams", `#${cls}-3-1`]],
       notes: [S("3-1")],
-      practice: [F("3.1 Practice", P.P31.file)], extra: [F("3.1 Preview", P.Preview.file), F("Hover Pucks", P.Pucks.file)],
-      keys: [key(P.P31, "3.1 Answers"), key(P.Preview, "Preview answers")], more: [[...MP("3-1"), { title: "FBD Lab sim", url: "sims/fbd-lab.html" }]] },
+      practice: [F("3.1 Practice", P.P31.file)], extra: [F("Hover Pucks", P.Pucks.file)],
+      keys: [key(P.P31, "3.1 Answers")], more: [[...MP("3-1"), { title: "FBD Lab sim", url: "sims/fbd-lab.html" }]] },
     { secs: [["3.2", "Newton's second law", `#${cls}-3-2`]],
       notes: [S("3-2"), F("Board examples", hasBoard ? "honors/unit3/3.1-3.2_Board_Examples.pdf" : d + "3.1-3.2_Board_Examples_Solutions.pdf")],
       practice: [F("3.2 Practice", P.P32.file)], extra: [F("3.1–3.2 Group Practice", P.Group.file)],

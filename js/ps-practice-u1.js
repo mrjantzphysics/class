@@ -20,7 +20,9 @@
     [54, 40, 26, 12].forEach(r => s += `<circle cx="60" cy="60" r="${r}" fill="none" stroke="#000"/>`);
     for (let i = 0; i < 5; i++) {
       const a = i * 1.256 + Math.random() * 0.5, d = tight ? 3 + Math.random() * 4 : 18 + Math.random() * 20;
-      s += `<text x="${(center && !tight ? 60 : cx) + d * Math.cos(a)}" y="${(center && !tight ? 60 : cy) + d * Math.sin(a) + 4}" font-size="13" font-weight="bold" text-anchor="middle">×</text>`;
+      let x = (center && !tight ? 60 : cx) + d * Math.cos(a), y = (center && !tight ? 60 : cy) + d * Math.sin(a);
+      const r = Math.hypot(x - 60, y - 60); if (r > 50) { x = 60 + (x - 60) * 50 / r; y = 60 + (y - 60) * 50 / r; } // stay on the board
+      s += `<text x="${x}" y="${y + 4}" font-size="13" font-weight="bold" text-anchor="middle">×</text>`;
     }
     return s + `</svg>`;
   }
