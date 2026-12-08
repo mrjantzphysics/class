@@ -19,48 +19,49 @@
   const ang = th => `<tspan font-style="italic">θ</tspan> = ${th}°`;
 
   const D = {};
+  const kg = m => typeof m === "number" ? `${m} kg` : m;   // a number is a mass; a string ("box", "35 N") is shown as is
+  const fl = (sub, F) => `F<tspan baseline-shift="sub" font-size="9">${sub}</tspan>${F == null ? "" : F === "?" ? " = ?" : ` = ${F} N`}`;
 
   // object at rest on a table, a hand pushing down or pulling up
   D.normal = ({ m, F, dir, scale, m2, wall }) => {
     const hl = `F<tspan baseline-shift="sub" font-size="9">hand</tspan>${F === "?" ? "" : ` = ${F} N`}`;
     if (wall) return svg(line(220, 20, 220, 170, { w: 3 }) + Array.from({ length: 12 }, (_, k) => line(220, 26 + k * 12, 228, 20 + k * 12, { w: 1 })).join("") +
-      box(196, 70, 24, 60, "") + t(190, 145, `${m} kg`, { s: 12, a: "end" }) + arrow(110, 100, 194, 100) + t(150, 90, `F<tspan baseline-shift="sub" font-size="9">P</tspan> = ${F} N`) + t(150, 172, "at rest", { s: 12 }));
-    if (m2) return svg(ground(20, 260, 150) + box(95, 100, 90, 50, `${m} kg`) + box(115, 72, 50, 28, `${m2} kg`) + t(140, 172, "at rest", { s: 12 }));
+      box(196, 70, 24, 60, "") + t(190, 145, kg(m), { s: 12, a: "end" }) + arrow(110, 100, 194, 100) + t(150, 90, `F<tspan baseline-shift="sub" font-size="9">P</tspan> = ${F} N`) + t(150, 172, "at rest", { s: 12 }));
+    if (m2) return svg(ground(20, 260, 150) + box(95, 100, 90, 50, kg(m)) + box(115, 72, 50, 28, kg(m2)) + t(140, 172, "at rest", { s: 12 }));
     const base = scale ? `<rect x="85" y="140" width="110" height="14" fill="#ccc" stroke="#000"/>` + t(140, 172, "scale", { s: 11 }) + ground(20, 260, 154)
       : line(40, 140, 240, 140, { w: 3 }) + line(60, 140, 60, 175, { w: 3 }) + line(220, 140, 220, 175, { w: 3 }) + t(140, 165, "at rest", { s: 12 });
-    return svg(base + box(105, 95, 70, 45, `${m} kg`) +
+    return svg(base + box(105, 95, 70, 45, kg(m)) +
       (dir === "down" ? arrow(140, 40, 140, 92) + t(158, 60, hl, { a: "start" }) : dir === "up" ? arrow(140, 94, 140, 40) + t(158, 55, hl, { a: "start" }) : ""));
   };
 
   // box pulled by a rope, horizontal (th = 0) or at an angle above the horizontal
-  D.pull = ({ m, F, th = 0, mu, push = false }) => {
+  D.pull = ({ m, F, th = 0, mu, push = false, sub, thl, note }) => {
+    const muT = mu == null ? (note ? t(115, 172, note, { s: 12 }) : "") : t(115, 172, `<tspan font-style="italic">μ</tspan><tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}`);
     if (push) {   // handle pushing on the back of the box, angled th below the horizontal
-      const r = th * Math.PI / 180, xe = 70, ye = 112, L = 85, xs = xe - L * Math.cos(r), ys = ye - L * Math.sin(r);
-      return svg(ground(10, 270, 150) + box(70, 100, 90, 50, `${m} kg`) +
-        arrow(xs, ys, xe - 1, ye - 1) + t(Math.max(xs, 40), ys - 8, `F<tspan baseline-shift="sub" font-size="9">P</tspan> = ${F} N`) +
-        line(xe, ye, xe - 70, ye, { d: 1, w: 1 }) + arc(xe, ye, 30, 180 - th, 180) + t(xe - 46, ye - 4, `${th}°`, { s: 11 }) +
-        t(115, 172, `<tspan font-style="italic">μ</tspan><tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}`));
+      const r = th * Math.PI / 180, xe = 70, ye = th ? 112 : 125, L = th ? 68 : 55, xs = xe - L * Math.cos(r), ys = ye - L * Math.sin(r);
+      return svg(ground(10, 270, 150) + box(70, 100, 90, 50, kg(m)) +
+        arrow(xs, ys, xe - 1, ye - (th ? 1 : 0)) + t(Math.max(xs, 40), ys - 8, fl(sub || "P", F)) +
+        (th ? line(xe, ye, xe - 70, ye, { d: 1, w: 1 }) + arc(xe, ye, 30, 180 - th, 180) + t(xe - 46, ye - 4, thl || `${th}°`, { s: 11 }) : "") + muT);
     }
     const x0 = 160, y0 = th ? 112 : 125, len = 85, r = th * Math.PI / 180;
     const x1 = x0 + len * Math.cos(r), y1 = y0 - len * Math.sin(r);
-    return svg(ground(10, 270, 150) + box(70, 100, 90, 50, `${m} kg`) +
+    return svg(ground(10, 270, 150) + box(70, 100, 90, 50, kg(m)) +
       line(x0, y0, x1, y1) + arrow(x1 - 30 * Math.cos(r), y1 + 30 * Math.sin(r), x1 + 2 * Math.cos(r), y1 - 2 * Math.sin(r)) +
-      t(Math.min(x1, 230), y1 - 10, `F<tspan baseline-shift="sub" font-size="9">T</tspan> = ${F === "?" ? "?" : F + " N"}`) +
-      (th ? line(x0, y0, x0 + 70, y0, { d: 1, w: 1 }) + arc(x0, y0, 32, 0, th) + t(x0 + 52, y0 - 6, `${th}°`, { s: 12 }) : "") +
-      t(115, 172, `<tspan font-style="italic">μ</tspan><tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}`) );
+      t(Math.min(x1, 230), y1 - 10, fl(sub || "T", F)) +
+      (th ? line(x0, y0, x0 + 70, y0, { d: 1, w: 1 }) + arc(x0, y0, 32, 0, th) + t(x0 + 52, y0 - 6, thl || `${th}°`, { s: 12 }) : "") + muT);
   };
 
   // person on a scale in an elevator; v shows which way it moves
-  D.elevator = ({ m, moving }) => svg(
+  D.elevator = ({ m, moving, acc }) => svg(
     `<rect x="80" y="15" width="120" height="155" fill="#f7f7f7" stroke="#000" stroke-width="2"/>` + line(140, 0, 140, 15, { w: 2 }) +
     `<rect x="110" y="152" width="60" height="10" fill="#ccc" stroke="#000"/>` + t(140, 176, "scale", { s: 11 }) +
     `<circle cx="140" cy="62" r="11" fill="none" stroke="#000" stroke-width="1.5"/>` + line(140, 73, 140, 118) + line(140, 118, 128, 150) + line(140, 118, 152, 150) + line(140, 88, 122, 105) + line(140, 88, 158, 105) +
-    t(140, 40, `${m} kg`, { s: 12 }) +
-    (moving === "up" ? arrow(235, 120, 235, 50, { c: "#1a4fb0" }) : arrow(235, 50, 235, 120, { c: "#1a4fb0" })) + t(250, 90, "v", { i: 1, c: "#1a4fb0" }) +
-    t(235, 145, `moving ${moving}`, { s: 11, c: "#1a4fb0" }));
+    (m != null ? t(140, 40, kg(m), { s: 12 }) : "") +
+    ((acc || moving) === "up" ? arrow(235, 120, 235, 50, { c: "#1a4fb0" }) : arrow(235, 50, 235, 120, { c: "#1a4fb0" })) + t(250, 90, acc ? "a" : "v", { i: 1, c: "#1a4fb0" }) +
+    (acc ? t(240, 140, "accelerating", { s: 11, c: "#1a4fb0" }) + t(240, 153, acc, { s: 11, c: "#1a4fb0" }) : t(235, 145, `moving ${moving}`, { s: 11, c: "#1a4fb0" })));
 
   // ramp at angle th with a block near the top; d along the slope; optional mu
-  D.ramp = ({ m, th, d, mu, vi = 0, up = false }) => {
+  D.ramp = ({ m, th, d, mu, vi = 0, up = false, thl, nomu = false }) => {
     const r = th * Math.PI / 180, x0 = 25, y0 = 155;
     const Ls = Math.min(240 / Math.cos(r), 130 / Math.sin(r));   // slope length that fits
     const xt = x0 + Ls * Math.cos(r), yt = y0 - Ls * Math.sin(r);
@@ -75,8 +76,8 @@
     </g>`;
     const mx = x0 + (bpos + 17) * Math.cos(r) - 40 * Math.sin(r), my = y0 - (bpos + 17) * Math.sin(r) - 40 * Math.cos(r);
     return svg(`<path d="M${x0},${y0} L${xt},${y0} L${xt},${yt} z" fill="#eee" stroke="#000" stroke-width="1.5"/>` + onSlope +
-      arc(x0, y0, 36, 0, th) + t(x0 + 50, y0 - 5, `${th}°`, { a: "start", s: 12 }) + t(mx, my, `${m} kg`, { s: 12 }) +
-      t(xt - 40, y0 + 18, mu ? `<tspan font-style="italic">μ</tspan><tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}` : "no friction", { s: 12 }), W, 180);
+      arc(x0, y0, 36, 0, th) + t(x0 + 50, y0 - 5, thl || `${th}°`, { a: "start", s: 12 }) + t(mx, my, kg(m), { s: 12 }) +
+      t(xt - 40, y0 + 18, nomu ? "" : mu ? `<tspan font-style="italic">μ</tspan><tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}` : "no friction", { s: 12 }), W, 180);
   };
 
   // cart on a level track, string over a pulley to a hanging mass
@@ -129,8 +130,8 @@
   // river crossing: boat heading straight across, current downstream
   D.river = ({ vb, vr, w }) => svg(
     `<rect x="0" y="40" width="280" height="100" fill="#dcecf7"/>` + line(0, 40, 280, 40, { w: 2 }) + line(0, 140, 280, 140, { w: 2 }) +
-    arrow(80, 132, 80, 60) + t(88, 96, `${vb} m/s`, { a: "start", s: 12 }) + t(88, 110, "boat", { a: "start", s: 11 }) +
-    arrow(170, 90, 250, 90, { c: "#1a4fb0" }) + t(210, 82, vr === "?" ? "current = ?" : `${vr} m/s current`, { c: "#1a4fb0", s: 12 }) +
+    arrow(80, 132, 80, 60) + t(88, 96, typeof vb === "number" ? `${vb} m/s` : vb, { a: "start", s: 12 }) + t(88, 110, "boat", { a: "start", s: 11 }) +
+    arrow(170, 90, 250, 90, { c: "#1a4fb0" }) + t(210, 82, vr === "?" ? "current = ?" : typeof vr === "number" ? `${vr} m/s current` : vr, { c: "#1a4fb0", s: 12 }) +
     (w ? arrow(20, 138, 20, 42, { w: 1 }) + arrow(20, 42, 20, 138, { w: 1 }) + t(30, 30, `${w} m wide`, { a: "start", s: 12 }) : ""));
 
 
@@ -204,6 +205,61 @@
       line(x, cy, x, y, { d: 1, c: "#1a4fb0" }) + line(cx, cy, x, cy, { d: 1, c: "#1a4fb0" }) + arrow(cx, cy, x, y, { w: 2.5 }) +
       arc(cx, cy, 28, a0, a0 + ((a1 - a0 + 360) % 360)) + t(cx + 42 * Math.cos(mid), cy - 42 * Math.sin(mid) + 4, `${th}°`, { s: 11 }) +
       t(x + (Math.cos(r) > 0 ? 6 : -6), y + (Math.sin(r) > 0 ? -6 : 14), label, { a: Math.cos(r) > 0 ? "start" : "end", s: 12 }), W, 200);
+  };
+
+
+  // ---------- setups for the multiple choice practice (Riley 12-08: hard-to-picture setups get a diagram) ----------
+  const ceiling = (x1, x2, y) => line(x1, y, x2, y, { w: 2 }) + Array.from({ length: Math.floor((x2 - x1) / 12) }, (_, k) => line(x1 + k * 12, y, x1 + 6 + k * 12, y - 6, { w: 1 })).join("");
+  const wallL = (x, y1, y2) => line(x, y1, x, y2, { w: 3 }) + Array.from({ length: Math.floor((y2 - y1) / 12) }, (_, k) => line(x, y1 + 6 + k * 12, x - 8, y1 + k * 12, { w: 1 })).join("");
+  const pulley = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="9" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="1.8" fill="#000"/>`;
+  const scaleBox = (x, y) => `<rect x="${x}" y="${y - 10}" width="46" height="20" rx="3" fill="#e8eef8" stroke="#000" stroke-width="1.5"/>` + line(x + 10, y, x + 36, y, { w: 1 }) + t(x + 23, y - 15, "scale", { s: 11 });
+  const weight = (cx, y, lab) => `<rect x="${cx - 18}" y="${y}" width="36" height="30" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/>` + t(cx, y + 20, lab, { s: 12 });
+  // block hanging from a rope tied to the ceiling
+  D.hang = ({ m, T }) => svg(ceiling(90, 190, 20) + line(140, 20, 140, 95) + box(110, 95, 60, 40, kg(m)) + (T != null ? t(150, 62, fl("T", T), { a: "start", s: 12 }) : "") +
+    arrow(240, 120, 240, 80, { w: 1.2, c: "#1a4fb0" }) + t(248, 104, "+", { a: "start", c: "#1a4fb0" }), W, 160);
+  // spring scale: wall on the left (wall) or a second hanging weight, string over a pulley at the table edge
+  D.spring = ({ W: w, wall = true }) => {
+    const tbl = `<rect x="${wall ? 30 : 40}" y="70" width="${wall ? 200 : 200}" height="10" fill="#ddd" stroke="#000"/>`;
+    if (wall) return svg(wallL(20, 20, 175) + tbl + line(20, 55, 112, 55) + scaleBox(112, 55) + line(158, 55, 236, 55) + pulley(236, 64) +
+      line(245, 64, 245, 110) + weight(245, 110, `${w} N`), W, 180);
+    return svg(tbl + pulley(34, 64) + pulley(246, 64) + line(34, 55, 117, 55) + scaleBox(117, 55) + line(163, 55, 246, 55) +
+      line(25, 64, 25, 110) + weight(25, 110, `${w} N`) + line(255, 64, 255, 110) + weight(255, 110, `${w} N`), W, 180);
+  };
+  // two objects tied by a string on a level surface, pulled to the right on the front one
+  D.train = ({ back, front, F, what = "block", note = "frictionless" }) => {
+    const obj = (x, lab) => what === "cart" ? `<rect x="${x}" y="104" width="74" height="30" rx="3" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/><circle cx="${x + 16}" cy="140" r="6" fill="#000"/><circle cx="${x + 58}" cy="140" r="6" fill="#000"/>` + t(x + 37, 124, lab, { s: 12 })
+      : what === "sled" ? `<path d="M${x},134 L${x + 78},134 Q${x + 86},134 ${x + 86},126" fill="none" stroke="#000" stroke-width="2"/><rect x="${x + 4}" y="104" width="70" height="26" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/>` + t(x + 39, 122, lab, { s: 12 })
+      : box(x, 100, 74, 46, lab);
+    return svg(ground(5, 275, 146) + obj(20, kg(back)) + line(96, 118, 140, 118) + obj(140, kg(front)) + arrow(216, 118, 268, 118) + t(242, 106, F == null ? "F" : F === "F" ? "<tspan font-style=\"italic\">F</tspan>" : `${F} N`, { s: 12 }) +
+      t(118, 110, "string", { s: 10 }) + (note ? t(140, 170, note, { s: 12 }) : ""), W, 180);
+  };
+  // two identical tables: A rolls off at vA, B rolls off slower (or is dropped from rest)
+  D.twoTables = ({ drop = false }) => {
+    const tbl = (x, lab) => `<rect x="${x}" y="60" width="70" height="10" fill="#ddd" stroke="#000"/>` + line(x + 8, 70, x + 8, 160, { w: 3 }) + line(x + 62, 70, x + 62, 160, { w: 3 }) + `<circle cx="${x + 64}" cy="53" r="6" fill="#000"/>` + t(x + 30, 48, lab, { s: 13 });
+    return svg(ground(0, 280, 160) + tbl(10, "A") + arrow(80, 53, 122, 53, { c: "#1a4fb0" }) + (drop ? "" : t(102, 44, "fast", { s: 11, c: "#1a4fb0" })) +
+      tbl(150, "B") + (drop ? t(222, 36, "dropped", { s: 11 }) : arrow(220, 53, 240, 53, { c: "#1a4fb0" }) + t(232, 44, "slow", { s: 11, c: "#1a4fb0" })) + t(140, 178, "same height", { s: 11 }), W, 185);
+  };
+  // plane flying right with a package just released below it; optional island ahead
+  D.plane = ({ island = false }) => svg(
+    `<path d="M40,50 L150,50 Q165,50 165,58 Q165,64 150,64 L40,64 Z" fill="#e8eef8" stroke="#000" stroke-width="1.5"/><path d="M40,50 L30,32 L48,32 L62,50" fill="#e8eef8" stroke="#000" stroke-width="1.5"/><path d="M90,58 L70,82 L86,82 L112,58" fill="#e8eef8" stroke="#000" stroke-width="1.5"/>` +
+    arrow(175, 57, 230, 57, { c: "#1a4fb0" }) + t(202, 47, "v", { i: 1, c: "#1a4fb0" }) + `<rect x="94" y="88" width="16" height="14" fill="#f2e6cf" stroke="#000" stroke-width="1.2"/>` + t(118, 100, "package", { a: "start", s: 11 }) +
+    `<rect x="0" y="160" width="280" height="20" fill="#dcecf7"/>` + (island ? `<path d="M190,160 Q215,140 240,160 Z" fill="#e8dcb0" stroke="#000" stroke-width="1.2"/>` + t(215, 135, "island", { s: 11 }) : ""), W, 180);
+  // cart moving right at constant velocity, ball shot straight up from it
+  D.cartShot = () => svg(ground(0, 280, 150) + `<rect x="90" y="110" width="90" height="28" rx="3" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/><circle cx="108" cy="144" r="6" fill="#000"/><circle cx="162" cy="144" r="6" fill="#000"/>` +
+    `<circle cx="135" cy="100" r="6" fill="#000"/>` + arrow(135, 92, 135, 45) + t(143, 62, "shot straight up", { a: "start", s: 11 }) +
+    arrow(190, 124, 245, 124, { c: "#1a4fb0" }) + t(218, 116, "constant v", { s: 11, c: "#1a4fb0" }), W, 165);
+
+
+  // aim upstream / into the wind so the resultant goes straight across (or due north)
+  D.aim = ({ plane = false, v, vc, w }) => {
+    const top = 40, bot = 150, x0 = 150;
+    const head = arrow(x0, bot - 4, x0 - 45, top + 20) + line(x0, bot - 4, x0, top + 10, { d: 1, c: "#1a4fb0" }) + arc(x0, bot - 4, 36, 90, 90 + 20) + t(x0 - 12, bot - 50, "θ", { i: 1, s: 12 });
+    if (plane) return svg(head + t(x0 - 50, top + 14, `${v} km/h`, { a: "end", s: 12 }) + t(x0 - 50, top + 28, "(heading)", { a: "end", s: 10 }) + t(x0 + 6, top + 4, `airport (${w} km north)`, { a: "start", s: 11 }) +
+      arrow(190, 110, 250, 110, { c: "#1a4fb0" }) + t(220, 102, `wind ${vc} km/h`, { c: "#1a4fb0", s: 11 }) + arrow(30, 40, 30, 15, { w: 1 }) + t(30, 52, "N", { s: 11 }), W, 170);
+    return svg(`<rect x="0" y="${top}" width="280" height="${bot - top}" fill="#dcecf7"/>` + line(0, top, 280, top, { w: 2 }) + line(0, bot, 280, bot, { w: 2 }) + head +
+      t(x0 - 50, top + 30, `${v} m/s`, { a: "end", s: 12 }) + t(x0 - 50, top + 44, "(boat)", { a: "end", s: 10 }) + `<circle cx="${x0}" cy="${top + 8}" r="3" fill="#1a4fb0"/>` + t(x0 + 6, top - 6, "land here", { a: "start", s: 11, c: "#1a4fb0" }) +
+      arrow(190, 100, 255, 100, { c: "#1a4fb0" }) + t(222, 92, `${vc} m/s current`, { c: "#1a4fb0", s: 11 }) +
+      arrow(16, bot - 2, 16, top + 2, { w: 1 }) + arrow(16, top + 2, 16, bot - 2, { w: 1 }) + t(22, bot + 16, `${w} m wide`, { a: "start", s: 11 }), W, 175);
   };
 
   // free-body diagram: dot with force arrows. forces: [angle deg (0 = right, 90 = up), length px, label, dashed?]
