@@ -51,14 +51,14 @@ const H_TYPES = [
     ex: [["h34", 13, "A cart pulled by a hanging mass"], ["h34", 30, "A pulley on a rough table"]],
     practice: [["3-4", "cartHanger"], ["3-4", "deriveCart"]] },
 ];
-const G_TYPES = [
-  { name: "Pulling or pushing on a level floor", guide: "2–3",
-    ex: [["g32", 8, "Pulling a sled from rest"], ["g32", 20, "Pushing a box from rest"], ["g32", 23, "Dragging a bag at a steady speed"]],
-    practice: [["3-2", "levelPull"], ["3-2", "speedAfterPush"]] },
-  { name: "Moving straight up or down", guide: "1",
+const G_TYPES = [   // same order as the general test (Riley 12-08: review guide = 4 problems of each type)
+  { name: "Moving straight up or down", guide: "1–4",
     ex: [["g32", 7, "A crate on a crane"], ["g32", 25, "A scale in an elevator"]],
     practice: [["3-2", "elevator"]] },
-  { name: "A ramp", guide: "4–5",
+  { name: "Pulling or pushing on a level floor", guide: "5–8",
+    ex: [["g32", 8, "Pulling a sled from rest"], ["g32", 20, "Pushing a box from rest"], ["g32", 23, "Dragging a bag at a steady speed"]],
+    practice: [["3-2", "levelPull"], ["3-2", "speedAfterPush"]] },
+  { name: "A ramp", guide: "9–12",
     ex: [["g33", 4, "A wagon rolls down a ramp"], ["g33", 7, "Ranking ramps"]],
     practice: [["3-3", "rampFrictionless"], ["3-3", "rampPushConst"]] },
 ];
@@ -132,7 +132,7 @@ Gn.items = [
       "~" + `${FL("general").eq[0].toUpperCase() === "<" ? FL("general").eq.replace(">equation sheet<", ">Equation sheet<") : FL("general").eq}`,
       `~Calculator or ${FL("general").desmos}`,
       "<b>Part 1:</b> 8 multiple choice on Newton's laws (one on connected objects)" + sub([FL("general").mc]),
-      "<b>Part 2:</b> 3 problems: (a) draw the free-body diagram and calculate; (b) a follow-up question" +
+      "<b>Part 2:</b> 3 problems: (a) draw the free-body diagram; (b) calculate; (c) a follow-up question" +
         sub(typeLinks("general", G_TYPES)),
     ], review: [FL("general").rg, FL("general").mix], types: G_TYPES },
 ];
@@ -154,7 +154,7 @@ window.STUDY = (cls) => {
 
 // Riley 12-08: the test format, short, on By Day and By Topic
 const H_FMT = ["40 minutes, one class period", "10 multiple choice on Newton's laws", "4 problems, two parts each: (a) derive an expression, then solve; (b) use your expression to decide how a quantity changes"];
-const G_FMT = ["40 minutes, one class period", "8 multiple choice on Newton's laws", "3 problems, two parts each: draw the free-body diagram and calculate"];
+const G_FMT = ["40 minutes, one class period", "8 multiple choice on Newton's laws", "3 problems, three parts each: (a) draw the free-body diagram; (b) calculate; (c) a follow-up question"];
 
 // Schedule. days: [date, in class, HW, link to item id (optional), bold?]. A row ["break", text] spans the table.
 // assess: [date, item, information, content]. Today's row is highlighted on the site.
