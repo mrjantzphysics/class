@@ -644,6 +644,19 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     el.querySelectorAll(".fbdpal button").forEach(b => b.onclick = () => { sel = sel === b.dataset.f ? null : b.dataset.f; draw(); });
     draw();
   }
+  const PTYPE_GROUPS = [
+    ["Describing motion", ["outBack", "speedUp"]],
+    ["Motion graphs", ["readGraph", "matchGraphs", "predictGraphs", "xtGraph", "vtGraph", "atGraph"]],
+    ["Free fall", ["dropped", "thrownDown", "tossUp", "tossCliff"]],
+    ["Vectors", ["scalarVector", "perpWalk", "components", "fromComponents", "addComponents", "multiLeg"]],
+    ["Relative velocity", ["relVelPerp", "relVelAngle"]],
+    ["Horizontal launches", ["horizLaunch", "horizBackward", "velFlight", "velFlightGeneral"]],
+    ["Angled launches", ["angledSplit", "angledLevel", "cliffAngled", "workBackward"]],
+    ["Forces and FBDs", ["drawFBD", "normalForce", "thirdLaw"]],
+    ["Second law", ["levelPull", "angledPull", "elevator"]],
+    ["Ramps", ["rampFrictionless", "rampFriction"]],
+    ["Connected objects", ["cartHanger"]],
+  ];
   let prob_of = () => null;
   // Graph sketcher (Riley 12-08: draw predictions): v = points at each boundary time, a = one flat bar per piece.
   const SK = { W: 330, H: 210, ox: 40, top: 14, bot: 186, wpx: 250 };
@@ -708,10 +721,17 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     p.innerHTML = `<div class="pwrap"><div class="pmain"><p class="ptypes"></p><div id="prob"></div></div><aside id="ptools"></aside></div>`;
     const header = () => {
       const s = store.get(statsKey, { right: 0, tried: 0 });
-      $(".ptypes", p).innerHTML = `Problem type: ${types.map(k => k === type ? `<b>${esc(PRACTICE[k].name)}</b>` : `<a href="#" data-k="${k}">${esc(PRACTICE[k].name)}</a>`).join(" | ")}
-        &nbsp; <span class="small">${s.tried ? `Score so far: ${s.right} of ${s.tried} <a href="#" id="resetStats">reset</a>` : "Round to three significant figures."}</span>`;
+      // Riley 12-08: the type list was clunky when long -> grouped buttons, one labeled row per topic.
+      const lnk = (k, g) => { const nm = g && PRACTICE[k].name.toLowerCase().startsWith(g.toLowerCase() + ": ") ? PRACTICE[k].name.slice(g.length + 2).replace(/^./, ch => ch.toUpperCase()) : PRACTICE[k].name;
+        return k === type ? `<li><b aria-current="true">${esc(nm)}</b></li>` : `<li><a href="#" data-k="${k}">${esc(nm)}</a></li>`; };
+      const groups = PTYPE_GROUPS.map(([g, ks]) => [g, types.filter(k => ks.includes(k))]).filter(([, ks]) => ks.length);
+      const rest = types.filter(k => !PTYPE_GROUPS.some(([, ks]) => ks.includes(k)));
+      if (rest.length) groups.push(["More", rest]);
+      // Riley 12-08: grouped buttons were too clunky -> plain links sorted into one column per topic.
+      $(".ptypes", p).innerHTML = `<div class="ptcols">${(groups.length > 1 ? groups : [["Problem type", types]]).map(([g, ks]) => `<div class="ptc"><p class="ptg">${esc(g)}</p><ul>${ks.map(k => lnk(k, groups.length > 1 ? g : "")).join("")}</ul></div>`).join("")}</div>
+        <span class="small">${s.tried ? `Score so far: ${s.right} of ${s.tried} <a href="#" id="resetStats">reset</a>` : "Round to three significant figures."}</span>`;
       const pt = $("#ptools"); if (pt) pt.innerHTML = toolsBox(c, type, prob && prob.title);
-      p.querySelectorAll(".ptypes [data-k]").forEach(a => a.onclick = e => { e.preventDefault(); type = a.dataset.k; fresh(); });
+      p.querySelectorAll(".ptypes [data-k]").forEach(a => a.onclick = e => { e.preventDefault(); type = a.dataset.k; history.replaceState(null, "", location.hash.replace(/\.[^.]*$|$/, "." + type)); fresh(); });
       const r = $("#resetStats", p); if (r) r.onclick = e => { e.preventDefault(); store.set(statsKey, { right: 0, tried: 0 }); header(); };
     };
     const bump = ok => { const s = store.get(statsKey, { right: 0, tried: 0 }); s.tried++; if (ok) s.right++; store.set(statsKey, s); header(); };
