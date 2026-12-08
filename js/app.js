@@ -296,12 +296,17 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   const isLP = x => /Levels 1-4/.test(x.t);
   // Online practice for one level (js/ps-practice.js), listed above that level's printed practice
   const onl = (u, l) => window.PS_PRACTICE && (PS_PRACTICE[u.n] || {})[l] ? `<li><a href="#ps-unit-${u.n}-practice-L${l}"><b>Online Practice: Level ${l}</b></a> <span class="small">(questions like the assessment, checked as you go)</span></li>` : "";
+  // what each level asks for, from the online practice sections (scale target wording)
+  const keyNote = x => !x.x && (window.PS_HAS_KEY || []).includes(x.i) ? ` <span class="small">(answers on the last page)</span>` : "";
+  const lvTargets = (u, l) => { const ts = window.PS_LEVEL_TARGETS ? window.PS_LEVEL_TARGETS(u.n, l) : [];
+    return ts.length ? `<p class="lvt small">You should be able to:</p><ul class="lvt small">${ts.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""; };
   function tpLine(u) {
     const lp = (u.pr.m || []).filter(isLP);
     const tp = !window.PS_TP ? "" : u.tp === 0 ? `<li><span class="gray">Target Practice: Unit ${u.n} (coming soon)</span></li>`
       : `<li><a href="${window.PS_TP}?unit=${u.n}" target="_blank" rel="noopener"><b>Target Practice: Unit ${u.n}</b></a> (online practice for every level, saves your progress)</li>`;
     const op = window.PS_PRACTICE && PS_PRACTICE[u.n] ? `<li><a href="#ps-unit-${u.n}-practice"><b>Online Practice: Unit ${u.n}</b></a> (questions set up like the unit assessment, Levels 1-4)</li>` : "";
-    return `<div class="box"><b class="t">Start here to review</b><ul>${lp.map(x => `<li>${dl(x)} (every level, answers on the last page)</li>`).join("")}${op}${tp}</ul></div>`;
+    const which = op && tp && u.tp !== 0 ? `<p class="small">Which online practice? <b>Online Practice</b> is set up like the unit assessment and checks your answers right away, with new questions each time. <b>Target Practice</b> goes one target at a time, and saves your progress when you sign in with your school Google account.</p>` : "";
+    return `<div class="box"><b class="t">Start here to review</b><ul>${lp.map(x => `<li>${dl(x)} (every level, answers on the last page)</li>`).join("")}${op}${tp}</ul>${which}</div>`;
   }
   function psMidView({ c }) {
     const M = window.PS_MIDTERM, us = window.PS_UNITS;
@@ -349,8 +354,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <ul><li>${dl(u.pk)} (all levels)${u.pkKey ? ` · ${dl(u.pkKey)}` : ""}</li>${u.notes.map(x => `<li>${dl(x)} (${lvText(x.lv)})</li>`).join("")}</ul>
           <h3>Practice</h3>
           ${tpLine(u)}
-          ${[1, 2, 3, 4].map(l => `<h4>Level ${l}</h4>${onl(u, l) ? `<ul>${onl(u, l)}${(u.pr[l] || []).map(x => `<li>${dl(x)}</li>`).join("")}</ul>` : dlist(u.pr[l])}`).join("")}
-          <h4>Mixed Review</h4>${dlist((u.pr.m || []).filter(x => !isLP(x)))}
+          ${[1, 2, 3, 4].map(l => `<h4>Level ${l}</h4>${lvTargets(u, l)}${onl(u, l) ? `<ul>${onl(u, l)}${(u.pr[l] || []).map(x => `<li>${dl(x)}${keyNote(x)}</li>`).join("")}</ul>` : dlist(u.pr[l])}`).join("")}
+          <h4>Mixed Review</h4>${(u.pr.m || []).some(x => !isLP(x)) ? `<ul>${(u.pr.m || []).filter(x => !isLP(x)).map(x => `<li>${dl(x)}${keyNote(x)}</li>`).join("")}</ul>` : dlist([])}
         </div>
         <div>
           ${annBox(c)}
