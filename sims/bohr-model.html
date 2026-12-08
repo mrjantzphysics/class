@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bohr Models</title>
+<style>
+/* Plain class-site look, black and white. Embedded in the Physical Science online practice (js/ps-practice.js),
+   or open alone: bohr-model.html?f=Na-23 (a list works too: ?f=Ne-20,S-32). Elements 1-20. */
+@font-face { font-family: "Caladea"; src: url(../fonts/caladea-latin-400-normal.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Caladea"; src: url(../fonts/caladea-latin-700-normal.woff2) format("woff2"); font-weight: 700; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 8px 12px; font-family: Cambria, Caladea, "Times New Roman", serif; font-size: 16px; line-height: 1.4; color: #000; background: #fff; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+p { margin: 4px 0; }
+.small { font-size: 14px; color: #444; }
+.how { border: 1px solid #999; padding: 4px 10px; margin: 6px 0; }
+.wrap { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+svg { display: block; border: 1px solid #888; background: #fff; max-width: 100%; height: auto; }
+.ring { fill: none; stroke: #000; stroke-width: 1.5; }
+.nucl { fill: #fff; stroke: #000; stroke-width: 2; }
+.ntext { font-size: 15px; text-anchor: middle; dominant-baseline: central; }
+.e { fill: #000; }
+table.ctl { border-collapse: collapse; }
+table.ctl td, table.ctl th { border: 1px solid #888; padding: 4px 8px; text-align: left; }
+table.ctl button { min-width: 2em; }
+.cnt { display: inline-block; min-width: 1.6em; text-align: center; font-weight: bold; }
+button { font: inherit; padding: 2px 10px; }
+.fb { margin: 6px 0; min-height: 1.4em; }
+.ok { color: #070; font-weight: bold; }
+.no { color: #b00; }
+.fb ul { margin: 2px 0; padding-left: 20px; }
+.tabs { margin: 0 0 6px; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="tabs" class="tabs hidden"></div>
+<div id="app"></div>
+<script>
+(function () {
+  const EL = ["", "H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne", "Na", "Mg", "Al", "Si", "P", "S", "Cl", "Ar", "K", "Ca"];
+  const NAME = ["", "Hydrogen", "Helium", "Lithium", "Beryllium", "Boron", "Carbon", "Nitrogen", "Oxygen", "Fluorine", "Neon", "Sodium", "Magnesium",
+    "Aluminum", "Silicon", "Phosphorus", "Sulfur", "Chlorine", "Argon", "Potassium", "Calcium"];
+  const shells = z => { const out = []; let left = z; for (const cap of [2, 8, 8, 2]) { if (left <= 0) break; out.push(Math.min(cap, left)); left -= cap; } return out; };
+  const q = new URLSearchParams(location.search);
+  const list = (q.get("f") || "Na-23").split(",").map(s => s.trim()).filter(Boolean);
+  const embedId = q.get("id");
+  const post = m => { if (embedId && parent !== window) parent.postMessage({ ...m, id: embedId }, "*"); };
+  const height = () => post({ type: "psim-h", h: Math.ceil(document.body.getBoundingClientRect().height) + 16 });
+
+  function Problem(tag) {
+    const [sym, mass] = tag.split("-"); const z = EL.indexOf(sym);
+    Object.assign(this, { tag, sym, z, A: +mass, p: 0, n: 0, e: [0, 0, 0, 0], done: false, shown: false, hist: [] });
+  }
+  const probs = list.map(t => new Problem(t));
+  let cur = 0;
+
+  function svg(P) {
+    const cx = 170, cy = 170, R = [62, 92, 122, 152];
+    let h = `<circle class="nucl" cx="${cx}" cy="${cy}" r="38"/><text class="ntext" x="${cx}" y="${cy - 9}">${P.p} p</text><text class="ntext" x="${cx}" y="${cy + 11}">${P.n} n</text>`;
+    R.forEach((r, i) => {
+      h += `<circle class="ring" cx="${cx}" cy="${cy}" r="${r}" ${P.e[i] || i === 0 || P.e[i - 1] ? "" : 'stroke-dasharray="3 5" stroke="#bbb"'}/>`;
+      const n = P.e[i];
+      for (let k = 0; k < n; k++) {
+        // spread evenly around the ring, starting at the top
+        const a = -Math.PI / 2 + k * 2 * Math.PI / n;
+        h += `<circle class="e" cx="${cx + r * Math.cos(a)}" cy="${cy + r * Math.sin(a)}" r="5"/>`;
+      }
+    });
+    return `<svg viewBox="0 0 340 340" width="340" height="340" role="img" aria-label="Bohr model">${h}</svg>`;
+  }
+  function check(P) {
+    const m = [], want = shells(P.z), N = P.A - P.z;
+    if (P.p !== P.z) m.push(`Protons: use ${NAME[P.z].toLowerCase()}'s atomic number.`);
+    if (P.n !== N) m.push(`Neutrons: subtract the atomic number from the mass number (${P.A}).`);
+    const tot = P.e.reduce((a, b) => a + b, 0);
+    if (tot !== P.z) m.push(`Electrons: a neutral atom has as many electrons as protons. You have ${tot}.`);
+    else if (want.some((w, i) => P.e[i] !== w) || P.e.slice(want.length).some(x => x)) m.push(`Fill the orbitals in order: 2 in the first, then up to 8 in the next ones.`);
+    return m;
+  }
+  function render() {
+    const P = probs[cur], app = document.getElementById("app"), tabs = document.getElementById("tabs");
+    if (probs.length > 1) { tabs.classList.remove("hidden"); tabs.innerHTML = probs.map((p, i) => i === cur ? `<b>${p.sym}-${p.A}</b>` : `<a href="#" data-p="${i}">${p.sym}-${p.A}</a>`).join(" | "); }
+    const row = (label, key, idx) => { const v = idx == null ? P[key] : P.e[idx];
+      return `<tr><th>${label}</th><td>${P.shown ? "" : `<button data-k="${key}" data-i="${idx == null ? "" : idx}" data-d="-1" aria-label="${label} minus one">−</button>`} <span class="cnt">${v}</span> ${P.shown ? "" : `<button data-k="${key}" data-i="${idx == null ? "" : idx}" data-d="1" aria-label="${label} plus one">+</button>`}</td></tr>`; };
+    app.innerHTML = `
+      ${embedId ? "" : `<h1>Bohr Model: ${NAME[P.z]}-${P.A}</h1>`}
+      <p><b>${NAME[P.z]}-${P.A}</b> ${P.done ? " · <b class='ok'>✓ Correct</b>" : ""}</p>
+      ${P.shown ? "" : `<div class="how small">Use + and − to set the protons and neutrons in the nucleus, then add electrons to each orbital. Use your periodic table.</div>`}
+      <div class="wrap">${svg(P)}
+        <table class="ctl">${row("Protons", "p")}${row("Neutrons", "n")}${[0, 1, 2, 3].map(i => row(`Orbital ${i + 1} electrons`, "e", i)).join("")}</table></div>
+      <p class="btns">${P.shown ? `<button data-x="again">Try it again</button>` : `<button data-x="check">Check</button> <button data-x="reset">Start over</button> <button data-x="show">Show answer</button>`}</p>
+      <div class="fb" id="fb">${P.shown ? `<span class="small">${NAME[P.z]}: ${P.z} protons, ${P.A - P.z} neutrons, electrons ${shells(P.z).join(", ")} by orbital.</span>` : ""}</div>`;
+    app.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+      const d = +b.dataset.d, k = b.dataset.k;
+      if (k === "e") { const i = +b.dataset.i; P.e[i] = Math.max(0, Math.min(8, P.e[i] + d)); }
+      else P[k] = Math.max(0, Math.min(40, P[k] + d));
+      P.done = false; render();
+    });
+    app.querySelectorAll("[data-x]").forEach(b => b.onclick = () => act(b.dataset.x));
+    tabs.querySelectorAll("[data-p]").forEach(a => a.onclick = e => { e.preventDefault(); cur = +a.dataset.p; render(); });
+    height();
+  }
+  const msg = h => { document.getElementById("fb").innerHTML = h; height(); };
+  function showAnswer(P) { P.p = P.z; P.n = P.A - P.z; P.e = [0, 0, 0, 0]; shells(P.z).forEach((x, i) => P.e[i] = x); P.shown = true; P.done = false; }
+  function act(x) {
+    const P = probs[cur];
+    if (x === "reset" || x === "again") { probs[cur] = new Problem(P.tag); render(); post({ type: "psim", i: cur, ok: false }); }
+    if (x === "show") { showAnswer(P); render(); post({ type: "psim", i: cur, ok: false }); }
+    if (x === "check") {
+      const m = check(P);
+      if (m.length) { P.done = false; render(); msg(`<span class="no">Not yet:</span><ul class="no">${m.map(t => `<li>${t}</li>`).join("")}</ul>`); post({ type: "psim", i: cur, ok: false }); return; }
+      P.done = true; render(); msg(`<span class="ok">✓ Correct!</span>`); post({ type: "psim", i: cur, ok: true });
+    }
+  }
+  window.addEventListener("message", e => { if ((e.data || {}).type === "psim-show") { probs.forEach(showAnswer); render(); } });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -48,6 +48,9 @@
         const us = window.PS_UNITS || [];
         if (hash === c.id) return { view: "landing", c };
         if (hash === `${c.id}-midterm` && window.PS_MIDTERM) return { view: "psmid", c };
+        const pp = hash.match(new RegExp(`^${c.id}-unit-(\\d+)-practice(?:-L(\\d))?$`));
+        const ppu = pp && window.PS_PRACTICE && PS_PRACTICE[pp[1]] && us.find(u => u.n === +pp[1]);
+        if (ppu) return { view: "psprac", c, u: ppu, lv: +(pp[2] || 0) };
         const pu = us.find(u => hash === `${c.id}-unit-${u.n}`);
         if (pu) return { view: "ps", c, u: pu };
         continue;
@@ -143,7 +146,7 @@
     if (c) {
       const ls = [f.view === "landing" ? `<b>All units</b>` : `<a href="#${c.id}">All units</a>`];
       if (f.u && f.view !== "schedule" && !f.sched) { const n = c.ps ? f.u.n : f.u.num, t = c.ps ? f.u.name : f.u.title;
-        ls.push(f.view === "item" ? `<a href="#${c.id}-unit-${n}">Unit ${n}: ${esc(t)}</a>` : `<b>Unit ${n}: ${esc(t)}</b>`); }
+        ls.push(f.view === "item" || f.view === "psprac" ? `<a href="#${c.id}-unit-${n}">Unit ${n}: ${esc(t)}</a>` : `<b>Unit ${n}: ${esc(t)}</b>`); }
       if (c.ps && window.PS_MIDTERM) ls.push(f.view === "psmid" ? `<b>Midterm Review</b>` : `<a href="#${c.id}-midterm">Midterm Review</a>`);
       if (!c.ps && liveUnits(c).some(u => u.schedule || u.dated)) ls.push(f.view === "schedule" || f.sched ? `<b>Schedule</b>` : `<a href="#${c.id}-schedule">Schedule</a>`);
       if ((window.MIDTERM || {})[c.id]) ls.push(f.view === "hgmid" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
@@ -254,11 +257,14 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   const dl = x => x.x ? `<span class="gray">${esc(x.t)} (coming soon)</span>` : `<a href="${DRIVE[x.k](x.i)}" target="_blank" rel="noopener">${esc(x.t)}</a>`;
   const dlist = xs => xs && xs.length ? `<ul>${xs.map(x => `<li>${dl(x)}</li>`).join("")}</ul>` : `<p class="gray"><i>Coming soon</i></p>`;
   const isLP = x => /Levels 1-4/.test(x.t);
+  // Online practice for one level (js/ps-practice.js), listed above that level's printed practice
+  const onl = (u, l) => window.PS_PRACTICE && (PS_PRACTICE[u.n] || {})[l] ? `<li><a href="#ps-unit-${u.n}-practice-L${l}"><b>Online Practice: Level ${l}</b></a> <span class="small">(questions like the assessment, checked as you go)</span></li>` : "";
   function tpLine(u) {
     const lp = (u.pr.m || []).filter(isLP);
     const tp = !window.PS_TP ? "" : u.tp === 0 ? `<li><span class="gray">Target Practice: Unit ${u.n} (coming soon)</span></li>`
       : `<li><a href="${window.PS_TP}?unit=${u.n}" target="_blank" rel="noopener"><b>Target Practice: Unit ${u.n}</b></a> (online practice for every level, saves your progress)</li>`;
-    return `<div class="box"><b class="t">Start here to review</b><ul>${lp.map(x => `<li>${dl(x)} (every level, answers on the last page)</li>`).join("")}${tp}</ul></div>`;
+    const op = window.PS_PRACTICE && PS_PRACTICE[u.n] ? `<li><a href="#ps-unit-${u.n}-practice"><b>Online Practice: Unit ${u.n}</b></a> (questions set up like the unit assessment, Levels 1-4)</li>` : "";
+    return `<div class="box"><b class="t">Start here to review</b><ul>${lp.map(x => `<li>${dl(x)} (every level, answers on the last page)</li>`).join("")}${op}${tp}</ul></div>`;
   }
   function psMidView({ c }) {
     const M = window.PS_MIDTERM, us = window.PS_UNITS;
@@ -303,7 +309,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <ul><li>${dl(u.pk)} (all levels)${u.pkKey ? ` · ${dl(u.pkKey)}` : ""}</li>${u.notes.map(x => `<li>${dl(x)} (${lvText(x.lv)})</li>`).join("")}</ul>
           <h3>Practice</h3>
           ${tpLine(u)}
-          ${[1, 2, 3, 4].map(l => `<h4>Level ${l}</h4>${dlist(u.pr[l])}`).join("")}
+          ${[1, 2, 3, 4].map(l => `<h4>Level ${l}</h4>${onl(u, l) ? `<ul>${onl(u, l)}${(u.pr[l] || []).map(x => `<li>${dl(x)}</li>`).join("")}</ul>` : dlist(u.pr[l])}`).join("")}
           <h4>Mixed Review</h4>${dlist((u.pr.m || []).filter(x => !isLP(x)))}
         </div>
         <div>
@@ -705,7 +711,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
     document.body.dataset.cls = f.c ? f.c.id : "";
-    ({ home, midterm: midtermView, landing: landingView, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView })[f.view](f);
+    ({ home, midterm: midtermView, landing: landingView, unit: unitView, item: itemView, schedule: scheduleView, info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv) })[f.view](f);
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
