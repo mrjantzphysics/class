@@ -440,15 +440,15 @@
   }
 
   Object.assign(window.PRACTICE, {
-    outBack: { name: "Motion: distance vs. displacement", gen: outBack },
-    speedUp: { name: "Motion: speeding up and braking", gen: speedUp },
-    xtGraph: { name: "Motion graphs: position-time", gen: xtGraph },
-    vtGraph: { name: "Motion graphs: velocity-time", gen: vtGraph },
-    atGraph: { name: "Motion graphs: acceleration-time", gen: atGraph },
-    readGraph: { name: "Motion graphs: read the graph", gen: readGraph },
-    matchGraphs: { name: "Motion graphs: match x-t, v-t, a-t", gen: matchGraphs },
-    predictGraphs: { name: "Motion graphs: predict the shapes", gen: predictGraphs },
-    dropped: { name: "Free fall: dropped or thrown down", gen: dropped },
-    tossUp: { name: "Free fall: thrown up", gen: tossUp },
+    outBack: { name: "Motion: Distance vs. Displacement", gen: outBack },
+    speedUp: { name: "Motion: Speeding Up and Braking", gen: speedUp },
+    xtGraph: { name: "Motion Graphs: Position-Time", gen: xtGraph },
+    vtGraph: { name: "Motion Graphs: Velocity-Time", gen: vtGraph },
+    atGraph: { name: "Motion Graphs: Acceleration-Time", gen: atGraph },
+    readGraph: { name: "Motion Graphs: Read the Graph", gen: readGraph },
+    matchGraphs: { name: "Motion Graphs: Match x-t, v-t, a-t", gen: matchGraphs },
+    predictGraphs: { name: "Motion Graphs: Predict the Shapes", gen: predictGraphs },
+    dropped: { name: "Free Fall: Dropped or Thrown Down", gen: dropped },
+    tossUp: { name: "Free Fall: Thrown Up", gen: tossUp },
   });
 })();

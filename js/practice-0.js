@@ -377,14 +377,14 @@
   }
 
   Object.assign(window.PRACTICE, {
-    solveFor: { name: "Algebra: solve for a variable", gen: solveFor },
-    solveSystem: { name: "Algebra: systems of equations", gen: solveSystem },
-    trigSides: { name: "Trig: find a side", gen: trigSides },
-    trigAngle: { name: "Trig: find an angle", gen: trigAngle },
-    graphFit: { name: "Graphs: Desmos best-fit line", gen: graphFit },
-    propReason: { name: "Graphs: proportional reasoning", gen: propReason },
-    metricConvert: { name: "Units: convert metric and time", gen: metricConvert },
-    sciNotation: { name: "Units: scientific notation", gen: sciNotation },
-    sigFigs: { name: "Units: count sig figs", gen: sigFigs },
+    solveFor: { name: "Algebra: Solve for a Variable", gen: solveFor },
+    solveSystem: { name: "Algebra: Systems of Equations", gen: solveSystem },
+    trigSides: { name: "Trig: Find a Side", gen: trigSides },
+    trigAngle: { name: "Trig: Find an Angle", gen: trigAngle },
+    graphFit: { name: "Graphs: Desmos Best-Fit Line", gen: graphFit },
+    propReason: { name: "Graphs: Proportional Reasoning", gen: propReason },
+    metricConvert: { name: "Units: Convert Metric and Time", gen: metricConvert },
+    sciNotation: { name: "Units: Scientific Notation", gen: sciNotation },
+    sigFigs: { name: "Units: Count Sig Figs", gen: sigFigs },
   });
 })();
