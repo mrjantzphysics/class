@@ -412,7 +412,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const XD = SITE.examDays || {}, mine = (SITE.examPeriods || {})[c.id] || [];
     ((SITE.noSchool || {})[c.id] || []).filter(([iso]) => !XD[iso]).forEach(([iso, t]) => ev.push({ iso, text: t, off: true, mats: [], hwl: [] }));
     Object.keys(XD).filter(k => /^\d{4}-/.test(k)).forEach(iso => ev.push({ iso, mats: [], hwl: [], text: "",
-      html: `<div class="ct">Semester exams</div>${XD[iso].map(([n, tm]) => { const l = `${XD.ord(n)} period: ${tm}`; return `<div class="ct">${mine.includes(n) ? `<b>${esc(l)}</b>` : esc(l)}</div>`; }).join("")}` }));
+      html: `<div class="ct">Semester exams</div>${XD[iso].map(([n, tm]) => { const l = `${XD.ord(n)}: ${tm}`; return `<div class="ct">${mine.includes(n) ? `<b>${esc(l)}</b>` : esc(l)}</div>`; }).join("")}` }));
     // Riley 12-08: midterm review days, with the review links (SITE.reviewDays in early-calendar.js).
     ((SITE.reviewDays || {})[c.id] || []).forEach(([iso, t]) => ev.push({ iso, text: t, mats: [{ title: "Midterm Review page", url: `#${c.id}-midterm` }], hwl: [] }));   // Riley: just the page
     return ev.sort((a, b) => a.iso < b.iso ? -1 : 1);

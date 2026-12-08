@@ -119,7 +119,7 @@ const ORD = n => n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th");
 // Each class's own exam slots (used for the "Exam:" line on midterm pages).
 SITE.exams = {};
 Object.keys(SITE.examPeriods).forEach(cls => { SITE.exams[cls] = [];
-  Object.entries(SITE.examDays).forEach(([iso, ps]) => ps.forEach(([n, t]) => { if (SITE.examPeriods[cls].includes(n)) SITE.exams[cls].push([iso, `Semester exam · ${ORD(n)} period: ${t}`]); })); });
+  Object.entries(SITE.examDays).forEach(([iso, ps]) => ps.forEach(([n, t]) => { if (SITE.examPeriods[cls].includes(n)) SITE.exams[cls].push([iso, `Semester exam · ${ORD(n)}: ${t}`]); })); });
 SITE.examDays.ord = ORD;
 const RD = [["2026-12-14", "Midterm review"], ["2026-12-15", "Midterm review"]];
 SITE.reviewDays = { honors: RD, general: RD };
