@@ -353,3 +353,20 @@ table.helpbox ul { margin: 0; padding-left: 18px; } table.helpbox li { margin: 4
 .psp.mc .fb.ok { color: #070; } .psp.mc .fb.no { color: #b00; }
 .psp.mc .mco.row { flex-direction: row; flex-wrap: wrap; gap: .3em 2.2em; }
 .psp.mc .mcq { margin: .6em 0 .8em; }
+
+/* Calendar tab (Riley 12-08) */
+.calnav { display: flex; align-items: center; justify-content: space-between; margin: 8px 0; }
+.calnav h2 { margin: 0; }
+.calnav button { font: inherit; padding: 4px 12px; border: 1px solid var(--line, #bbb); background: #fff; border-radius: 4px; cursor: pointer; }
+table.cal { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.cal th { background: var(--tint); padding: 6px; border: 1px solid #999; }
+table.cal td { vertical-align: top; border: 1px solid #999; height: 110px; padding: 4px 6px; font-size: 0.9em; }
+table.cal td.out { background: #f4f4f4; }
+table.cal td.now { background: var(--tint); outline: 2px solid var(--acc); outline-offset: -2px; }
+table.cal td.past { color: #444; }
+table.cal .cd { font-weight: bold; color: #555; }
+table.cal .cev { margin-top: 4px; }
+table.cal .cev + .cev { border-top: 1px dotted #aaa; padding-top: 4px; }
+table.cal .cu { font-size: 0.8em; color: #666; }
+table.cal .cl, table.cal .ch { margin-top: 3px; }
+table.cal ul.cell { margin: 0; padding-left: 1.1em; }

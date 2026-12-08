@@ -127,9 +127,9 @@ H.schedule = {
     ["2026-11-30", "3.2 example problems at the board", "Finish 3.2 Practice", "board-examples"],
     ["2026-12-01", "3.3 Friction and inclines · Newton's third law concepts", "3.1–3.3 Practice", "3-3"],
     ["2026-12-02", "Work day: 3.1–3.3 Practice", "Finish 3.1–3.3 Practice · Study for Quiz 2", "3-3"],
-    ["2026-12-03", "3.4 Interacting objects: systems and pulleys", "3.4 Practice · Study for Quiz 2", "3-4"],
-    ["2026-12-04", "Quiz 2 (3.2–3.3, third law concepts)", "3.4 Practice", "quiz-2", true],
-    ["2026-12-07", "3.4 Connected Carts Lab", "Finish the lab analysis", "carts-lab"],
+    ["2026-12-03", "Work day: 3.1–3.3 Practice", "Study for Quiz 2", "3-3"],
+    ["2026-12-04", "Quiz 2 (3.2–3.3, third law concepts)", "", "quiz-2", true],
+    ["2026-12-07", "3.4 Interacting objects: modified Atwood example at the board · Start the 3.4 Connected Carts Lab", "3.4 Practice", "3-4"],
     ["2026-12-08", "Finish the 3.4 Connected Carts Lab · Begin reviewing", "Unit 3 Review Guide", "carts-lab"],
     ["2026-12-09", "Review: Unit 3 Review Guide", "Study for the unit test", "unit3-review"],
     ["2026-12-10", "Review: Unit 3 Review Guide", "Finish the review guide · Study for the unit test", "unit3-review"],
@@ -156,9 +156,9 @@ Gn.schedule = {
     ["2026-11-30", "3.2 example problems at the board", "Finish 3.2 Practice", "board-examples"],
     ["2026-12-01", "3.3 Frictionless inclines · Newton's third law concepts", "3.1–3.3 Practice", "3-3"],
     ["2026-12-02", "Work day: 3.1–3.3 Practice", "Finish 3.1–3.3 Practice · Study for Quiz 2", "3-3"],
-    ["2026-12-03", "3.4 Interacting objects: third law pairs", "Study for Quiz 2", "3-4"],
+    ["2026-12-03", "Work day: 3.1–3.3 Practice", "Study for Quiz 2", "3-3"],
     ["2026-12-04", "Quiz 2 (3.2–3.3, third law concepts)", "", "quiz-2", true],
-    ["2026-12-07", "3.4 Connected Carts Lab", "Finish the lab analysis", "carts-lab"],
+    ["2026-12-07", "3.4 Interacting objects: modified Atwood example at the board · Start the 3.4 Connected Carts Lab", "", "3-4"],
     ["2026-12-08", "Finish the 3.4 Connected Carts Lab · Begin reviewing", "Unit 3 Review Guide", "carts-lab"],
     ["2026-12-09", "Review: Unit 3 Review Guide", "Study for the unit test", "unit3-review"],
     ["2026-12-10", "Review: Unit 3 Review Guide", "Finish the review guide · Study for the unit test", "unit3-review"],
@@ -206,7 +206,7 @@ function build(U, cls, P, d, hasBoard, has34) {
   U.schedule.days.forEach(r => {
     if (r[0] === "break") return;
     // Riley 12-08: In class is plain text; activity handouts and sims go in Materials.
-    r[5] = [...(MAT[r[3]] || []), ...(r[3] === "3-3" && /third law/i.test(r[1]) ? MAT["3-4"] : []), ...(/Hover Pucks/i.test(r[1]) ? [F("Hover Pucks handout", P.Pucks.file)] : []), ...(/FBD Lab|free-body diagram lab/i.test(r[1]) ? [{ title: "FBD Lab sim", url: "sims/fbd-lab.html" }] : [])];
+    r[5] = [...(MAT[r[3]] || []), ...(r[3] === "3-3" && /third law/i.test(r[1]) ? MAT["3-4"] : []), ...(r[3] !== "carts-lab" && /Connected Carts Lab/.test(r[1]) ? MAT["carts-lab"] : []), ...(/Hover Pucks/i.test(r[1]) ? [F("Hover Pucks handout", P.Pucks.file)] : []), ...(/FBD Lab|free-body diagram lab/i.test(r[1]) ? [{ title: "FBD Lab sim", url: "sims/fbd-lab.html" }] : [])];
     r[6] = HW.filter(([re, l]) => l && re.test(r[2] || "")).map(([, l]) => l).filter((l, i, a) => a.findIndex(x => x.url === l.url) === i);
   });
 }
