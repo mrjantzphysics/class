@@ -529,10 +529,18 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const moreH = c && c.id === "apc" ? "More Practice" : "Online Practice";
     // Riley 12-08 ("unit 2 feels busy"): a lone workbook key in its own section row is just "Full Solutions".
     const short = (ks = []) => ks.map(x => ({ ...x, title: ks.length === 1 ? x.title.replace(/^[\d.–]+ Workbook Full Solutions$/, "Full Solutions") : x.title.replace(/ Workbook Full Solutions$/, " Full Solutions") }));
+    // Riley 12-08: in-class labs/activities are set apart from the practice sets.
+    const IC = /\b(Lab|Investigation|Group Practice|Hover Pucks)\b/i, isIC = l => l.inClass || IC.test(l.title);
+    const icMode = c && c.id !== "apc" ? (new URLSearchParams(location.search).get("inclass") || "label") : "";
+    const pcell = ls => { ls = ls || []; const a = ls.filter(l => !isIC(l)), b = ls.filter(isIC);
+      if (icMode === "col") return [a, b];
+      return [icMode === "label" && b.length ? `${bullets(a)}<p class="icl">In class</p>${bullets(b)}` : null, null]; };
+    const pc = ls => { const [x] = pcell(ls); return x === null ? bullets(ls) : Array.isArray(x) ? bullets(x) : x; };
+    const icc = ls => icMode === "col" ? `<td>${bullets(pcell(ls)[1])}</td>` : "";
     const rows = u.topics.map(g => {
       // Riley 12-08: when sections share a deck (g.psec/g.ksec), only Notes spans the rows; Practice and Answers go section by section.
       const split = g.psec && g.secs && g.secs.length > 1;
-      const secCells = k => `<td>${bullets(g.psec[k] || [])}</td><td>${bullets(short(g.ksec[k] || []))}</td>`;
+      const secCells = k => `<td>${pc(g.psec[k])}</td>${icc(g.psec[k])}<td>${bullets(short(g.ksec[k] || []))}</td>`;
       // Online Practice = one link per section row (its practice page lists every type); other rows (quizzes, review) get none.
       const one = c && c.id !== "apc";
       const onl = (href, k) => one ? (href && [].concat(g.more[k] || []).length ? `<a href="${href}-practice">Online Practice&nbsp;›</a>` : "") : null;
@@ -540,21 +548,21 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <td rowspan="${(g.secs || [0]).length}">${u.noMore
           // AP C (Riley 12-08): the set's Answers / Full Solutions sit indented under it, then the Skill Checks.
           ? dayCell("", [...(g.practice || []).slice(0, 1), ...(g.keys || []), ...(g.practice || []).slice(1), ...(g.extra || [])])
-          : bullets([...(g.practice || []), ...(g.extra || [])])}</td>
+          : pc([...(g.practice || []), ...(g.extra || [])])}</td>${u.noMore ? "" : icc([...(g.practice || []), ...(g.extra || [])]).replace("<td>", `<td rowspan="${(g.secs || [0]).length}">`)}
         ${u.noMore ? "" : `<td rowspan="${(g.secs || [0]).length}">${bullets(short(g.keys))}</td>`}`;
       // The last word and the › stay together so the arrow never wraps onto its own line.
       const arrowed = t => { const w = String(t).split(" "), last = w.pop(); return `${esc(w.join(" "))}${w.length ? " " : ""}<span class="nowrap">${esc(last)}&nbsp;<span aria-hidden="true">›</span></span>`; };
       // Riley 12-08: Section and Topic are one column, one link ("2.1 Scalars and Vectors ›").
       const name = (href, n, t) => href ? `<a class="topic" href="${href}">${n ? `<span class="sec">${esc(n)}</span> ` : ""}${arrowed(t)}</a>` : `${n ? `<span class="sec">${esc(n)}</span> ` : ""}${esc(t)}`;
       // Riley 12-08: the test row shows only its format, across the other columns.
-      if (g.info) return `<tr class="grp"><td>${name(g.href, "", g.title)}</td><td colspan="${u.noMore ? 2 : 4}"><ul class="cell">${g.info.map(x => `<li>${esc(x)}</li>`).join("")}</ul></td></tr>`;
+      if (g.info) return `<tr class="grp"><td>${name(g.href, "", g.title)}</td><td colspan="${u.noMore ? 2 : icMode === "col" ? 5 : 4}"><ul class="cell">${g.info.map(x => `<li>${esc(x)}</li>`).join("")}</ul></td></tr>`;
       if (!g.secs) return `<tr class="grp"><td>${name(g.href, "", g.title)}</td>${cells}${u.noMore ? "" : `<td>${one ? "" : bullets(g.more || [])}</td>`}</tr>`;
       return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${name(href, n, t)}</td>
         ${k === 0 ? cells : split ? secCells(k) : ""}${u.noMore ? "" : one ? `<td class="nowrap">${onl(href, k)}</td>` : `<td${Array.isArray(g.more[k]) ? "" : ' class="nowrap"'}>${bullets([].concat(g.more[k] || []))}</td>`}</tr>`).join("");
     }).join("");
     return `<p>${esc(u.topicIntro || "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section (answers are on the last page).")}</p>
       <table class="seq sched topics">
-        <tr><th>Section</th><th>Notes</th><th>Practice</th>${u.noMore ? "" : `<th>Answers</th><th>${moreH}</th>`}</tr>
+        <tr><th>Section</th><th>Notes</th><th>Practice</th>${icMode === "col" ? "<th>In Class</th>" : ""}${u.noMore ? "" : `<th>Answers</th><th>${moreH}</th>`}</tr>
         ${rows}
       </table>`;
   }
