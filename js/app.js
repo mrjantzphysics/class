@@ -169,7 +169,7 @@
   }
 
   // ---------- midterm review page (#<class>-midterm) ----------
-  // c.midterm = { title, intro, blocks: [{ h, links }] }, then each live unit's More practice from its By topic table.
+  // c.midterm = { title, intro, blocks: [{ h, links }] }, then each live unit's Skill Checks from its By topic table.
   function midtermView({ c }) {
     const m = c.midterm;
     document.title = `${c.name} · ${m.title}`;
@@ -180,10 +180,10 @@
       ${m.blocks.map(b => `<h3>${esc(b.h)}</h3>${bullets(b.links) && b.links.length > 1 ? bullets(b.links) : `<p>${bullets(b.links)}</p>`}`).join("")}
       <h3>Practice by unit</h3>
       <table class="seq sched">
-        <tr><th>Unit</th><th>Notes and problem sets</th><th>More practice</th></tr>
+        <tr><th>Unit</th><th>Notes and problem sets</th><th>Skill checks</th></tr>
         ${units.map(u => `<tr><td class="nowrap"><a href="#${c.id}-unit-${u.num}${u.dated ? "-topics" : ""}">Unit ${u.num}: ${esc(u.title)}</a></td>
           <td>${u.topics.some(g => (g.notes || []).length || (g.practice || []).length) ? `<a href="#${c.id}-unit-${u.num}${u.dated ? "-topics" : ""}">Slides, problem sets and answers</a>` : `<span class="gray">Coming soon</span>`}</td>
-          <td>${linkList(u.topics.flatMap(g => [].concat(...(g.more || []))).filter(l => !l.soon).map(l => ({ ...l, title: l.title.replace(/^More Practice /, "") })))}</td></tr>`).join("")}
+          <td>${linkList(u.topics.flatMap(g => [...(g.practice || []), ...[].concat(...(g.more || []))]).filter(l => !l.soon && /^(Skill Check|More Practice) /.test(l.title)).map(l => ({ ...l, title: l.title.replace(/^(Skill Check|More Practice) /, "") })))}</td></tr>`).join("")}
       </table>`;
   }
 
@@ -479,13 +479,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const arrowed = t => { const w = String(t).split(" "), last = w.pop(); return `${esc(w.join(" "))}${w.length ? " " : ""}<span class="nowrap">${esc(last)}&nbsp;<span aria-hidden="true">›</span></span>`; };
       // Riley 12-08: Section and Topic are one column, one link ("2.1 Scalars and Vectors ›").
       const name = (href, n, t) => href ? `<a class="topic" href="${href}">${n ? `<span class="sec">${esc(n)}</span> ` : ""}${arrowed(t)}</a>` : `${n ? `<span class="sec">${esc(n)}</span> ` : ""}${esc(t)}`;
-      if (!g.secs) return `<tr class="grp"><td>${name(g.href, "", g.title)}</td>${cells}<td>${bullets(g.more || [])}</td></tr>`;
+      if (!g.secs) return `<tr class="grp"><td>${name(g.href, "", g.title)}</td>${cells}${u.noMore ? "" : `<td>${bullets(g.more || [])}</td>`}</tr>`;
       return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${name(href, n, t)}</td>
-        ${k === 0 ? cells : ""}<td${Array.isArray(g.more[k]) ? "" : ' class="nowrap"'}>${bullets([].concat(g.more[k] || []))}</td></tr>`).join("");
+        ${k === 0 ? cells : ""}${u.noMore ? "" : `<td${Array.isArray(g.more[k]) ? "" : ' class="nowrap"'}>${bullets([].concat(g.more[k] || []))}</td>`}</tr>`).join("");
     }).join("");
     return `<p>${esc(u.topicIntro || "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section (answers are on the last page).")}</p>
       <table class="seq sched topics">
-        <tr><th>Section</th><th>Notes</th><th>Practice</th><th>Answers</th><th>More practice</th></tr>
+        <tr><th>Section</th><th>Notes</th><th>Practice</th><th>Answers</th>${u.noMore ? "" : "<th>More practice</th>"}</tr>
         ${rows}
       </table>`;
   }

@@ -4,14 +4,15 @@
 (function () {
 const U = unit("apc", 1);
 const SL = (t, id) => ({ title: `${t} Slides`, url: `https://drive.google.com/file/d/${id}/view?usp=sharing` });
-const MP = (n, id) => ({ title: `More Practice ${n}`, url: `https://drive.google.com/file/d/${id}/view?usp=sharing` });
+U.noMore = true;   // Riley 12-08: Skill Checks go in the Practice column, no More practice column
+const MP = (n, id) => ({ title: `Skill Check ${n}`, url: `https://drive.google.com/file/d/${id}/view?usp=sharing` });
 U.items = [];
-U.topicIntro = "Review slides for each section, with worked More examples at the end of each deck. More Practice has the worked key at the end of each set.";
+U.topicIntro = "Review slides for each section, with worked More examples at the end of each deck. Each Skill Check has its answers at the end.";
 U.topics = [
-  { secs: [["1.1", "Scalars and Vectors"]], notes: [SL("Vectors", "1G1vvSg1VlTsDl_VTESGLBxGgbOwNmfsi")], practice: [], keys: [], more: [MP("1.1", "1WVPVlEv1QEYJK-MjXTIVAun6-d7PLMe_")] },
-  { secs: [["1.2", "Displacement, Velocity, and Acceleration"]], notes: [SL("Derivatives and Motion", "1Jkxb4PFmILzauEyaF1t8ZQwYwUfobEFP"), SL("Integrals and Motion Graphs", "19hV3Nb6wC1KhK9he4eQ_1u4xXHOliypd")], practice: [], keys: [], more: [MP("1.2", "1q1Je21Az8UR81gkq8n-0gHLi9dJmyLJn")] },
-  { secs: [["1.3", "Representing Motion"]], notes: [SL("Integrals and Motion Graphs", "19hV3Nb6wC1KhK9he4eQ_1u4xXHOliypd"), SL("Linearizing Data", "1HSFFtRvlHT5xNc4T_9-odnQG4qXobhIL")], practice: [], keys: [], more: [MP("1.3", "1VZ1XOoMp4kFGSO2qlCR7cjbDx_QjDG6C")] },
-  { secs: [["1.4", "Reference Frames and Relative Motion"]], notes: [SL("Relative Motion", "1gyywKwxD9gc2VBqw5kLCMwgLPFEvnytl")], practice: [], keys: [], more: [MP("1.4", "1kqkkVGDHzgBAamTtZI7VF8u-5-Vhk3v9")] },
-  { secs: [["1.5", "Motion in Two or Three Dimensions"]], notes: [SL("Motion in Two Dimensions", "1nPygmr4aZIGKgrBpZFgrQ2ijs3SzEYpI"), SL("Projectile Motion", "1Gl9HvexsZccSse71yE4zptxlwyZTmA8N")], practice: [], keys: [], more: [MP("1.5", "1XBrO7VINUy1uqHOhUwfx30O0MgfJYfqQ")] },
+  { secs: [["1.1", "Scalars and Vectors"]], notes: [SL("Vectors", "1G1vvSg1VlTsDl_VTESGLBxGgbOwNmfsi")], practice: [MP("1.1", "1WVPVlEv1QEYJK-MjXTIVAun6-d7PLMe_")], keys: [], more: [] },
+  { secs: [["1.2", "Displacement, Velocity, and Acceleration"]], notes: [SL("Derivatives and Motion", "1Jkxb4PFmILzauEyaF1t8ZQwYwUfobEFP"), SL("Integrals and Motion Graphs", "19hV3Nb6wC1KhK9he4eQ_1u4xXHOliypd")], practice: [MP("1.2", "1q1Je21Az8UR81gkq8n-0gHLi9dJmyLJn")], keys: [], more: [] },
+  { secs: [["1.3", "Representing Motion"]], notes: [SL("Integrals and Motion Graphs", "19hV3Nb6wC1KhK9he4eQ_1u4xXHOliypd"), SL("Linearizing Data", "1HSFFtRvlHT5xNc4T_9-odnQG4qXobhIL")], practice: [MP("1.3", "1VZ1XOoMp4kFGSO2qlCR7cjbDx_QjDG6C")], keys: [], more: [] },
+  { secs: [["1.4", "Reference Frames and Relative Motion"]], notes: [SL("Relative Motion", "1gyywKwxD9gc2VBqw5kLCMwgLPFEvnytl")], practice: [MP("1.4", "1kqkkVGDHzgBAamTtZI7VF8u-5-Vhk3v9")], keys: [], more: [] },
+  { secs: [["1.5", "Motion in Two or Three Dimensions"]], notes: [SL("Motion in Two Dimensions", "1nPygmr4aZIGKgrBpZFgrQ2ijs3SzEYpI"), SL("Projectile Motion", "1Gl9HvexsZccSse71yE4zptxlwyZTmA8N")], practice: [MP("1.5", "1XBrO7VINUy1uqHOhUwfx30O0MgfJYfqQ")], keys: [], more: [] },
 ];
 })();
