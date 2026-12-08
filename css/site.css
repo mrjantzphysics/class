@@ -419,6 +419,7 @@ table.uscore th { background: #f2f2f2; }
 .mctest .opts.row { max-width: 640px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 ul.overview { margin: 4px 0 10px; padding-left: 1.2em; }
 ul.overview li { margin: 2px 0; }
+ol.steps { margin: 4px 0 10px; padding-left: 1.4em; } ol.steps li { margin: 3px 0; }
 
 /* Midterm Review "Start here" as one list of link rows (Riley 12-08, option A) */
 .mlist { max-width: 1040px; border: 1.5px solid var(--acc); border-radius: 6px; background: #fff; }

@@ -181,14 +181,24 @@
     app.innerHTML = `
       <h2 class="first">${esc(m.title)}</h2>
       ${m.intro ? `<p>${esc(m.intro)}</p>` : ""}
-      ${m.blocks.map(b => `<h3>${esc(b.h)}</h3>${bullets(b.links) && b.links.length > 1 ? bullets(b.links) : `<p>${bullets(b.links)}</p>`}`).join("")}
+      ${m.steps ? `<h3>How to review</h3><ol class="steps">${m.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
+      ${m.blocks.map(b => `<h3>${esc(b.h)}</h3>${b.links.length > 1 ? dayCell("", b.links) : `<p>${bullets(b.links)}</p>`}`).join("")}
+      ${window.APC_FRQ && c.id === "apc" ? `<h3>Past AP free-response questions</h3>${frqList(c, units.map(u => u.num))}` : ""}
       <h3>Practice by unit</h3>
       <table class="seq sched">
-        <tr><th>Unit</th><th>Notes and problem sets</th><th>Skill checks</th></tr>
+        <tr><th>Unit</th><th>Notes and problem sets</th><th>Skill Checks</th></tr>
         ${units.map(u => `<tr><td class="nowrap"><a href="#${c.id}-unit-${u.num}${u.dated ? "-topics" : ""}">Unit ${u.num}: ${esc(u.title)}</a></td>
-          <td>${u.topics.some(g => (g.notes || []).length || (g.practice || []).length) ? `<a href="#${c.id}-unit-${u.num}${u.dated ? "-topics" : ""}">Slides, problem sets and answers</a>` : `<span class="gray">Coming soon</span>`}</td>
+          <td>${u.topics.some(g => (g.notes || []).length || (g.practice || []).length) ? `<a href="#${c.id}-unit-${u.num}">${u.topics.some(g => (g.practice || []).some(l => !/^Skill Check /.test(l.title))) ? "Slides, problem sets and answers" : "Slides"}</a>` : `<span class="gray">Coming soon</span>`}</td>
           <td>${linkList(u.topics.flatMap(g => [...(g.practice || []), ...[].concat(...(g.more || []))]).filter(l => !l.soon && /^(Skill Check|More Practice) /.test(l.title)).map(l => ({ ...l, title: l.title.replace(/^(Skill Check|More Practice) /, "") })))}</td></tr>`).join("")}
       </table>`;
+  }
+
+  // Past AP FRQs (AP C): one list per unit, each with the parts that fit Units 1–3.
+  function frqList(c, nums) {
+    const F = window.APC_FRQ || {};
+    const one = n => (F[n] || []).length ? `<ul class="cell">${F[n].map(f => `<li><a href="${f.url}" target="_blank" rel="noopener">${esc(f.title)}</a>${f.note ? ` <span class="small">(${esc(f.note)})</span>` : ""}</li>`).join("")}</ul>` : `<p class="gray">Coming soon</p>`;
+    const body = nums.length === 1 ? one(nums[0]) : nums.map(n => `<p><b>Unit ${n}</b></p>${one(n)}`).join("");
+    return body + (F.page ? `<p class="small">Scoring guidelines for each year: <a href="${F.page.url}" target="_blank" rel="noopener">${esc(F.page.title)}</a></p>` : "");
   }
 
   // ---------- class landing page: pick a unit ----------
@@ -501,11 +511,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const body = cur === "online" ? onlineList(c, u, types) : cur === "topics" ? topicTable(u, c) : byDay();
     // Riley 12-08: AP C unit pages open with what each kind of practice is for (shown on every tab).
     const ov = c.id === "apc" ? `<ul class="overview">
-        <li><b>Problem Sets</b> are a mix of basic questions and AP-style questions for each section. They are best for quiz and test prep.</li>
+        ${u.topics && u.topics.some(g => (g.practice || []).some(l => !/^Skill Check /.test(l.title))) ? `<li><b>Problem Sets</b> are a mix of basic questions and AP-style questions for each section. They are best for quiz and test prep.</li>` : ""}
         <li><b>Skill Checks</b> are basic, one-step questions meant to hone your skills and practice individual concepts.</li></ul>` : "";
-    if (tabs.length < 2) return ov + body;
+    const frq = c.id === "apc" && window.APC_FRQ && window.APC_FRQ[u.num] ? `<h3>Past AP free-response questions</h3><p class="small">Real AP exam questions. Only the parts listed use Units 1–${u.num}.</p>${frqList(c, [u.num])}` : "";
+    if (tabs.length < 2) return ov + body + frq;
     return `${ov}<div class="tabs" role="tablist">${tabs.map(([id, label, href]) => id === cur ? `<span class="on">${label}</span>` : `<span><a href="${href}">${label}</a></span>`).join("")}</div>
-      ${body}`;
+      ${body}${frq}`;
   }
   function topicTable(u, c) {
     // Riley 12-08: Honors/General call this column Online practice (built-in problems; Riley: keep sims out of it); AP C keeps More practice (PDF sets).
