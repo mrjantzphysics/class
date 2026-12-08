@@ -444,6 +444,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
 
   // Riley 12-08: no sidebar on section pages; the handouts sit in one row under the title.
   function ibar(c, it, tab) {
+    if (it.kind === "section") return "";   // Riley 12-08: section pages are just the online practice (slides via Need help, files in the unit table)
     const ext = h => `href="${h}" target="_blank" rel="noopener"`;
     const chips = [];
     if (it.deck && window.deckHref && deckHref(it.deck)) chips.push(`<a class="chip main" ${ext(deckHref(it.deck))}>${esc(it.sec ? it.sec + " Slides" : "Slides")} (PDF)</a>`);
