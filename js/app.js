@@ -555,12 +555,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       if (g.secs) g.secs.forEach(([n, ti, href]) => rows.push([n, ti, href, false]));
       else rows.push(["", g.title, g.href, true]);
     });
-    let gap = false;
     const tc = s => { const o = String(s).split(" "); return titleCase(s).split(" ").map((w, i) => o[i] && o[i].length === 1 ? o[i] : w).join(" "); };   // keep "x and y"
     if (unitTypes(c, u).length) rows.push(["", "Practice a Mix", `#${c.id}-unit-${u.num}-practice`, true]);
-    return `<div class="mlist tlist">${rows.filter(r => r[2]).map(([n, ti, href, other]) => {
-      const cls = other && !gap ? ' gap' : ""; if (other) gap = true;
-      return `<a class="mr${cls}" href="${href}"><span class="n">${esc(n)}</span><span class="t">${esc(tc(ti))}</span><span class="go">›</span></a>`; }).join("")}</div>`;
+    // Riley 12-08: a basic table like the other tabs (Section | Topic link).
+    const arw = t => { const w = String(t).split(" "), last = w.pop(); return `${esc(w.join(" "))}${w.length ? " " : ""}<span class="nowrap">${esc(last)}&nbsp;<span aria-hidden="true">›</span></span>`; };
+    return `<table class="seq sched topics tsimple"><tr><th>Section</th><th>Topic</th></tr>${rows.filter(r => r[2]).map(([n, ti, href]) =>
+      `<tr><td class="nowrap">${esc(n)}</td><td><a class="topic" href="${href}">${arw(tc(ti))}</a></td></tr>`).join("")}</table>`;
   }
   function topicTable(u, c) {
     if (c && c.id !== "apc" && u.topics) return topicList(u, c);
