@@ -24,7 +24,7 @@ const P = {
   hHoriz: { file: "honors/Practice_Horizontal_Launches.pdf", title: "Horizontal Launch Practice", note: "Blank x and y tables" },
   hBridge: { file: "honors/Horizontal_Projectiles_Bridge_Lab.pdf", title: "Horizontal Projectiles Bridge Lab" },
   hRelVel: { file: "honors/Relative_Velocity_Investigation.pdf", title: "Relative Velocity Investigation", note: "Use with the Relative Velocity Lab" },
-  hReviewWs: { file: "honors/Unit2_Review_Workshop.pdf", title: "Review Workshop Packet" },
+  hReviewG: { file: "honors/unit2/Unit2_Review_Guide.pdf", title: "Unit 2 Review Guide", answers: "honors/unit2/Unit2_Review_Guide_Answers.pdf", key: "honors/unit2/Unit2_Review_Guide_Full_Solutions.pdf" },
   hProject: { file: "honors/Projectile_Motion_Project_Honors.pdf", title: "Projectile Launch Project" },
   hPlanning: { file: "honors/Unit2_Project_Planning.pdf", title: "Project Planning Pages" },
   gWorkbook: { file: "general/General_Unit2_Student_Workbook.pdf", title: "Unit 2 Student Workbook", note: "Every section's practice problems" },
@@ -33,6 +33,7 @@ const P = {
   gHoriz: { file: "general/General_Practice_Horizontal_Launches.pdf", title: "Horizontal Launch Practice", note: "Blank x and y tables" },
   gBridge: { file: "general/General_Horizontal_Projectiles_Bridge_Lab.pdf", title: "Horizontal Projectiles Bridge Lab" },
   gCatchUp: { file: "general/General_Unit2_Catch-Up_Guide_Sections_2.1-2.5.pdf", title: "Catch-Up Guide: Sections 2.1–2.5", note: "Missed class? Start here" },
+  gReviewG: { file: "general/unit2/Unit2_Review_Guide.pdf", title: "Unit 2 Review Guide", answers: "general/unit2/Unit2_Review_Guide_Answers.pdf", key: "general/unit2/Unit2_Review_Guide_Full_Solutions.pdf" },
   gExtension: { file: "general/General_Unit2_Honors_Extension_Packet.pdf", title: "Challenge Packet", note: "Extra problems that go further" },
 };
 
@@ -75,7 +76,7 @@ H.items = [
   { kind: "section", sec: "2.10–2.12", title: "Angled Launches", deck: "h10", videos: [V.longjump, V.monkey],
     sims: [SIM.projectile], printables: WB("honors", ["2.10", "2.11", "2.12"]), practice: ["angledLevel", "cliffAngled", "workBackward"],
     summary: "Launches at an angle on level ground and from a height. Find t with the quadratic formula or with Desmos, and work backward to a launch speed." },
-  { kind: "event", id: "review", title: "Review and Reassessment Workshop", deck: "h13", printables: [P.hReviewWs],
+  { kind: "event", id: "review", title: "Review and Reassessment Workshop", deck: "h13", printables: [P.hReviewG],
     summary: "Targeted practice before the unit test." },
   { kind: "event", id: "test", title: "Unit Test",
     summary: "The Unit 2 test." },
@@ -128,7 +129,7 @@ Gn.items = [
   { kind: "section", sec: "2.11", title: "Level Ground Launches with Desmos", deck: "g2ang", videos: [V.longjump],
     sims: [SIM.projectile], printables: WB("general", ["2.11"]), practice: ["angledLevel"],
     summary: "Time of flight, maximum height and range, with Desmos to check." },
-  { kind: "event", id: "review", title: "Unit 2 Review", deck: "g12", printables: [P.gExtension],
+  { kind: "event", id: "review", title: "Unit 2 Review", deck: "g12", printables: [P.gReviewG, P.gExtension],
     summary: "Practice everything before the unit test." },
   { kind: "event", id: "test", title: "Unit Test",
     summary: "The Unit 2 test." },
@@ -174,7 +175,8 @@ function topics(U, cls, wb) {
         practice, keys: [], more: [gens] });
     } else {
       out.push({ label: it.id.startsWith("quiz") ? "Quiz" : it.id === "test" ? "Test" : it.id === "review" ? "Review" : it.id === "project" ? "Project" : "Lab",
-        title: it.title, href, notes: it.deck && deckHref(it.deck) ? [{ title: `${it.id === "review" ? "Review" : it.id === "project" ? "Project" : it.title} Slides`, url: deckHref(it.deck) }] : [], practice, keys: [], more: gens.length ? gens : (it.sims || []).map(x => ({ title: x.title, url: x.file })) });
+        title: it.title, href, notes: it.deck && deckHref(it.deck) ? [{ title: `${it.id === "review" ? "Review" : it.id === "project" ? "Project" : it.title} Slides`, url: deckHref(it.deck) }] : [], practice,
+        keys: (it.printables || []).flatMap(f => [f.answers && { title: "Answers", url: "files/" + f.answers }, f.key && { title: "Full Solutions", url: "files/" + f.key }]).filter(Boolean), more: gens.length ? gens : (it.sims || []).map(x => ({ title: x.title, url: x.file })) });
     }
   });
   U.topics = out;

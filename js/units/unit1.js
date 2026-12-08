@@ -25,6 +25,10 @@ function topics(U, cls) {
       notes: deckHref(it.deck) ? [{ title: `${it.sec} Slides`, url: deckHref(it.deck) }] : [],
       practice: [], keys: [], more: [practiceLinks(cls, id, it.practice)] };
   });
+  // Riley 12-08: this year's Unit 1 review packet (from Drive) with its key.
+  U.topics.push({ label: "Review", title: "Unit 1 review", notes: [],
+    practice: [{ title: "Unit 1 Review Guide", url: `files/${cls}/unit1/Unit1_Review_Guide.pdf` }],
+    keys: [{ title: "Full Solutions", url: `files/${cls}/unit1/Unit1_Review_Guide_Key.pdf` }], more: [] });
 }
 topics(H, "honors");
 H.topicIntro = Gn.topicIntro = " ";   // no intro text (Riley: nothing on student pages she did not write)

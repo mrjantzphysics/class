@@ -80,7 +80,7 @@ SITE.syllabus = { apc: "syllabus/AP_Physics_C_Syllabus_26-27.pdf", honors: "syll
 // Look up a class's unit: unit("honors", 3)
 window.unit = (classId, num) => CLASSES.find(c => c.id === classId).units.find(u => u.num === num);
 
-// Links in the "Every day" side box and on the Course Info page.
+// Links in the "Tools" side box and on the Course Info page.
 SITE.everyday = {
   honors: [{ file: "Physics_Equation_Sheet.pdf", title: "Equation Sheet" }, { url: "https://www.desmos.com/calculator", title: "Desmos calculator" }],
   general: [{ file: "Physics_Equation_Sheet.pdf", title: "Equation Sheet" }, { url: "https://www.desmos.com/calculator", title: "Desmos calculator" }],
