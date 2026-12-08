@@ -601,6 +601,47 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
 
   // ---------- practice ----------
+  // Interactive free-body diagram builder (Riley 12-08): pick a force, then click the direction it points.
+  const FBD_DIRS = { 0: "right", 45: "up-right", 90: "up", 135: "up-left", 180: "left", 225: "down-left", 270: "down", 315: "down-right" };
+  const fbdLbl = (pt, k) => `F<sub>${esc(pt.labels[k][1])}</sub>`;
+  function fbdBuilder(pt) {
+    return `<div class="fbdb" data-state="{}">
+      <div class="fbdpal" role="group" aria-label="Forces">${pt.palette.map(k => `<button type="button" data-f="${k}">${fbdLbl(pt, k)}</button>`).join("")}</div>
+      <div class="fbdrow"><svg viewBox="0 0 260 260" width="260" height="260" class="fbdsvg" role="img" aria-label="Your free-body diagram"></svg>
+      <div class="fbdlist"></div></div></div>`;
+  }
+  function wireFbd(el) {
+    const pt = prob_of(el), svg = el.querySelector("svg"), list = el.querySelector(".fbdlist");
+    let sel = null;
+    const state = () => JSON.parse(el.dataset.state);
+    const draw = () => {
+      const st = state(), cx = 130, cy = 130, R = 82, byDir = {};
+      Object.entries(st).forEach(([k, a]) => (byDir[a] = byDir[a] || []).push(k));
+      let body = `<defs><marker id="fah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker><marker id="fat" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>`;
+      Object.keys(FBD_DIRS).forEach(a => {
+        const r = a * Math.PI / 180, x = cx + 112 * Math.cos(r), y = cy - 112 * Math.sin(r);
+        body += `<g class="fbdt${sel ? " on" : ""}" data-a="${a}" tabindex="${sel ? 0 : -1}" role="button" aria-label="Point ${FBD_DIRS[a]}"><circle cx="${x}" cy="${y}" r="15"/><line x1="${x - 8 * Math.cos(r)}" y1="${y + 8 * Math.sin(r)}" x2="${x + 8 * Math.cos(r)}" y2="${y - 8 * Math.sin(r)}" stroke-width="2" marker-end="url(#fat)"/></g>`;
+      });
+      Object.entries(byDir).forEach(([a, ks]) => ks.forEach((k, i) => {
+        const r = a * Math.PI / 180, off = (i - (ks.length - 1) / 2) * 10, nx = -Math.sin(r) * off, ny = -Math.cos(r) * off;
+        const x = cx + R * Math.cos(r) + nx, y = cy - R * Math.sin(r) + ny;
+        body += `<line x1="${cx + nx}" y1="${cy + ny}" x2="${x}" y2="${y}" stroke="#000" stroke-width="2.2" marker-end="url(#fah)"/>` +
+          `<text x="${cx + (R - 30) * Math.cos(r) + nx * 2.4 + (Math.abs(Math.sin(r)) > 0.9 ? 16 : 0)}" y="${cy - (R - 30) * Math.sin(r) + ny * 2.4 + (Math.abs(Math.cos(r)) > 0.9 ? -8 : 4)}" font-size="14" font-style="italic" text-anchor="middle">F<tspan baseline-shift="sub" font-size="10" font-style="normal">${pt.labels[k][1]}</tspan></text>`;
+      }));
+      body += `<circle cx="${cx}" cy="${cy}" r="6" fill="#000"/>`;
+      svg.innerHTML = body;
+      svg.querySelectorAll(".fbdt").forEach(g => { const go = () => { if (!sel) return; const s2 = state(); s2[sel] = +g.dataset.a; el.dataset.state = JSON.stringify(s2); sel = null; draw(); };
+        g.onclick = go; g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
+      el.querySelectorAll(".fbdpal button").forEach(b => b.classList.toggle("sel", b.dataset.f === sel));
+      list.innerHTML = Object.keys(st).length ? `<p class="small">Your forces</p><ul>${Object.entries(st).map(([k, a]) => `<li>${fbdLbl(pt, k)} ${FBD_DIRS[a]} <button type="button" class="x" data-x="${k}" aria-label="Remove">×</button></li>`).join("")}</ul>`
+        : `<p class="small">${sel ? "Now click a direction around the dot." : "Pick a force."}</p>`;
+      list.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { const s2 = state(); delete s2[b.dataset.x]; el.dataset.state = JSON.stringify(s2); draw(); });
+      if (sel && Object.keys(st).length) list.insertAdjacentHTML("afterbegin", `<p class="small">Now click a direction around the dot.</p>`);
+    };
+    el.querySelectorAll(".fbdpal button").forEach(b => b.onclick = () => { sel = sel === b.dataset.f ? null : b.dataset.f; draw(); });
+    draw();
+  }
+  let prob_of = () => null;
   function practicePanel(p, it, c) {
     const types = it.practice.filter(k => PRACTICE[k]);
     const statsKey = `stats:${c.id}-${itemId(it)}`;
@@ -617,21 +658,23 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const bump = ok => { const s = store.get(statsKey, { right: 0, tried: 0 }); s.tried++; if (ok) s.right++; store.set(statsKey, s); header(); };
     function fresh() {
       prob = PRACTICE[type].gen();
+      prob_of = el => prob.parts[+el.closest(".part").dataset.j];
       header();
       const box = $("#prob", p);
       box.innerHTML = `
         <div class="prob">
           ${prob.diagram ? `<div class="pstem"><p><b>${esc(prob.title)}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p><div class="pdiag">${prob.diagram}</div></div>` : `<p><b>${esc(prob.title)}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>`}
           ${prob.parts.map((pt, j) => `<div class="part${pt.type === "num" ? "" : " mc"}" data-j="${j}">(${String.fromCharCode(97 + j)}) ${esc(pt.ask)}:
-            ${pt.type === "num"
+            ${pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
               ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}</span>`
               : `<span class="fb" aria-live="polite"></span><div class="opts${pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${esc(o)}</span></label>`).join("")}</div>`}
-            ${pt.type === "num" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
-          <p class="btns"><button data-a="check">Check</button> <button data-a="sol">Show solution</button> <button data-a="new">New numbers</button></p>
+            ${pt.type !== "choice" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
+          <p class="btns"><button data-a="check">Check</button> <button data-a="sol">Show solution</button> <button data-a="new">New problem</button></p>
           <div class="sol hidden"></div>
         </div>`;
       box.querySelectorAll("input[type=text]").forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
       box.querySelectorAll("input[type=radio]").forEach(r => r.addEventListener("change", () => check(+r.closest(".part").dataset.j)));
+      box.querySelectorAll(".fbdb").forEach(wireFbd);
       box.querySelector('[data-a="check"]').onclick = check;
       box.querySelector('[data-a="new"]').onclick = fresh;
       box.querySelector('[data-a="sol"]').onclick = e => {
@@ -639,7 +682,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (s.classList.toggle("hidden")) { e.target.textContent = "Show solution"; return; }
         e.target.textContent = "Hide solution";
         s.innerHTML = prob.steps.map(st => `<div class="step">${renderMath(st)}</div>`).join("") +
-          `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : `${esc(pt.ask)}: ${esc(pt.options[pt.answer])}`).join("; ")}</p>`;
+          `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}: ${esc(pt.options[pt.answer])}`).join("; ")}</p>`;
       };
     }
     function check(only) {
@@ -648,7 +691,17 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (typeof only === "number" && only !== j) return;
         const row = box.querySelector(`.part[data-j="${j}"]`), fb = row.querySelector(".fb");
         let ok = null, msg = "";
-        if (pt.type === "num") {
+        if (pt.type === "fbd") {
+          if (typeof only === "number") return;
+          const got = JSON.parse(row.querySelector(".fbdb").dataset.state || "{}"), want = pt.forces;
+          if (!Object.keys(got).length) { fb.textContent = ""; fb.className = "fb"; return; }
+          const extra = Object.keys(got).filter(k => !(k in want)), missing = Object.keys(want).filter(k => !(k in got)), wrong = Object.keys(want).filter(k => k in got && got[k] !== want[k]);
+          ok = !extra.length && !missing.length && !wrong.length;
+          msg = extra.length ? `${fbdLbl(pt, extra[0])} is not acting here. Every force needs something that exerts it.`
+            : missing.length ? `Something is missing. Check gravity and everything touching the object.`
+            : `Check the direction of ${fbdLbl(pt, wrong[0])}.`;
+          row.querySelector(".fbdb").classList.toggle("done", ok);
+        } else if (pt.type === "num") {
           const raw = row.querySelector("input").value.trim().replace(/[−–]/g, "-").replace(/,/g, "").replace(/\s/g, "");
           if (!raw) { fb.textContent = ""; fb.className = "fb"; return; }
           const x = parseFloat(raw);
@@ -668,7 +721,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         }
         if (row.dataset.done !== "1") { bump(ok); if (ok) row.dataset.done = "1"; }
         fb.className = "fb " + (ok ? "ok" : "no");
-        fb.textContent = ok ? "✓ Correct" : msg;
+        if (pt.type === "fbd") fb.innerHTML = ok ? "✓ Correct" : msg; else fb.textContent = ok ? "✓ Correct" : msg;
       });
     }
     fresh();

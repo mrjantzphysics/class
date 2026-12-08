@@ -35,7 +35,7 @@ const P = {
 
 H.items = [
   { kind: "section", sec: "3.1", title: "Forces and Free-Body Diagrams", deck: "h31", sims: [SIM.fbd],
-    printables: [P.hP31, P.hPucks], practice: ["normalForce", "thirdLaw"],
+    printables: [P.hP31, P.hPucks], practice: ["drawFBD", "normalForce"],
     summary: "Name every force and who exerts it, draw free-body diagrams, and decide when forces are balanced." },
   { kind: "event", id: "quiz-1", title: "Quiz 1: Section 3.1", printables: [P.hP31], practice: ["normalForce"],
     summary: "Full-period quiz on forces and free-body diagrams." },
@@ -68,7 +68,7 @@ H.printables = [P.hP31, P.hP32, P.hP313, P.hP34, P.hReview];
 
 Gn.items = [
   { kind: "section", sec: "3.1", title: "Forces and Free-Body Diagrams", deck: "g31", sims: [SIM.fbd],
-    printables: [P.gP31, P.gPucks], practice: ["normalForce", "thirdLaw"],
+    printables: [P.gP31, P.gPucks], practice: ["drawFBD", "normalForce"],
     summary: "Name every force and who exerts it, draw free-body diagrams, and decide when forces are balanced." },
   { kind: "event", id: "quiz-1", title: "Quiz 1: Section 3.1", printables: [P.gP31], practice: ["normalForce"],
     summary: "Full-period quiz on forces and free-body diagrams." },
