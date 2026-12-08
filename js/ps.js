@@ -8,7 +8,8 @@ window.PS_TP = "https://script.google.com/macros/s/AKfycbwr-sO2xwW5sSQjx-wIXQ41f
 // Semester 1 midterm review page (#ps-midterm). Files are the approved study guide + key (Physical Science > Semester & Final Exams).
 window.PS_MIDTERM = {
   title: "Semester 1 Midterm Review",
-  about: "The midterm is 100 multiple-choice questions on the Level 1 and Level 2 targets from Units 1-6. You will have a full periodic table during the test.",
+  date: "Thursday 12/17",
+  about: "The midterm is Thursday, December 17. It has 100 multiple-choice questions on the Level 1 and Level 2 targets from Units 1-6. You will have a full periodic table during the test.",
   guide: [L("Midterm Study Guide (PDF)","f","1N3tm2_gb_GsWhFw0xiFjKBKvqeJ7KLRF")],
   key: [L("Full Solutions (PDF)","f","1PZmXuZKCNLhQGJ__oaWxGRP3Zy4GOWOz")]
 };
