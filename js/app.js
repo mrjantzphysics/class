@@ -719,13 +719,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const header = () => {
       const s = store.get(statsKey, { right: 0, tried: 0 });
       // Riley 12-08: the type list was clunky when long -> grouped buttons, one labeled row per topic.
-      const btn = (k, g) => `<button type="button" class="ptb${k === type ? " on" : ""}" data-k="${k}"${k === type ? ' aria-pressed="true"' : ""}>${esc(g && PRACTICE[k].name.toLowerCase().startsWith(g.toLowerCase() + ": ") ? PRACTICE[k].name.slice(g.length + 2).replace(/^./, ch => ch.toUpperCase()) : PRACTICE[k].name)}</button>`;
+      const lnk = (k, g) => { const nm = g && PRACTICE[k].name.toLowerCase().startsWith(g.toLowerCase() + ": ") ? PRACTICE[k].name.slice(g.length + 2).replace(/^./, ch => ch.toUpperCase()) : PRACTICE[k].name;
+        return k === type ? `<li><b aria-current="true">${esc(nm)}</b></li>` : `<li><a href="#" data-k="${k}">${esc(nm)}</a></li>`; };
       const groups = PTYPE_GROUPS.map(([g, ks]) => [g, types.filter(k => ks.includes(k))]).filter(([, ks]) => ks.length);
       const rest = types.filter(k => !PTYPE_GROUPS.some(([, ks]) => ks.includes(k)));
       if (rest.length) groups.push(["More", rest]);
-      const showLabels = types.length > 4 && groups.length > 1;
-      $(".ptypes", p).innerHTML = `<div class="ptgrid${showLabels ? "" : " flat"}">${showLabels ? groups.map(([g, ks]) => `<span class="ptg">${esc(g)}</span><span class="ptr">${ks.map(k => btn(k, g)).join("")}</span>`).join("")
-          : `<span class="ptg">Problem type</span><span class="ptr">${types.map(k => btn(k)).join("")}</span>`}</div>
+      // Riley 12-08: grouped buttons were too clunky -> plain links sorted into one column per topic.
+      $(".ptypes", p).innerHTML = `<div class="ptcols">${(groups.length > 1 ? groups : [["Problem type", types]]).map(([g, ks]) => `<div class="ptc"><p class="ptg">${esc(g)}</p><ul>${ks.map(k => lnk(k, groups.length > 1 ? g : "")).join("")}</ul></div>`).join("")}</div>
         <span class="small">${s.tried ? `Score so far: ${s.right} of ${s.tried} <a href="#" id="resetStats">reset</a>` : "Round to three significant figures."}</span>`;
       const pt = $("#ptools"); if (pt) pt.innerHTML = toolsBox(c, type, prob && prob.title);
       p.querySelectorAll(".ptypes [data-k]").forEach(a => a.onclick = e => { e.preventDefault(); type = a.dataset.k; history.replaceState(null, "", location.hash.replace(/\.[^.]*$|$/, "." + type)); fresh(); });
