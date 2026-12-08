@@ -365,6 +365,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         ev.push({ iso: `${y}-${pad(mo)}-${pad(+m[2])}`, u, text: it.title, bold: it.test || it.kind === "off", off: it.kind === "off", mats: it.links || [], hw: it.hw, hwl: it.hwLinks || [] });
       });
     });
+    ((SITE.noSchool || {})[c.id] || []).forEach(([iso, t]) => ev.push({ iso, text: t, off: true, mats: [], hwl: [] }));
     return ev.sort((a, b) => a.iso < b.iso ? -1 : 1);
   }
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -375,7 +376,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const byDay = {}; ev.forEach(e => (byDay[e.iso] = byDay[e.iso] || []).push(e));
     const months = [...new Set(ev.map(e => e.iso.slice(0, 7)))];
     let cur = months.includes(todayISO.slice(0, 7)) ? todayISO.slice(0, 7) : months[months.length - 1];
-    const cell = e => `<div class="cev${e.off ? " off" : ""}"><a class="cu" href="#${c.id}-unit-${e.u.num}">Unit ${e.u.num}</a>
+    const cell = e => `<div class="cev${e.off ? " off" : ""}">${e.u ? `<a class="cu" href="#${c.id}-unit-${e.u.num}">Unit ${e.u.num}</a>` : ""}
         <div class="ct">${e.bold ? `<b>${esc(e.text)}</b>` : esc(e.text)}</div>
         ${e.mats.length ? `<div class="cl">${linkList(e.mats, " · ")}</div>` : ""}
         ${e.hw || e.hwl.length ? `<div class="ch"><b>HW:</b> ${dayCell(e.hw, e.hwl)}</div>` : ""}</div>`;

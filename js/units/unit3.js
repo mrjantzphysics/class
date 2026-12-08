@@ -49,7 +49,7 @@ H.items = [
     printables: [P.hP313], practice: ["rampFrictionless", "rampFriction"],
     summary: "Tilt the axes on a ramp." },
   { kind: "section", sec: "3.4", title: "Interacting Objects", deck: "h34", videos: [V.pairs], sims: [SIM.fbd],
-    printables: [P.hP34], practice: ["thirdLaw", "cartHanger"],
+    printables: [], practice: ["thirdLaw", "cartHanger"],   // Riley 12-08: 3.4 Practice not handed out
     summary: "Third-law pairs. For connected objects, use the system for acceleration and one object for the internal forces." },
   { kind: "event", id: "quiz-2", title: "Quiz 2: Sections 3.2–3.3", printables: [P.hP313], practice: ["levelPull", "angledPull", "rampFriction", "thirdLaw"],
     summary: "Full-period quiz on the second law, ramps and third-law concepts." },
@@ -67,7 +67,7 @@ H.items = [
       "Show all work. Circle or box your answers and include units.",
     ] },
 ];
-H.printables = [P.hP31, P.hP32, P.hP313, P.hP34, P.hReview];
+H.printables = [P.hP31, P.hP32, P.hP313, P.hReview];
 
 Gn.items = [
   { kind: "section", sec: "3.1", title: "Forces and Free-Body Diagrams", deck: "g31", sims: [SIM.fbd],
@@ -129,7 +129,7 @@ H.schedule = {
     ["2026-12-02", "Work day: 3.1–3.3 Practice", "Finish 3.1–3.3 Practice · Study for Quiz 2", "3-3"],
     ["2026-12-03", "Work day: 3.1–3.3 Practice", "Study for Quiz 2", "3-3"],
     ["2026-12-04", "Quiz 2 (3.2–3.3, third law concepts)", "", "quiz-2", true],
-    ["2026-12-07", "3.4 Interacting objects: modified Atwood example at the board · Start the 3.4 Connected Carts Lab", "3.4 Practice", "3-4"],
+    ["2026-12-07", "3.4 Interacting objects: modified Atwood example at the board · Start the 3.4 Connected Carts Lab", "", "3-4"],
     ["2026-12-08", "Finish the 3.4 Connected Carts Lab · Begin reviewing", "Unit 3 Review Guide", "carts-lab"],
     ["2026-12-09", "Review: Unit 3 Review Guide", "Study for the unit test", "unit3-review"],
     ["2026-12-10", "Review: Unit 3 Review Guide", "Finish the review guide · Study for the unit test", "unit3-review"],
@@ -211,6 +211,6 @@ function build(U, cls, P, d, hasBoard, has34) {
   });
 }
 const pick = (pre) => Object.fromEntries(Object.entries(P).filter(([k]) => k[0] === pre).map(([k, v]) => [k.slice(1), v]));
-build(H, "honors", pick("h"), h, true, true);
+build(H, "honors", pick("h"), h, true, false);   // Riley 12-08: no 3.4 Practice
 build(Gn, "general", pick("g"), g, false, false);
 })();
