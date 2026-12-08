@@ -784,6 +784,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const keys = [...pt.vars.map(v => [v.n, v.tex]), ["√(", "\\sqrt{\\phantom{x}}"], ["sin(", "\\sin"], ["cos(", "\\cos"], ["^2", "x^2"], ["(", "("], [")", ")"], ["/", "\\div"]];
     return `<div class="xwrap"><span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" class="xin" autocomplete="off" autocapitalize="off" spellcheck="false" id="ans-${j}" aria-label="${esc(pt.ask)}"></span>
       <div class="xbar">${keys.map(([ins, t]) => `<button type="button" class="xk" data-ins="${esc(ins)}">${renderMath("$" + t + "$")}</button>`).join("")}</div>
+      <p class="xhelp">Subscripts: type an underscore, like <code>F_T</code> or <code>v_i</code>. Superscripts: type <code>^</code>, like <code>v^2</code>. Greek letters: use the buttons, or type <code>theta</code> or <code>mu</code>. Square roots: <code>sqrt( )</code>. Use parentheses to group, like <code>(m_1 + m_2)</code>.</p>
       <div class="xprev" aria-live="polite"></div></div>`;
   }
   function wireExpr(el, pt) {
