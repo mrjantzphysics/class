@@ -93,8 +93,6 @@ H.items = [
     summary: "Third-law pairs. For connected objects, use the system for acceleration and one object for the internal forces." },
   { kind: "event", id: "quiz-2", title: "Quiz 2: Sections 3.2–3.3", printables: [P.hP313], practice: ["levelPull", "angledPull", "rampFriction", "thirdLaw"],
     summary: "Full-period quiz on the second law, ramps and third-law concepts." },
-  { kind: "event", id: "carts-lab", title: "3.4 Connected Carts Lab", printables: [P.hLab], practice: ["cartHanger"],
-    summary: "Predict the acceleration and tension for a Smart Cart pulled by a hanging mass, then measure them." },
   { kind: "event", id: "unit3-review", title: "Unit 3 Review", printables: [P.hReview],
     summary: "Four problem types like the test, plus quick Newton's-law multiple choice." },
   { kind: "event", id: "unit3-test", title: "Unit 3 Test", printables: [P.hReview],
@@ -126,8 +124,6 @@ Gn.items = [
     summary: "Third-law pairs, and objects that move together." },
   { kind: "event", id: "quiz-2", title: "Quiz 2: Sections 3.2–3.3", printables: [P.gP313], practice: ["levelPull", "elevator", "rampFrictionless", "thirdLaw"],
     summary: "Full-period quiz on the second law, ramps and third-law concepts." },
-  { kind: "event", id: "carts-lab", title: "3.4 Connected Carts Lab", printables: [P.gLab], practice: ["cartHanger"],
-    summary: "Predict the acceleration and tension for a Smart Cart pulled by a hanging mass, then measure them." },
   { kind: "event", id: "unit3-review", title: "Unit 3 Review", printables: [P.gReview],
     summary: "Practice problems and multiple choice for the unit test." },
   { kind: "event", id: "unit3-test", title: "Unit 3 Test", printables: [P.gReview],
@@ -185,9 +181,9 @@ H.schedule = {
     ["2026-12-02", "Work day: 3.1–3.3 Practice", "Finish 3.1–3.3 Practice · Study for Quiz 2", "3-3"],
     ["2026-12-03", "Work day: 3.1–3.3 Practice", "Study for Quiz 2", "3-3"],
     ["2026-12-04", "Quiz 2 (3.2–3.3, third law concepts)", "", "quiz-2", true],
-    ["2026-12-07", "3.4 Interacting objects · Modified Atwood example at the board · Start the 3.4 Connected Carts Lab", "", "3-4"],
-    ["2026-12-08", "Finish the 3.4 Connected Carts Lab · Begin reviewing", "Unit 3 Review Guide", "carts-lab"],
-    ["2026-12-09", "Review: Unit 3 Review Guide", "Study for the unit test", "unit3-review"],
+    ["2026-12-07", "3.4 Interacting objects · Modified Atwood example at the board", "", "3-4"],
+    ["2026-12-08", "Begin reviewing: Unit 3 Review Guide", "Unit 3 Review Guide", "unit3-review"],
+    ["2026-12-09", "3.4 More examples at the board · Newton's third law concepts · Review: Unit 3 Review Guide", "Study for the unit test", "unit3-review"],
     ["2026-12-10", "Review: Unit 3 Review Guide", "Finish the review guide · Study for the unit test", "unit3-review"],
     ["2026-12-11", ["Unit 3 test", ...H_FMT].join(" · "), "", "unit3-test", true],
   ],
@@ -214,8 +210,8 @@ Gn.schedule = {
     ["2026-12-02", "Work day: 3.1–3.3 Practice", "Finish 3.1–3.3 Practice · Study for Quiz 2", "3-3"],
     ["2026-12-03", "Work day: 3.1–3.3 Practice", "Study for Quiz 2", "3-3"],
     ["2026-12-04", "Quiz 2 (3.2–3.3, third law concepts)", "", "quiz-2", true],
-    ["2026-12-07", "3.4 Interacting objects · Modified Atwood example at the board · Start the 3.4 Connected Carts Lab", "", "3-4"],
-    ["2026-12-08", "Finish the 3.4 Connected Carts Lab · Begin reviewing", "Unit 3 Review Guide", "carts-lab"],
+    ["2026-12-07", "3.4 Interacting objects · Modified Atwood example at the board", "", "3-4"],
+    ["2026-12-08", "Begin reviewing: Unit 3 Review Guide", "Unit 3 Review Guide", "unit3-review"],
     ["2026-12-09", "Review: Unit 3 Review Guide", "Study for the unit test", "unit3-review"],
     ["2026-12-10", "Review: Unit 3 Review Guide", "Finish the review guide · Study for the unit test", "unit3-review"],
     ["2026-12-11", ["Unit 3 test", ...G_FMT].join(" · "), "", "unit3-test", true],
@@ -246,7 +242,7 @@ function build(U, cls, P, d, hasBoard, has34) {
       more: [MP("3-3")] },
     { secs: [["3.4", "Interacting objects", `#${cls}-3-4`]],
       notes: [S("3-4")],
-      practice: has34 ? [F("3.4 Practice", P.P34.file)] : [], extra: [F("3.4 Connected Carts Lab", P.Lab.file)],   // Riley 12-08: labs are not separate rows
+      practice: has34 ? [F("3.4 Practice", P.P34.file)] : [],   // Riley 12-08: lab cancelled (not done this year)
       keys: has34 ? [key(P.P34, "3.4 Full Solutions")] : [],
       more: [MP("3-4")] },
     { label: "Review", title: "Unit 3 review", href: `#${cls}-unit3-review`, notes: [], practice: [F("Unit 3 Review Guide", P.Review.file)],
@@ -264,7 +260,7 @@ function build(U, cls, P, d, hasBoard, has34) {
   U.schedule.days.forEach(r => {
     if (r[0] === "break") return;
     // Riley 12-08: In class is plain text; activity handouts and sims go in Materials.
-    r[5] = [...(MAT[r[3]] || []), ...(r[3] === "3-3" && /third law/i.test(r[1]) ? MAT["3-4"] : []), ...(r[3] !== "carts-lab" && /Connected Carts Lab/.test(r[1]) ? MAT["carts-lab"] : []), ...(/Hover Pucks/i.test(r[1]) ? [F("Hover Pucks handout", P.Pucks.file)] : []), ...(/FBD Lab|free-body diagram lab/i.test(r[1]) ? [{ title: "FBD Lab sim", url: "sims/fbd-lab.html" }] : [])];
+    r[5] = [...(MAT[r[3]] || []), ...((r[3] === "3-3" || r[3] === "unit3-review") && /third law/i.test(r[1]) ? MAT["3-4"] : []), ...(r[3] !== "carts-lab" && /Connected Carts Lab/.test(r[1]) ? MAT["carts-lab"] : []), ...(/Hover Pucks/i.test(r[1]) ? [F("Hover Pucks handout", P.Pucks.file)] : []), ...(/FBD Lab|free-body diagram lab/i.test(r[1]) ? [{ title: "FBD Lab sim", url: "sims/fbd-lab.html" }] : [])];
     r[6] = HW.filter(([re, l]) => l && re.test(r[2] || "")).map(([, l]) => l).filter((l, i, a) => a.findIndex(x => x.url === l.url) === i);
   });
 }
