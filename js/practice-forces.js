@@ -307,7 +307,7 @@
     const s = pick(push ? PUSHERS : ANG), m = rnd(15, 45), th = rnd(20, 40), mu = rnd(0.15, 0.45, 2);
     const c = Math.cos(th * D2R), sn = Math.sin(th * D2R);
     let F, FN, a, n = 0;
-    do { F = rnd(80, 300); FN = m * G + sg * F * sn; a = (F * c - mu * FN) / m; n++; } while ((FN <= 0 || a <= 0.2) && n < 500);
+    do { F = rnd(80, 300); FN = m * G + sg * F * sn; a = (F * c - mu * FN) / m; n++; } while ((FN <= 0.25 * m * G || a <= 0.2 || a > 6) && n < 500);
     const Fsub = `F<tspan baseline-shift="sub" font-size="9">${push ? "P" : "T"}</tspan>`;
     const Fs = push ? "F_P" : "F_T";
     return {

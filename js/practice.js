@@ -352,9 +352,9 @@
       steps: [
         S.say("East and north are positive, west and south are negative."),
         S.part(0, "x part of the resultant"),
-        S.lines([`R_x &= ${xs} = ${q(Rx, U.m)}`]),
+        S.lines([/[+-]/.test(xs.replace(/^-/, "")) ? `R_x &= ${xs} = ${q(Rx, U.m)}` : `R_x &= ${q(Rx, U.m)}`]),
         S.part(1, "y part of the resultant"),
-        S.lines([`R_y &= ${ys} = ${q(Ry, U.m)}`]),
+        S.lines([/[+-]/.test(ys.replace(/^-/, "")) ? `R_y &= ${ys} = ${q(Ry, U.m)}` : `R_y &= ${q(Ry, U.m)}`]),
         ...r.tail,
       ],
     };
@@ -511,7 +511,7 @@
     return {
       title: "Horizontal launch: time and distance",
       diagram: DIAG.launch({ h, hl: hs, v: vs }),
-      intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}. Derive an expression for each quantity first, then solve.`,
+      intro: `${c.s} at ${vs} m/s. The launch point is ${hs} m above ${c.end}. Derive an expression for each quantity first, then solve.`,
       parts: [num("Time in the air", "t", U.s, t), num("Horizontal distance from the edge to where it lands", "x_f", U.m, x)],
       steps: [
         S.setup([
@@ -575,7 +575,7 @@
       return {
         title: "Horizontal launch: calculate the launch speed",
         diagram: DIAG.launch({ h, hl: hs, vLabel: "v = ?", x: `${xs} m` }),
-        intro: `${c.s}. It starts ${hs} m above ${c.end} and lands ${xs} m from the edge. Calculate how fast it was moving when it left. Derive an expression for each quantity first, then solve.`,
+        intro: `${c.s}. The launch point is ${hs} m above ${c.end}, and it lands ${xs} m from the edge. Calculate how fast it was moving when it left. Derive an expression for each quantity first, then solve.`,
         parts: [num("Time in the air", "t", U.s, tt), num("Launch speed", "v_{ix}", U.ms, vv)],
         steps: [
           S.setup([
@@ -640,7 +640,7 @@
       return {
         title: "Velocity at impact",
         diagram: DIAG.launch({ h, hl: hs, v: vs }),
-        intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}. Calculate the time in the air and the velocity parts just before it lands. Derive an expression for each quantity first, then solve.`,
+        intro: `${c.s} at ${vs} m/s. The launch point is ${hs} m above ${c.end}. Calculate the time in the air and the velocity parts just before it lands. Derive an expression for each quantity first, then solve.`,
         parts: [num("Time in the air", "t", U.s, t), num("Horizontal velocity at impact", "v_{fx}", U.ms, v), num("Vertical velocity at impact (down is −)", "v_{fy}", U.ms, vfy)],
         steps: [
           setup("Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$ and then $v_{fy}$. In the x-world $a_x = 0$, so $v_{fx}$ never changes."),
@@ -660,7 +660,7 @@
     return {
       title: "Velocity at impact",
       diagram: DIAG.launch({ h, hl: hs, v: vs }),
-      intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}. Calculate its velocity just before it lands. Derive an expression for each quantity first, then solve.`,
+      intro: `${c.s} at ${vs} m/s. The launch point is ${hs} m above ${c.end}. Calculate its velocity just before it lands. Derive an expression for each quantity first, then solve.`,
       parts: [
         num("Horizontal velocity at impact", "v_{fx}", U.ms, v),
         num("Vertical velocity at impact (down is −)", "v_{fy}", U.ms, vfy),

@@ -245,7 +245,7 @@
       diagram: scatter(pts, f.xl, f.yl) + tbl,
       steps: [`<b>Desmos.</b> Add a table, type the data, then on a new line type $${f.y}_1 \\sim m${f.x}_1 + b$. Desmos reports the best-fit values:`,
         lines([`m &= ${sf(M)}`, `b &= ${sf(B)}`]),
-        `<b>Meaning.</b> Write the line with the real variables: $${f.y} = ${sf(M)}\\,${f.x} + ${sf(B)}$. The slope is rise over run, $\\dfrac{\\Delta ${f.y}}{\\Delta ${f.x}}$, so its units are ${f.yu} per ${f.xu}: <b>${f.unit}</b>. ${f.mean}. The intercept is the value of $${f.y}$ when $${f.x} = 0$: ${f.bmean.charAt(0).toLowerCase() + f.bmean.slice(1)}.`,
+        `<b>Meaning.</b> Write the line with the real variables: $${f.y} = ${sf(M)}\\,${f.x} + ${sf(B)}$. The slope is rise over run, $\\dfrac{\\Delta ${f.y}}{\\Delta ${f.x}}$, so its units are <b>${f.unit}</b>. ${f.mean}. The intercept is the value of $${f.y}$ when $${f.x} = 0$: ${f.bmean.charAt(0).toLowerCase() + f.bmean.slice(1)}.`,
         `<b>Predict</b> by substituting into the line:`,
         lines([`${f.y} &= (${sf(M)})(${xNew}) + ${sf(B)} = ${sf(yNew)}\\text{ ${f.yu}}`])],
     };
@@ -276,7 +276,7 @@
         num(`${P.yw.charAt(0).toUpperCase() + P.yw.slice(1)} is multiplied by`, "\\text{factor}", "", f, { tol: 0.01 })],
       steps: [`<b>Identify the power.</b> ${P.p === 1 ? `$${P.x}$ is to the first power on top: linear.` : P.p === -1 ? `$${P.x}$ is in the bottom: inverse.` : P.p === 2 ? `$${P.x}$ is squared on top: quadratic.` : P.p === -2 ? `$${P.x}$ is squared in the bottom: inverse square.` : `$${P.x}$ is under a square root: square root.`}`,
         `<b>Apply the change</b> to that power:`,
-        lines([`\\text{factor} &= (${FR(k)})^{${P.p === 0.5 ? "1/2" : P.p}} = ${FR(f)}`]),
+        lines([P.p === 0.5 ? `\\text{factor} &= \\sqrt{${FR(k)}} = ${FR(f)}` : `\\text{factor} &= (${FR(k)})^{${P.p}} = ${FR(f)}`]),
         `<b>Check.</b> ${f > 1 ? "The answer is bigger than 1, so " + P.yw + " increases." : "The answer is less than 1, so " + P.yw + " decreases."}`],
     };
   }
@@ -346,11 +346,13 @@
   // ---------- sig figs (general) ----------
   function sfCase() {
     const k = pick(["lead", "trail", "capt", "whole", "plain"]);
-    if (k === "lead") { const d = rnd(1, 9) + "" + rnd(0, 9) + (Math.random() < 0.5 ? "0" : ""), z = "0." + "0".repeat(rnd(1, 3)); return [z + d, d.length, "Leading zeros only hold the place. They never count."]; }
+    if (k === "lead") { const d = rnd(1, 9) + "" + rnd(0, 9) + (Math.random() < 0.5 ? "0" : ""), z = "0." + "0".repeat(rnd(1, 3)); return [z + d, d.length, "Leading zeros only hold the place. They never count." + (/0$/.test(d) ? " The zero at the end does count, because there is a decimal point." : "")]; }
     if (k === "trail") { const n = rnd(1, 99) + "." + "0".repeat(rnd(1, 2)); return [n, n.replace(".", "").replace(/^0+/, "").length, "Zeros at the end count when there is a decimal point."]; }
     if (k === "capt") { const n = rnd(1, 9) + "0".repeat(rnd(1, 2)) + rnd(1, 9); return [n, n.length, "Zeros between nonzero digits always count."]; }
     if (k === "whole") { const d = rnd(1, 9) + "" + rnd(1, 9), n = d + "0".repeat(rnd(1, 3)); return [n, d.length, "Zeros at the end of a whole number with no decimal point do not count."]; }
-    const n = (rnd(1, 999) + rnd(0.1, 0.9, 1)).toFixed(rnd(1, 2)); return [n, n.replace(".", "").replace(/^0+/, "").length, "All nonzero digits count."];
+    const n = (rnd(1, 999) + rnd(0.1, 0.9, 1)).toFixed(rnd(1, 2));
+    const why = ["All nonzero digits count."]; if (/[1-9]0+[1-9]/.test(n.replace(".", ""))) why.push("Zeros between nonzero digits count."); if (/\.\d*0$/.test(n)) why.push("A zero at the end counts when there is a decimal point.");
+    return [n, n.replace(".", "").replace(/^0+/, "").length, why.join(" ")];
   }
   function sigFigs() {
     const cs = [sfCase(), sfCase(), sfCase()];
