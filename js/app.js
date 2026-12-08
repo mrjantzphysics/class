@@ -482,13 +482,15 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const cells = `<td rowspan="${(g.secs || [0]).length}">${bullets(g.notes)}</td>
         <td rowspan="${(g.secs || [0]).length}">${bullets([...(g.practice || []), ...(g.extra || [])])}</td>
         <td rowspan="${(g.secs || [0]).length}">${bullets(g.keys)}</td>`;
-      if (!g.secs) return `<tr class="grp"><td>${g.href ? `<a class="topic sec" href="${g.href}">${esc(g.label)}</a>` : esc(g.label)}</td><td>${g.href ? `<a class="topic" href="${g.href}">${esc(g.title)} <span aria-hidden="true">›</span></a>` : esc(g.title)}</td>${cells}<td>${bullets(g.more || [])}</td></tr>`;
-      return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${href ? `<a class="topic sec" href="${href}">${esc(n)}</a>` : esc(n)}</td><td>${href ? `<a class="topic" href="${href}">${esc(t)} <span aria-hidden="true">›</span></a>` : esc(t)}</td>
+      // Riley 12-08: Section and Topic are one column, one link ("2.1 Scalars and Vectors ›").
+      const name = (href, n, t) => href ? `<a class="topic" href="${href}">${n ? `<span class="sec">${esc(n)}</span> ` : ""}${esc(t)} <span aria-hidden="true">›</span></a>` : `${n ? `<span class="sec">${esc(n)}</span> ` : ""}${esc(t)}`;
+      if (!g.secs) return `<tr class="grp"><td>${name(g.href, "", g.title)}</td>${cells}<td>${bullets(g.more || [])}</td></tr>`;
+      return g.secs.map(([n, t, href], k) => `<tr class="${k === 0 ? "grp" : ""}"><td>${name(href, n, t)}</td>
         ${k === 0 ? cells : ""}<td${Array.isArray(g.more[k]) ? "" : ' class="nowrap"'}>${bullets([].concat(g.more[k] || []))}</td></tr>`).join("");
     }).join("");
     return `<p>${esc(u.topicIntro || "Everything for each topic in one place. Study from the slides, then work the problem set and check it with the answers. Use More practice for extra problems on one section (answers are on the last page).")}</p>
       <table class="seq sched topics">
-        <tr><th>Section</th><th>Topic</th><th>Notes</th><th>Practice</th><th>Answers</th><th>More practice</th></tr>
+        <tr><th>Section</th><th>Notes</th><th>Practice</th><th>Answers</th><th>More practice</th></tr>
         ${rows}
       </table>`;
   }

@@ -382,3 +382,4 @@ table.cal .cchip { font-size: 0.9em; border: 1px solid var(--acc); border-radius
 table.cal .cchip:hover { background: var(--tint); }
 table.cal .hwt { font-size: 0.8em; font-weight: bold; color: #fff; background: #666; border-radius: 3px; padding: 0 4px; }
 table.cal td.now .cd span { color: var(--acc); }
+table.seq a.topic .sec { margin-right: 2px; }
