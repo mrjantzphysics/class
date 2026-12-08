@@ -376,10 +376,19 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const byDay = {}; ev.forEach(e => (byDay[e.iso] = byDay[e.iso] || []).push(e));
     const months = [...new Set(ev.map(e => e.iso.slice(0, 7)))];
     let cur = months.includes(todayISO.slice(0, 7)) ? todayISO.slice(0, 7) : months[months.length - 1];
-    const cell = e => `<div class="cev${e.off ? " off" : ""}">${e.u ? `<a class="cu" href="#${c.id}-unit-${e.u.num}">Unit ${e.u.num}</a>` : ""}
-        <div class="ct">${e.bold ? `<b>${esc(e.text)}</b>` : esc(e.text)}</div>
-        ${e.mats.length ? `<div class="cl">${linkList(e.mats, " · ")}</div>` : ""}
-        ${e.hw || e.hwl.length ? `<div class="ch"><b>HW:</b> ${dayCell(e.hw, e.hwl)}</div>` : ""}</div>`;
+    // Riley 12-08 "format this more cleanly": one line per activity, links as small chips, unit as a tag by the date.
+    const chips = ls => ls.map(l => l.soon ? `<span class="cchip gray">${esc(l.title)}</span>` : `<a class="cchip" href="${l.url}"${/^https?:|^files\//.test(l.url) ? ' target="_blank" rel="noopener"' : ""}>${esc(l.title)}</a>`).join("");
+    const lines = t => String(t || "").split(" · ").map(x => x.trim()).filter(Boolean);
+    const cell = e => `<div class="cev${e.off ? " off" : ""}">
+        ${lines(e.text).map(t => `<div class="ct">${e.bold ? `<b>${esc(t)}</b>` : esc(t)}</div>`).join("")}
+        ${e.mats.length ? `<div class="cl">${chips(e.mats)}</div>` : ""}
+        ${e.hw || e.hwl.length ? `<div class="ch"><span class="hwt">HW</span> ${hwHtml(e)}</div>` : ""}</div>`;
+    // HW: a line that names a link becomes that link (full wording); other lines stay plain text.
+    const hwHtml = e => { const used = new Set();
+      const parts = lines(e.hw).map(t => { const l = e.hwl.find(l => l.title && t.toLowerCase().includes(l.title.toLowerCase()));
+        if (l) { used.add(l); return chips([{ ...l, title: t }]); } return esc(t); });
+      return parts.concat(e.hwl.filter(l => !used.has(l)).map(l => chips([l]))).join(" "); };
+    const tag = es => { const u = (es.find(e => e.u) || {}).u; return u ? `<a class="cu" href="#${c.id}-unit-${u.num}">Unit ${u.num}</a>` : ""; };
     const render = () => {
       const [y, m] = cur.split("-").map(Number);
       const first = new Date(y, m - 1, 1), last = new Date(y, m, 0).getDate();
@@ -391,7 +400,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           if (k > 4) continue;   // school days only
           if (d < 1 || d > last) { wk.push(`<td class="out"></td>`); continue; }
           const iso = `${y}-${pad(m)}-${pad(d)}`, es = byDay[iso] || [];
-          wk.push(`<td class="${[iso === todayISO ? "now" : "", iso < todayISO ? "past" : ""].join(" ")}"><div class="cd">${d}${iso === todayISO ? " <b>Today</b>" : ""}</div>${es.map(cell).join("")}</td>`);
+          wk.push(`<td class="${[iso === todayISO ? "now" : "", iso < todayISO ? "past" : ""].join(" ")}"><div class="cd"><span>${d}${iso === todayISO ? " · Today" : ""}</span>${tag(es)}</div>${es.map(cell).join("")}</td>`);
         }
         weeks.push(`<tr>${wk.join("")}</tr>`);
       }
