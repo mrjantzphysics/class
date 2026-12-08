@@ -137,9 +137,12 @@
         { target: "Identify the number of significant digits in a measurement", how: "Write the number of significant digits in each measurement.",
           kind: "table", head: ["Measurement", "Significant digits"], rows: nums.map(s => ({ q: `${s} ${pick(["m", "g", "km", "s", "cm", "mL"])}`, cells: [{ num: sigs(s), abs: 0 }] })),
           tip: "Nonzero digits count. Zeros between them count. Leading zeros never count. Trailing zeros count only when there is a decimal point." },
-        { target: "Unit conversions using conversion factors", how: "Convert each quantity using the conversion factors. Round to 3 significant figures.",
+        { target: "Unit conversions using conversion factors", how: "Convert each quantity using the conversion factors. Round your answer to the same number of significant figures as the starting measurement.",
           intro: `<p class="small"><b>Conversions:</b> ${esc(FACT)}</p>`, kind: "table", head: ["Convert", "Answer"],
-          rows: sample(CONV, 4).map(f => { const [from, to, v] = f(); return { q: `${from} = ___ ${to}`, cells: [{ num: Number(v.toPrecision(3)), tol: 0.01, unit: to }] }; }) },
+          rows: sample(CONV, 4).map(f => { const [from, to, v] = f(), n = sigs(from.split(" ")[0]), r = v.toPrecision(n), ans = Number(r);
+            const show = r.includes("e") ? String(ans) : r, step = Math.pow(10, Math.floor(Math.log10(Math.abs(ans))) - n + 1);
+            return { q: `${from} = ___ ${to}`, cells: [{ num: ans, abs: step * 0.01, dp: (show.split(".")[1] || "").length, unit: to, show }] }; }),
+          tip: "Count the significant figures in the starting measurement, then round your answer to that many." },
       ];
     },
   });
