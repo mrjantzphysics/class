@@ -164,7 +164,7 @@ Gn.schedule = {
 const F = (title, path) => ({ title, url: "files/" + path });
 function build(U, cls, P, d, hasBoard, has34) {
   const sid = it => it.kind === "section" ? it.sec.replace(/[.–]/g, "-").replace(/-+/g, "-") : it.id;
-  const S = id => { const it = U.items.find(x => sid(x) === id); return { title: "Slides", url: deckHref(it.deck) }; };
+  const S = id => { const it = U.items.find(x => sid(x) === id); return { title: `${it.sec} Slides`, url: deckHref(it.deck) }; };
   const MP = id => { const it = U.items.find(x => sid(x) === id); return practiceLinks(cls, id, it && it.practice); };
   const key = (x, t) => ({ title: t, url: "files/" + x.key });
   U.topics = [

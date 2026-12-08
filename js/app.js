@@ -100,7 +100,7 @@
   const toolsBox = (c, k) => {
     const ns = notesFor(c, k), M = (window.MIDTERM || {})[c.id], every = (SITE.everyday || {})[c.id] || [];
     const ext = h => `href="${h}" target="_blank" rel="noopener"`;
-    const notes = ns.length ? ns.map(it => `<a class="chip" ${ext(deckHref(it.deck))}>Notes: ${esc(it.sec)} ${esc(it.title)}</a>`)
+    const notes = ns.length ? ns.map(it => `<a class="chip" ${ext(deckHref(it.deck))}>${esc(it.sec)} Slides</a>`)
       : M && M.files[0] ? [`<a class="chip" ${ext(M.files[0].url)}>Review guide (Unit 1 slides coming soon)</a>`] : [];
     return `<span class="small">Need help?</span> ` + [...notes, ...every.map(f => `<a class="chip" ${ext(fileHref(f))}>${esc(f.title)}</a>`)].join(" ");
   };
@@ -190,6 +190,7 @@
         <div>
           ${annBox(c)}
           <h2 class="first">${esc(c.name)}: choose a unit</h2>
+          ${(SITE.syllabus || {})[c.id] ? `<p><a href="files/${SITE.syllabus[c.id]}" target="_blank" rel="noopener">Course syllabus (PDF)</a></p>` : ""}
           <table class="seq units">
             ${us.map(u => u.live
               ? `<tr${u === cur ? ' class="cur"' : ""}><td class="nowrap">Unit ${u.num}</td><td><a href="#${c.id}-unit-${u.num}"><b>${esc(u.title)}</b></a>${u === cur ? ' <span class="small">(current unit)</span>' : ""}${u.eq ? `<br><span class="small">${esc(u.eq)}</span>` : ""}</td></tr>`
@@ -207,13 +208,12 @@
   }
 
   // ---------- home ----------
+  // Home (Riley 12-08): one card per class, name + one-line description, no extra links. The whole card opens the class.
   function home() {
     document.title = SITE.title;
-    app.innerHTML = `
-      <p class="sub">${esc(SITE.tagline)}</p>
-      <ul class="big">
-        ${CLASSES.map(c => `<li><a href="#${c.id}">${esc(c.name)}</a> · ${esc(c.blurb)} ${c.ps ? "" : `<span class="small">(<a href="#${c.id}-schedule">schedule</a>${c.noInfo ? "" : `, <a href="#${c.id}-info">course info</a>`})</span>`}</li>`).join("")}
-      </ul>`;
+    const per = SITE.periods || [];
+    app.innerHTML = `<div class="hcards">${CLASSES.map(c => `<a class="hcard" data-c="${c.id}" href="#${c.id}"><b>${esc(c.name)}</b><span>${esc(c.blurb)}</span></a>`).join("")}</div>
+      ${per.length ? `<h2>Mr. Jantz's schedule</h2><table class="seq periods">${per.map(([p, w, id]) => `<tr${id ? ` data-c="${id}"` : ' class="gray"'}><td class="nowrap">${esc(p)}</td><td>${id ? `<a href="#${id}">${esc(w)}</a>` : esc(w)}</td></tr>`).join("")}</table>` : ""}`;
   }
 
   // ---------- class / unit page (E1) ----------
@@ -449,7 +449,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   function ibar(c, it, tab) {
     const ext = h => `href="${h}" target="_blank" rel="noopener"`;
     const chips = [];
-    if (it.deck && window.deckHref && deckHref(it.deck)) chips.push(`<a class="chip main" ${ext(deckHref(it.deck))}>Slides (PDF)</a>`);
+    if (it.deck && window.deckHref && deckHref(it.deck)) chips.push(`<a class="chip main" ${ext(deckHref(it.deck))}>${esc(it.sec ? it.sec + " Slides" : "Slides")} (PDF)</a>`);
     (it.printables || []).forEach(f => chips.push(`<span class="chip"><a ${ext(fileHref(f))}>${esc(f.title)}</a>${f.key ? ` · <a ${ext("files/" + f.key)}>key</a>` : ""}</span>`));
     const wb = wbLine(c, it);
     return chips.length || wb ? `<div class="ibar">${chips.join("")}${wb}</div>` : "";

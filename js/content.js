@@ -68,6 +68,14 @@ CLASSES.push({
     { num: 7, title: "Oscillations" },
   ],
 });
+// Riley 12-08: class order everywhere (menu tabs and home page): AP, Honors, General, Physical Science.
+CLASSES.sort((a, b) => ["apc", "honors", "general", "ps"].indexOf(a.id) - ["apc", "honors", "general", "ps"].indexOf(b.id));
+// Riley 12-08: this year's syllabus for each course (PDF copies of the 26-27 Drive files), linked from the home page.
+// Riley 12-08: Mr. Jantz's daily schedule on the home page. [period, what, class id to link or ""]
+SITE.periods = [["1st", "AP Physics C", "apc"], ["2nd", "Physical Science", "ps"], ["3rd", "Dean Prep", ""], ["4th", "Honors Physics", "honors"],
+  ["5th", "Lunch", ""], ["6th", "General Physics", "general"], ["7th", "Prep", ""], ["8th", "Honors Physics", "honors"], ["9th", "Fairview House", ""]];
+SITE.syllabus = { apc: "syllabus/AP_Physics_C_Syllabus_26-27.pdf", honors: "syllabus/Honors_Physics_Syllabus_26-27.pdf",
+  general: "syllabus/Physics_Syllabus_26-27.pdf", ps: "syllabus/Physical_Science_Syllabus_26-27.pdf" };
 
 // Look up a class's unit: unit("honors", 3)
 window.unit = (classId, num) => CLASSES.find(c => c.id === classId).units.find(u => u.num === num);
