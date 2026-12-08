@@ -343,3 +343,13 @@ table.helpbox ul { margin: 0; padding-left: 18px; } table.helpbox li { margin: 4
 .psp table.uscore { border-collapse: collapse; }
 .psp table.uscore th, .psp table.uscore td { border: 1px solid #999; padding: 4px 10px; text-align: left; }
 .psp table.uscore th { background: #f2f2f2; }
+/* practice midterm (multiple choice) */
+.psp.mc .mcq { margin: 1em 0 1.2em; padding-bottom: .6em; border-bottom: 1px solid #ddd; }
+.psp.mc .mcq .stem .mcfig { margin: .4em 0 .2em 1.6em; }
+.psp.mc .mcq .ask { margin: .2em 0 .2em 1.6em; }
+.psp.mc .mco { margin-left: 1.6em; display: flex; flex-direction: column; gap: .25em; }
+.psp.mc .mco label { cursor: pointer; }
+.psp.mc .fb { margin-left: 1.6em; font-weight: bold; }
+.psp.mc .fb.ok { color: #070; } .psp.mc .fb.no { color: #b00; }
+.psp.mc .mco.row { flex-direction: row; flex-wrap: wrap; gap: .3em 2.2em; }
+.psp.mc .mcq { margin: .6em 0 .8em; }
