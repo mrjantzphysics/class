@@ -170,6 +170,21 @@
       (seg ? pts.slice(1).map(([tt, v], k) => { const [t0, v0] = pts[k], my = Math.min(Y(v), Y(v0)); const dx = Y(v) < Y(v0) - 1 ? -12 : Y(v) > Y(v0) + 1 ? 12 : 0; return t((X(t0) + X(tt)) / 2 + dx, (Y(v) + Y(v0)) / 2 + (!dx && Y(v) < top + 14 ? 17 : -8), "ABCDEFG"[k], { s: 13, c: "#a23b16" }); }).join("") : "") +
       t(ox + wpx + 14, oy - 6, "t (s)", { a: "end", s: 11 }) + t(ox + 6, 12, ylab, { a: "start", s: 11 }), W, 185);
   };
+  // general motion graph (Riley 12-08: curved x-t graphs). pts may be dense samples; tick labels only at ticks (times) and yt (values).
+  // small: thumbnail for answer choices.
+  D.mg = ({ pts, ylab, ticks = [], yt = [], small = false, color = "#1a4fb0", yr }) => {
+    const tMax = pts[pts.length - 1][0];
+    let lo = Math.min(0, ...pts.map(p => p[1]), ...yt), hi = Math.max(1, ...pts.map(p => p[1]), ...yt);
+    if (yr) [lo, hi] = yr;
+    if (hi - lo < 2) hi = lo + 2;
+    const ox = small ? 34 : 45, top = small ? 16 : 22, bot = small ? 112 : 160, wpx = small ? 160 : 210, oy = top + (bot - top) * hi / (hi - lo);
+    const X = tt => ox + tt / tMax * wpx, Y = v => oy - v / (hi - lo) * (bot - top), fs = small ? 10 : 11;
+    const g = ticks.map(tt => (tt ? line(X(tt), top, X(tt), bot, { d: 1, w: 0.7, c: "#bbb" }) : "") + t(X(tt), (lo < 0 ? bot : oy) + 13, tt, { s: fs })).join("") +
+      yt.filter(v => v).map(v => line(ox, Y(v), ox + wpx, Y(v), { d: 1, w: 0.7, c: "#bbb" }) + t(ox - 5, Y(v) + 4, v, { a: "end", s: fs })).join("");
+    return svg(g + arrow(ox, oy, ox + wpx + 12, oy, { w: 1.2 }) + line(ox, bot + 2, ox, oy) + arrow(ox, oy, ox, top - 8, { w: 1.2 }) +
+      `<polyline points="${pts.map(([tt, v]) => `${X(tt).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>` +
+      t(ox + wpx + 12, oy - 6, "t (s)", { a: "end", s: fs }) + t(ox + 6, top - 6, ylab, { a: "start", s: fs }), small ? 215 : W, small ? 130 : 185);
+  };
   // out-and-back trip on a number line: east d1, then west d2
   D.walk = ({ d1, d2 }) => {
     const span = Math.max(d1, d2), s = 200 / span, x0 = 40 + Math.max(0, d2 - d1) * s, xa = x0 + d1 * s, xb = xa - d2 * s;

@@ -316,3 +316,15 @@ table.helpbox ul { margin: 0; padding-left: 18px; } table.helpbox li { margin: 4
 .fbdt.on:hover line, .fbdt.on:focus line { stroke: #fff; }
 .fbdlist ul { margin: 2px 0; padding-left: 18px; } .fbdlist li { margin: 3px 0; }
 .fbdlist .x { border: none; background: none; color: #a00; cursor: pointer; font-size: 16px; }
+
+/* motion graph practice */
+.mc .opts.graphs { grid-template-columns: repeat(2, minmax(0, 250px)); max-width: 540px; }
+.mc .opts.graphs .opt { align-items: flex-start; padding: 6px; }
+.mc .opts.graphs svg { width: 100%; height: auto; }
+.skb { margin: 6px 0 4px 22px; }
+.skb svg { border: 1px solid #ccc; border-radius: 6px; background: #fff; touch-action: none; cursor: ns-resize; max-width: 100%; height: auto; }
+.skb.done svg { border-color: #2e7d32; }
+.skh { fill: #fff; stroke: var(--acc); stroke-width: 2.5; cursor: ns-resize; }
+.skh:focus, .skh.f { fill: var(--acc); outline: none; }
+.anim { margin: 4px 0 10px; }
+.anim svg { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 6px; background: #fafafa; }
