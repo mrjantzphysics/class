@@ -527,8 +527,8 @@
         S.say("Start from the y-world position equation. $v_{iy} = 0$ and $y_f = 0$:"),
         S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = \\tfrac{1}{2}a_y t^2 + y_i`, `t = \\sqrt{\\dfrac{-2y_i}{a_y}}`, `t = \\sqrt{\\dfrac{-2(${hs})}{-9.8}}`, `t = ${q(t, U.s)}`]),
         S.part(1, "Horizontal distance"),
-        S.say("Now $t$ is known. Use the x-world equation with $x_i = 0$:"),
-        S.lines([`x_f = v_{ix}t + x_i`, `x_f = v_{ix}t`, `x_f = (${vs})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
+        S.say("Now $t$ is known. Use the x-world equation:"),
+        S.lines([`x_f = v_{ix}t`, `x_f = v_{ix}t`, `x_f = (${vs})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
       ],
     };
   }
@@ -560,7 +560,7 @@
         S.say("Start from the y-world position equation. $v_{iy} = 0$ and $y_f = 0$:"),
         S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = \\tfrac{1}{2}a_y t^2 + y_i`, `t = \\sqrt{\\dfrac{-2y_i}{a_y}}`, `t = \\sqrt{\\dfrac{-2(${hs})}{-9.8}}`, `t = ${q(t, U.s)}`]),
         S.part(2, "Horizontal distance"),
-        S.lines([`x_f = v_{ix}t + x_i`, `x_f = (${sf(v)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
+        S.lines([`x_f = v_{ix}t`, `x_f = (${sf(v)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
         S.say(`Put the target ${sf(x)} m from the edge of the table, measured along the floor.`),
       ],
     };
@@ -591,8 +591,8 @@
           S.say("Start from the y-world position equation. $v_{iy} = 0$ and $y_f = 0$:"),
           S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = \\tfrac{1}{2}a_y t^2 + y_i`, `t = \\sqrt{\\dfrac{-2y_i}{a_y}}`, `t = \\sqrt{\\dfrac{-2(${hs})}{-9.8}}`, `t = ${q(tt, U.s)}`]),
           S.part(1, "Launch speed"),
-          S.say("Now $t$ is known. Use the x-world equation with $x_i = 0$:"),
-          S.lines([`x_f = v_{ix}t + x_i`, `v_{ix} = \\dfrac{x_f}{t}`, `v_{ix} = \\dfrac{${xs}}{${sf(tt)}}`, `v_{ix} = ${q(vv, U.ms)}`]),
+          S.say("Now $t$ is known. Use the x-world equation:"),
+          S.lines([`x_f = v_{ix}t`, `v_{ix} = \\dfrac{x_f}{t}`, `v_{ix} = \\dfrac{${xs}}{${sf(tt)}}`, `v_{ix} = ${q(vv, U.ms)}`]),
         ],
       };
     }
@@ -613,8 +613,8 @@
           ["Kinematic equations", KIN()],
         ]),
         S.part(0, "Time in the air"),
-        S.say("Start from the x-world equation with $x_i = 0$:"),
-        S.lines([`x_f = v_{ix}t + x_i`, `t = \\dfrac{x_f}{v_{ix}}`, `t = \\dfrac{${xs}}{${vs}}`, `t = ${q(tt, U.s)}`]),
+        S.say("Start from the x-world equation:"),
+        S.lines([`x_f = v_{ix}t`, `t = \\dfrac{x_f}{v_{ix}}`, `t = \\dfrac{${xs}}{${vs}}`, `t = ${q(tt, U.s)}`]),
         S.part(1, "Launch height"),
         S.say("Now $t$ is known. Use the y-world position equation with $v_{iy} = 0$ and $y_f = 0$:"),
         S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = \\tfrac{1}{2}a_y t^2 + y_i`, `y_i = -\\tfrac{1}{2}a_y t^2`, `y_i = -\\tfrac{1}{2}(-9.8)(${sf(tt)})^2`, `y_i = ${q(hh, U.m)}`]),
@@ -744,7 +744,7 @@
         S.lines([`v_{fy}^2 = v_{iy}^2 + 2a_y(y_{max} - y_i)`, `0 = v_{iy}^2 + 2a_y y_{max}`, `y_{max} = \\dfrac{-v_{iy}^2}{2a_y}`, `y_{max} = \\dfrac{-(${sf(viy)})^2}{2(-9.8)}`, `y_{max} = ${q(ymax, U.m)}`]),
         S.part(4, "Range"),
         S.say("Now $t$ is known. Use the x-world equation:"),
-        S.lines([`x_f = v_{ix}t + x_i`, `x_f = (${sf(vix)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
+        S.lines([`x_f = v_{ix}t`, `x_f = (${sf(vix)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
         S.say(`<b>Desmos check:</b> graph $y = -4.9x^2 + ${sf(viy)}x$ (x stands for time). It crosses zero at $x \\approx ${sf(t)}$ and peaks at $y \\approx ${sf(ymax)}$.`),
       ],
     };
@@ -822,7 +822,7 @@
         S.say(`<b>Or use Desmos:</b> graph $y = -4.9x^2 ${pm(viy)}x + ${hs}$ and click where it crosses $y = 0$ on the right: $x \\approx ${sf(t)}$. On a quiz, write the equation you typed, the point you clicked and what it means.`),
         S.part(1, "Horizontal distance"),
         S.say("Now $t$ is known. Use the x-world equation:"),
-        S.lines([`x_f = v_{ix}t + x_i`, `x_f = (${sf(vix)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
+        S.lines([`x_f = v_{ix}t`, `x_f = (${sf(vix)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
         S.part(2, "Speed just before it lands"),
         S.say("Use the y-world velocity equation, then put the parts together:"),
         S.lines([`v_{fy} = a_y t + v_{iy}`, `v_{fy} = (-9.8)(${sf(t)}) ${pm(viy)}`, `v_{fy} = ${q(vfy, U.ms)}`, `v_f = \\sqrt{v_{fx}^2 + v_{fy}^2}`, `v_f = \\sqrt{(${sf(vix)})^2 + (${sf(vfy)})^2}`, `v_f = ${q(sp, U.ms)}`]),

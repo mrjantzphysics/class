@@ -1064,7 +1064,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <div class="mhead u${u.n}"><span>Unit ${u.n}</span>${esc(u.title)}</div>
           ${row("Slides", unitPage(u.n) && midtermDecks(c.id, u.n).length ? unitPage(u.n) : null, unitPage(u.n) && midtermDecks(c.id, u.n).length ? "On the unit page" : "Coming soon")}
           ${u.review.length ? row(u.review[0].title, u.review[0].url, u.review[1] ? null : "") : ""}
-          ${u.review[1] ? `<p class="msub">Answers: <a href="${u.review[1].url}" target="_blank" rel="noopener">${esc(u.review[1].title)}</a></p>` : ""}
+          ${u.review[1] ? `<p class="msub">Answers: ${u.review.slice(1).map(k => `<a href="${k.url}" target="_blank" rel="noopener">${esc(k.title)}</a>`).join(" · ")}</p>` : ""}
           ${row("Online Practice", `#${c.id}-midterm-u${u.n}`, `${u.practice.filter(k => PRACTICE[k]).length} problem types`)}
         </div>`).join("")}</div>
       </div>`;

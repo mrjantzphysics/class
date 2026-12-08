@@ -256,10 +256,10 @@
     { eq: "a = \\dfrac{F_{\\text{net}}}{m}", y: "a", x: "m", xw: "the mass", yw: "the acceleration", p: -1, kind: "Inverse" },
     { eq: "a = \\dfrac{F_{\\text{net}}}{m}", y: "a", x: "F_{\\text{net}}", xw: "the net force", yw: "the acceleration", p: 1, kind: "Linear (direct)" },
     { eq: "KE = \\tfrac{1}{2}mv^2", y: "KE", x: "v", xw: "the speed", yw: "the kinetic energy", p: 2, kind: "Quadratic" },
-    { eq: "x_f - x_i = \\tfrac{1}{2}at^2", y: "x_f - x_i", x: "t", xw: "the time (starting from rest)", yw: "the displacement", p: 2, kind: "Quadratic" },
+    { eq: "x_f = \\tfrac{1}{2}at^2", y: "x_f", x: "t", xw: "the time (starting from rest)", yw: "the displacement", p: 2, kind: "Quadratic" },
     { eq: "t = \\sqrt{\\dfrac{2h}{g}}", y: "t", x: "h", xw: "the drop height", yw: "the fall time", p: 0.5, kind: "Square root" },
     { eq: "F_g = \\dfrac{Gm_1m_2}{r^2}", y: "F_g", x: "r", xw: "the distance between the objects", yw: "the gravitational force", p: -2, kind: "Inverse square" },
-    { eq: "v_f^2 = 2a(x_f - x_i)", y: "x_f - x_i", x: "v_f", xw: "the final speed (starting from rest, same acceleration)", yw: "the stopping distance", p: 2, kind: "Quadratic" },
+    { eq: "v_f^2 = 2ax_f", y: "x_f", x: "v_f", xw: "the final speed (starting from rest, same acceleration)", yw: "the stopping distance", p: 2, kind: "Quadratic" },
   ];
   const KINDS = ["Linear (direct)", "Inverse", "Quadratic", "Square root", "Inverse square"];
   const FR = k => ({ 0.5: "\\tfrac{1}{2}", 0.25: "\\tfrac{1}{4}", [1 / 3]: "\\tfrac{1}{3}", [1 / 9]: "\\tfrac{1}{9}", [1 / 16]: "\\tfrac{1}{16}" })[k] || sf(k);
