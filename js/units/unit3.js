@@ -189,10 +189,9 @@ function build(U, cls, P, d, hasBoard, has34) {
       more: [MP("3-3")] },
     { secs: [["3.4", "Interacting objects", `#${cls}-3-4`]],
       notes: [S("3-4")],
-      practice: has34 ? [F("3.4 Practice", P.P34.file)] : [],
+      practice: has34 ? [F("3.4 Practice", P.P34.file)] : [], extra: [F("3.4 Connected Carts Lab", P.Lab.file)],   // Riley 12-08: labs are not separate rows
       keys: has34 ? [key(P.P34, "3.4 Full Solutions")] : [],
       more: [MP("3-4")] },
-    { label: "Lab", title: "3.4 Connected Carts Lab", href: `#${cls}-carts-lab`, notes: [], practice: [F("Lab handout", P.Lab.file)], keys: [], more: [] },
     { label: "Review", title: "Unit 3 review", href: `#${cls}-unit3-review`, notes: [], practice: [F("Unit 3 Review Guide", P.Review.file)],
       keys: [key(P.Review, "Full Solutions")], more: [] },
   ];

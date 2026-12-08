@@ -157,7 +157,7 @@ Gn.everyday = [P.gEqSheet];
 // ---------- By topic (modeled on the AP Physics C pages, Riley 12-07). Unit 2 has no dated schedule. ----------
 // One row group per slide deck; sections that share a deck are grouped. Deck PDFs are listed in js/decks.js.
 function topics(U, cls, wb) {
-  const out = [];
+  const out = [], pendingLab = [];
   U.items.forEach(it => {
     const id = it.kind === "section" ? it.sec.replace(/[.–]/g, "-").replace(/-+/g, "-") : it.id;
     const href = `#${cls}-${id}`;
@@ -166,6 +166,7 @@ function topics(U, cls, wb) {
     // Riley 12-08: worked "Full Solutions" for each workbook section, indented under that workbook.
     const full = (it.printables || []).filter(f => f.full).map(f => ({ title: f.fullTitle, url: "files/" + f.full }));
     if (it.kind === "section") {
+      practice.push(...pendingLab.splice(0));
       const last = out[out.length - 1];
       if (last && last.deck && last.deck === it.deck) {   // same deck: add the section to that group
         last.secs.push([it.sec, it.title, href]); last.more.push(gens);
@@ -176,7 +177,15 @@ function topics(U, cls, wb) {
       }
       out.push({ deck: it.deck, secs: [[it.sec, it.title, href]],
         notes: it.deck && deckHref(it.deck) ? [{ title: `${it.sec} Slides`, url: deckHref(it.deck) }] : [],
-        practice, keys: full, psec: [practice], ksec: [full], more: [gens] });
+        practice, keys: full, psec: [practice.slice()], ksec: [full], more: [gens] });
+    } else if (it.id.startsWith("quiz")) {
+      // Riley 12-08: no quiz rows in By Topic; a quiz review handout goes with the last section it covers.
+      const last = out[out.length - 1];
+      if (last && last.psec) practice.forEach(x => { const ps = last.psec[last.psec.length - 1]; if (!ps.some(y => y.url === x.url)) ps.push(x); if (!last.practice.some(y => y.url === x.url)) last.practice.push(x); });
+      return;
+    } else if (!/^(test|review|project)$/.test(it.id)) {
+      pendingLab.push(...practice);   // Riley 12-08: labs/investigations are not separate rows; the handout goes with the next section
+      return;
     } else {
       out.push({ label: it.id.startsWith("quiz") ? "Quiz" : it.id === "test" ? "Test" : it.id === "review" ? "Review" : it.id === "project" ? "Project" : "Lab",
         title: it.title, href, notes: it.deck && deckHref(it.deck) ? [{ title: `${it.id === "review" ? "Review" : it.id === "project" ? "Project" : it.title} Slides`, url: deckHref(it.deck) }] : [], practice,
