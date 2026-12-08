@@ -290,36 +290,130 @@
     };
   }
 
-  // ---------- motion graphs: describe each piece (concept) ----------
+  // ---------- motion model shared by the graph types (Riley 12-08: curved x-t graphs, combined graph practice) ----------
+  // pieces of constant acceleration; v at the boundaries are even whole numbers and pieces last 2 or 4 s,
+  // so every x at a boundary is a whole number and every a is a multiple of 0.5.
   const MOTION = ["At rest", "Constant velocity, forward", "Constant velocity, backward", "Speeding up", "Slowing down"];
+  const ptype = (v0, v1) => v0 === v1 ? (v0 === 0 ? 0 : v0 > 0 ? 1 : 2) : Math.abs(v1) > Math.abs(v0) ? 3 : 4;
+  function motion(n = 3, needCurve = true) {
+    const VS = [-4, -2, 0, 2, 4, 6];
+    for (;;) {
+      const dts = Array.from({ length: n }, () => pick([2, 2, 4])), vs = [pick(VS)];
+      for (let k = 0; k < n; k++) vs.push(pick(VS.filter(v => v * vs[k] >= 0)));
+      const types = dts.map((_, k) => ptype(vs[k], vs[k + 1]));
+      if (types.some((ty, k) => k && ty === types[k - 1])) continue;
+      if (needCurve && !types.some(ty => ty >= 3)) continue;
+      if (!types.some(ty => ty < 3)) continue;
+      if (Math.max(...vs.map(Math.abs)) === 0) continue;
+      const ts = [0]; dts.forEach((d, k) => ts.push(ts[k] + d));
+      if (ts[n] > 12) continue;
+      const as = dts.map((d, k) => (vs[k + 1] - vs[k]) / d);
+      const rel = [0]; dts.forEach((d, k) => rel.push(rel[k] + (vs[k] + vs[k + 1]) / 2 * d));
+      const x0 = Math.max(0, -Math.min(...rel)) + pick([0, 2, 4]);
+      const xs = rel.map(r => r + x0);
+      const xAt = tt => { let k = 0; while (k < n - 1 && tt > ts[k + 1]) k++; const d = Math.min(Math.max(tt - ts[k], 0), dts[k]); return xs[k] + vs[k] * d + 0.5 * as[k] * d * d; };
+      const T = ts[n], xpts = []; for (let i = 0; i <= T * 10; i++) xpts.push([i / 10, xAt(i / 10)]);
+      const vpts = ts.map((tt, k) => [tt, vs[k]]);
+      const apts = []; dts.forEach((d, k) => { apts.push([ts[k], as[k]], [ts[k + 1], as[k]]); });
+      return { n, dts, ts, vs, as, xs, types, T, xAt, xpts, vpts, apts, lo: Math.min(...xs, ...xpts.map(p => p[1])), hi: Math.max(...xs, ...xpts.map(p => p[1])) };
+    }
+  }
+  const uniq = a => [...new Set(a)].sort((p, q) => p - q);
+
+  // ---------- motion graphs: describe each piece (concept) ----------
   function readGraph() {
-    const xt = Math.random() < 0.45;
-    let pts, ans;
-    do {
-      const ts = [0]; for (let k = 0; k < 3; k++) ts.push(ts[k] + rnd(2, 5));
-      if (xt) {
-        const xs = [rnd(0, 5) * 2]; for (let k = 0; k < 3; k++) xs.push(Math.max(0, xs[k] + pick([0, 1, -1]) * rnd(2, 6) * 2));
-        ans = [0, 1, 2].map(k => xs[k + 1] === xs[k] ? 0 : xs[k + 1] > xs[k] ? 1 : 2);
-        pts = ts.map((tt, k) => [tt, xs[k]]);
-      } else {
+    const xt = Math.random() < 0.5;
+    let pts, ans, m;
+    if (xt) {
+      m = motion(3, Math.random() < 0.8);
+      ans = m.types; pts = m.xpts;
+    } else {
+      do {
+        const ts = [0]; for (let k = 0; k < 3; k++) ts.push(ts[k] + rnd(2, 5));
         const vs = [pick([0, 4, 8, -4])];
         for (let k = 0; k < 3; k++) { const v = vs[k], opts = v > 0 ? [v, v + 4, Math.max(0, v - 4), 0] : v < 0 ? [v, v - 4, 0] : [0, 4, 8, -4]; vs.push(pick(opts)); }
-        ans = [0, 1, 2].map(k => { const a = vs[k], b = vs[k + 1]; return a === b ? (a === 0 ? 0 : a > 0 ? 1 : 2) : Math.abs(b) > Math.abs(a) ? 3 : 4; });
+        ans = [0, 1, 2].map(k => ptype(vs[k], vs[k + 1]));
         pts = ts.map((tt, k) => [tt, vs[k]]);
-      }
-    } while (new Set(ans).size < (xt ? 2 : 3) || ans[0] === ans[1] || ans[1] === ans[2] || (xt && !ans.some(a => a > 0)));
+      } while (new Set(ans).size < 3 || ans[0] === ans[1] || ans[1] === ans[2]);
+    }
     const why = xt
-      ? ["flat: the position is not changing", "straight line going up: steady forward velocity", "straight line going down: steady backward velocity"]
+      ? ["flat: the position is not changing", "straight line going up: steady forward velocity", "straight line going down: steady backward velocity", "curved and getting steeper: the speed is growing", "curved and getting flatter: the speed is shrinking"]
       : ["on the time axis: $v = 0$", "flat above the axis: same positive velocity", "flat below the axis: same negative velocity", "moving away from the time axis: the speed is growing", "moving toward the time axis: the speed is shrinking"];
+    const diagram = xt ? D.mg({ pts, ylab: "x (m)", ticks: m.ts }) : D.vt({ pts, ylab: "v (m/s)", seg: true });
+    const lbl = xt ? diagram.replace("</g></svg>", m.ts.slice(1).map((tt, k) => { const tm = (m.ts[k] + tt) / 2, X = 45 + tm / m.T * 210; return `<text x="${X}" y="${185 - 8}" text-anchor="middle" font-size="13" fill="#a23b16">${"ABC"[k]}</text>`; }).join("") + "</g></svg>") : diagram;
     return {
       title: `Reading a ${xt ? "position" : "velocity"}-time graph`,
       intro: `The graph shows the ${xt ? "position" : "velocity"} of a cart on a straight track (forward is +). Describe the motion during each lettered piece.`,
       parts: ans.map((a, k) => choice(`Piece ${"ABC"[k]}`, MOTION, a)),
-      diagram: D.vt({ pts, ylab: xt ? "x (m)" : "v (m/s)", seg: true }),
+      diagram: lbl,
       steps: [
-        xt ? `<b>On an x-t graph, the slope is the velocity.</b> A straight piece means constant velocity. Up is forward, down is backward, flat is at rest. A straight x-t piece is never speeding up or slowing down: that would be a curve.`
+        xt ? `<b>On an x-t graph, the slope is the velocity.</b> Up is forward, down is backward, flat is at rest. A straight piece means constant velocity. A curve means the velocity is changing: getting steeper is speeding up, getting flatter is slowing down.`
           : `<b>On a v-t graph, read the height first.</b> Above the axis is moving forward, below is backward, on the axis is at rest. Then the slope: away from the axis is speeding up, toward the axis is slowing down.`,
         "<ul>" + ans.map((a, k) => `<li><b>Piece ${"ABC"[k]}:</b> ${MOTION[a].toLowerCase()} (${why[a]}).</li>`).join("") + "</ul>",
+      ],
+    };
+  }
+
+  // ---------- combined: match the x-t, v-t and a-t graphs ----------
+  const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const flipT = (pts, T) => pts.map(([tt, v]) => [T - tt, v]).reverse();
+  const neg = pts => pts.map(([tt, v]) => [tt, -v]);
+  const rescale = (pts, lo, hi) => { const a = Math.min(...pts.map(p => p[1])), b = Math.max(...pts.map(p => p[1])); return pts.map(([tt, v]) => [tt, b === a ? lo : lo + (v - a) / (b - a) * (hi - lo)]); };
+  function graphChoice(correct, wrongs, ylab, ticks) {
+    const draw = p => D.mg({ pts: p, ylab, ticks, small: true });
+    const opts = [draw(correct)];
+    for (const w of wrongs) { const g = draw(w); if (!opts.includes(g) && opts.length < 4) opts.push(g); }
+    for (let shift = 2; opts.length < 4; shift += 2) { const g = draw(correct.map(([a, b]) => [a, b + shift])); if (!opts.includes(g)) opts.push(g); }
+    const order = shuffle([0, 1, 2, 3]);
+    return { options: order.map(i => opts[i]), answer: order.indexOf(0) };
+  }
+  const MATCHWHO = ["A cart on a straight track", "Phoebe on a long, straight leash run", "Mr. Peck's runner on a straight track", "A robot built by Mrs. McCarthy's class"];
+  function pieceTable(m) {
+    const xs = ["flat", "straight, going up", "straight, going down", "curving, getting steeper", "curving, getting flatter"];
+    const vt = ty => ty === 0 ? "on the axis" : ty < 3 ? "flat" : "sloped away from the axis";
+    return `<table class="seq"><tr><th>Piece</th><th>Motion</th><th>x-t</th><th>v-t</th><th>a-t</th></tr>${m.types.map((ty, k) =>
+      `<tr><td>${"ABC"[k]} (${m.ts[k]}–${m.ts[k + 1]} s)</td><td>${MOTION[ty]}${ty >= 3 ? (m.vs[k] + m.vs[k + 1] > 0 ? ", forward" : ", backward") : ""}</td><td>${xs[ty]}</td><td>${ty >= 3 ? (Math.abs(m.vs[k + 1]) > Math.abs(m.vs[k]) ? "sloped away from the axis" : "sloped toward the axis") : vt(ty)}</td><td>${m.as[k] === 0 ? "zero" : m.as[k] > 0 ? "above the axis" : "below the axis"}</td></tr>`).join("")}</table>`;
+  }
+  function matchGraphs() {
+    const m = motion(3, true), given = pick(["x", "v"]), T = m.T, ticks = m.ts;
+    const vChoice = graphChoice(m.vpts, [neg(m.vpts), rescale(m.xpts, Math.min(...m.vs), Math.max(...m.vs)), flipT(m.vpts, T)], "v (m/s)", ticks);
+    const aChoice = graphChoice(m.apts, [neg(m.apts), rescale(m.vpts, -2, 2), flipT(m.apts, T)], "a (m/s²)", ticks);
+    const xChoice = graphChoice(m.xpts, [rescale(neg(m.xpts), m.lo, m.hi), rescale(m.vpts, m.lo, m.hi), flipT(m.xpts, T)], "x (m)", ticks);
+    const parts = given === "x"
+      ? [{ ...choice("Matching velocity-time graph", [], 0), ...vChoice, graphs: true }, { ...choice("Matching acceleration-time graph", [], 0), ...aChoice, graphs: true }]
+      : [{ ...choice("Matching position-time graph", [], 0), ...xChoice, graphs: true }, { ...choice("Matching acceleration-time graph", [], 0), ...aChoice, graphs: true }];
+    return {
+      title: "Matching motion graphs",
+      intro: `${pick(MATCHWHO)} moves along a straight line (forward is +). The graph shows its ${given === "x" ? "position" : "velocity"}. Pick the graphs that show the same motion.`,
+      parts,
+      diagram: given === "x" ? D.mg({ pts: m.xpts, ylab: "x (m)", ticks }) : D.mg({ pts: m.vpts, ylab: "v (m/s)", ticks, yt: uniq(m.vs) }),
+      steps: [
+        `<b>Go piece by piece.</b> Slope of x-t = velocity. Slope of v-t = acceleration.`,
+        pieceTable(m),
+        fig3(m),
+        `<b>Watch for.</b> A v-t graph is not a picture of the path, and it is not the x-t graph copied. Read each graph's slope to build the next one.`,
+      ],
+    };
+  }
+  const fig3 = m => `<div class="sfig">${[[m.xpts, "x (m)", []], [m.vpts, "v (m/s)", uniq(m.vs)], [m.apts, "a (m/s²)", uniq(m.as)]].map(([p, yl, yt]) => `<figure>${D.mg({ pts: p, ylab: yl, ticks: m.ts, yt, small: true })}</figure>`).join("")}</div>`;
+
+  // ---------- combined: watch the motion, then draw the v-t and a-t predictions ----------
+  function predictGraphs() {
+    const m = motion(3, true);
+    return {
+      title: "Predict the motion graphs",
+      intro: `Press <b>Play</b> to watch the cart (a dot is left every half second). The graph shows its position (forward is +). Draw your predictions: drag each point up or down, then press Check.`,
+      anim: { T: m.T, xAt: m.xAt, lo: Math.min(0, Math.floor(m.lo / 2) * 2), hi: Math.ceil(m.hi / 2) * 2 + 2 },
+      parts: [
+        { type: "sketch", kind: "v", ask: "Velocity-time graph", times: m.ts, ans: m.vs, yr: [-6, 6], step: 1, ylab: "v (m/s)" },
+        { type: "sketch", kind: "a", ask: "Acceleration-time graph", times: m.ts, ans: m.as, yr: [-3, 3], step: 0.5, ylab: "a (m/s²)" },
+      ],
+      diagram: D.mg({ pts: m.xpts, ylab: "x (m)", ticks: m.ts, yt: uniq(m.xs) }),
+      steps: [
+        `<b>Velocity = slope of the x-t graph.</b> For a straight piece: $v = \\dfrac{\\Delta x}{\\Delta t}$. For a curved piece, the velocity changes steadily from the value at its start to the value at its end, and $\\Delta x = \\dfrac{v_i + v_f}{2}\\,\\Delta t$.`,
+        pieceTable(m),
+        lines(m.as.map((a, k) => `a_${"ABC"[k]} &= \\dfrac{${m.vs[k + 1]} - ${m.vs[k] < 0 ? `(${m.vs[k]})` : m.vs[k]}}{${m.dts[k]}} = ${sf(a)}\\text{ m/s}^2`)),
+        fig3(m),
       ],
     };
   }
@@ -350,6 +444,8 @@
     vtGraph: { name: "Velocity-time graphs", gen: vtGraph },
     atGraph: { name: "Acceleration-time graphs", gen: atGraph },
     readGraph: { name: "Reading motion graphs", gen: readGraph },
+    matchGraphs: { name: "Matching motion graphs", gen: matchGraphs },
+    predictGraphs: { name: "Predict the motion graphs", gen: predictGraphs },
     dropped: { name: "Free fall: dropped or thrown down", gen: dropped },
     tossUp: { name: "Free fall: thrown up", gen: tossUp },
   });

@@ -24,7 +24,6 @@ const AP3 = {
   ps79: [D.pdf("Problem Set 3.7, 3.9", "1ZZ3AB5IS_81lYbNInhNki-BUnHvAN0if"), D.pdf("Answers", "1anjDz9mJ047h_kUbE-xm9K_o7lhfPUxP"), D.pdf("Full Solutions", "1X3DaoSJZEZba8wLfBfRL57YS6mjolQDm")],
   // Full Solutions are held until the set is due (Fri 12/11). Add then: D.pdf("Full Solutions", "16madkKSnpB0WqcbGByLOfF0KPRxmHKyp")
   u3ps: [D.pdf("Unit 3 Problem Set", "1Al9EWQbgjwVn0un5tlh6KTzP2-20T6Pb"), D.pdf("Answers", "1ZHQZR-xuyyEP1cCmIL6XOv6USjRi-xKD"), D.soon("Full Solutions after it's due 12/11")],
-  labE: [D.soon("Energy lab handout (coming soon)")],
 };
 
 
@@ -43,9 +42,9 @@ U.items = [
   { kind: "day", date: "Mon 11/30", title: "3.7 and 3.9 Energy graphs · Power", links: AP3.sl79, hwLinks: AP3.ps79 },
   { kind: "day", date: "Tue 12/1", title: "Work day: 3.5–3.9", hw: "Problem Set 3.7, 3.9" },
   { kind: "day", date: "Wed 12/2", title: "Work day: 3.5–3.9", hw: "Study for Quiz 2" },
-  { kind: "day", date: "Thu 12/3", title: "Quiz 2 (3.5–3.9) · Then start the Unit 3 Problem Set", test: true, hwLinks: AP3.u3ps },
-  { kind: "day", date: "Fri 12/4", title: "Energy lab, day 1", links: AP3.labE, hw: "Unit 3 Problem Set" },
-  { kind: "day", date: "Mon 12/7", title: "Energy lab, day 2", hw: "Energy lab write-up (due Wed 12/16)" },
+  { kind: "day", date: "Thu 12/3", title: "Work day: 3.5–3.9", hw: "Study for Quiz 2" },
+  { kind: "day", date: "Fri 12/4", title: "Quiz 2 (3.5–3.9) · Then start the Unit 3 Problem Set", test: true, hwLinks: AP3.u3ps },
+  { kind: "day", date: "Mon 12/7", title: "Review: work on the Unit 3 Problem Set", hw: "Unit 3 Problem Set" },
   { kind: "day", date: "Tue 12/8", title: "Review: work on the Unit 3 Problem Set. More Practice for each section is on the By topic tab.", hw: "Study for the unit test" },
   { kind: "day", date: "Wed 12/9", title: "Review stations", hw: "Study for the unit test" },
   { kind: "day", date: "Thu 12/10", title: "Unit test, day 1: multiple choice", test: true, hw: "Finish the Unit 3 Problem Set" },
@@ -67,17 +66,15 @@ U.topics = [
     notes: AP3.sl58, practice: [AP3.ps58[0]], keys: AP3.ps58.slice(1), more: [MP("3.5"), MP("3.6"), MP("3.8")] },
   { secs: [["3.7", "Energy graphs and equilibrium"], ["3.9", "Power"]],
     notes: AP3.sl79, practice: [AP3.ps79[0]], keys: AP3.ps79.slice(1), more: [MP("3.7"), MP("3.9")] },
-  { label: "Lab", title: "Energy lab", notes: [], practice: AP3.labE, keys: [], more: [] },
   { label: "Review", title: "Unit 3 review", notes: [], practice: [AP3.u3ps[0]], keys: AP3.u3ps.slice(1), more: [] },
 ];
 // Due dates and assessments, shown in the side column.
 U.due = [
   ["Tue 11/24", "Quiz 1 (3.1–3.4)"],
-  ["Thu 12/3", "Quiz 2 (3.5–3.9)"],
+  ["Fri 12/4", "Quiz 2 (3.5–3.9)"],
   ["Thu 12/10", "Unit test, day 1 (22 multiple choice)"],
   ["Fri 12/11", "Unit test, day 2 (2 free response)"],
   ["Fri 12/11", "Unit 3 Problem Set, due at the start of class"],
-  ["Wed 12/16", "Energy lab write-up, one per group"],
 ];
 U.intro = "Each class day links to its slides. Study from the slides: every deck ends with More examples that match the problem set. Each problem set has answers and solutions so you can check your work.";
 U.printables = [AP3.sched];

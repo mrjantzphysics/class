@@ -21,12 +21,16 @@
   const D = {};
 
   // object at rest on a table, a hand pushing down or pulling up
-  D.normal = ({ m, F, dir }) => svg(
-    line(40, 140, 240, 140, { w: 3 }) + line(60, 140, 60, 175, { w: 3 }) + line(220, 140, 220, 175, { w: 3 }) +
-    box(105, 95, 70, 45, `${m} kg`) +
-    (dir === "down" ? arrow(140, 40, 140, 92) + t(158, 60, `F<tspan baseline-shift="sub" font-size="9">hand</tspan> = ${F} N`, { a: "start" })
-                    : arrow(140, 94, 140, 40) + t(158, 55, `F<tspan baseline-shift="sub" font-size="9">hand</tspan> = ${F} N`, { a: "start" })) +
-    t(140, 165, "at rest", { s: 12 }));
+  D.normal = ({ m, F, dir, scale, m2, wall }) => {
+    const hl = `F<tspan baseline-shift="sub" font-size="9">hand</tspan>${F === "?" ? "" : ` = ${F} N`}`;
+    if (wall) return svg(line(220, 20, 220, 170, { w: 3 }) + Array.from({ length: 12 }, (_, k) => line(220, 26 + k * 12, 228, 20 + k * 12, { w: 1 })).join("") +
+      box(196, 70, 24, 60, "") + t(190, 145, `${m} kg`, { s: 12, a: "end" }) + arrow(110, 100, 194, 100) + t(150, 90, `F<tspan baseline-shift="sub" font-size="9">P</tspan> = ${F} N`) + t(150, 172, "at rest", { s: 12 }));
+    if (m2) return svg(ground(20, 260, 150) + box(95, 100, 90, 50, `${m} kg`) + box(115, 72, 50, 28, `${m2} kg`) + t(140, 172, "at rest", { s: 12 }));
+    const base = scale ? `<rect x="85" y="140" width="110" height="14" fill="#ccc" stroke="#000"/>` + t(140, 172, "scale", { s: 11 }) + ground(20, 260, 154)
+      : line(40, 140, 240, 140, { w: 3 }) + line(60, 140, 60, 175, { w: 3 }) + line(220, 140, 220, 175, { w: 3 }) + t(140, 165, "at rest", { s: 12 });
+    return svg(base + box(105, 95, 70, 45, `${m} kg`) +
+      (dir === "down" ? arrow(140, 40, 140, 92) + t(158, 60, hl, { a: "start" }) : dir === "up" ? arrow(140, 94, 140, 40) + t(158, 55, hl, { a: "start" }) : ""));
+  };
 
   // box pulled by a rope, horizontal (th = 0) or at an angle above the horizontal
   D.pull = ({ m, F, th = 0, mu, push = false }) => {
@@ -165,6 +169,21 @@
       `<polyline points="${pts.map(([tt, v]) => `${X(tt)},${Y(v)}`).join(" ")}" fill="none" stroke="#1a4fb0" stroke-width="2.5"/>` +
       (seg ? pts.slice(1).map(([tt, v], k) => { const [t0, v0] = pts[k], my = Math.min(Y(v), Y(v0)); const dx = Y(v) < Y(v0) - 1 ? -12 : Y(v) > Y(v0) + 1 ? 12 : 0; return t((X(t0) + X(tt)) / 2 + dx, (Y(v) + Y(v0)) / 2 + (!dx && Y(v) < top + 14 ? 17 : -8), "ABCDEFG"[k], { s: 13, c: "#a23b16" }); }).join("") : "") +
       t(ox + wpx + 14, oy - 6, "t (s)", { a: "end", s: 11 }) + t(ox + 6, 12, ylab, { a: "start", s: 11 }), W, 185);
+  };
+  // general motion graph (Riley 12-08: curved x-t graphs). pts may be dense samples; tick labels only at ticks (times) and yt (values).
+  // small: thumbnail for answer choices.
+  D.mg = ({ pts, ylab, ticks = [], yt = [], small = false, color = "#1a4fb0", yr }) => {
+    const tMax = pts[pts.length - 1][0];
+    let lo = Math.min(0, ...pts.map(p => p[1]), ...yt), hi = Math.max(1, ...pts.map(p => p[1]), ...yt);
+    if (yr) [lo, hi] = yr;
+    if (hi - lo < 2) hi = lo + 2;
+    const ox = small ? 34 : 45, top = small ? 16 : 22, bot = small ? 112 : 160, wpx = small ? 160 : 210, oy = top + (bot - top) * hi / (hi - lo);
+    const X = tt => ox + tt / tMax * wpx, Y = v => oy - v / (hi - lo) * (bot - top), fs = small ? 10 : 11;
+    const g = ticks.map(tt => (tt ? line(X(tt), top, X(tt), bot, { d: 1, w: 0.7, c: "#bbb" }) : "") + t(X(tt), (lo < 0 ? bot : oy) + 13, tt, { s: fs })).join("") +
+      yt.filter(v => v).map(v => line(ox, Y(v), ox + wpx, Y(v), { d: 1, w: 0.7, c: "#bbb" }) + t(ox - 5, Y(v) + 4, v, { a: "end", s: fs })).join("");
+    return svg(g + arrow(ox, oy, ox + wpx + 12, oy, { w: 1.2 }) + line(ox, bot + 2, ox, oy) + arrow(ox, oy, ox, top - 8, { w: 1.2 }) +
+      `<polyline points="${pts.map(([tt, v]) => `${X(tt).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>` +
+      t(ox + wpx + 12, oy - 6, "t (s)", { a: "end", s: fs }) + t(ox + 6, top - 6, ylab, { a: "start", s: fs }), small ? 215 : W, small ? 130 : 185);
   };
   // out-and-back trip on a number line: east d1, then west d2
   D.walk = ({ d1, d2 }) => {

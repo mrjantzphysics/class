@@ -35,8 +35,8 @@ button { font: inherit; font-size: 15px; cursor: pointer; }
 table.seq { border-collapse: collapse; margin: 6px 0; }
 table.seq td, table.seq th { border: 1px solid #888; padding: 3px 9px; text-align: left; vertical-align: top; }
 table.seq th { background: #eee; }
-table.seq a.topic { color: inherit; text-decoration: none; }
-table.seq a.topic:hover { text-decoration: underline; }
+table.seq a.topic { color: var(--acc); font-weight: bold; text-decoration: underline; text-underline-offset: 3px; }
+table.seq a.topic:hover { background: var(--tint); }
 table.sched tr.off td { background: #f3f3f3; font-style: italic; }
 table.topics tr.grp td { border-top: 2px solid #555; }
 
@@ -298,3 +298,75 @@ table.helpbox caption { text-align: left; font-weight: bold; font-size: 18px; co
 table.helpbox th { text-align: left; background: var(--tint); padding: 5px 10px; font-size: 14px; }
 table.helpbox td { padding: 4px 10px 6px; }
 table.helpbox ul { margin: 0; padding-left: 18px; } table.helpbox li { margin: 4px 0; }
+
+/* free-body diagram builder */
+.fbdb { margin: 8px 0 4px 22px; }
+.fbdpal { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.fbdpal button { font: inherit; font-style: italic; padding: 4px 12px; border: 1px solid #aaa; border-radius: 6px; background: #fff; cursor: pointer; }
+.fbdpal button.sel { background: var(--acc); color: #fff; border-color: var(--acc); }
+.fbdrow { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+.fbdsvg { border: 1px solid #ccc; background: #fff; border-radius: 6px; }
+.fbdb.done .fbdsvg { border-color: #2e7d32; }
+.fbdt circle { fill: #f3f3f3; stroke: #bbb; }
+.fbdt line { stroke: #aaa; }
+.fbdt.on { cursor: pointer; }
+.fbdt.on circle { fill: var(--tint); stroke: var(--acc); }
+.fbdt.on line { stroke: var(--acc); }
+.fbdt.on:hover circle, .fbdt.on:focus circle { fill: var(--acc); }
+.fbdt.on:hover line, .fbdt.on:focus line { stroke: #fff; }
+.fbdlist ul { margin: 2px 0; padding-left: 18px; } .fbdlist li { margin: 3px 0; }
+.fbdlist .x { border: none; background: none; color: #a00; cursor: pointer; font-size: 16px; }
+
+/* motion graph practice */
+.mc .opts.graphs { grid-template-columns: repeat(2, minmax(0, 250px)); max-width: 540px; }
+.mc .opts.graphs .opt { align-items: flex-start; padding: 6px; }
+.mc .opts.graphs svg { width: 100%; height: auto; }
+.skb { margin: 6px 0 4px 22px; }
+.skb svg { border: 1px solid #ccc; border-radius: 6px; background: #fff; touch-action: none; cursor: ns-resize; max-width: 100%; height: auto; }
+.skb.done svg { border-color: #2e7d32; }
+.skh { fill: #fff; stroke: var(--acc); stroke-width: 2.5; cursor: ns-resize; }
+.skh:focus, .skh.f { fill: var(--acc); outline: none; }
+.anim { margin: 4px 0 10px; }
+.anim svg { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 6px; background: #fafafa; }
+
+/* problem type menu: one column of links per topic (Riley 12-08) */
+.ptypes { margin: 4px 0 10px; }
+.ptcols { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 4px 18px; margin-bottom: 6px; }
+.ptc .ptg { margin: 0 0 2px; font-size: 13px; font-weight: bold; color: #555; border-bottom: 1px solid #ddd; padding-bottom: 2px; }
+.ptc ul { list-style: none; margin: 0; padding: 0; }
+.ptc li { margin: 3px 0; font-size: 15px; line-height: 1.3; }
+.ptc li b { color: var(--acc); }
+
+/* midterm review quiz */
+.psp h3.qunit { margin-top: 1.6em; border-bottom: 2px solid currentColor; }
+.psp .unitscore table { margin-top: .6em; }
+.psp table.uscore { border-collapse: collapse; }
+.psp table.uscore th, .psp table.uscore td { border: 1px solid #999; padding: 4px 10px; text-align: left; }
+.psp table.uscore th { background: #f2f2f2; }
+/* practice midterm (multiple choice) */
+.psp.mc .mcq { margin: 1em 0 1.2em; padding-bottom: .6em; border-bottom: 1px solid #ddd; }
+.psp.mc .mcq .stem .mcfig { margin: .4em 0 .2em 1.6em; }
+.psp.mc .mcq .ask { margin: .2em 0 .2em 1.6em; }
+.psp.mc .mco { margin-left: 1.6em; display: flex; flex-direction: column; gap: .25em; }
+.psp.mc .mco label { cursor: pointer; }
+.psp.mc .fb { margin-left: 1.6em; font-weight: bold; }
+.psp.mc .fb.ok { color: #070; } .psp.mc .fb.no { color: #b00; }
+.psp.mc .mco.row { flex-direction: row; flex-wrap: wrap; gap: .3em 2.2em; }
+.psp.mc .mcq { margin: .6em 0 .8em; }
+
+/* Calendar tab (Riley 12-08) */
+.calnav { display: flex; align-items: center; justify-content: space-between; margin: 8px 0; }
+.calnav h2 { margin: 0; }
+.calnav button { font: inherit; padding: 4px 12px; border: 1px solid var(--line, #bbb); background: #fff; border-radius: 4px; cursor: pointer; }
+table.cal { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.cal th { background: var(--tint); padding: 6px; border: 1px solid #999; }
+table.cal td { vertical-align: top; border: 1px solid #999; height: 110px; padding: 4px 6px; font-size: 0.9em; }
+table.cal td.out { background: #f4f4f4; }
+table.cal td.now { background: var(--tint); outline: 2px solid var(--acc); outline-offset: -2px; }
+table.cal td.past { color: #444; }
+table.cal .cd { font-weight: bold; color: #555; }
+table.cal .cev { margin-top: 4px; }
+table.cal .cev + .cev { border-top: 1px dotted #aaa; padding-top: 4px; }
+table.cal .cu { font-size: 0.8em; color: #666; }
+table.cal .cl, table.cal .ch { margin-top: 3px; }
+table.cal ul.cell { margin: 0; padding-left: 1.1em; }

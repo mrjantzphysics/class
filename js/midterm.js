@@ -15,7 +15,7 @@
       "<b>Part 2: Lab practical.</b> At each station, derive an expression in symbols, measure what you need, solve, make a prediction, then check it with a measurement.",
       "Bring your equation sheet and a calculator.",
     ],
-    u1: ["outBack", "speedUp", "readGraph", "xtGraph", "vtGraph", "atGraph", "dropped", "tossUp"],
+    u1: ["outBack", "speedUp", "readGraph", "matchGraphs", "predictGraphs", "xtGraph", "vtGraph", "atGraph", "dropped", "tossUp"],
   };
   window.MIDTERM = {
     honors: {
@@ -31,7 +31,7 @@
           practice: ["components", "fromComponents", "addComponents", "relVelPerp", "horizLaunch", "velFlight", "angledLevel", "cliffAngled"] },
         { n: 3, title: "Forces and Newton's Laws", topics: "Free-body diagrams, Newton's three laws, friction, ramps, connected objects",
           review: [F("Unit 3 Review Guide", "honors/unit3/Unit3_Review_Guide.pdf"), F("Full Solutions", "honors/unit3/Unit3_Review_Guide_Key.pdf")],
-          practice: ["normalForce", "thirdLaw", "levelPull", "angledPull", "elevator", "rampFrictionless", "rampFriction", "cartHanger"] },
+          practice: ["drawFBD", "normalForce", "thirdLaw", "levelPull", "angledPull", "elevator", "rampFrictionless", "rampFriction", "cartHanger"] },
       ],
     },
     general: {
@@ -47,7 +47,7 @@
           practice: ["components", "fromComponents", "multiLeg", "relVelPerp", "horizLaunch", "velFlightGeneral", "angledSplit", "angledLevel"] },
         { n: 3, title: "Forces and Newton's Laws", topics: "Free-body diagrams, Newton's three laws, friction, ramps, connected objects",
           review: [F("Unit 3 Review Guide", "general/unit3/Unit3_Review_Guide.pdf"), F("Full Solutions", "general/unit3/Unit3_Review_Guide_Key.pdf")],
-          practice: ["normalForce", "thirdLaw", "levelPull", "elevator", "rampFrictionless", "cartHanger"] },
+          practice: ["drawFBD", "normalForce", "thirdLaw", "levelPull", "elevator", "rampFrictionless", "cartHanger"] },
       ],
     },
   };
@@ -57,6 +57,8 @@
     outBack: "Go out and come back (sometimes past the start): calculate distance, displacement, average speed and average velocity.",
     speedUp: "A car speeds up, brakes, leaves skid marks, or drives in the negative direction. Fill the variable table, pick the equation, and solve.",
     readGraph: "Look at a position-time or velocity-time graph and pick what the object is doing in each piece.",
+    matchGraphs: "Given one motion graph, pick the matching position, velocity or acceleration graph.",
+    predictGraphs: "Watch a cart move, then draw the velocity-time and acceleration-time graphs.",
     xtGraph: "Read a position-time graph: slope gives velocity; calculate displacement, distance and average velocity.",
     atGraph: "Read an acceleration-time graph: area gives the change in velocity.",
     vtGraph: "Read a velocity-time graph (some turn around): slope gives acceleration, area gives displacement vs. distance.",
@@ -73,7 +75,8 @@
     angledSplit: "Split an angled launch and use symmetry: time to the top and total time.",
     angledLevel: "Launched at an angle on level ground: time in the air, range and maximum height.",
     cliffAngled: "Launched at an angle (above or below the horizontal) from a height: when and where it lands.",
-    normalForce: "Something sits on a table while a hand pushes or pulls on it. Calculate the normal force.",
+    drawFBD: "Pick the forces acting on an object and the direction of each, then decide the net force.",
+    normalForce: "Something at rest on a table, scale, floor or wall. Calculate the normal force.",
     thirdLaw: "Match each force with its third-law partner.",
     levelPull: "Pull a box across a floor with friction, speeding up or at constant speed. Calculate the friction force and the acceleration or pull.",
     angledPull: "Pull or push at an angle above or below the horizontal. Calculate the normal force and the acceleration.",
