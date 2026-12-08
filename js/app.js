@@ -235,7 +235,7 @@
               : `<tr class="gray"><td class="nowrap">Unit ${u.num}</td><td>${esc(u.title)} <span class="small">(coming later)</span></td></tr>`).join("")}
           </table>
           ${(window.MIDTERM || {})[c.id] ? `<p class="mlink"><a href="#${c.id}-midterm"><b>Midterm Review</b></a> · Units 1 to 3: review guide, practice with answers, and online practice for every unit</p>` : ""}
-          ${c.ps && window.PS_MIDTERM ? `<p class="mlink"><a href="#${c.id}-midterm"><b>Midterm Review</b></a> · Units 1 to 6: study guide with answers, a 100-question practice midterm, a review quiz, and practice for every unit</p>` : ""}
+          ${c.ps && window.PS_MIDTERM ? `<p class="mlink"><a href="#${c.id}-midterm"><b>Midterm Review</b></a>${window.PS_MIDTERM.date ? ` (midterm ${esc(window.PS_MIDTERM.date)})` : ""} · Units 1 to 6: study guide with answers, a 100-question practice midterm, a review quiz, and practice for every unit</p>` : ""}
         </div>
         <div>
           ${cu ? todayBox(c, cu) : ""}
