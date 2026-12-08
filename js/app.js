@@ -44,6 +44,7 @@
       if (c.ps) {
         const us = window.PS_UNITS || [];
         if (hash === c.id) return { view: "landing", c };
+        if (hash === `${c.id}-calendar`) return { view: "calendar", c };   // Riley 12-08: exam schedule
         if (hash === `${c.id}-midterm` && window.PS_MIDTERM) return { view: "psmid", c };
         if (hash === `${c.id}-midterm-quiz` && window.PS_QUIZ_SET) return { view: "psquiz", c };
         if (hash === `${c.id}-midterm-test` && window.PS_MC_VIEW) return { view: "psmc", c };
@@ -64,7 +65,7 @@
       // Riley 12-08: past AP FRQs are their own page, linked in the top bar next to Midterm review.
       if (hash === `${c.id}-frq` && c.id === "apc" && window.APC_FRQ) return { view: "frqpage", c };
       // Riley 12-08: the top tab is a Calendar of every unit (each unit keeps its own By day).
-      if (!c.ps && (hash === `${c.id}-calendar` || hash === `${c.id}-schedule`)) return { view: "calendar", c };
+      if ((hash === `${c.id}-calendar` || hash === `${c.id}-schedule`)) return { view: "calendar", c };
       if (hash === c.id) return { view: "landing", c };
       for (const u of c.units) {
         if (hash === `${c.id}-unit-${u.num}`) return { view: "unit", c, u, tab };
@@ -167,7 +168,7 @@
       if (f.u && f.view !== "schedule" && f.view !== "calendar" && !f.sched) { const n = c.ps ? f.u.n : f.u.num, t = c.ps ? f.u.name : f.u.title;
         ls.push(f.view === "item" || f.view === "psprac" ? `<a href="#${c.id}-unit-${n}">Unit ${n}: ${esc(t)}</a>` : `<b>Unit ${n}: ${esc(t)}</b>`); }
       if (c.ps && window.PS_MIDTERM) ls.push(f.view === "psmid" ? `<b>Midterm Review</b>` : f.view === "psquiz" ? `<a href="#${c.id}-midterm">Midterm Review</a> › <b>Review Quiz</b>` : f.view === "psmc" ? `<a href="#${c.id}-midterm">Midterm Review</a> › <b>Practice Midterm</b>` : `<a href="#${c.id}-midterm">Midterm Review</a>`);
-      if (!c.ps && liveUnits(c).some(u => u.schedule || u.dated)) ls.push(f.view === "calendar" ? `<b>Calendar</b>` : `<a href="#${c.id}-calendar">Calendar</a>`);
+      if (c.ps || liveUnits(c).some(u => u.schedule || u.dated)) ls.push(f.view === "calendar" ? `<b>Calendar</b>` : `<a href="#${c.id}-calendar">Calendar</a>`);
       if ((window.MIDTERM || {})[c.id]) ls.push(f.view === "hgmid" ? `<b>Midterm review</b>` : f.view === "hgmc" && !f.only ? `<a href="#${c.id}-midterm">Midterm review</a> › <b>Multiple Choice Practice</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       else if (c.midterm) ls.push(f.view === "midterm" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       if (c.id === "apc" && window.APC_FRQ) ls.push(f.view === "frqpage" ? `<b>Past AP FRQs</b>` : `<a href="#${c.id}-frq">Past AP FRQs</a>`);
@@ -181,12 +182,14 @@
 
   // ---------- midterm review page (#<class>-midterm) ----------
   // c.midterm = { title, intro, blocks: [{ h, links }] }, then each live unit's Skill Checks from its By topic table.
+  // Riley 12-08: the exam day and time, from SITE.exams, on each class's midterm page.
+  const examLine = c => { const ex = (SITE.exams || {})[c.id] || []; return ex.length ? `<p class="examwhen"><b>Exam:</b> ${ex.map(([iso, t]) => `${esc(fmtDate(iso))}, ${esc(t.split(" · ")[1] || t)}`).join(" &nbsp;·&nbsp; ")}</p>` : ""; };
   function midtermView({ c }) {
     const m = c.midterm;
     document.title = `${c.name} · ${m.title}`;
     const units = liveUnits(c).filter(u => u.topics);
     app.innerHTML = `
-      <h2 class="first">${esc(m.title)}</h2>
+      <h2 class="first">${esc(m.title)}</h2>${examLine(c)}
       ${m.intro ? `<p>${esc(m.intro)}</p>` : ""}
       ${m.steps ? `<h3>How to review</h3><ol class="steps">${m.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
       ${m.blocks.map(b => `<h3>${esc(b.h)}</h3>${b.links.length > 1 ? dayCell("", b.links) : `<p>${bullets(b.links)}</p>`}`).join("")}
@@ -324,7 +327,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const cell = xs => xs.length ? xs.map(dl).join("<br>") : "";
     app.innerHTML = `
       <div class="ps">
-        <h2 class="first">${esc(M.title)}</h2>
+        <h2 class="first">${esc(M.title)}</h2>${examLine(c)}
         <p>${esc(M.about)}</p>
         ${window.PS_QUIZ_SET ? `<div class="box"><b class="t">Practice online</b>
           ${window.PS_MC_VIEW ? `<a href="#${c.id}-midterm-test"><b>Practice Midterm</b></a> (100 multiple-choice questions like the real midterm, a new test each time)<br>` : ""}
@@ -398,7 +401,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   // Events: Honors/General from schedule.days, AP from dated items ("Thu 11/12"; Aug-Dec = fall year).
   function calEvents(c) {
     const ev = [];
-    liveUnits(c).forEach(u => {
+    (c.ps ? [] : liveUnits(c)).forEach(u => {   // Physical Science: exam days only (Riley 12-08)
       ((u.schedule || {}).days || []).forEach(r => { if (r[0] !== "break") ev.push({ iso: r[0], u, text: r[1], bold: r[4], mats: r[5] || [], hw: r[2], hwl: r[6] || [] }); });
       if (u.dated) (u.items || []).forEach(it => {
         const m = String(it.date || "").match(/(\d+)\/(\d+)/); if (!m) return;
@@ -406,7 +409,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         ev.push({ iso: `${y}-${pad(mo)}-${pad(+m[2])}`, u, text: it.title, bold: it.test || it.kind === "off", off: it.kind === "off", mats: it.links || [], hw: it.hw, hwl: it.hwLinks || [] });
       });
     });
-    ((SITE.noSchool || {})[c.id] || []).forEach(([iso, t]) => ev.push({ iso, text: t, off: true, mats: [], hwl: [] }));
+    // Riley 12-08: exam days list every period and time; this class's periods are bold.
+    const XD = SITE.examDays || {}, mine = (SITE.examPeriods || {})[c.id] || [];
+    ((SITE.noSchool || {})[c.id] || []).filter(([iso]) => !XD[iso]).forEach(([iso, t]) => ev.push({ iso, text: t, off: true, mats: [], hwl: [] }));
+    Object.keys(XD).filter(k => /^\d{4}-/.test(k)).forEach(iso => ev.push({ iso, mats: [], hwl: [], text: "",
+      html: `<div class="ct">Semester exams</div>${XD[iso].map(([n, tm]) => { const l = `${XD.ord(n)}: ${tm}`; return `<div class="ct">${mine.includes(n) ? `<b>${esc(l)}</b>` : esc(l)}</div>`; }).join("")}` }));
+    // Riley 12-08: midterm review days, with the review links (SITE.reviewDays in early-calendar.js).
+    ((SITE.reviewDays || {})[c.id] || []).forEach(([iso, t]) => ev.push({ iso, text: t, mats: [{ title: "Midterm Review page", url: `#${c.id}-midterm` }], hwl: [] }));   // Riley: just the page
     return ev.sort((a, b) => a.iso < b.iso ? -1 : 1);
   }
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -420,7 +429,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     // Riley 12-08: same format as before, but the activities go on separate lines instead of one " · " block.
     const lines = t => String(t || "").split(" · ").map(x => x.trim()).filter(Boolean);
     const cell = e => `<div class="cev${e.off ? " off" : ""}">${e.u ? `<a class="cu" href="#${c.id}-unit-${e.u.num}">Unit ${e.u.num}</a>` : ""}
-        ${lines(e.text).map((t, i) => `<div class="ct">${e.bold && i === 0 ? `<b>${esc(t)}</b>` : esc(t)}</div>`).join("")}
+        ${e.html || lines(e.text).map((t, i) => `<div class="ct">${e.bold && i === 0 ? `<b>${esc(t)}</b>` : esc(t)}</div>`).join("")}
         ${e.mats.length ? `<div class="cl">${linkList(e.mats, " · ")}</div>` : ""}
         ${e.hw || e.hwl.length ? `<div class="ch"><b>HW:</b> ${dayCell(e.hw, e.hwl)}</div>` : ""}</div>`;
     const render = () => {
@@ -1129,7 +1138,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const unitPage = n => { const u = unit(c.id, n); return u && isLive(u) ? `#${c.id}-unit-${n}${u.topics ? "-topics" : ""}` : null; };
     app.innerHTML = `
       <div class="mid">
-        <h1>Midterm Review</h1>
+        <h1>Midterm Review</h1>${examLine(c)}
         <p class="sub">Units 1 to 3 · about 1.5 hours: multiple choice first, then lab practical stations. Bring your equation sheet and a calculator.</p>
         <h2 class="mh">Start here</h2>
         <div class="mlist">
