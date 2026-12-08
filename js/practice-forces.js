@@ -376,7 +376,7 @@
   const rampIntro = (s, m, th, vi) => `${s[0]} (mass $m = ${m}\\text{ kg}$) ${vi ? `is moving down ${s[1]} at $v_i = ${vi}\\text{ m/s}$. The slope is` : `starts from rest and slides down ${s[1]}`} tilted at $\\theta = ${th}^\\circ$`;
   const rampKin = (a, d, vi) => [
     S.say(`Now $a$ is known. We know $v_i = ${vi}\\text{ m/s}$${vi ? "" : " (from rest)"}, $a$ and the distance, with no time given. Use the $v^2$ equation:`),
-    S.lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `v_f &= \\sqrt{v_i^2 + 2a(x_f - x_i)}`, `v_f &= \\sqrt{(${vi})^2 + 2(${sf(a)})(${d})} = ${q(Math.sqrt(vi * vi + 2 * a * d), U.ms)}`])];
+    S.lines([`v_f^2 &= v_i^2 + 2ax_f`, `v_f &= \\sqrt{v_i^2 + 2ax_f}`, `v_f &= \\sqrt{(${vi})^2 + 2(${sf(a)})(${d})} = ${q(Math.sqrt(vi * vi + 2 * a * d), U.ms)}`])];
   function rampFrictionless() {
     const s = pick(RAMP), th = rnd(10, 40), d = rnd(2, 12, 1), m = rnd(2, 30), vi = rampVi();
     const a = G * Math.sin(th * D2R), v = Math.sqrt(vi * vi + 2 * a * d);
@@ -413,7 +413,7 @@
     return {
       title: "Ramps: sliding up to a stop",
       intro: `${who} (mass $m = ${m}\\text{ kg}$) up ${where} tilted at $\\theta = ${th}^\\circ$. It leaves the hands at $v_i = ${vi}\\text{ m/s}$ and slides up until it stops. The coefficient of kinetic friction is $\\mu_k = ${mu}$. ${DERIVE}`,
-      parts: [num("Acceleration (up the ramp is +)", "a", U.ms2, a), num("Distance it slides up the ramp", "d", U.m, d)],
+      parts: [num("Acceleration (up the ramp is +)", "a", U.ms2, a), num("Distance it slides up the ramp", "x_f", U.m, d)],
       diagram: D.ramp({ m, th, d: "d = ?", mu, vi, up: true }),
       steps: [
         S.setup([
@@ -430,7 +430,7 @@
         S.say("Negative: it slows down while moving up the slope."),
         S.part(1, "Distance"),
         S.say("Now $a$ is known. It stops, so $v_f = 0$, and no time is given. Use the $v^2$ equation:"),
-        S.lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `0 &= v_i^2 + 2ad`, `d &= \\dfrac{-v_i^2}{2a}`, `d &= \\dfrac{-(${vi})^2}{2(${sf(a)})} = ${q(d, U.m)}`]),
+        S.lines([`v_f^2 &= v_i^2 + 2ax_f`, `0 &= v_i^2 + 2ax_f`, `x_f &= \\dfrac{-v_i^2}{2a}`, `x_f &= \\dfrac{-(${vi})^2}{2(${sf(a)})} = ${q(d, U.m)}`]),
         S.say("Check: the mass cancels. Going up, friction and gravity both slow it down."),
       ],
     };
@@ -493,7 +493,7 @@
         S.say("Same answer, and $F_T$ is less than $m_2 g$: the hanging mass speeds up going down."),
         S.part(2, "Speed"),
         S.say("Now $a$ is known. We know $v_i = 0$, $a$ and the distance, with no time given. Use the $v^2$ equation:"),
-        S.lines([`v_f^2 &= v_i^2 + 2a(x_f - x_i)`, `v_f &= \\sqrt{2a(x_f - x_i)}`, `v_f &= \\sqrt{2(${sf(a)})(${d})} = ${q(v, U.ms)}`]),
+        S.lines([`v_f^2 &= v_i^2 + 2ax_f`, `v_f &= \\sqrt{2ax_f}`, `v_f &= \\sqrt{2(${sf(a)})(${d})} = ${q(v, U.ms)}`]),
       ],
     };
   }

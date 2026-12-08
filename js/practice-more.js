@@ -44,7 +44,7 @@
           ln(220, 88, 175, 88, { ar: 1, c: "#1a4fb0" }) + tx(200, 80, `${vB} m/s`, { c: "#1a4fb0" }) + ln(38, 150, 242, 150, { w: 1.2, ar: 1 }) + ln(242, 150, 38, 150, { w: 1.2, ar: 1 }) + tx(140, 168, `${d} m`)),
         steps: [
           setup1("Origin at the motorcycle's start, toward the car is +. Each vehicle gets its own position equation.",
-            "Motorcycle: $x_i = 0$, $v = +" + vA + "\\text{ m/s}$, $a = 0$.<br>Car: $x_i = " + d + "\\text{ m}$, $v = -" + vB + "\\text{ m/s}$, $a = 0$.",
+            "Motorcycle: $v = +" + vA + "\\text{ m/s}$, $a = 0$.<br>Car: $x_i = " + d + "\\text{ m}$, $v = -" + vB + "\\text{ m/s}$, $a = 0$.",
             "They meet when they are at the same position at the same time, so set the two position equations equal and solve for $t$.",
             ["x_f = v_i t + x_i \\quad (a = 0)"]),
           S.say("Write a position equation for each vehicle:"),
@@ -65,7 +65,7 @@
       parts: [num("Time for the police car to catch the speeder", "t", U.s, t), num("Distance from the start where it catches up", "x", U.m, x), num("Speed of the police car when it catches up", "v", U.ms, vp)],
       diagram: D.road({ who: "car", vi: `${v} m/s (speeder)`, a: `${a} m/s² (police)`, dx: "x = ?" }),
       steps: [
-        setup1("Origin at the police car, forward is +. Both start at $x_i = 0$ at the same moment.",
+        setup1("Origin at the police car, forward is +. Both start at the same place at the same moment.",
           "Speeder: $v = " + v + "\\text{ m/s}$, $a = 0$.<br>Police: $v_i = 0$, $a = " + a + "\\text{ m/s}^2$.",
           "Caught means the same position at the same time. Set the two position equations equal and solve for $t$. Then the velocity equation gives the police car's speed.",
           ["x_f = \\tfrac{1}{2}at^2 + v_i t + x_i", "v_f = at + v_i"]),
@@ -98,7 +98,7 @@
           "Reacting has constant speed, so distance = speed × time. Braking has three knowns ($v_i$, $v_f$, $a$) and no time, so use the v² equation. Then add.",
           ["x_f = v_i t + x_i \\quad (a = 0)", "v_f^2 = v_i^2 + 2a(x_f - x_i)"]),
         S.part(0, "Reacting"),
-        S.eqs([`x_f = v_i t + x_i`, `\\Delta x_1 = v_i t = (${v})(${tr}) = ${q(dr, U.m)}`]),
+        S.eqs([`x_f = v_i t`, `\\Delta x_1 = v_i t = (${v})(${tr}) = ${q(dr, U.m)}`]),
         S.part(1, "Braking"),
         S.say("Start from the v² equation with $v_f = 0$:"),
         S.eqs([`v_f^2 = v_i^2 + 2a\\Delta x_2`, `\\Delta x_2 = \\dfrac{v_f^2 - v_i^2}{2a} = \\dfrac{0 - ${v}^2}{2(${a})} = ${q(db, U.m)}`]),
@@ -245,7 +245,7 @@
       steps: [
         S.setup([
           ["Set up", `Origin on the floor below the edge, up is +. The marble must end at the TOP of the cup, $y_f = ${hc.toFixed(2)}\\text{ m}$, not at the floor.`],
-          ["Split, then fill the table", `It leaves horizontally, so there is nothing to split.<br>x-world: $x_i = 0$, $v_{ix} = ${v.toFixed(2)}\\text{ m/s}$, $a_x = 0$.<br>y-world: $y_i = ${h.toFixed(2)}\\text{ m}$, $y_f = ${hc.toFixed(2)}\\text{ m}$, $v_{iy} = 0$, $a_y = -9.8\\text{ m/s}^2$.`],
+          ["Split, then fill the table", `It leaves horizontally, so there is nothing to split.<br>x-world: $v_{ix} = ${v.toFixed(2)}\\text{ m/s}$, $a_x = 0$.<br>y-world: $y_i = ${h.toFixed(2)}\\text{ m}$, $y_f = ${hc.toFixed(2)}\\text{ m}$, $v_{iy} = 0$, $a_y = -9.8\\text{ m/s}^2$.`],
           ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The x-world needs that $t$ to place the cup."],
           ["Kinematic equations", S.lines(["\\text{x-world: } x_f = v_{ix}t + x_i", "\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i"])],
         ]),
@@ -282,7 +282,7 @@
       steps: [
         S.setup([
           ["Set up", "Origin at the launch point on the ground, up and forward are +."],
-          ["Split, then fill the table", S.eqs([`v_{ix} = v\\cos\\theta = (${v})\\cos ${th}^\\circ = ${q(vx, U.ms)}`, `v_{iy} = v\\sin\\theta = (${v})\\sin ${th}^\\circ = ${q(vy, U.ms)}`]) + `x-world: $x_i = 0$, $x_f = ${d}\\text{ m}$, $a_x = 0$.<br>y-world: $y_i = 0$, $a_y = -9.8\\text{ m/s}^2$.`],
+          ["Split, then fill the table", S.eqs([`v_{ix} = v\\cos\\theta = (${v})\\cos ${th}^\\circ = ${q(vx, U.ms)}`, `v_{iy} = v\\sin\\theta = (${v})\\sin ${th}^\\circ = ${q(vy, U.ms)}`]) + `x-world: $x_f = ${d}\\text{ m}$, $a_x = 0$.<br>y-world: $y_i = 0$, $a_y = -9.8\\text{ m/s}^2$.`],
           ["Plan", "Which world has three knowns? The x-world ($x_i$, $x_f$, $v_{ix}$), so it gives the time to reach the wall. Then the y-world gives the height at that time."],
           ["Kinematic equations", S.lines(["\\text{x-world: } x_f = v_{ix}t + x_i", "\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i"])],
         ]),
@@ -358,8 +358,8 @@
         S.say(`Now $a$ is known. We know $v_i = 0$ (from rest), $a$ and $t$, so use the velocity equation:`),
         S.lines([`v_f &= at + v_i`, `v_f &= (${sf(a)})(${t}) + 0 = ${q(v, U.ms)}`]),
         S.part(2, "Distance"),
-        S.say("Use the position equation with $v_i = 0$ and $x_i = 0$:"),
-        S.lines([`x_f &= \\tfrac{1}{2}at^2 + v_i t + x_i`, `x_f &= \\tfrac{1}{2}(${sf(a)})(${t})^2 + 0 + 0 = ${q(dx, U.m)}`]),
+        S.say("Use the position equation with $v_i = 0$:"),
+        S.lines([`x_f &= \\tfrac{1}{2}at^2 + v_i t`, `x_f &= \\tfrac{1}{2}(${sf(a)})(${t})^2 + 0 + 0 = ${q(dx, U.m)}`]),
       ],
     };
   }
@@ -447,11 +447,11 @@
     };
   }
   const PROP1 = [
-    { ctx: "A cart starts from rest with constant acceleration.", eq: "x_f - x_i = \\tfrac{1}{2}at^2", x: "t", xw: "the time", yw: "the displacement", p: 2 },
-    { ctx: "A car brakes to a stop with the same acceleration.", eq: "x_f - x_i = \\dfrac{-v_i^2}{2a}", x: "v_i", xw: "the starting speed", yw: "the stopping distance", p: 2 },
+    { ctx: "A cart starts from rest with constant acceleration.", eq: "x_f = \\tfrac{1}{2}at^2", x: "t", xw: "the time", yw: "the displacement", p: 2 },
+    { ctx: "A car brakes to a stop with the same acceleration.", eq: "x_f = \\dfrac{-v_i^2}{2a}", x: "v_i", xw: "the starting speed", yw: "the stopping distance", p: 2 },
     { ctx: "A runner speeds up from rest.", eq: "v_f = at", x: "t", xw: "the time", yw: "the final speed", p: 1 },
     { ctx: "A rock is dropped from rest.", eq: "t = \\sqrt{\\dfrac{2h}{g}}", x: "h", xw: "the drop height", yw: "the fall time", p: 0.5 },
-    { ctx: "A car brakes to a stop from the same speed.", eq: "x_f - x_i = \\dfrac{-v_i^2}{2a}", x: "a", xw: "the size of the braking acceleration", yw: "the stopping distance", p: -1 },
+    { ctx: "A car brakes to a stop from the same speed.", eq: "x_f = \\dfrac{-v_i^2}{2a}", x: "a", xw: "the size of the braking acceleration", yw: "the stopping distance", p: -1 },
     { ctx: "Mrs. Gordon runs a fixed distance.", eq: "v_{\\text{avg}} = \\dfrac{\\Delta x}{t}", x: "t", xw: "her time", yw: "her average speed", p: -1 },
     { ctx: "A ball is thrown straight up.", eq: "h_{\\max} = \\dfrac{v_i^2}{2g}", x: "v_i", xw: "the launch speed", yw: "the maximum height", p: 2 },
   ];
@@ -470,8 +470,8 @@
     { ctx: "A box slides down a frictionless ramp.", eq: "a = g\\sin\\theta", x: "m", xw: "the mass", yw: "the acceleration", p: 0, why: "Mass cancels: a heavier box has more gravity pulling it but is also harder to speed up." },
     { ctx: "A box is pulled from rest for a fixed time.", eq: "v_f = \\dfrac{F_{\\text{net}}}{m}t", x: "F_{\\text{net}}", xw: "the net force", yw: "the final speed", p: 1 },
     { ctx: "A crate rests on a level floor.", eq: "F_{sf,\\max} = \\mu_s mg", x: "m", xw: "the mass", yw: "the push needed to start it moving", p: 1 },
-    { ctx: "A sled slides to a stop on level snow.", eq: "x_f - x_i = \\dfrac{v_i^2}{2\\mu_k g}", x: "m", xw: "the mass", yw: "the stopping distance", p: 0, why: "Friction and inertia both grow with mass, so mass cancels." },
-    { ctx: "A sled slides to a stop on level snow.", eq: "x_f - x_i = \\dfrac{v_i^2}{2\\mu_k g}", x: "v_i", xw: "the starting speed", yw: "the stopping distance", p: 2 },
+    { ctx: "A sled slides to a stop on level snow.", eq: "x_f = \\dfrac{v_i^2}{2\\mu_k g}", x: "m", xw: "the mass", yw: "the stopping distance", p: 0, why: "Friction and inertia both grow with mass, so mass cancels." },
+    { ctx: "A sled slides to a stop on level snow.", eq: "x_f = \\dfrac{v_i^2}{2\\mu_k g}", x: "v_i", xw: "the starting speed", yw: "the stopping distance", p: 2 },
   ];
 
   Object.assign(window.PRACTICE, {
