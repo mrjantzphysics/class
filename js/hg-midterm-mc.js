@@ -632,11 +632,89 @@
       why: `Balanced forces, up is +: $F_N ${down ? "- F_{hand}" : "+ F_{hand}"} - F_g = 0$, so $F_N = (${m})(9.8) ${down ? "+" : "-"} ${F} = ${sf(FN)}$ N.` }] };
   });
 
+  // ----- quick Newton's-law concept questions (Riley 12-08: the Unit 3 practice should be short, quick, conceptual, few or no calculations) -----
+  add("q-net-const", 3, "b", () => {
+    const s = pick(["Mrs. Gordon jogs down a straight road at a constant velocity.", "An elevator rises at a steady 2 m/s.", "Mr. White's car cruises down the highway at a constant 30 m/s.", "A curling stone glides across frictionless ice at 1.5 m/s.", "A raindrop falls at a constant speed."]);
+    return { qs: [{ q: `${s} What is the net force on it?`, ch: ["Zero", "A force in the direction it is moving", "A force equal to its weight", "A force that slowly decreases"],
+      why: "Constant velocity means no acceleration, so the forces are balanced and the net force is zero. Moving does not need a net force." }] };
+  });
+  add("q-mass-ratio", 3, "b", () => {
+    const k = pick([2, 3, 4]), who = pick(["Mr. Peck", "Mrs. Codding", "Dr. Shafer"]);
+    const frac = { 2: "half", 3: "one-third", 4: "one-fourth" }[k];
+    return { qs: [{ q: `${who} pushes two carts with the same net force. One cart has ${k} times the mass of the other. How does the heavier cart's acceleration compare?`,
+      ch: [`It is ${frac} as large.`, `It is ${k} times as large.`, "It is the same.", `It is ${k * k} times as large.`],
+      why: `$a = \\dfrac{\\Sigma F}{m}$. Same net force and ${k} times the mass gives ${frac} the acceleration.` }] };
+  });
+  add("q-both-change", 3, "h", () => {
+    const [f, m] = pick([[2, 2], [2, 0.5], [3, 3], [0.5, 2], [4, 2]]), r = f / m;
+    const word = x => x === 1 ? "It stays the same." : x > 1 ? `It becomes ${x} times as large.` : `It becomes ${x === 0.5 ? "half" : x === 0.25 ? "one-fourth" : sf(x)} as large.`;
+    const fw = f >= 1 ? `multiplied by ${f}` : "cut in half", mw = m >= 1 ? `multiplied by ${m}` : "cut in half";
+    const cands = [...new Set([r, f * m, f, 1 / r, 1].map(x => +x.toFixed(3)))];
+    return { qs: [{ q: `The net force on a cart is ${fw}, and the cart's mass is ${mw}. What happens to its acceleration?`, ch: [word(r), ...cands.filter(x => x !== +r.toFixed(3)).slice(0, 3).map(word)],
+      why: `$a = \\dfrac{\\Sigma F}{m}$: the new acceleration is $\\dfrac{${f}}{${m}} = ${sf(r)}$ times the old one.` }] };
+  });
+  add("q-top-net", 3, "h", () => ({ qs: [{ q: `${pick(["Mr. Vincenzo shoots a basketball", "Mrs. Luksic tosses a softball", "Margot throws a ball"])} straight up. At the highest point it is at rest for an instant. Ignore air resistance. What is the net force on it at that instant?`,
+    ch: ["$mg$, downward", "Zero", "$mg$, upward", "Less than $mg$, downward"],
+    why: "Gravity still acts at the top and nothing else does, so the net force is $mg$ down. Being at rest for an instant is not the same as balanced forces." }] }));
+  add("q-terminal", 3, "b", () => {
+    const s = pick(["Mr. Lehman skydives and reaches a constant (terminal) speed.", "A coffee filter falls at a constant speed.", "A raindrop reaches its terminal speed."]);
+    return { qs: [{ q: `${s} How does the air resistance force compare with its weight ($F_g$)?`, ch: ["It is equal to $F_g$.", "It is less than $F_g$.", "It is greater than $F_g$.", "It is zero."],
+      why: "Constant speed means balanced forces: air resistance up equals gravity down." }] };
+  });
+  add("q-earth-pair", 3, "b", () => {
+    const F = pick([0.6, 1.4, 2.5, 5]), obj = pick(["a baseball", "an apple", "a softball", "a textbook"]);
+    return { qs: [{ q: `${obj[0].toUpperCase() + obj.slice(1)} falls. Earth pulls down on it with a ${F} N force. What force does it exert on Earth?`,
+      ch: [`${F} N, upward`, `${F} N, downward`, "None; it is too small to pull on Earth", `Much less than ${F} N, upward`],
+      why: "Third law: Earth pulls the object down, so the object pulls Earth up with the same size force. Earth barely accelerates because its mass is huge." }] };
+  });
+  add("q-propel", 3, "b", () => {
+    const s = pick([
+      ["Mrs. Kraus swims forward by pushing water backward with her arms. Which force moves her forward?", "The water's forward push on her", "Her backward push on the water", "Her weight"],
+      ["A rocket pushes hot gas downward out of its engine. Which force pushes the rocket up?", "The gas's upward push on the rocket", "The rocket's downward push on the gas", "The rocket's weight"],
+      ["Mrs. Kraus jumps straight up off the gym floor. Which force pushes her up?", "The floor's upward push on her feet", "Her downward push on the floor", "Her weight"],
+      ["Dr. Shafer rows a boat by pushing the oars backward against the water. Which force moves the boat forward?", "The water's forward push on the oars", "The oars' backward push on the water", "The boat's weight"]]);
+    return { qs: [{ q: s[0], ch: [s[1], s[2], s[3], "Nothing; it moves on its own"],
+      why: "To move forward (or up), something else must push on you. You push backward (or down), and by the third law it pushes you forward (or up) with an equal force." }] };
+  });
+  add("q-tension-ratio", 3, "h", () => {
+    const [mb, mf, ans] = pick([["m", "m", "$\\dfrac{1}{2}F$"], ["2m", "m", "$\\dfrac{2}{3}F$"], ["m", "2m", "$\\dfrac{1}{3}F$"], ["m", "3m", "$\\dfrac{1}{4}F$"]]);
+    const all = ["$\\dfrac{1}{2}F$", "$\\dfrac{2}{3}F$", "$\\dfrac{1}{3}F$", "$\\dfrac{1}{4}F$", "$F$", "$2F$", "Zero"].filter(x => x !== ans);
+    return { qs: [{ q: `Mr. Peck pulls two sleds tied together across frictionless ice with a force $F$ on the front sled. The back sled has mass $${mb}$ and the front sled has mass $${mf}$. What is the tension in the rope between them?`,
+      ch: [ans, "$F$", ...shuf(all.filter(x => x !== "$F$")).slice(0, 2)],
+      why: `System: $a = \\dfrac{F}{m_{sys}}$. One object (the back sled, only the rope pulls it): $F_T = m_{back}\\,a$, which is the back sled's share of the total mass times $F$: ${ans}.` }] };
+  });
+  add("q-normal-rest", 3, "b", () => {
+    const W = pick([20, 35, 50, 80]), ramp = Math.random() < 0.35;
+    return ramp ? { qs: [{ q: `A box that weighs ${W} N rests on a ramp. How does the normal force on the box compare with ${W} N?`, ch: [`Less than ${W} N`, `Equal to ${W} N`, `More than ${W} N`, "Zero"],
+      why: "On a ramp, the normal force only balances the part of gravity into the ramp: $F_N = mg\\cos\\theta$, which is less than $mg$." }] }
+      : { qs: [{ q: `A box that weighs ${W} N sits at rest on a level table. What is the normal force on the box?`, ch: [`${W} N, upward`, `${W} N, downward`, "0 N", `More than ${W} N, upward`],
+        why: "At rest with balanced forces: the table pushes up exactly as hard as gravity pulls down." }] };
+  });
+  add("q-net-dir", 3, "b", () => {
+    const s = pick([["A car moving east slows down.", "West"], ["A ball moving up slows down.", "Down"], ["A cart moving west speeds up.", "West"], ["An elevator moving down slows to a stop.", "Up"]]);
+    const dirs = s[1] === "West" || s[1] === "East" ? ["West", "East", "There is no net force.", "Down"] : ["Up", "Down", "There is no net force.", "East"];
+    return { qs: [{ q: `${s[0]} Which way does the net force on it point?`, ch: [s[1], ...dirs.filter(x => x !== s[1])].slice(0, 4),
+      why: "The net force always points the same way as the acceleration. Slowing down means the acceleration points opposite the motion; speeding up means it points with the motion." }] };
+  });
+  add("q-same-fall", 3, "b", () => ({ qs: [{ q: `${pick(["Mr. Madigan", "Mrs. McCarthy", "Mr. Jantz"])} drops a 5 kg bowling ball and a 0.5 kg softball at the same time from the same height. Ignore air resistance. Which lands first?`,
+    ch: ["They land at the same time.", "The bowling ball", "The softball", "Unable to determine"], tail: 1,
+    why: "The bowling ball has 10 times the force of gravity but also 10 times the mass, so $a = \\dfrac{mg}{m} = g$ for both." }] }));
+  add("q-static-kinetic", 3, "b", () => ({ qs: [{ q: "It takes a bigger push to get a heavy box started than to keep it sliding at a constant speed. What does this tell you?", ch: ["The maximum static friction is bigger than the kinetic friction.", "Kinetic friction is bigger than static friction.", "Friction disappears once the box moves.", "The box gets lighter when it moves."],
+    why: "Before it slides, static friction can grow up to $\\mu_s F_N$. Once it slides, kinetic friction $\\mu_k F_N$ is usually smaller, because $\\mu_k < \\mu_s$." }] }));
+  add("q-mass-weight-units", 3, "b", () => ({ qs: [{ q: "Which pair of units is correct?", ch: ["Mass in kilograms (kg), weight in newtons (N)", "Mass in newtons (N), weight in kilograms (kg)", "Mass and weight both in kilograms (kg)", "Mass and weight both in newtons (N)"],
+    why: "Mass is an amount of matter (kg). Weight is a force, $F_g = mg$, so it is in newtons." }] }));
+  add("q-rolling-slows", 3, "b", () => ({ qs: [{ q: `${pick(["Ivy", "Phoebe"])} nudges a ball, and it rolls across the floor and slowly stops. Why does it stop?`, ch: ["Friction acts opposite its motion.", "The force from the nudge runs out.", "Objects naturally come to rest.", "Gravity pulls it backward."],
+    why: "Moving objects keep moving unless a force acts (first law). Friction from the floor opposes the motion and slows the ball." }] }));
+  add("q-pull-angle", 3, "b", () => ({ qs: [{ q: `${pick(["Mr. White", "Mrs. Codding"])} pulls a wagon with a rope. Which rope direction gives the biggest forward (horizontal) force for the same tension?`, ch: ["Horizontal", "30° above the horizontal", "60° above the horizontal", "Straight up"],
+    why: "The forward part of the tension is $F_T\\cos\\theta$, which is biggest when $\\theta = 0°$ (horizontal)." }] }));
+
   const BY_ID = Object.fromEntries(BANK.map(b => [b.id, b]));
   // per-test unit mix, close to last year's exams (honors 15/5/20 of 40, general 12/5/12 of 29)
   const QUOTA = { honors: { 1: 9, 2: 5, 3: 11 }, general: { 1: 9, 2: 6, 3: 10 } }, TOTAL = 25;   // Riley 12-08: 25 questions, like the real midterm
   const GRAPH = new Set(["u1-xt-read", "u1-vt-read", "u1-pick-xt", "u1-pick-vt", "u1-two-cars-vt", "u1-two-xt", "u1-a-graph", "u1-xt-segs", "u1-vt-turn", "u1-two-lines-xt", "u3-fa-graph"]);
-  const GMIN = { 1: 4, 3: 1 }, GMIN_ONLY = { 3: 1 };   // graph templates per test (most give 2 questions)
+  const GMIN = { 1: 4, 3: 1 }, GMIN_ONLY = {};
+  // calculation-heavy templates are left out of the one-unit (Unit 3 test) practice: Riley wants quick concept questions there
+  const CALC = new Set(["u3-hang-accel", "u3-elevator-calc", "u3-newton2", "u3-weight-calc", "u3-ramp-gx", "u3-ramp-a", "u3-system-a", "u3-system-T", "u3-static-friction", "u3-kinetic-calc", "u3-fn-scale", "u3-fa-graph", "u3-xnet-eq", "u3-xnet-angled", "u3-hang-system", "u3-atwood-max"]);   // graph templates per test (most give 2 questions)
   const ONLY_N = 10;   // one-unit mode (#<cls>-midterm-test-u3, linked from the Unit 3 test): 10 questions
 
   function buildTest(cls, seen, only) {
@@ -644,7 +722,7 @@
     const lv = cls === "honors" ? ["b", "h"] : ["b"];
     const groups = [];
     Object.keys(quota).map(Number).forEach(u => {
-      const pool = BANK.filter(b => b.u === u && lv.includes(b.lv));
+      const pool = BANK.filter(b => b.u === u && lv.includes(b.lv) && !(only && CALC.has(b.id)));
       const fresh = shuf(pool.filter(b => !seen.includes(b.id))), old = shuf(pool.filter(b => seen.includes(b.id)));
       // Riley 12-08: every test has real graph reading. Take GMIN graph templates first, then everything else.
       const order = [...fresh, ...old], gmin = (only ? GMIN_ONLY : GMIN)[u] || 0;
@@ -684,7 +762,7 @@
     document.title = `${title} · ${c.name}`;
     let groups = [], flat = [];
     const draw = () => {
-      const pool = BANK.filter(b => (c.id === "honors" || b.lv === "b") && (!only || b.u === only)).map(b => b.id);
+      const pool = BANK.filter(b => (c.id === "honors" || b.lv === "b") && (!only || (b.u === only && !CALC.has(b.id)))).map(b => b.id);
       const all = getSeen(c.id);
       let seen = all.filter(id => pool.includes(id));
       if (pool.length - seen.length < N) seen = [];   // used up the bank: start over
@@ -703,7 +781,7 @@
       }).join("");
       app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › ${only ? `<a href="#${c.id}-unit-${only}">Unit ${only}</a>` : `<a href="#${c.id}-midterm">Midterm Review</a>`} › Multiple Choice Practice</p>
         <h1>${title}</h1>
-        <p class="sub">${only ? `${N} questions on Unit ${only}: ${UNIT_NAMES[only]}.` : `${N} questions from Units 1 to 3, like the multiple choice on the midterm.`} Use your equation sheet and a calculator. Take it again for new questions.</p>
+        <p class="sub">${only ? `${N} quick questions on Unit ${only}: ${UNIT_NAMES[only]}, like the multiple choice on the unit test.` : `${N} questions from Units 1 to 3, like the multiple choice on the midterm.`} Use your equation sheet and a calculator. Take it again for new questions.</p>
         <div class="mctest prob">${body}</div>
         <p class="btns"><button data-a="check">Check my answers</button> <button data-a="new">New test</button> <span class="score" aria-live="polite"></span></p>
         <div class="unitscore"></div>`;
