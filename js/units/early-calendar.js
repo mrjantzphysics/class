@@ -9,7 +9,7 @@ const Pres = (title, id) => ({ title, url: `https://docs.google.com/presentation
 const F = (title, path) => ({ title, url: "files/" + path });
 
 const packet = D("Physics Skills Packet", "19btUk6eTAlot7TDRkW_BtG6C6AIAZm3a");
-const packetKey = D("Packet Key", "1jcPuV9Q05tPs_wa1W9wr-MMtFglOFqL1");
+const packetKey = D("Full Solutions: Packet", "1jcPuV9Q05tPs_wa1W9wr-MMtFglOFqL1");
 const notes1 = Pres("Notes", "1Vg_yOVmOQih6vfwLS1PxeLUkxX36lscB");
 const pg58 = D("Practice", "1A46BI279NZMj70up_f9TVoDEr4yorfp1");
 const rev = cls => [F("Review Guide", `${cls}/unit1/Unit1_Review_Guide.pdf`), F("Full Solutions", `${cls}/unit1/Unit1_Review_Guide_Key.pdf`)];
@@ -43,7 +43,7 @@ const U1 = {
     ["2026-09-02", "Notes: Velocity vs. Time Graphs · Practice: Pg. 58: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 18", "", "", false, [pg58]],
     ["2026-09-03", "Pass Back Tests · Book Problem Practice", ""],
     ["2026-09-04", "Practice: Pg. 58: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 18 (for quiz on Wednesday)", "Read and Notes", "", false,
-      [pg58, Doc("KEY", "1mQS3hJECXh76_QW-NPSPKnZGwtRkMJZ5nVjoLEgKiFo")], [D("Read and Notes", "1I7OVp5EEcsJnGO2uK4wA0Nfr_b9xFjXj")]],
+      [pg58, Doc("Full Solutions", "1mQS3hJECXh76_QW-NPSPKnZGwtRkMJZ5nVjoLEgKiFo")], [D("Read and Notes", "1I7OVp5EEcsJnGO2uK4wA0Nfr_b9xFjXj")]],
     ["2026-09-08", "Acceleration", ""],
     ["2026-09-09", "Quiz: Representing Motion, Constant Velocity", "", "", true],
     ["2026-09-10", "Kinematic Equations · Acceleration Lab", "", "", false, [Doc("Acceleration Lab", "1kr3YJ-Tj5BTQAM1LtD74TS_lozmykfp4kfRSPGg6HUg")]],
@@ -65,7 +65,7 @@ const U1 = {
     ["2026-09-01", "Notes: Distance, Displacement, Vectors, Scalars", "", "", false, [notes1]],
     ["2026-09-02", "Practice", "", "", false, [Doc("Practice", "1hWLMNgbxNIf6F73HZ5A4U9i0Iy9RmO3R")]],
     ["2026-09-03", "Notes: Position vs. Time Graphs · Graphing Practice", "", "", false, [notes1, D("Graphing Practice", "1EO9HskX7zQkBlPwfTN9cRkVhXZr88atM")]],
-    ["2026-09-04", "Complete the speed and velocity practice and the graphing practice today!", "", "", false, [D("Graphing Practice and Speed/Velocity Practice Key", "1N2Sv1mREZE4-r_Zou8nw9kZKASiIAcmd")]],
+    ["2026-09-04", "Complete the speed and velocity practice and the graphing practice today!", "", "", false, [D("Full Solutions: Graphing and Speed/Velocity Practice", "1N2Sv1mREZE4-r_Zou8nw9kZKASiIAcmd")]],
     ["2026-09-08", "Practice and Intro to Lab Equipment", ""],
     ["2026-09-09", "Quiz: Distance, Displacement, Speed, Velocity, Graphs", "", "", true],
     ["2026-09-10", "Acceleration Notes", ""],
