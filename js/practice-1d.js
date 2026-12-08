@@ -399,24 +399,26 @@
 
   // ---------- combined: watch the motion, then draw the v-t and a-t predictions ----------
   function predictGraphs() {
+    // Riley 12-08: shape only, no numbers on the graphs or in the check.
     const m = motion(3, true);
     return {
       title: "Predict the motion graphs",
-      intro: `Press <b>Play</b> to watch the cart (a dot is left every half second). The graph shows its position (forward is +). Draw your predictions: drag each point up or down, then press Check.`,
-      anim: { T: m.T, xAt: m.xAt, lo: Math.min(0, Math.floor(m.lo / 2) * 2), hi: Math.ceil(m.hi / 2) * 2 + 2 },
+      intro: `Press <b>Play</b> to watch the cart (a dot is left every half second). The graph shows its position (forward is +). Sketch the shape of the velocity-time and acceleration-time graphs: drag each point up or down, then press Check.`,
+      anim: { T: m.T, xAt: m.xAt, lo: Math.min(0, Math.floor(m.lo / 2) * 2), hi: Math.ceil(m.hi / 2) * 2 + 2, noScale: true },
       parts: [
-        { type: "sketch", kind: "v", ask: "Velocity-time graph", times: m.ts, ans: m.vs, yr: [-6, 6], step: 1, ylab: "v (m/s)" },
-        { type: "sketch", kind: "a", ask: "Acceleration-time graph", times: m.ts, ans: m.as, yr: [-3, 3], step: 0.5, ylab: "a (m/s²)" },
+        { type: "sketch", kind: "v", shape: true, ask: "Velocity-time graph", times: m.ts, ans: m.vs, yr: [-6, 6], step: 1, ylab: "v" },
+        { type: "sketch", kind: "a", shape: true, ask: "Acceleration-time graph", times: m.ts, ans: m.as, yr: [-3, 3], step: 0.5, ylab: "a" },
       ],
-      diagram: D.mg({ pts: m.xpts, ylab: "x (m)", ticks: m.ts, yt: uniq(m.xs) }),
+      diagram: D.mg({ pts: m.xpts, ylab: "x", ticks: [] }),
       steps: [
-        `<b>Velocity = slope of the x-t graph.</b> For a straight piece: $v = \\dfrac{\\Delta x}{\\Delta t}$. For a curved piece, the velocity changes steadily from the value at its start to the value at its end, and $\\Delta x = \\dfrac{v_i + v_f}{2}\\,\\Delta t$.`,
+        `<b>Velocity = slope of the x-t graph.</b> Going up is forward (+), going down is backward (−), flat is at rest. Getting steeper means the speed is growing; getting flatter means it is shrinking.`,
+        `<b>Acceleration = slope of the v-t graph.</b> If the v-t graph rises, $a$ is above the axis; if it falls, $a$ is below; if it is flat, $a = 0$.`,
         pieceTable(m),
-        lines(m.as.map((a, k) => `a_${"ABC"[k]} &= \\dfrac{${m.vs[k + 1]} - ${m.vs[k] < 0 ? `(${m.vs[k]})` : m.vs[k]}}{${m.dts[k]}} = ${sf(a)}\\text{ m/s}^2`)),
-        fig3(m),
+        `<div class="sfig">${[[m.xpts, "x"], [m.vpts, "v"], [m.apts, "a"]].map(([p, yl]) => `<figure>${D.mg({ pts: p, ylab: yl, ticks: [], small: true })}</figure>`).join("")}</div>`,
       ],
     };
   }
+
 
   // ---------- motion graphs: acceleration vs. time ----------
   function atGraph() {
