@@ -36,27 +36,29 @@ const P = {
   gExtension: { file: "general/General_Unit2_Honors_Extension_Packet.pdf", title: "Challenge Packet", note: "Extra problems that go further" },
 };
 
+// Workbook split by section (Riley 12-08): one PDF per section, answers at the end.
+const WB = (cls, secs) => secs.map(n => ({ file: `${cls}/unit2/workbook/${cls === "honors" ? "Honors" : "General"}_${n}_Workbook.pdf`, title: `${n} Workbook`, note: "Problems, then answers at the end" }));
 H.items = [
   { kind: "section", sec: "2.1", title: "Scalars and Vectors", deck: "h01", videos: [V.bullet],
-    sims: [SIM.vector], practice: ["scalarVector"],
+    sims: [SIM.vector], printables: WB("honors", ["2.1"]), practice: ["scalarVector"],
     summary: "A scalar has only a size. A vector has a size and a direction. Why a dropped ball and a launched ball land together." },
   { kind: "section", sec: "2.2", title: "Drawing and Adding Vectors", deck: "h02", videos: [V.orienteering],
-    sims: [SIM.vector], practice: ["perpWalk"],
+    sims: [SIM.vector], printables: WB("honors", ["2.2"]), practice: ["perpWalk"],
     summary: "Draw vectors to scale, add them tip-to-tail, and find the resultant of two perpendicular vectors." },
   { kind: "section", sec: "2.3", title: "Resolving Vectors into Components", deck: "h03",
-    sims: [SIM.vector], practice: ["components", "fromComponents"],
+    sims: [SIM.vector], printables: WB("honors", ["2.3"]), practice: ["components", "fromComponents"],
     summary: "Use SOH-CAH-TOA to split a vector into x and y parts, and put parts back together." },
   { kind: "event", id: "quiz-2-1", title: "Quiz: Sections 2.1–2.3", printables: [P.hReview23],
     practice: ["scalarVector", "perpWalk", "components", "fromComponents"],
     summary: "Full-period quiz on scalars and vectors, adding vectors and components." },
   { kind: "section", sec: "2.4", title: "Adding Vectors with Components", deck: "h04", videos: [V.drone],
-    sims: [SIM.vector], practice: ["addComponents"],
+    sims: [SIM.vector], printables: WB("honors", ["2.4"]), practice: ["addComponents"],
     summary: "Add vectors that aren't perpendicular by adding their x and y components." },
   { kind: "section", sec: "2.5", title: "Relative Velocity: Boats and Rivers", deck: "h05", videos: [V.truck],
-    sims: [SIM.relvel], printables: [P.hRelVel], practice: ["relVelPerp"],
+    sims: [SIM.relvel], printables: [...WB("honors", ["2.5"]), P.hRelVel], practice: ["relVelPerp"],
     summary: "Velocity depends on who's watching. Add a boat's velocity and a river's velocity." },
   { kind: "section", sec: "2.6", title: "Relative Velocity with Angles", deck: "h06", videos: [V.crosswind],
-    sims: [SIM.relvel], printables: [P.hRelVel], practice: ["relVelAngle"],
+    sims: [SIM.relvel], printables: [...WB("honors", ["2.6"]), P.hRelVel], practice: ["relVelAngle"],
     summary: "Aim upstream to land directly across. Fly a heading that cancels a crosswind." },
   { kind: "event", id: "quiz-2-4", title: "Quiz: Sections 2.4–2.6",
     practice: ["addComponents", "relVelPerp", "relVelAngle"],
@@ -65,13 +67,13 @@ H.items = [
     sims: [SIM.projectile],
     summary: "Ping-pong balls off the bridge: does horizontal speed change the fall time?" },
   { kind: "section", sec: "2.7–2.8", title: "Horizontal Launches", deck: "h79", videos: [V.cart],
-    sims: [SIM.projectile], printables: [P.hHoriz], practice: ["horizLaunch", "horizBackward"],
+    sims: [SIM.projectile], printables: [...WB("honors", ["2.7", "2.8"]), P.hHoriz], practice: ["horizLaunch", "horizBackward"],
     summary: "Split a launch into an x-world and a y-world, then solve with the four-step routine: set up, map the route, follow it, check." },
   { kind: "section", sec: "2.9", title: "Velocity During Flight", deck: "h79", videos: [V.cliff],
-    sims: [SIM.projectile], practice: ["velFlight"],
+    sims: [SIM.projectile], printables: WB("honors", ["2.9"]), practice: ["velFlight"],
     summary: "Find the velocity components, speed and direction at any moment, including at impact." },
   { kind: "section", sec: "2.10–2.12", title: "Angled Launches", deck: "h10", videos: [V.longjump, V.monkey],
-    sims: [SIM.projectile], practice: ["angledLevel", "cliffAngled", "workBackward"],
+    sims: [SIM.projectile], printables: WB("honors", ["2.10", "2.11", "2.12"]), practice: ["angledLevel", "cliffAngled", "workBackward"],
     summary: "Launches at an angle on level ground and from a height. Find t with the quadratic formula or with Desmos, and work backward to a launch speed." },
   { kind: "event", id: "review", title: "Review and Reassessment Workshop", deck: "h13", printables: [P.hReviewWs],
     summary: "Targeted practice before the unit test." },
@@ -81,26 +83,26 @@ H.items = [
     sims: [SIM.projectile], printables: [P.hProject, P.hPlanning], practice: ["workBackward", "cliffAngled"],
     summary: "Find your launcher's speed with only a meter stick, then hit a target from the balcony." },
 ];
-H.printables = [P.hWorkbook];
+H.printables = [];
 
 Gn.items = [
   { kind: "section", sec: "2.1", title: "Scalars and Vectors", deck: "g01", videos: [V.bullet],
-    sims: [SIM.vector], printables: [P.gCatchUp], practice: ["scalarVector"],
+    sims: [SIM.vector], printables: [...WB("general", ["2.1"]), P.gCatchUp], practice: ["scalarVector"],
     summary: "A scalar has only a size. A vector has a size and a direction." },
   { kind: "section", sec: "2.2", title: "Drawing and Adding Vectors", deck: "g02", videos: [V.orienteering],
-    sims: [SIM.vector], printables: [P.gCatchUp], practice: ["perpWalk"],
+    sims: [SIM.vector], printables: [...WB("general", ["2.2"]), P.gCatchUp], practice: ["perpWalk"],
     summary: "Draw vectors to scale, add them tip-to-tail, and find the resultant of two perpendicular vectors." },
   { kind: "section", sec: "2.3", title: "Resolving Vectors into Components", deck: "g03",
-    sims: [SIM.vector], printables: [P.gCatchUp], practice: ["components"],
+    sims: [SIM.vector], printables: [...WB("general", ["2.3"]), P.gCatchUp], practice: ["components"],
     summary: "Use SOH-CAH-TOA to split a vector into x and y parts." },
   { kind: "event", id: "quiz-2-1", title: "Quiz: Sections 2.1–2.3", printables: [P.gReview23],
     practice: ["scalarVector", "perpWalk", "components"],
     summary: "Full-period quiz on scalars and vectors, adding vectors and components." },
   { kind: "section", sec: "2.4", title: "Resultants from Components", deck: "g04", videos: [V.drone],
-    sims: [SIM.vector], printables: [P.gCatchUp], practice: ["multiLeg", "fromComponents"],
+    sims: [SIM.vector], printables: [...WB("general", ["2.4"]), P.gCatchUp], practice: ["multiLeg", "fromComponents"],
     summary: "Add up the east-west and north-south parts, then find the resultant's size and direction." },
   { kind: "section", sec: "2.5", title: "Relative Velocity: Boats and Rivers", deck: "g05", videos: [V.truck],
-    sims: [SIM.relvel], printables: [P.gCatchUp], practice: ["relVelPerp"],
+    sims: [SIM.relvel], printables: [...WB("general", ["2.5"]), P.gCatchUp], practice: ["relVelPerp"],
     summary: "Velocity depends on who's watching. Add a boat's velocity and a river's velocity." },
   { kind: "event", id: "quiz-2-4", title: "Quiz: Sections 2.4–2.5",
     practice: ["multiLeg", "fromComponents", "relVelPerp"],
@@ -109,22 +111,22 @@ Gn.items = [
     sims: [SIM.projectile],
     summary: "Ping-pong balls off the bridge: does horizontal speed change the fall time?" },
   { kind: "section", sec: "2.6", title: "Horizontal Launches: x and y Columns", deck: "g06", videos: [V.cart],
-    sims: [SIM.projectile], practice: ["horizLaunch"],
+    sims: [SIM.projectile], printables: WB("general", ["2.6"]), practice: ["horizLaunch"],
     summary: "Split the motion into an x column and a y column linked by time." },
   { kind: "section", sec: "2.7", title: "Horizontal Launch Practice", deck: "g07",
-    sims: [SIM.projectile], printables: [P.gHoriz], practice: ["horizLaunch", "horizBackward"],
+    sims: [SIM.projectile], printables: [...WB("general", ["2.7"]), P.gHoriz], practice: ["horizLaunch", "horizBackward"],
     summary: "More horizontal launches, including working from where it lands." },
   { kind: "section", sec: "2.8", title: "Velocity During Flight", deck: "g08", videos: [V.cliff],
-    sims: [SIM.projectile], practice: ["velFlightGeneral"],
+    sims: [SIM.projectile], printables: WB("general", ["2.8"]), practice: ["velFlightGeneral"],
     summary: "The horizontal velocity stays the same. The vertical velocity changes by 9.8 m/s every second." },
   { kind: "section", sec: "2.9", title: "Marble off the Table Lab", deck: "g09",
-    sims: [SIM.projectile], practice: ["horizLaunch"],
+    sims: [SIM.projectile], printables: WB("general", ["2.9"]), practice: ["horizLaunch"],
     summary: "Predict where a marble will land, then test it." },
   { kind: "section", sec: "2.10", title: "Angled Launches: Split and Symmetry", deck: "g10",
-    sims: [SIM.projectile], practice: ["angledSplit"],
+    sims: [SIM.projectile], printables: WB("general", ["2.10"]), practice: ["angledSplit"],
     summary: "Split the launch velocity into parts. The way up mirrors the way down." },
   { kind: "section", sec: "2.11", title: "Level Ground Launches with Desmos", deck: "g11", videos: [V.longjump],
-    sims: [SIM.projectile], practice: ["angledLevel"],
+    sims: [SIM.projectile], printables: WB("general", ["2.11"]), practice: ["angledLevel"],
     summary: "Time of flight, maximum height and range, with Desmos to check." },
   { kind: "event", id: "review", title: "Unit 2 Review", deck: "g12", printables: [P.gExtension],
     summary: "Practice everything before the unit test." },
@@ -134,7 +136,7 @@ Gn.items = [
     sims: [SIM.projectile], practice: ["horizBackward", "angledLevel"],
     summary: "Measure your launcher's speed, then predict and hit a target." },
 ];
-Gn.printables = [P.gWorkbook, P.gEqSheet, P.gCatchUp, P.gExtension];
+Gn.printables = [P.gEqSheet, P.gCatchUp, P.gExtension];
 
 // Workbook problems by section, from the workbook's problem marks:
 // C = ● Core, P = ○ More practice, X = ★ Challenge.
@@ -147,8 +149,8 @@ Object.assign(SITE.workbook, {
 });
 
 // Unit 2 side-column links (the workbook, plus the general Unit 2 equation sheet).
-H.everyday = [P.hWorkbook];
-Gn.everyday = [P.gWorkbook, P.gEqSheet];
+H.everyday = [];
+Gn.everyday = [P.gEqSheet];
 
 // ---------- By topic (modeled on the AP Physics C pages, Riley 12-07). Unit 2 has no dated schedule. ----------
 // One row group per slide deck; sections that share a deck are grouped. Deck PDFs are listed in js/decks.js.
@@ -169,7 +171,7 @@ function topics(U, cls, wb) {
       }
       out.push({ deck: it.deck, secs: [[it.sec, it.title, href]],
         notes: it.deck && deckHref(it.deck) ? [{ title: `${it.sec} Slides`, url: deckHref(it.deck) }] : [],
-        practice: practice.length ? practice : [wb], keys: [], more: [gens] });
+        practice, keys: [], more: [gens] });
     } else {
       out.push({ label: it.id.startsWith("quiz") ? "Quiz" : it.id === "test" ? "Test" : it.id === "review" ? "Review" : it.id === "project" ? "Project" : "Lab",
         title: it.title, href, notes: it.deck && deckHref(it.deck) ? [{ title: `${it.id === "review" ? "Review" : it.id === "project" ? "Project" : it.title} Slides`, url: deckHref(it.deck) }] : [], practice, keys: [], more: gens.length ? gens : (it.sims || []).map(x => ({ title: x.title, url: x.file })) });
