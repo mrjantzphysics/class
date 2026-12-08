@@ -463,3 +463,4 @@ details.ex ol { margin: 4px 0; }
 .tlist .t { flex: 1; }
 
 .box.fmt p.fsub { margin: 10px 0 0; }
+.box.fmt b.t2 { margin-top: 16px; }

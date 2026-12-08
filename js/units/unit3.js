@@ -68,7 +68,8 @@ const typeList = (cls, T) => "<ul>" + T.map((t, i) => `<li><a href="#${cls}-unit
 const FL = (cls) => { const f = cls + "/unit3/", x = (h, t) => `<a href="files/${h}" target="_blank" rel="noopener">${t}</a>`;
   return { rg: `${x(f + "Unit3_Review_Guide.pdf", "Unit 3 Review Guide")} (${x(f + "Unit3_Review_Guide_Key.pdf", "Full Solutions")})`,
     eq: x("Physics_Equation_Sheet.pdf", "equation sheet"), mc: `<a href="#${cls}-midterm-test-u3">Unit 3 Multiple Choice Practice</a>`,
-    mix: `<a href="#${cls}-unit-3-practice">Online Practice: Practice a Mix</a>` }; };
+    mix: `<a href="#${cls}-unit-3-practice">Online Practice: Practice a Mix</a>`,
+    desmos: `<a href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Desmos</a>` }; };
 const sub = xs => `<ul>${xs.map(x => `<li>${x}</li>`).join("")}</ul>`;
 const typeLinks = (cls, T) => T.map((t, i) => `<a href="#${cls}-unit3-test-t${i + 1}">${t.name} ›</a>`);
 
@@ -99,13 +100,13 @@ H.items = [
   { kind: "event", id: "unit3-test", title: "Unit 3 Test", printables: [P.hReview],
     summary: "Bring your equation sheet. Study with the Unit 3 Review Guide.",
     format: [
-      FL("honors").rg,
-      FL("honors").mix,
-      `40 minutes. Bring your ${FL("honors").eq} and a calculator.`,
+      "40 minutes",
+      `${FL("honors").eq[0].toUpperCase() === "<" ? FL("honors").eq.replace(">equation sheet<", ">Equation sheet<") : FL("honors").eq}`,
+      `Calculator or ${FL("honors").desmos}`,
       "<b>Part 1:</b> 10 multiple choice on Newton's laws" + sub([FL("honors").mc]),
       "<b>Part 2:</b> 4 problems: (a) derive, then solve; (b) use your expression to decide how a quantity changes" +
         sub(typeLinks("honors", H_TYPES)),
-    ], types: H_TYPES },
+    ], review: [FL("honors").rg, FL("honors").mix], types: H_TYPES },
 ];
 H.printables = [P.hP31, P.hP32, P.hP313, P.hReview];
 
@@ -133,13 +134,13 @@ Gn.items = [
   { kind: "event", id: "unit3-test", title: "Unit 3 Test", printables: [P.gReview],
     summary: "Bring your equation sheet. Study with the Unit 3 Review Guide.",
     format: [
-      FL("general").rg,
-      FL("general").mix,
-      `40 minutes. Bring your ${FL("general").eq} and a calculator.`,
+      "40 minutes",
+      `${FL("general").eq[0].toUpperCase() === "<" ? FL("general").eq.replace(">equation sheet<", ">Equation sheet<") : FL("general").eq}`,
+      `Calculator or ${FL("general").desmos}`,
       "<b>Part 1:</b> 8 multiple choice on Newton's laws (one on connected objects)" + sub([FL("general").mc]),
       "<b>Part 2:</b> 3 problems: (a) draw the free-body diagram and calculate; (b) a follow-up question" +
         sub(typeLinks("general", G_TYPES)),
-    ], types: G_TYPES },
+    ], review: [FL("general").rg, FL("general").mix], types: G_TYPES },
 ];
 Gn.printables = [P.gP31, P.gP32, P.gP313, P.gReview];
 
