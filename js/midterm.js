@@ -27,7 +27,7 @@
         { n: 1, title: "1D Kinematics", topics: "Distance and displacement, speed and velocity, acceleration, the kinematic equations, motion graphs, free fall",
           review: [], practice: common.u1 },
         { n: 2, title: "Vectors and Projectile Motion", topics: "Vectors and components, relative velocity, horizontal and angled launches",
-          review: [F("Review Workshop Packet", "honors/Unit2_Review_Workshop.pdf")],
+          review: [],
           practice: ["components", "fromComponents", "addComponents", "relVelPerp", "horizLaunch", "velFlight", "angledLevel", "cliffAngled"] },
         { n: 3, title: "Forces and Newton's Laws", topics: "Free-body diagrams, Newton's three laws, friction, ramps, connected objects",
           review: [F("Unit 3 Review Guide", "honors/unit3/Unit3_Review_Guide.pdf"), F("Full Solutions", "honors/unit3/Unit3_Review_Guide_Key.pdf")],
