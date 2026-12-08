@@ -171,7 +171,7 @@ function topics(U, cls, wb) {
         last.secs.push([it.sec, it.title, href]); last.more.push(gens);
         last.notes.forEach(n => { n.title = `${last.secs[0][0].split("–")[0]}–${it.sec.split("–").pop()} Slides`; });
         // Riley 12-08: the slides span the group, but Practice and Answers stay in their own section's row.
-        last.psec.push(practice); last.ksec.push(full);
+        last.psec.push(practice.filter(x => !last.psec.flat().some(y => y.url === x.url))); last.ksec.push(full);   // a shared handout is listed once, in its first section
         return;
       }
       out.push({ deck: it.deck, secs: [[it.sec, it.title, href]],
