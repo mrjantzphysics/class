@@ -28,16 +28,16 @@ window.SITE = window.SITE || {};
     "Work backward: launch speed for a target": [["h10", 44, "Example 5"], ["h10", 48, "Example 7"]],
     "Work backward from the top": [["h10", 46, "Example 6"]],
     "Balanced forces: the normal force": [["h31", 19, "A plant on a shelf"], ["h31", 31, "Pushing down on a handle"], ["h31", 33, "A book pressed against a wall"]],
-    "Newton's third law pairs": [["h33", 9, "Finding force pairs"], ["h33", 26, "What, if anything, is wrong?"]],
+    "Newton's third law pairs": [["h34", 5, "Finding force pairs"], ["h34", 21, "What, if anything, is wrong?"]],
     "Balanced forces: pulling at constant speed": [["h31", 20, "A sled pulled at an angle"], ["h32", 23, "Dragging a bag at a steady speed"]],
     "Second law: pulling across a level floor": [["h32", 8, "Pulling a sled from rest"], ["h32", 22, "Pushing a box from rest"]],
     "Second law: pulling at an angle": [["h32", 8, "Pulling a sled from rest"], ["h32", 15, "Pulling a box at an angle"]],
     "Second law: pushing at an angle": [["h31", 31, "Pushing down on a handle"], ["h32", 15, "Pulling a box at an angle"]],
     "Second law: the elevator scale": [["h32", 7, "A crate on a crane"], ["h32", 25, "A scale in an elevator"], ["h32", 26, "An elevator from a v–t graph"]],
-    "Ramps: sliding down with no friction": [["h33", 4, "Sledding down a hill"], ["h33", 32, "Sliding down any ramp"]],
-    "Ramps: sliding down with friction": [["h33", 4, "Sledding down a hill"], ["h33", 32, "Sliding down any ramp"]],
-    "Ramps: sliding up to a stop": [["h33", 29, "Shoving a box up a rough ramp"]],
-    "Connected objects: cart and hanging mass": [["h33", 17, "A cart pulled by a hanging mass"], ["h33", 40, "A pulley on a rough table"]],
+    "Ramps: sliding down with no friction": [["h33", 4, "Sledding down a hill"], ["h33", 10, "Sliding down any ramp"]],
+    "Ramps: sliding down with friction": [["h33", 4, "Sledding down a hill"], ["h33", 10, "Sliding down any ramp"]],
+    "Ramps: sliding up to a stop": [["h33", 7, "Shoving a box up a rough ramp"]],
+    "Connected objects: cart and hanging mass": [["h34", 13, "A cart pulled by a hanging mass"], ["h34", 30, "A pulley on a rough table"]],
   });
   const G = Object.assign(U2("g01", "g03", "g04", "g05"), {
     "Put the parts back together": [["g04", 11, "Worked example 1"], ["g04", 14, "Worked example 2"]],
@@ -49,11 +49,11 @@ window.SITE = window.SITE || {};
     "Split and symmetry": [["g10", 10, "Worked example"], ["g10", 22, "Model problem"]],
     "Angled launch on level ground": [["g11", 15, "Practice 1 solution"], ["g11", 20, "Model problem"]],
     "Balanced forces: the normal force": [["g31", 19, "A plant on a shelf"], ["g31", 29, "Pushing down on a handle"]],
-    "Newton's third law pairs": [["g33", 9, "Finding force pairs"], ["g33", 16, "What, if anything, is wrong?"]],
+    "Newton's third law pairs": [["g34", 5, "Finding force pairs"], ["g34", 11, "What, if anything, is wrong?"]],
     "Balanced forces: pulling at constant speed": [["g31", 20, "A sled pulled at an angle"], ["g32", 23, "Dragging a bag at a steady speed"]],
     "Second law: pulling across a level floor": [["g32", 8, "Pulling a sled from rest"], ["g32", 20, "Pushing a box from rest"]],
     "Second law: the elevator scale": [["g32", 7, "A crate on a crane"], ["g32", 25, "A scale in an elevator"]],
-    "Ramps: sliding down with no friction": [["g33", 4, "A wagon rolls down a ramp"], ["g33", 17, "Ranking ramps"]],
+    "Ramps: sliding down with no friction": [["g33", 4, "A wagon rolls down a ramp"], ["g33", 7, "Ranking ramps"]],
   });
   // Section labels for each deck, for the chip text ("3.1 slide 19").
   SITE.examples = { honors: H, general: G };

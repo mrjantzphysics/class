@@ -821,7 +821,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
 
   // ---------- boot ----------
   function route() {
-    const f = find(decodeURIComponent(location.hash.slice(1)));
+    const h0 = decodeURIComponent(location.hash.slice(1));
+    if (/-3-3-3-4/.test(h0)) { location.replace("#" + h0.replace("-3-3-3-4", "-3-3")); return; }   // 3.3 and 3.4 were one page until 12-08
+    const f = find(h0);
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
     document.body.dataset.cls = f.c ? f.c.id : "";
