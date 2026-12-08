@@ -296,10 +296,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <li>For each unit you missed things in, do its Levels 1-4 Practice (Level 1 and 2 pages) and check it with the last page.</li>
           <li>Use Target Practice for that unit to keep practicing the targets you missed.</li></ol>
         <h3>Study guide</h3>
-        <ul>${M.guide.map(x => `<li>${dl(x)}</li>`).join("")}</ul>
+        <ul>${M.guide.concat(M.key).map(x => `<li>${dl(x)}</li>`).join("")}</ul>
         <p class="small">The study guide's last two pages have short answers to check your work. The full solutions show every answer in place.</p>
-        <h3>Answer key</h3>
-        <ul>${M.key.map(x => `<li>${dl(x)}</li>`).join("")}</ul>
         <h3>Review by unit</h3>
         <p class="small">Each Levels 1-4 Practice and Mixed Review has its answers on the last page. Target Practice saves your progress.</p>
         <table class="seq">
