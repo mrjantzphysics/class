@@ -240,7 +240,7 @@
         <div>
           ${annBox(c)}
           <h2 class="first">${esc(c.name)}: choose a unit</h2>
-          ${(SITE.syllabus || {})[c.id] ? `<p><a href="files/${SITE.syllabus[c.id]}" target="_blank" rel="noopener">Course syllabus (PDF)</a>${(SITE.retakes || {})[c.id] ? `<br><a href="files/${SITE.retakes[c.id]}" target="_blank" rel="noopener">Quiz corrections and test retakes (PDF)</a>${SITE.retakeRequest ? `<br><a href="#${c.id}-retake">Retake Request</a>` : ""}` : ""}${window.GRADE_VIEW && window.GRADE_CLASSES.includes(c.id) ? `<br><a class="small" href="#${c.id}-grades">Grade calculator</a>` : ""}</p>` : ""}
+          ${(SITE.syllabus || {})[c.id] ? `<p><a href="files/${SITE.syllabus[c.id]}" target="_blank" rel="noopener">Course syllabus (PDF)</a>${(SITE.retakes || {})[c.id] ? `<br><a href="files/${SITE.retakes[c.id]}" target="_blank" rel="noopener">Quiz corrections and test retakes (PDF)</a>${SITE.retakeRequest ? `<br><span style="padding-left:1.5em"><a href="#${c.id}-retake">Retake Email</a></span>` : ""}` : ""}${window.GRADE_VIEW && window.GRADE_CLASSES.includes(c.id) ? `<br><a class="small" href="#${c.id}-grades">Grade calculator</a>` : ""}</p>` : ""}
           <table class="seq units">
             ${us.map(u => u.live
               ? `<tr${u === cur ? ' class="cur"' : ""}><td class="nowrap">Unit ${u.num}</td><td><a href="#${c.id}-unit-${u.num}"><b>${esc(u.title)}</b></a>${u === cur ? ' <span class="small">(current unit)</span>' : ""}${u.eq ? `<br><span class="small">${esc(u.eq)}</span>` : ""}</td></tr>`
@@ -561,10 +561,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   // Riley 12-09: retake request page. "Open in Gmail" = Gmail compose link (works on Chromebooks, unlike mailto); copy boxes as backup.
   function retakeView({ c }) {
     const r = SITE.retakeRequest, body = r.body.replace("{class}", c.name);
-    document.title = `${c.name} · Retake Request`;
+    document.title = `${c.name} · Retake Email`;
     const gm = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(r.to)}&su=${encodeURIComponent(r.subject)}&body=${encodeURIComponent(body)}`;
     const row = (lbl, v, area) => `<tr><th>${lbl}</th><td>${area ? `<textarea readonly rows="${v.split("\n").length + 1}">${esc(v)}</textarea>` : `<input readonly value="${esc(v)}">`}</td><td><button class="rcopy">Copy</button></td></tr>`;
-    app.innerHTML = `<h1>Retake Request</h1>
+    app.innerHTML = `<h1>Retake Email</h1>
       <p><a class="rgm" href="${gm}" target="_blank" rel="noopener">Open in Gmail</a></p>
       <p>Or copy and paste into a new email:</p>
       <table class="rtk">${row("To", r.to)}${row("Subject", r.subject)}${row("Message", body, true)}</table>
