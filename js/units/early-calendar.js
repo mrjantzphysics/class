@@ -1,7 +1,7 @@
 // Aug-Oct days for Honors and General, from Riley's "2026-2027 Calendar" Docs in Drive (Riley 12-08:
 // "I did update calendars for each course for awhile, so you could use those for some of the earlier parts of the year").
 // Rows: [date, in class, HW, item id, bold, materials links, HW links]  (same as unit3.js schedule.days)
-// Gaps (mid-Oct to mid-Nov) are still empty; fill them in here when Riley has them.
+// Oct 16 - Nov 13 is estimated (Riley 12-09); see U2late.
 (function () {
 const D = (title, id) => ({ title, url: `https://drive.google.com/file/d/${id}/view?usp=sharing` });
 const Doc = (title, id) => ({ title, url: `https://docs.google.com/document/d/${id}/edit?usp=sharing` });
@@ -89,12 +89,65 @@ const U2days = [
   ["2026-10-14", "Quiz #1: Vectors and Scalars", "", "", true],
   ["2026-10-15", "Relative Velocity", ""],
 ];
+// Riley 12-09: "retroactively fill in the calendar ... based on your estimations of what i did". Oct 16 - Nov 13 is an
+// ESTIMATE from our Unit 2 build dates (bridge lab 10/22, 2.7-2.8 deck 10/26-29, Quiz 2.4-2.6 10/28, angled deck 10/30,
+// launch project started Thu 11/5, one-day Unit 2 test Fri 11/13). Fix any day here if Riley corrects it.
+const hs = n => F(`${n} slides`, `honors/unit2/${{ "2.5–2.6": "Sections_2.5-2.6_Relative_Velocity_Honors", "2.7–2.9": "Sections_2.7-2.9_Horizontal_Launches_Honors", "2.10–2.12": "Sections_2.10-2.12_Angled_Launches_Honors" }[n]}.pdf`);
+const gs = n => F(`${n} slides`, `general/unit2/${{ "2.5": "Section_2.5_Relative_Velocity_General", "2.6–2.8": "Sections_2.6-2.8_Horizontal_Launches_General", "2.10–2.11": "Sections_2.10-2.11_Angled_Launches_General" }[n]}.pdf`);
+const proj = cls => [F("Launch Project slides", `${cls}/unit2/${cls === "honors" ? "14" : "13"}_Projectile_Launch_Project_Kickoff.pdf`)];
+const guide = cls => [F("Review Guide", `${cls}/unit2/Unit2_Review_Guide.pdf`), F("Answers", `${cls}/unit2/Unit2_Review_Guide_Answers.pdf`), F("Full Solutions", `${cls}/unit2/Unit2_Review_Guide_Full_Solutions.pdf`)];
+const U2late = {
+  honors: [
+    ["2026-10-16", "2.6 Relative Velocity with Angles", "", "", false, [hs("2.5–2.6")]],
+    ["2026-10-20", "Relative Velocity Investigation", "", "", false, [F("Relative Velocity Investigation", "honors/Relative_Velocity_Investigation.pdf")]],
+    ["2026-10-21", "Practice 2.4–2.6", ""],
+    ["2026-10-22", "Practice 2.4–2.6 · Quiz review", ""],
+    ["2026-10-23", "Horizontal Projectiles Bridge Lab", "", "", false, [F("Bridge Lab", "honors/Horizontal_Projectiles_Bridge_Lab.pdf")]],
+    ["2026-10-26", "Finish Bridge Lab", ""],
+    ["2026-10-27", "2.7 Horizontal Launches", "", "", false, [hs("2.7–2.9")]],
+    ["2026-10-28", "2.8 Horizontal Launches (continued)", "", "", false, [hs("2.7–2.9")]],
+    ["2026-10-29", "Quiz #2: Adding Vectors and Relative Velocity", "", "", true],
+    ["2026-10-30", "2.9 Marble off the Table Lab · Practice: Horizontal Launches", "", "", false, [F("Practice: Horizontal Launches", "honors/Practice_Horizontal_Launches.pdf")]],
+    ["2026-11-02", "2.10 Angled Launches", "", "", false, [hs("2.10–2.12")]],
+    ["2026-11-03", "2.11 Angled Launches from a Height", "", "", false, [hs("2.10–2.12")]],
+    ["2026-11-04", "2.12 Angled Launches · Practice: Aiming at a Target", "", "", false, [hs("2.10–2.12")]],
+    ["2026-11-05", "Projectile Launch Project: Part 1", "", "", false, proj("honors")],
+    ["2026-11-06", "Projectile Launch Project: Part 2", ""],
+    ["2026-11-09", "Projectile Launch Project: Part 3", ""],
+    ["2026-11-10", "Projectile Launch Project: Part 4 · Start the Unit 2 Test Review Guide", "", "", false, guide("honors").slice(0, 1)],
+    ["2026-11-11", "Unit 2 Review", "", "", false, guide("honors")],
+    ["2026-11-12", "Unit 2 Review", "", "", false, guide("honors")],
+    ["2026-11-13", "Unit 2 Test", "", "", true],
+  ],
+  general: [
+    ["2026-10-16", "Relative Velocity Practice", "", "", false, [gs("2.5")]],
+    ["2026-10-20", "Practice 2.4–2.5", ""],
+    ["2026-10-21", "Practice 2.4–2.5", ""],
+    ["2026-10-22", "Practice 2.4–2.5 · Quiz review", ""],
+    ["2026-10-23", "Horizontal Projectiles Bridge Lab", "", "", false, [F("Bridge Lab", "general/General_Horizontal_Projectiles_Bridge_Lab.pdf")]],
+    ["2026-10-26", "Finish Bridge Lab", ""],
+    ["2026-10-27", "2.6 Horizontal Launches", "", "", false, [gs("2.6–2.8")]],
+    ["2026-10-28", "2.7 Horizontal Launches (continued)", "", "", false, [gs("2.6–2.8")]],
+    ["2026-10-29", "Quiz #2: Resultants and Relative Velocity", "", "", true],
+    ["2026-10-30", "2.8 Launch Speed or Height · 2.9 Marble off the Table Lab", "", "", false, [gs("2.6–2.8"), F("Marble off the Table Lab", "general/unit2/09_Section_2.9_Marble_off_the_Table_Lab.pdf")]],
+    ["2026-11-02", "2.10 Angled Launches", "", "", false, [gs("2.10–2.11")]],
+    ["2026-11-03", "2.11 Angled Launches (continued)", "", "", false, [gs("2.10–2.11")]],
+    ["2026-11-04", "Practice: Aiming at a Target", ""],
+    ["2026-11-05", "Projectile Launch Project: Part 1", "", "", false, proj("general")],
+    ["2026-11-06", "Projectile Launch Project: Part 2", ""],
+    ["2026-11-09", "Projectile Launch Project: Part 3", ""],
+    ["2026-11-10", "Projectile Launch Project: Part 4 · Start the Unit 2 Test Review Guide", "", "", false, guide("general").slice(0, 1)],
+    ["2026-11-11", "Unit 2 Review", "", "", false, guide("general")],
+    ["2026-11-12", "Unit 2 Review", "", "", false, guide("general")],
+    ["2026-11-13", "Unit 2 Test", "", "", true],
+  ],
+};
 const assessOf = days => days.filter(r => r[4]).map(r => [r[0], r[1], "", "", true]);
 const fill = (U, days) => { if (!U || U.schedule) return; U.schedule = { days: days.map(r => [r[0], r[1], r[2] || "", r[3] || "", !!r[4], r[5] || [], r[6] || []]), assess: assessOf(days), note: "" }; };
 ["honors", "general"].forEach(cls => {
   fill(unit(cls, 0), U0[cls]);
   fill(unit(cls, 1), U1[cls]);
-  fill(unit(cls, 2), U2days);
+  fill(unit(cls, 2), U2days.concat(U2late[cls]));
 });
 
 // No-school days and exams (both classes), shown on the Calendar tab.
