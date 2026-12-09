@@ -419,19 +419,19 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const ev = [];
     (SITE.delayDays || []).forEach(([iso, t]) => ev.push({ iso, text: t, delay: true, mats: [], hwl: [] }));   // Riley 12-09
     (c.ps ? [] : liveUnits(c)).forEach(u => {   // Physical Science: exam days only (Riley 12-08)
-      ((u.schedule || {}).days || []).forEach(r => { if (r[0] !== "break") ev.push({ iso: r[0], u, text: r[1], bold: r[4], mats: r[5] || [], hw: r[2], hwl: r[6] || [] }); });
+      ((u.schedule || {}).days || []).forEach(r => { if (r[0] !== "break") ev.push({ iso: r[0], u, text: r[1], bold: r[4], test: r[4], mats: r[5] || [], hw: r[2], hwl: r[6] || [] }); });
       if (u.dated) (u.items || []).forEach(it => {
         const m = String(it.date || "").match(/(\d+)\/(\d+)/); if (!m) return;
         const mo = +m[1], y = mo >= 7 ? 2026 : 2027;
-        ev.push({ iso: `${y}-${pad(mo)}-${pad(+m[2])}`, u, text: it.title, bold: it.test || it.kind === "off", off: it.kind === "off", mats: it.links || [], hw: it.hw, hwl: it.hwLinks || [] });
+        ev.push({ iso: `${y}-${pad(mo)}-${pad(+m[2])}`, u, text: it.title, bold: it.test || it.kind === "off", test: it.test, off: it.kind === "off", mats: it.links || [], hw: it.hw, hwl: it.hwLinks || [] });
       });
     });
     // Riley 12-09: planned days for units that have no materials yet (plain text, no links; SITE.planDays in apc-plan.js).
-    ((SITE.planDays || {})[c.id] || []).forEach(([iso, t, b]) => ev.push({ iso, text: t, bold: b, mats: [], hwl: [] }));
+    ((SITE.planDays || {})[c.id] || []).forEach(([iso, t, b]) => ev.push({ iso, text: t, bold: b, test: b, mats: [], hwl: [] }));
     // Riley 12-08: exam days list every period and time; this class's periods are bold.
     const XD = SITE.examDays || {}, mine = (SITE.examPeriods || {})[c.id] || [];
     ((SITE.noSchool || {})[c.id] || []).filter(([iso]) => !XD[iso]).forEach(([iso, t]) => ev.push({ iso, text: t, off: true, mats: [], hwl: [] }));
-    Object.keys(XD).filter(k => /^\d{4}-/.test(k)).forEach(iso => ev.push({ iso, mats: [], hwl: [], text: "",
+    Object.keys(XD).filter(k => /^\d{4}-/.test(k)).forEach(iso => ev.push({ iso, test: true, mats: [], hwl: [], text: "",
       html: `<div class="ct">${iso > "2027" ? "Final exams" : "Semester exams"}${iso === SITE.lastDay ? " · Last day of school" : ""}</div>${XD[iso].map(([n, tm]) => { const l = `${XD.ord(n)}: ${tm}`; return `<div class="ct">${mine.includes(n) ? `<b>${esc(l)}</b>` : esc(l)}</div>`; }).join("")}` }));
     // Riley 12-09: Physical Science rest-of-year plan as plain text, no links (SITE.plan in ps-calendar.js).
     ((SITE.plan || {})[c.id] || []).forEach(([iso, t]) => ev.push({ iso, text: t, plan: true, mats: [], hwl: [] }));
@@ -465,7 +465,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           if (k > 4) continue;   // school days only
           if (d < 1 || d > last) { wk.push(`<td class="out"></td>`); continue; }
           const iso = `${y}-${pad(m)}-${pad(d)}`, es = byDay[iso] || [];
-          wk.push(`<td class="${[iso === todayISO ? "now" : "", iso < todayISO ? "past" : ""].join(" ")}"><div class="cd">${d}${iso === todayISO ? " <b>Today</b>" : ""}</div>${es.map(cell).join("")}</td>`);
+          const shade = es.length && es.every(e => e.off) ? "offday" : es.some(e => e.test) ? "testday" : "";   // Riley 12-09: shade no-school and quiz/test days
+          wk.push(`<td class="${[shade, iso === todayISO ? "now" : "", iso < todayISO ? "past" : ""].join(" ")}"><div class="cd">${d}${iso === todayISO ? " <b>Today</b>" : ""}</div>${es.map(cell).join("")}</td>`);
         }
         weeks.push(`<tr>${wk.join("")}</tr>`);
       }

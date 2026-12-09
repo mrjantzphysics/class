@@ -92,7 +92,7 @@ SITE.planDays.apc = [
   ["2027-05-17", "Seniors' grades stored", false],
   ["2027-05-18", "Seniors' last day", false],
 ];
-// No-school days from January on (the fall ones are already in the Unit 3 schedule or the exam days).
+// No-school days for AP C, same as the other classes.
 SITE.noSchool = SITE.noSchool || {};
-SITE.noSchool.apc = (SITE.noSchool.honors || []).filter(([iso]) => iso >= "2027-01-01");
+SITE.noSchool.apc = SITE.noSchool.honors || [];   // all no-school days (the Unit 3 Thanksgiving row has no date, so it never showed)
 })();
