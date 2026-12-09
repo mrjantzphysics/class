@@ -1,5 +1,6 @@
 // Physical Science rest-of-year plan, Units 7-14 (Riley 12-09: "add all this to calendar as statements with no links yet").
 // Source: Claude Doc "Physical Science: Rest of 2026-27 Plan (Units 7-14)". Plain text only; add links when materials exist.
+// Riley 12-09: no in-class Retake 1 days; each unit got that day back and ends with its assessment.
 // Lines are split on " · "; lines starting "Unit N starts", "Unit N assessment", "Retake 1" or "Level 1 check" show bold.
 (function () {
 const P = [
@@ -13,9 +14,9 @@ const P = [
   ["2027-01-11", "Unit 7: Heating curve lab (build a curve from data)"],
   ["2027-01-12", "Unit 7: Practice Levels 2-3"],
   ["2027-01-13", "Unit 7: Level 4 notes: q=mcΔT, phase diagrams"],
-  ["2027-01-14", "Unit 7: Review"],
-  ["2027-01-15", "Unit 7 assessment"],
-  ["2027-01-20", "Retake 1 · Unit 7"],
+  ["2027-01-14", "Unit 7: Practice Levels 3-4"],
+  ["2027-01-15", "Unit 7: Review"],
+  ["2027-01-20", "Unit 7 assessment"],
   // Unit 8 Reactions of Matter (1/21 - 2/4)
   ["2027-01-21", "Unit 8 starts · Level 1 vocab notes"],
   ["2027-01-22", "Unit 8: Intro to chemical reactions notes (Level 2)"],
@@ -25,15 +26,15 @@ const P = [
   ["2027-01-28", "Unit 8: Types of reactions notes (Level 3)"],
   ["2027-01-29", "Unit 8: Balancing with polyatomics and combustion"],
   ["2027-02-01", "Unit 8: Level 4 notes: predicting products"],
-  ["2027-02-02", "Unit 8: Review"],
-  ["2027-02-03", "Unit 8 assessment"],
-  ["2027-02-04", "Retake 1 · Unit 8"],
+  ["2027-02-02", "Unit 8: Practice Levels 3-4 (balancing + reaction types)"],
+  ["2027-02-03", "Unit 8: Review"],
+  ["2027-02-04", "Unit 8 assessment"],
   // Unit 9 Data Analysis and Graphing (2/5 - 2/11)
   ["2027-02-05", "Unit 9 starts · Level 1 vocab + graphing notes (Level 2) · Level 1 check at end"],
   ["2027-02-08", "Unit 9: Graphing practice (Level 3) · Line of best fit and slope (Level 4)"],
-  ["2027-02-09", "Unit 9: Measuring circles lab · Review"],
-  ["2027-02-10", "Unit 9 assessment"],
-  ["2027-02-11", "Retake 1 · Unit 9"],
+  ["2027-02-09", "Unit 9: Measuring circles lab"],
+  ["2027-02-10", "Unit 9: Review"],
+  ["2027-02-11", "Unit 9 assessment"],
   ["2027-02-12", "Flex / catch-up day"],
   // Unit 10 Motion (2/16 - 3/4)
   ["2027-02-16", "Unit 10 starts · Level 1 vocab notes"],
@@ -46,9 +47,9 @@ const P = [
   ["2027-02-25", "Unit 10: Acceleration notes (Level 3)"],
   ["2027-02-26", "Unit 10: Motion lab"],
   ["2027-03-01", "Unit 10: Level 4: rearranging, unit conversions"],
-  ["2027-03-02", "Unit 10: Review"],
-  ["2027-03-03", "Unit 10 assessment"],
-  ["2027-03-04", "Retake 1 · Unit 10"],
+  ["2027-03-02", "Unit 10: Practice Levels 3-4"],
+  ["2027-03-03", "Unit 10: Review"],
+  ["2027-03-04", "Unit 10 assessment"],
   // Unit 11 Forces (3/5 - 3/24)
   ["2027-03-05", "Unit 11 starts · Level 1 vocab notes"],
   ["2027-03-08", "Unit 11: Finding net force notes (Level 2)"],
@@ -60,9 +61,9 @@ const P = [
   ["2027-03-17", "Unit 11: Practice"],
   ["2027-03-18", "Unit 11: Level 4: free body diagrams + acceleration, action/reaction"],
   ["2027-03-19", "Unit 11: Level 4: forces + motion"],
-  ["2027-03-22", "Unit 11: Review"],
-  ["2027-03-23", "Unit 11 assessment"],
-  ["2027-03-24", "Retake 1 · Unit 11"],
+  ["2027-03-22", "Unit 11: Practice Levels 3-4"],
+  ["2027-03-23", "Unit 11: Review"],
+  ["2027-03-24", "Unit 11 assessment"],
   ["2027-03-25", "Flex / catch-up day"], ["2027-03-26", "Flex / catch-up day"],
   // Unit 12 Energy (4/5 - 4/19)
   ["2027-04-05", "Unit 12 starts · Level 1 vocab notes"],
@@ -73,9 +74,9 @@ const P = [
   ["2027-04-12", "Unit 12: Practice"],
   ["2027-04-13", "Unit 12: Energy Skate Park PhET"],
   ["2027-04-14", "Unit 12: Level 4: solving for v, h"],
-  ["2027-04-15", "Unit 12: Review"],
-  ["2027-04-16", "Unit 12 assessment"],
-  ["2027-04-19", "Retake 1 · Unit 12"],
+  ["2027-04-15", "Unit 12: Practice Levels 3-4"],
+  ["2027-04-16", "Unit 12: Review"],
+  ["2027-04-19", "Unit 12 assessment"],
   // Unit 13 Waves, Sound and Light (4/20 - 5/3)
   ["2027-04-20", "Unit 13 starts · Level 1 vocab notes"],
   ["2027-04-21", "Unit 13: Intro to waves notes (Level 2)"],
@@ -84,9 +85,9 @@ const P = [
   ["2027-04-26", "Unit 13: Wave speed equation (Level 3)"],
   ["2027-04-27", "Unit 13: Practice"],
   ["2027-04-28", "Unit 13: EM radiation (Level 4)"],
-  ["2027-04-29", "Unit 13: Review"],
-  ["2027-04-30", "Unit 13 assessment"],
-  ["2027-05-03", "Retake 1 · Unit 13"],
+  ["2027-04-29", "Unit 13: Wave lab (slinkies / sound)"],
+  ["2027-04-30", "Unit 13: Review"],
+  ["2027-05-03", "Unit 13 assessment"],
   // Unit 14 Electricity (5/4 - 5/17)
   ["2027-05-04", "Unit 14 starts · Level 1 vocab notes"],
   ["2027-05-05", "Level 1 check · Unit 14: Series and parallel circuits"],
@@ -95,9 +96,9 @@ const P = [
   ["2027-05-10", "Unit 14: Ohm's law (Level 3)"],
   ["2027-05-11", "Unit 14: Practice"],
   ["2027-05-12", "Unit 14: Level 4: total resistance"],
-  ["2027-05-13", "Unit 14: Review"],
-  ["2027-05-14", "Unit 14 assessment"],
-  ["2027-05-17", "Retake 1 · Unit 14"],
+  ["2027-05-13", "Unit 14: Circuits practice Levels 3-4"],
+  ["2027-05-14", "Unit 14: Review"],
+  ["2027-05-17", "Unit 14 assessment"],
   ["2027-05-18", "Final review"], ["2027-05-20", "Final review"], ["2027-05-21", "Final review"],
 ];
 SITE.plan = Object.assign(SITE.plan || {}, { ps: P });
