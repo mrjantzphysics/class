@@ -446,7 +446,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const ev = calEvents(c);
     if (!ev.length) { app.innerHTML = `<h1>${esc(c.name)} · Calendar</h1><p>No calendar is posted yet.</p>`; return; }
     const byDay = {}; ev.forEach(e => (byDay[e.iso] = byDay[e.iso] || []).push(e));
-    const months = [...new Set(ev.map(e => e.iso.slice(0, 7)))];
+    // Riley 12-09: every month of the school year, Aug-May, with a month bar across the top to jump around.
+    const months = [...new Set(["2026-08", "2026-09", "2026-10", "2026-11", "2026-12", "2027-01", "2027-02", "2027-03", "2027-04", "2027-05", ...ev.map(e => e.iso.slice(0, 7))])].sort();
     let cur = months.includes(todayISO.slice(0, 7)) ? todayISO.slice(0, 7) : months[months.length - 1];
     // Riley 12-08: same format as before, but the activities go on separate lines instead of one " · " block.
     const lines = t => String(t || "").split(" · ").map(x => x.trim()).filter(Boolean);
@@ -473,11 +474,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const i = months.indexOf(cur);
       app.innerHTML = `
         <h1>${esc(c.name)} · Calendar</h1>
+        <div class="calmonths">${months.map(k => k === cur ? `<b>${MONTHS[+k.slice(5) - 1].slice(0, 3)}</b>` : `<button data-m="${k}">${MONTHS[+k.slice(5) - 1].slice(0, 3)}</button>`).join("")}</div>
         <div class="calnav">${i > 0 ? `<button data-m="${months[i - 1]}">‹ ${MONTHS[+months[i - 1].slice(5) - 1]}</button>` : "<span></span>"}
           <h2>${MONTHS[m - 1]} ${y}</h2>
           ${i < months.length - 1 ? `<button data-m="${months[i + 1]}">${MONTHS[+months[i + 1].slice(5) - 1]} ›</button>` : "<span></span>"}</div>
         <table class="cal"><tr><th>Monday</th><th>Tuesday</th><th>Wednesday</th><th>Thursday</th><th>Friday</th></tr>${weeks.join("")}</table>`;
-      app.querySelectorAll(".calnav button").forEach(b => b.onclick = () => { cur = b.dataset.m; render(); });
+      app.querySelectorAll(".calnav button, .calmonths button").forEach(b => b.onclick = () => { cur = b.dataset.m; render(); });
     };
     render();
   }

@@ -361,6 +361,10 @@ table.helpbox ul { margin: 0; padding-left: 18px; } table.helpbox li { margin: 4
 /* Calendar tab (Riley 12-08) */
 .calnav { display: flex; align-items: center; justify-content: space-between; margin: 8px 0; }
 .calnav h2 { margin: 0; }
+/* Riley 12-09: month bar */
+.calmonths { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 4px; }
+.calmonths button, .calmonths b { font: inherit; padding: 3px 10px; border: 1px solid var(--line, #bbb); border-radius: 4px; background: #fff; cursor: pointer; }
+.calmonths b { background: var(--tint); border-color: var(--acc); cursor: default; }
 .calnav button { font: inherit; padding: 4px 12px; border: 1px solid var(--line, #bbb); background: #fff; border-radius: 4px; cursor: pointer; }
 table.cal { width: 100%; border-collapse: collapse; table-layout: fixed; }
 table.cal th { background: var(--tint); padding: 6px; border: 1px solid #999; }
