@@ -507,3 +507,11 @@ table.cal ul.cfmt li { margin: 1px 0; }
 table.cal .ch ul { font-size: 0.85em; line-height: 1.35; margin: 2px 0 0 0; padding-left: 1.1em; }
 table.cal .ch ul ul { font-size: 1em; margin: 0; }
 table.cal .cstack ul { margin: 0; padding-left: 1em; }
+
+/* Retake request page (Riley 12-09) */
+.rgm { display: inline-block; padding: 8px 16px; border-radius: 6px; background: var(--accent, #1a5fb4); color: #fff !important; font-weight: 700; text-decoration: none; }
+table.rtk { border-collapse: collapse; max-width: 720px; width: 100%; }
+table.rtk th { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; width: 80px; }
+table.rtk td { padding: 4px 6px 4px 0; vertical-align: top; }
+table.rtk input, table.rtk textarea { width: 100%; font: inherit; padding: 4px 6px; border: 1px solid #bbb; border-radius: 4px; background: #fafafa; resize: none; }
+.rcopy { padding: 4px 12px; cursor: pointer; }
