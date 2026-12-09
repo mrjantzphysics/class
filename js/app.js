@@ -425,6 +425,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         ev.push({ iso: `${y}-${pad(mo)}-${pad(+m[2])}`, u, text: it.title, bold: it.test || it.kind === "off", off: it.kind === "off", mats: it.links || [], hw: it.hw, hwl: it.hwLinks || [] });
       });
     });
+    // Riley 12-09: planned days for units that have no materials yet (plain text, no links; SITE.planDays in apc-plan.js).
+    ((SITE.planDays || {})[c.id] || []).forEach(([iso, t, b]) => ev.push({ iso, text: t, bold: b, mats: [], hwl: [] }));
     // Riley 12-08: exam days list every period and time; this class's periods are bold.
     const XD = SITE.examDays || {}, mine = (SITE.examPeriods || {})[c.id] || [];
     ((SITE.noSchool || {})[c.id] || []).filter(([iso]) => !XD[iso]).forEach(([iso, t]) => ev.push({ iso, text: t, off: true, mats: [], hwl: [] }));
