@@ -1,7 +1,7 @@
 // Aug-Oct days for Honors and General, from Riley's "2026-2027 Calendar" Docs in Drive (Riley 12-08:
 // "I did update calendars for each course for awhile, so you could use those for some of the earlier parts of the year").
 // Rows: [date, in class, HW, item id, bold, materials links, HW links]  (same as unit3.js schedule.days)
-// Oct 16 - Nov 13 is estimated (Riley 12-09); see U2late.
+// Oct 16 - Nov 13 is estimated (Riley 12-09); see ROWS.
 (function () {
 const D = (title, id) => ({ title, url: `https://drive.google.com/file/d/${id}/view?usp=sharing` });
 const Doc = (title, id) => ({ title, url: `https://docs.google.com/document/d/${id}/edit?usp=sharing` });
@@ -9,145 +9,190 @@ const Pres = (title, id) => ({ title, url: `https://docs.google.com/presentation
 const F = (title, path) => ({ title, url: "files/" + path });
 
 const packet = D("Physics Skills Packet", "19btUk6eTAlot7TDRkW_BtG6C6AIAZm3a");
-const packetKey = D("Full Solutions: Packet", "1jcPuV9Q05tPs_wa1W9wr-MMtFglOFqL1");
-const notes1 = Pres("Notes", "1Vg_yOVmOQih6vfwLS1PxeLUkxX36lscB");
-const pg58 = D("Practice", "1A46BI279NZMj70up_f9TVoDEr4yorfp1");
-const rev = cls => [F("Review Guide", `${cls}/unit1/Unit1_Review_Guide.pdf`), F("Full Solutions", `${cls}/unit1/Unit1_Review_Guide_Key.pdf`)];
-
-const U0 = {
-  honors: [
-    ["2026-08-19", "Intro · Get to know you", ""],
-    ["2026-08-20", "Inquiry Cubes · Game of Science", ""],
-    ["2026-08-21", "FCI", "Thoughts About Science · Physics Skills Packet", "", false, [], [packet]],
-    ["2026-08-24", "Discuss Thoughts About Science", ""],
-    ["2026-08-25", "Right Triangle Trig Notes · Trig Practice", "", "", false, [packet]],
-    ["2026-08-26", "Solving Literal Equations Notes · Continue to work on practice", ""],
-    ["2026-08-27", "Graphing Skills Notes", "", "", false, [packetKey]],
-    ["2026-08-28", "Physics Skills Assessment", "", "", true],
-  ],
-  general: [
-    ["2026-08-19", "Intro · Get to know you", ""],
-    ["2026-08-20", "Inquiry Cubes · Game of Science", ""],
-    ["2026-08-21", "FCI", "Physics Skills Packet · Thoughts About Science", "", false, [], [packet]],
-    ["2026-08-24", "Discuss Thoughts About Science · Work on Physics Skills Packet", ""],
-    ["2026-08-25", "Right Triangle Trig Notes · Trig Practice", "", "", false, [packet]],
-    ["2026-08-26", "Solving Literal Equations Notes · Continue to work on practice", ""],
-    ["2026-08-27", "Practice and Review for Quiz", "", "", false, [packetKey]],
-    ["2026-08-28", "Physics Skills Assessment: Right Triangle Trig, Literal Equations", "", "", true],
-  ],
+const packetKey = D("Full Solutions: Physics Skills Packet", "1jcPuV9Q05tPs_wa1W9wr-MMtFglOFqL1");
+const pg58 = D("Book practice (pg. 58–60)", "1A46BI279NZMj70up_f9TVoDEr4yorfp1");
+// Riley 12-09: same format as Unit 3. Rows: [date, in class, HW, item id, bold, materials, HW links].
+// Materials come from the row's section (its slides) or event; HW links come from the HW text (see link() below).
+const ROWS = {
+  honors: {
+    0: [
+      ["2026-08-19", "First day: introductions", ""],
+      ["2026-08-20", "Inquiry cubes · Game of Science", ""],
+      ["2026-08-21", "Force Concept Inventory (pretest)", "Thoughts About Science · Physics Skills Packet"],
+      ["2026-08-24", "Discuss Thoughts About Science", "Physics Skills Packet"],
+      ["2026-08-25", "0.2 Right-triangle trig · Trig practice", "Physics Skills Packet", "0-2"],
+      ["2026-08-26", "0.1 Solving equations · Continue the practice", "Physics Skills Packet", "0-1"],
+      ["2026-08-27", "0.3 Graphs and Desmos", "Study for the skills assessment", "0-3"],
+      ["2026-08-28", "Physics Skills Assessment", "", "", true],
+    ],
+    1: [
+      ["2026-08-31", "Constant velocity lab", ""],
+      ["2026-09-01", "1.1 Describing motion: displacement, velocity, position vs. time", "", "1-1"],
+      ["2026-09-02", "1.3 Velocity vs. time graphs · Book practice", "Book practice: pg. 58 #1–11, 13, 18", "1-3"],
+      ["2026-09-03", "Skills assessments returned · Book practice", "Book practice: pg. 58", "1-3"],
+      ["2026-09-04", "Work day: book practice (quiz Wednesday)", "Read and Notes", "1-3"],
+      ["2026-09-08", "1.2 Acceleration", "Study for Quiz 1", "1-2"],
+      ["2026-09-09", "Quiz 1 (1.1, 1.3: representing motion, constant velocity)", "", "", true],
+      ["2026-09-10", "1.2 Kinematic equations · Acceleration lab", "", "1-2"],
+      ["2026-09-11", "Free fall lab", "", "1-4"],
+      ["2026-09-14", "Discuss the lab · 1.2 Kinematic equations notes", "", "1-2"],
+      ["2026-09-15", "Work day: kinematics book practice", "Book practice: pg. 59–60 #20, 23, 25, 28, 29, 31, 32, 34, 35, 38, 41", "1-2"],
+      ["2026-09-17", "Work day: kinematics practice", "Study for Quiz 2", "1-2"],
+      ["2026-09-18", "Quiz 2 (1.2–1.3: kinematic equations, motion graphs)", "", "", true],
+      ["2026-09-21", "Go over Quiz 2 · Practice", "Study for Quiz 3", "1-2"],
+      ["2026-09-23", "Quiz 3 (kinematics)", "", "", true],
+      ["2026-09-28", "1.4 Free fall · Free fall lab", "", "1-4"],
+      ["2026-09-29", "Review: Unit 1 Review Guide", "Unit 1 Review Guide", "review1"],
+      ["2026-09-30", "Review: Unit 1 Review Guide", "Finish the review guide · Study for the unit test", "review1"],
+      ["2026-10-01", "Unit 1 test, day 1", "", "", true],
+      ["2026-10-02", "Unit 1 test, day 2", "", "", true],
+    ],
+    2: [
+      ["2026-10-05", "Horizontal projectiles lab", ""],
+      ["2026-10-06", "Horizontal projectiles lab · MythBusters: bullet fired vs. dropped", ""],
+      ["2026-10-07", "MythBusters", ""],
+      ["2026-10-08", "2.1 Scalars and vectors", "2.1 Workbook", "2-1"],
+      ["2026-10-09", "2.2 Drawing and adding vectors", "2.2 Workbook", "2-2"],
+      ["2026-10-12", "2.3 Resolving vectors into components · 2.4 Adding vectors with components", "2.3 Workbook · 2.4 Workbook", "2-3"],
+      ["2026-10-13", "Work day: 2.1–2.4 Workbook · Quiz review", "Quiz Review: Sections 2.1–2.3", "quiz-2-1"],
+      ["2026-10-14", "Quiz 1 (2.1–2.3)", "", "quiz-2-1", true],
+      ["2026-10-15", "2.5 Relative velocity: boats and rivers", "2.5 Workbook", "2-5"],
+      // Oct 16 - Nov 13: ESTIMATED by Claude (Riley 12-09) from our Unit 2 build dates. Fix any day Riley corrects.
+      ["2026-10-16", "2.6 Relative velocity with angles", "2.6 Workbook", "2-6"],
+      ["2026-10-20", "Relative velocity investigation", "", "2-6", false, "relvel"],
+      ["2026-10-21", "Work day: 2.4–2.6 Workbook", "2.4 Workbook · 2.5 Workbook · 2.6 Workbook", "2-6"],
+      ["2026-10-22", "Work day: 2.4–2.6 Workbook · Quiz review", "Study for Quiz 2", "2-6"],
+      ["2026-10-23", "Horizontal projectiles bridge lab", "", "bridge-lab"],
+      ["2026-10-26", "Finish the bridge lab", "", "bridge-lab"],
+      ["2026-10-27", "2.7 Horizontal launches", "2.7 Workbook", "2-7-2-8"],
+      ["2026-10-28", "2.8 Horizontal launches (continued)", "2.8 Workbook", "2-7-2-8"],
+      ["2026-10-29", "Quiz 2 (2.4–2.6)", "", "quiz-2-4", true],
+      ["2026-10-30", "2.9 Velocity during flight · Horizontal launch practice", "2.9 Workbook", "2-9", false, "horiz"],
+      ["2026-11-02", "2.10 Angled launches", "2.10 Workbook", "2-10-2-12"],
+      ["2026-11-03", "2.11 Angled launches from a height", "2.11 Workbook", "2-10-2-12"],
+      ["2026-11-04", "2.12 Angled launches: aiming at a target", "2.12 Workbook", "2-10-2-12"],
+      ["2026-11-05", "Projectile launch project, part 1", "", "project"],
+      ["2026-11-06", "Projectile launch project, part 2", "", "project"],
+      ["2026-11-09", "Projectile launch project, part 3", "", "project"],
+      ["2026-11-10", "Projectile launch project, part 4 · Start the Unit 2 Review Guide", "Unit 2 Review Guide", "project", false, "review"],
+      ["2026-11-11", "Review: Unit 2 Review Guide", "Unit 2 Review Guide", "review"],
+      ["2026-11-12", "Review: Unit 2 Review Guide", "Finish the review guide · Study for the unit test", "review"],
+      ["2026-11-13", "Unit 2 test", "", "test", true],
+    ],
+  },
+  general: {
+    0: [
+      ["2026-08-19", "First day: introductions", ""],
+      ["2026-08-20", "Inquiry cubes · Game of Science", ""],
+      ["2026-08-21", "Force Concept Inventory (pretest)", "Physics Skills Packet · Thoughts About Science"],
+      ["2026-08-24", "Discuss Thoughts About Science · Work on the Physics Skills Packet", "Physics Skills Packet"],
+      ["2026-08-25", "0.3 Right-triangle trig · Trig practice", "Physics Skills Packet", "0-3"],
+      ["2026-08-26", "0.2 Solving equations · Continue the practice", "Physics Skills Packet", "0-2"],
+      ["2026-08-27", "Work day: practice and review for the skills assessment", "Study for the skills assessment", "0-2"],
+      ["2026-08-28", "Physics Skills Assessment (right-triangle trig, solving equations)", "", "", true],
+    ],
+    1: [
+      ["2026-08-31", "Constant velocity lab", ""],
+      ["2026-09-01", "1.1 Describing motion: distance, displacement, vectors, scalars", "", "1-1"],
+      ["2026-09-02", "Work day: 1.1 practice", "", "1-1", false, "g11"],
+      ["2026-09-03", "1.3 Position vs. time graphs · Graphing practice", "Graphing practice", "1-3"],
+      ["2026-09-04", "Work day: speed and velocity practice, graphing practice", "", "1-3", false, "g13key"],
+      ["2026-09-08", "Practice · Intro to the lab equipment", "Study for Quiz 1", "1-3"],
+      ["2026-09-09", "Quiz 1 (1.1, 1.3: distance, displacement, speed, velocity, graphs)", "", "", true],
+      ["2026-09-10", "1.2 Acceleration", "", "1-2"],
+      ["2026-09-11", "Kinematics lab", "", "1-2", false, "glab1"],
+      ["2026-09-14", "Kinematics lab, part 2 · 1.2 Kinematic equations notes", "", "1-2", false, "glab2"],
+      ["2026-09-15", "Work day: kinematics practice", "", "1-2"],
+      ["2026-09-29", "Review lab · Unit 1 Review Guide", "Unit 1 Review Guide", "review1"],
+      ["2026-09-30", "Review lab · Unit 1 Review Guide", "Unit 1 Review Guide", "review1"],
+      ["2026-10-01", "Review: Unit 1 Review Guide", "Finish the review guide · Study for the unit test", "review1"],
+      ["2026-10-02", "Unit 1 test", "", "", true],
+    ],
+    2: [
+      ["2026-10-05", "Horizontal projectiles lab", ""],
+      ["2026-10-06", "Horizontal projectiles lab · MythBusters: bullet fired vs. dropped", ""],
+      ["2026-10-07", "MythBusters", ""],
+      ["2026-10-08", "2.1 Scalars and vectors", "2.1 Workbook", "2-1"],
+      ["2026-10-09", "2.2 Drawing and adding vectors", "2.2 Workbook", "2-2"],
+      ["2026-10-12", "2.3 Resolving vectors into components · 2.4 Resultants from components", "2.3 Workbook · 2.4 Workbook", "2-3"],
+      ["2026-10-13", "Work day: 2.1–2.4 Workbook · Quiz review", "Quiz Review: Sections 2.1–2.3", "quiz-2-1"],
+      ["2026-10-14", "Quiz 1 (2.1–2.3)", "", "quiz-2-1", true],
+      ["2026-10-15", "2.5 Relative velocity: boats and rivers", "2.5 Workbook", "2-5"],
+      // Oct 16 - Nov 13: ESTIMATED by Claude (Riley 12-09). Fix any day Riley corrects.
+      ["2026-10-16", "Work day: 2.5 relative velocity practice", "2.5 Workbook", "2-5"],
+      ["2026-10-20", "Work day: 2.4–2.5 Workbook", "2.4 Workbook · 2.5 Workbook", "2-5"],
+      ["2026-10-21", "Work day: 2.4–2.5 Workbook", "2.4 Workbook · 2.5 Workbook", "2-5"],
+      ["2026-10-22", "Work day: 2.4–2.5 Workbook · Quiz review", "Study for Quiz 2", "2-5"],
+      ["2026-10-23", "Horizontal projectiles bridge lab", "", "bridge-lab"],
+      ["2026-10-26", "Finish the bridge lab", "", "bridge-lab"],
+      ["2026-10-27", "2.6 Horizontal launches: x and y columns", "2.6 Workbook", "2-6"],
+      ["2026-10-28", "2.7 Horizontal launch practice", "2.7 Workbook", "2-7", false, "horiz"],
+      ["2026-10-29", "Quiz 2 (2.4–2.5)", "", "quiz-2-4", true],
+      ["2026-10-30", "2.8 Velocity during flight · 2.9 Marble off the table lab", "2.8 Workbook · 2.9 Workbook", "2-8", false, "2-9"],
+      ["2026-11-02", "2.10 Angled launches: split and symmetry", "2.10 Workbook", "2-10"],
+      ["2026-11-03", "2.11 Level ground launches with Desmos", "2.11 Workbook", "2-11"],
+      ["2026-11-04", "Work day: 2.10–2.11 Workbook", "2.10 Workbook · 2.11 Workbook", "2-11"],
+      ["2026-11-05", "Projectile launch project, part 1", "", "project"],
+      ["2026-11-06", "Projectile launch project, part 2", "", "project"],
+      ["2026-11-09", "Projectile launch project, part 3", "", "project"],
+      ["2026-11-10", "Projectile launch project, part 4 · Start the Unit 2 Review Guide", "Unit 2 Review Guide", "project", false, "review"],
+      ["2026-11-11", "Review: Unit 2 Review Guide", "Unit 2 Review Guide", "review"],
+      ["2026-11-12", "Review: Unit 2 Review Guide", "Finish the review guide · Study for the unit test", "review"],
+      ["2026-11-13", "Unit 2 test", "", "test", true],
+    ],
+  },
 };
-const U1 = {
-  honors: [
-    ["2026-08-31", "Lab: Equation of Constant Velocity", ""],
-    ["2026-09-01", "Notes: Vocabulary, Displacement, Velocity, Position vs. Time", "", "", false, [notes1]],
-    ["2026-09-02", "Notes: Velocity vs. Time Graphs · Practice: Pg. 58: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 18", "", "", false, [pg58]],
-    ["2026-09-03", "Pass Back Tests · Book Problem Practice", ""],
-    ["2026-09-04", "Practice: Pg. 58: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 18 (for quiz on Wednesday)", "Read and Notes", "", false,
-      [pg58, Doc("Full Solutions", "1mQS3hJECXh76_QW-NPSPKnZGwtRkMJZ5nVjoLEgKiFo")], [D("Read and Notes", "1I7OVp5EEcsJnGO2uK4wA0Nfr_b9xFjXj")]],
-    ["2026-09-08", "Acceleration", ""],
-    ["2026-09-09", "Quiz: Representing Motion, Constant Velocity", "", "", true],
-    ["2026-09-10", "Kinematic Equations · Acceleration Lab", "", "", false, [Doc("Acceleration Lab", "1kr3YJ-Tj5BTQAM1LtD74TS_lozmykfp4kfRSPGg6HUg")]],
-    ["2026-09-11", "Free Fall Lab", "", "", false, [Doc("Free Fall Lab", "1RUk0txInDIkoRaaMo8OR9EuOb8uO_ww5OEKLcbX-tuQ")]],
-    ["2026-09-14", "Discuss Lab · Kinematics Notes", "", "", false, [D("Book Pages", "1QebKunnUiiZHgom8qsy1qcX2JAU-eWDK"), D("Notes PDF", "1nHba_aQqsWjjeugYDdo3ypyx29joUN2j")]],
-    ["2026-09-15", "Kinematics Practice: Pg. 59-60: 20, 23, 25, 28, 29, 31, 32, 34, 35, 38, 41", "", "", false, [pg58]],
-    ["2026-09-17", "Kinematics Practice", ""],
-    ["2026-09-18", "Quiz: Kinematic Equations, Motion Graphs", "", "", true],
-    ["2026-09-21", "Review Quiz · Practice", ""],
-    ["2026-09-23", "Quiz: Kinematics", "", "", true],
-    ["2026-09-28", "Free Fall Notes · Free Fall Lab", ""],
-    ["2026-09-29", "Review", "", "", false, rev("honors")],
-    ["2026-09-30", "Review", "", "", false, rev("honors")],
-    ["2026-10-01", "Test Day #1", "", "", true],
-    ["2026-10-02", "Test Day #2", "", "", true],
-  ],
-  general: [
-    ["2026-08-31", "Equation of Constant Velocity Lab", ""],
-    ["2026-09-01", "Notes: Distance, Displacement, Vectors, Scalars", "", "", false, [notes1]],
-    ["2026-09-02", "Practice", "", "", false, [Doc("Practice", "1hWLMNgbxNIf6F73HZ5A4U9i0Iy9RmO3R")]],
-    ["2026-09-03", "Notes: Position vs. Time Graphs · Graphing Practice", "", "", false, [notes1, D("Graphing Practice", "1EO9HskX7zQkBlPwfTN9cRkVhXZr88atM")]],
-    ["2026-09-04", "Complete the speed and velocity practice and the graphing practice today!", "", "", false, [D("Full Solutions: Graphing and Speed/Velocity Practice", "1N2Sv1mREZE4-r_Zou8nw9kZKASiIAcmd")]],
-    ["2026-09-08", "Practice and Intro to Lab Equipment", ""],
-    ["2026-09-09", "Quiz: Distance, Displacement, Speed, Velocity, Graphs", "", "", true],
-    ["2026-09-10", "Acceleration Notes", ""],
-    ["2026-09-11", "Kinematics Lab", "", "", false, [Doc("Kinematics Lab", "1oU04DZ67p9PSHvz64cI4pmh2vlRWoCExlLj5Sf8aamE")]],
-    ["2026-09-14", "Kinematics Lab Part 2 · Kinematics Notes", "", "", false, [Doc("Kinematics Lab Part 2", "1RUk0txInDIkoRaaMo8OR9EuOb8uO_ww5OEKLcbX-tuQ")]],
-    ["2026-09-15", "Kinematics Practice", ""],
-    ["2026-09-29", "Review Lab", "", "", false, [rev("general")[0]]],
-    ["2026-09-30", "Review Lab", "", "", false, rev("general")],
-    ["2026-10-01", "Review", "", "", false, rev("general")],
-    ["2026-10-02", "Test", "", "", true],
-  ],
+// Extra materials by key (Riley's own Drive handouts, and our printables).
+const EXTRA = (cls, k) => ({
+  relvel: [F("Relative Velocity Investigation", "honors/Relative_Velocity_Investigation.pdf")],
+  horiz: [F("Horizontal Launch Practice", `${cls}/${cls === "honors" ? "" : "General_"}Practice_Horizontal_Launches.pdf`)],
+  review: [F("Review guide", `${cls}/unit2/Unit2_Review_Guide.pdf`)],
+  g11: [Doc("1.1 Practice", "1hWLMNgbxNIf6F73HZ5A4U9i0Iy9RmO3R")],
+  g13key: [D("Full Solutions: graphing, speed and velocity practice", "1N2Sv1mREZE4-r_Zou8nw9kZKASiIAcmd")],
+  glab1: [Doc("Kinematics Lab", "1oU04DZ67p9PSHvz64cI4pmh2vlRWoCExlLj5Sf8aamE")],
+  glab2: [Doc("Kinematics Lab, part 2", "1RUk0txInDIkoRaaMo8OR9EuOb8uO_ww5OEKLcbX-tuQ")],
+}[k] || []);
+// Riley's lab handouts and book pages on specific days (honors Unit 1).
+const DAYMAT = {
+  "honors|2026-09-04": [Doc("Full Solutions: book practice", "1mQS3hJECXh76_QW-NPSPKnZGwtRkMJZ5nVjoLEgKiFo")],
+  "honors|2026-09-10": [Doc("Acceleration Lab", "1kr3YJ-Tj5BTQAM1LtD74TS_lozmykfp4kfRSPGg6HUg")],
+  "honors|2026-09-11": [Doc("Free Fall Lab", "1RUk0txInDIkoRaaMo8OR9EuOb8uO_ww5OEKLcbX-tuQ")],
+  "honors|2026-09-14": [D("Book pages", "1QebKunnUiiZHgom8qsy1qcX2JAU-eWDK")],
+  "honors|2026-08-27": [packetKey], "general|2026-08-27": [packetKey],
 };
-const U2days = [
-  ["2026-10-05", "Horizontal Projectiles Lab", ""],
-  ["2026-10-06", "Horizontal Projectiles Lab · Mythbusters", ""],
-  ["2026-10-07", "Mythbusters", ""],
-  ["2026-10-08", "Scalars vs. Vectors", ""],
-  ["2026-10-09", "Drawing & Adding Vectors", ""],
-  ["2026-10-12", "Vector Components · Adding Vectors with Components", ""],
-  ["2026-10-13", "Practice", ""],
-  ["2026-10-14", "Quiz #1: Vectors and Scalars", "", "", true],
-  ["2026-10-15", "Relative Velocity", ""],
-];
-// Riley 12-09: "retroactively fill in the calendar ... based on your estimations of what i did". Oct 16 - Nov 13 is an
-// ESTIMATE from our Unit 2 build dates (bridge lab 10/22, 2.7-2.8 deck 10/26-29, Quiz 2.4-2.6 10/28, angled deck 10/30,
-// launch project started Thu 11/5, one-day Unit 2 test Fri 11/13). Fix any day here if Riley corrects it.
-const hs = n => F(`${n} slides`, `honors/unit2/${{ "2.5–2.6": "Sections_2.5-2.6_Relative_Velocity_Honors", "2.7–2.9": "Sections_2.7-2.9_Horizontal_Launches_Honors", "2.10–2.12": "Sections_2.10-2.12_Angled_Launches_Honors" }[n]}.pdf`);
-const gs = n => F(`${n} slides`, `general/unit2/${{ "2.5": "Section_2.5_Relative_Velocity_General", "2.6–2.8": "Sections_2.6-2.8_Horizontal_Launches_General", "2.10–2.11": "Sections_2.10-2.11_Angled_Launches_General" }[n]}.pdf`);
-const proj = cls => [F("Launch Project slides", `${cls}/unit2/${cls === "honors" ? "14" : "13"}_Projectile_Launch_Project_Kickoff.pdf`)];
-const guide = cls => [F("Review Guide", `${cls}/unit2/Unit2_Review_Guide.pdf`), F("Answers", `${cls}/unit2/Unit2_Review_Guide_Answers.pdf`), F("Full Solutions", `${cls}/unit2/Unit2_Review_Guide_Full_Solutions.pdf`)];
-const U2late = {
-  honors: [
-    ["2026-10-16", "2.6 Relative Velocity with Angles", "", "", false, [hs("2.5–2.6")]],
-    ["2026-10-20", "Relative Velocity Investigation", "", "", false, [F("Relative Velocity Investigation", "honors/Relative_Velocity_Investigation.pdf")]],
-    ["2026-10-21", "Practice 2.4–2.6", ""],
-    ["2026-10-22", "Practice 2.4–2.6 · Quiz review", ""],
-    ["2026-10-23", "Horizontal Projectiles Bridge Lab", "", "", false, [F("Bridge Lab", "honors/Horizontal_Projectiles_Bridge_Lab.pdf")]],
-    ["2026-10-26", "Finish Bridge Lab", ""],
-    ["2026-10-27", "2.7 Horizontal Launches", "", "", false, [hs("2.7–2.9")]],
-    ["2026-10-28", "2.8 Horizontal Launches (continued)", "", "", false, [hs("2.7–2.9")]],
-    ["2026-10-29", "Quiz #2: Adding Vectors and Relative Velocity", "", "", true],
-    ["2026-10-30", "2.9 Marble off the Table Lab · Practice: Horizontal Launches", "", "", false, [F("Practice: Horizontal Launches", "honors/Practice_Horizontal_Launches.pdf")]],
-    ["2026-11-02", "2.10 Angled Launches", "", "", false, [hs("2.10–2.12")]],
-    ["2026-11-03", "2.11 Angled Launches from a Height", "", "", false, [hs("2.10–2.12")]],
-    ["2026-11-04", "2.12 Angled Launches · Practice: Aiming at a Target", "", "", false, [hs("2.10–2.12")]],
-    ["2026-11-05", "Projectile Launch Project: Part 1", "", "", false, proj("honors")],
-    ["2026-11-06", "Projectile Launch Project: Part 2", ""],
-    ["2026-11-09", "Projectile Launch Project: Part 3", ""],
-    ["2026-11-10", "Projectile Launch Project: Part 4 · Start the Unit 2 Test Review Guide", "", "", false, guide("honors").slice(0, 1)],
-    ["2026-11-11", "Unit 2 Review", "", "", false, guide("honors")],
-    ["2026-11-12", "Unit 2 Review", "", "", false, guide("honors")],
-    ["2026-11-13", "Unit 2 Test", "", "", true],
-  ],
-  general: [
-    ["2026-10-16", "Relative Velocity Practice", "", "", false, [gs("2.5")]],
-    ["2026-10-20", "Practice 2.4–2.5", ""],
-    ["2026-10-21", "Practice 2.4–2.5", ""],
-    ["2026-10-22", "Practice 2.4–2.5 · Quiz review", ""],
-    ["2026-10-23", "Horizontal Projectiles Bridge Lab", "", "", false, [F("Bridge Lab", "general/General_Horizontal_Projectiles_Bridge_Lab.pdf")]],
-    ["2026-10-26", "Finish Bridge Lab", ""],
-    ["2026-10-27", "2.6 Horizontal Launches", "", "", false, [gs("2.6–2.8")]],
-    ["2026-10-28", "2.7 Horizontal Launches (continued)", "", "", false, [gs("2.6–2.8")]],
-    ["2026-10-29", "Quiz #2: Resultants and Relative Velocity", "", "", true],
-    ["2026-10-30", "2.8 Launch Speed or Height · 2.9 Marble off the Table Lab", "", "", false, [gs("2.6–2.8"), F("Marble off the Table Lab", "general/unit2/09_Section_2.9_Marble_off_the_Table_Lab.pdf")]],
-    ["2026-11-02", "2.10 Angled Launches", "", "", false, [gs("2.10–2.11")]],
-    ["2026-11-03", "2.11 Angled Launches (continued)", "", "", false, [gs("2.10–2.11")]],
-    ["2026-11-04", "Practice: Aiming at a Target", ""],
-    ["2026-11-05", "Projectile Launch Project: Part 1", "", "", false, proj("general")],
-    ["2026-11-06", "Projectile Launch Project: Part 2", ""],
-    ["2026-11-09", "Projectile Launch Project: Part 3", ""],
-    ["2026-11-10", "Projectile Launch Project: Part 4 · Start the Unit 2 Test Review Guide", "", "", false, guide("general").slice(0, 1)],
-    ["2026-11-11", "Unit 2 Review", "", "", false, guide("general")],
-    ["2026-11-12", "Unit 2 Review", "", "", false, guide("general")],
-    ["2026-11-13", "Unit 2 Test", "", "", true],
-  ],
-};
+const slug = s => s.replace(/[.–]/g, "-").replace(/-+/g, "-");
+function rows(cls, n) {
+  const U = unit(cls, n), its = (U && U.items) || [];
+  const item = id => its.find(it => (it.kind === "section" ? slug(it.sec) : it.id) === id);
+  const slides = id => { const it = item(id); const h = it && it.deck && window.deckHref && deckHref(it.deck); return h ? [{ title: `${it.sec || it.title} Slides`, url: h }] : []; };
+  const hand = id => { const it = item(id); return ((it && it.printables) || []).filter(p => !/Workbook/.test(p.title)).map(p => F(p.title, p.file)); };
+  const MAT = id => /^\d/.test(id) ? slides(id)
+    : id === "review1" ? [F("Review guide", `${cls}/unit1/Unit1_Review_Guide.pdf`), F("Full Solutions", `${cls}/unit1/Unit1_Review_Guide_Key.pdf`)]
+    : id === "review" ? [F("Review guide", `${cls}/unit2/Unit2_Review_Guide.pdf`), F("Answers", `${cls}/unit2/Unit2_Review_Guide_Answers.pdf`), F("Full Solutions", `${cls}/unit2/Unit2_Review_Guide_Full_Solutions.pdf`)]
+    : id === "project" ? [...slides("project").map(l => ({ ...l, title: "Project slides" })), ...hand("project")]
+    : id === "bridge-lab" ? hand("bridge-lab").map(l => ({ ...l, title: "Lab handout" }))
+    : [];
+  const wb = s => F(`${s} Workbook`, `${cls}/unit2/workbook/${cls === "honors" ? "Honors" : "General"}_${s}_Workbook.pdf`);
+  const hwLinks = hw => [
+    ...[...String(hw).matchAll(/(2\.\d+) Workbook/g)].map(m => wb(m[1])),
+    ...(/Physics Skills Packet/.test(hw) ? [packet] : []),
+    ...(/Book practice/.test(hw) ? [{ ...pg58, title: "Book practice" }] : []),
+    ...(/Read and Notes/.test(hw) ? [D("Read and Notes", "1I7OVp5EEcsJnGO2uK4wA0Nfr_b9xFjXj")] : []),
+    ...(/Graphing practice/.test(hw) ? [D("Graphing practice", "1EO9HskX7zQkBlPwfTN9cRkVhXZr88atM")] : []),
+    ...(/Unit 1 Review Guide|review guide/.test(hw) && n === 1 ? [F("Review guide", `${cls}/unit1/Unit1_Review_Guide.pdf`)] : []),
+    ...(/Unit 2 Review Guide|review guide/.test(hw) && n === 2 ? [F("Review guide", `${cls}/unit2/Unit2_Review_Guide.pdf`)] : []),
+    ...(/Quiz Review: Sections 2\.1–2\.3/.test(hw) ? hand("quiz-2-1") : []),
+  ];
+  return ROWS[cls][n].map(([iso, t, hw, id = "", bold = false, extra = ""]) => {
+    const mats = [...(id ? MAT(id) : []), ...(/^\d/.test(extra) ? MAT(extra) : EXTRA(cls, extra)), ...(DAYMAT[`${cls}|${iso}`] || []), ...(/^1\.3 .*Book practice/.test(t) ? [pg58] : [])];
+    const uniq = a => a.filter((l, i) => a.findIndex(x => x.url === l.url) === i);
+    return [iso, t, hw, item(id) ? id : "", bold, uniq(mats), uniq(hwLinks(hw || ""))];
+  });
+}
 const assessOf = days => days.filter(r => r[4]).map(r => [r[0], r[1], "", "", true]);
 const fill = (U, days) => { if (!U || U.schedule) return; U.schedule = { days: days.map(r => [r[0], r[1], r[2] || "", r[3] || "", !!r[4], r[5] || [], r[6] || []]), assess: assessOf(days), note: "" }; };
 ["honors", "general"].forEach(cls => {
-  fill(unit(cls, 0), U0[cls]);
-  fill(unit(cls, 1), U1[cls]);
-  fill(unit(cls, 2), U2days.concat(U2late[cls]));
+  [0, 1, 2].forEach(n => fill(unit(cls, n), rows(cls, n)));
 });
 
 // No-school days and exams (both classes), shown on the Calendar tab.
