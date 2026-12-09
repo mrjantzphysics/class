@@ -466,7 +466,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           if (k > 4) continue;   // school days only
           if (d < 1 || d > last) { wk.push(`<td class="out"></td>`); continue; }
           const iso = `${y}-${pad(m)}-${pad(d)}`, es = byDay[iso] || [];
-          const shade = es.length && es.every(e => e.off) ? "offday" : es.some(e => e.test) ? "testday" : "";   // Riley 12-09: shade no-school and quiz/test days
+          const shade = es.length && es.every(e => e.off) ? "offday" : es.some(e => e.test && !/quiz/i.test(e.text || "")) ? "testday" : es.some(e => e.test) ? "quizday" : "";   // Riley 12-09: shade no-school and quiz/test days
           wk.push(`<td class="${[shade, iso === todayISO ? "now" : "", iso < todayISO ? "past" : ""].join(" ")}"><div class="cd">${d}${iso === todayISO ? " <b>Today</b>" : ""}</div>${es.map(cell).join("")}</td>`);
         }
         weeks.push(`<tr>${wk.join("")}</tr>`);
