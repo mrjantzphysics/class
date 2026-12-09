@@ -427,7 +427,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       });
     });
     // Riley 12-09: planned days for units that have no materials yet (plain text, no links; SITE.planDays in apc-plan.js).
-    ((SITE.planDays || {})[c.id] || []).forEach(([iso, t, b]) => ev.push({ iso, text: t, bold: b, test: b, mats: [], hwl: [] }));
+    ((SITE.planDays || {})[c.id] || []).forEach(([iso, t, b, mats]) => ev.push({ iso, text: t, bold: b, test: b, mats: mats || [], hwl: [], dl: true }));   // dl: links as bullets, Answers/Full Solutions indented
     // Riley 12-08: exam days list every period and time; this class's periods are bold.
     const XD = SITE.examDays || {}, mine = (SITE.examPeriods || {})[c.id] || [];
     ((SITE.noSchool || {})[c.id] || []).filter(([iso]) => !XD[iso]).forEach(([iso, t]) => ev.push({ iso, text: t, off: true, mats: [], hwl: [] }));
@@ -453,7 +453,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const lines = t => String(t || "").split(" · ").map(x => x.trim()).filter(Boolean);
     const cell = e => `<div class="cev${e.off ? " off" : ""}${e.delay ? " delay" : ""}">${e.u ? `<a class="cu" href="#${c.id}-unit-${e.u.num}">Unit ${e.u.num}</a>` : ""}
         ${e.html || lines(e.text).map((t, i) => `<div class="ct">${(e.bold && i === 0) || (e.plan && (t[0] === "*" || PLANB.test(t))) ? `<b>${esc(t.replace(/^\*/, ""))}</b>` : esc(t)}</div>`).join("")}
-        ${e.mats.length ? `<div class="cl">${linkList(e.mats, " · ")}</div>` : ""}
+        ${e.mats.length ? `<div class="cl">${e.dl ? dayCell("", e.mats) : linkList(e.mats, " · ")}</div>` : ""}
         ${e.hw || e.hwl.length ? `<div class="ch"><b>HW:</b> ${dayCell(e.hw, e.hwl)}</div>` : ""}</div>`;
     const render = () => {
       const [y, m] = cur.split("-").map(Number);
