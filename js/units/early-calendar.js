@@ -105,7 +105,7 @@ const NS = [["2026-09-07", "No school"], ["2026-09-24", "No school"], ["2026-09-
   ["2026-12-28", "No school"], ["2026-12-29", "No school"], ["2026-12-30", "No school"], ["2026-12-31", "No school"], ["2027-01-01", "No school"],
   ["2027-01-18", "No school"], ["2027-01-19", "No school: teacher inservice"], ["2027-02-15", "No school"], ["2027-03-12", "No school: teacher work day"],
   ["2027-03-29", "No school"], ["2027-03-30", "No school"], ["2027-03-31", "No school"], ["2027-04-01", "No school"], ["2027-04-02", "No school"],
-  ["2027-05-24", "Exams"], ["2027-05-25", "Exams"], ["2027-05-26", "Exams"], ["2027-05-27", "Last day of school"], ["2027-05-28", "No school: teacher work day"]];
+  ["2027-05-28", "No school: teacher work day"]];   // Riley 12-09: final exams are 5/25-5/27 (SITE.examDays); 5/27 is the last day of school
 SITE.noSchool = { honors: NS, general: NS };
 // Riley 12-08: semester exam schedule (90-minute blocks). Every period shows on each exam day; the class's own periods are bold.
 // Periods: 1 AP, 2 Physical Science, 4 + 8 Honors, 6 General.
@@ -113,13 +113,21 @@ SITE.examDays = {
   "2026-12-16": [[1, "7:25–8:55 AM"], [4, "9:00–10:30 AM"]],
   "2026-12-17": [[2, "7:25–8:55 AM"], [5, "9:00–10:30 AM"], [7, "10:35 AM–12:05 PM"]],
   "2026-12-18": [[3, "7:25–8:55 AM"], [6, "9:00–10:30 AM"], [8, "10:35 AM–12:05 PM"]],
+  // Riley 12-09: final exams follow the midterm schedule, ending on the last day of school (Thu 5/27).
+  "2027-05-25": [[1, "7:25–8:55 AM"], [4, "9:00–10:30 AM"]],
+  "2027-05-26": [[2, "7:25–8:55 AM"], [5, "9:00–10:30 AM"], [7, "10:35 AM–12:05 PM"]],
+  "2027-05-27": [[3, "7:25–8:55 AM"], [6, "9:00–10:30 AM"], [8, "10:35 AM–12:05 PM"]],
 };
+SITE.lastDay = "2027-05-27";
+// Riley 12-09: state-testing delay days, shown on every class's Calendar.
+SITE.delayDays = [["2027-04-06", "2.5-hour delay"], ["2027-04-08", "2.5-hour delay"], ["2027-04-13", "3-hour delay"],
+  ["2027-04-15", "3-hour delay"], ["2027-04-20", "2.5-hour delay"], ["2027-04-22", "2.5-hour delay"]];
 SITE.examPeriods = { apc: [1], ps: [2], honors: [4, 8], general: [6] };
 const ORD = n => n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th");
 // Each class's own exam slots (used for the "Exam:" line on midterm pages).
 SITE.exams = {};
 Object.keys(SITE.examPeriods).forEach(cls => { SITE.exams[cls] = [];
-  Object.entries(SITE.examDays).forEach(([iso, ps]) => ps.forEach(([n, t]) => { if (SITE.examPeriods[cls].includes(n)) SITE.exams[cls].push([iso, `Semester exam · ${ORD(n)}: ${t}`]); })); });
+  Object.entries(SITE.examDays).filter(([iso]) => iso < "2027-01-01").forEach(([iso, ps]) => ps.forEach(([n, t]) => { if (SITE.examPeriods[cls].includes(n)) SITE.exams[cls].push([iso, `Semester exam · ${ORD(n)}: ${t}`]); })); });
 SITE.examDays.ord = ORD;
 const RD = [["2026-12-14", "Midterm review"], ["2026-12-15", "Midterm review"]];
 SITE.reviewDays = { honors: RD, general: RD };
