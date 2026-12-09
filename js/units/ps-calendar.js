@@ -7,7 +7,9 @@
 (function () {
 const KEYS = window.PS_KEYS || {};
 const url = (k, i) => k === "s" ? `https://docs.google.com/presentation/d/${i}/edit?usp=sharing` : k === "d" ? `https://docs.google.com/document/d/${i}/edit?usp=sharing` : k === "u" ? i : `https://drive.google.com/file/d/${i}/view?usp=sharing`;
-const X = (title, k, i) => [{ title, url: url(k, i) }].concat(KEYS[i] ? [{ title: title + " Key", url: url("f", KEYS[i]) }] : []);
+const PK = {}; (window.PS_UNITS || []).forEach(u => { if (u.pk && u.pkKey) PK[u.pk.i] = url(u.pkKey.k, u.pkKey.i); });   // notes packet -> packet key
+const LAST = window.PS_HAS_KEY || [], SLIDE = window.PS_SLIDE_KEY || [];
+const X = (title, k, i) => [Object.assign({ title, url: url(k, i) }, KEYS[i] ? { key: url("f", KEYS[i]) } : PK[i] ? { key: PK[i] } : LAST.includes(i) ? { keyNote: "key on the last page" } : SLIDE.includes(i) ? { keyNote: "answers on the slides" } : {})];   // Riley 12-09: key as a small "(Key)" link after its sheet
 const S = (t, i) => X(t, "s", i), D = (t, i) => X(t, "d", i), F = (t, i) => X(t, "f", i), W = (t, u) => X(t, "u", u);
 const TP = n => W("Target Practice", (window.PS_TP || "") + "?unit=" + n);
 const ONL = n => W("Online Practice", `#ps-unit-${n}-practice`);
