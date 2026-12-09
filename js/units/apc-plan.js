@@ -3,7 +3,7 @@
 (function () {
 SITE.planDays = SITE.planDays || {};
 SITE.planDays.apc = [
-  // Aug–Nov 2026 (Riley 12-09): filled in after the fact from Riley's Google Doc calendar; 10/28–11/10 estimated from Drive files.
+  // Aug–Nov 2026 (Riley 12-09): filled in after the fact from Riley's Google Doc calendar; 10/28–11/5 estimated from Drive files; review 11/6 + 11/9, test 11/10–11 per Riley.
   ["2026-08-19", "Unit 1 begins · Lab: Verify g is still 9.8 m/s²", false],
   ["2026-08-20", "Discuss linearization · Continue lab", false],
   ["2026-08-21", "Derivatives Notes", false],
@@ -58,8 +58,9 @@ SITE.planDays.apc = [
   ["2026-11-04", "Unit 2 Problem Set (AP practice)", false],
   ["2026-11-05", "Unit 2 Problem Set (AP practice) · Exit tickets", false],
   ["2026-11-06", "Unit 2 Review stations", false],
-  ["2026-11-09", "Unit 2 Test: MC", true],
-  ["2026-11-10", "Unit 2 Test: FRQs", true],
+  ["2026-11-09", "Unit 2 Review", false],
+  ["2026-11-10", "Unit 2 Test: MC", true],
+  ["2026-11-11", "Unit 2 Test: FRQs", true],
   ["2027-01-04", "Unit 4 begins · 4.1 Linear Momentum Notes", false],
   ["2027-01-05", "Practice 4.1", false],
   ["2027-01-06", "4.2 Change in Momentum and Impulse Notes", false],
