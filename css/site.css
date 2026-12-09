@@ -366,6 +366,9 @@ table.cal { width: 100%; border-collapse: collapse; table-layout: fixed; }
 table.cal th { background: var(--tint); padding: 6px; border: 1px solid #999; }
 table.cal td { vertical-align: top; border: 1px solid #999; height: 110px; padding: 4px 6px; font-size: 0.9em; }
 table.cal td.out { background: #f4f4f4; }
+/* Riley 12-09: no-school days gray, quiz/test/exam days light gold */
+table.cal td.offday { background: #e4e4e4; }
+table.cal td.testday { background: #fbefc8; }
 table.cal td.now { background: var(--tint); outline: 2px solid var(--acc); outline-offset: -2px; }
 table.cal td.past { color: #444; }
 table.cal .cd { font-weight: bold; color: #555; }
