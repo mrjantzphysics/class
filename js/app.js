@@ -238,7 +238,7 @@
         <div>
           ${annBox(c)}
           <h2 class="first">${esc(c.name)}: choose a unit</h2>
-          ${(SITE.syllabus || {})[c.id] ? `<p><a href="files/${SITE.syllabus[c.id]}" target="_blank" rel="noopener">Course syllabus (PDF)</a>${(SITE.retakes || {})[c.id] ? `<br><a href="files/${SITE.retakes[c.id]}" target="_blank" rel="noopener">Quiz corrections and test retakes (PDF)</a>${SITE.retakeForm ? `<br><a href="${SITE.retakeForm}" target="_blank" rel="noopener">Retake Form</a>` : ""}` : ""}${window.GRADE_VIEW && window.GRADE_CLASSES.includes(c.id) ? `<br><a class="small" href="#${c.id}-grades">Grade calculator</a>` : ""}</p>` : ""}
+          ${(SITE.syllabus || {})[c.id] ? `<p><a href="files/${SITE.syllabus[c.id]}" target="_blank" rel="noopener">Course syllabus (PDF)</a>${(SITE.retakes || {})[c.id] ? `<br><a href="files/${SITE.retakes[c.id]}" target="_blank" rel="noopener">Quiz corrections and test retakes (PDF)</a>${SITE.retakeEmail ? `<br><a href="${SITE.retakeEmail}">Retake Email</a>` : ""}` : ""}${window.GRADE_VIEW && window.GRADE_CLASSES.includes(c.id) ? `<br><a class="small" href="#${c.id}-grades">Grade calculator</a>` : ""}</p>` : ""}
           <table class="seq units">
             ${us.map(u => u.live
               ? `<tr${u === cur ? ' class="cur"' : ""}><td class="nowrap">Unit ${u.num}</td><td><a href="#${c.id}-unit-${u.num}"><b>${esc(u.title)}</b></a>${u === cur ? ' <span class="small">(current unit)</span>' : ""}${u.eq ? `<br><span class="small">${esc(u.eq)}</span>` : ""}</td></tr>`
