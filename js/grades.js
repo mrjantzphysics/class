@@ -41,8 +41,8 @@
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
   const num = v => v === "" || v == null || isNaN(+v) ? null : +v;
   const pct = x => x == null ? "–" : `${(Math.round(x * 10) / 10).toFixed(1)}%`;
-  // Letter grade (students asked, 12-09). Standard scale until Riley confirms cutoffs: A 90, B 80, C 70, D 60.
-  const CUTS = [[90, "A"], [80, "B"], [70, "C"], [60, "D"]];
+  // Letter grade (students asked, 12-09). District cutoffs (Riley 12-09 gradebook screenshot).
+  const CUTS = [[98, "A+"], [93, "A"], [90, "A-"], [87, "B+"], [83, "B"], [80, "B-"], [77, "C+"], [73, "C"], [70, "C-"], [67, "D+"], [63, "D"], [60, "D-"]];
   const letter = x => x == null ? "" : ` (${(CUTS.find(([m]) => Math.round(x * 10) / 10 >= m) || [0, "F"])[1]})`;
 
   window.GRADE_CLASSES = Object.keys(W); // honors + general only (AP and PS weights not given)
