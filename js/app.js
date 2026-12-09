@@ -430,10 +430,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     ((SITE.noSchool || {})[c.id] || []).filter(([iso]) => !XD[iso]).forEach(([iso, t]) => ev.push({ iso, text: t, off: true, mats: [], hwl: [] }));
     Object.keys(XD).filter(k => /^\d{4}-/.test(k)).forEach(iso => ev.push({ iso, mats: [], hwl: [], text: "",
       html: `<div class="ct">Semester exams</div>${XD[iso].map(([n, tm]) => { const l = `${XD.ord(n)}: ${tm}`; return `<div class="ct">${mine.includes(n) ? `<b>${esc(l)}</b>` : esc(l)}</div>`; }).join("")}` }));
+    // Riley 12-09: Physical Science rest-of-year plan as plain text, no links (SITE.plan in ps-calendar.js).
+    ((SITE.plan || {})[c.id] || []).forEach(([iso, t]) => ev.push({ iso, text: t, plan: true, mats: [], hwl: [] }));
     // Riley 12-08: midterm review days, with the review links (SITE.reviewDays in early-calendar.js).
     ((SITE.reviewDays || {})[c.id] || []).forEach(([iso, t]) => ev.push({ iso, text: t, mats: [{ title: "Midterm Review page", url: `#${c.id}-midterm` }], hwl: [] }));   // Riley: just the page
     return ev.sort((a, b) => a.iso < b.iso ? -1 : 1);
   }
+  const PLANB = /^(Unit \d+ (starts|assessment)|Retake 1|Level 1 check)/;
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   function calendarView({ c }) {
     document.title = `${c.name} · Calendar`;
@@ -445,7 +448,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     // Riley 12-08: same format as before, but the activities go on separate lines instead of one " · " block.
     const lines = t => String(t || "").split(" · ").map(x => x.trim()).filter(Boolean);
     const cell = e => `<div class="cev${e.off ? " off" : ""}">${e.u ? `<a class="cu" href="#${c.id}-unit-${e.u.num}">Unit ${e.u.num}</a>` : ""}
-        ${e.html || lines(e.text).map((t, i) => `<div class="ct">${e.bold && i === 0 ? `<b>${esc(t)}</b>` : esc(t)}</div>`).join("")}
+        ${e.html || lines(e.text).map((t, i) => `<div class="ct">${(e.bold && i === 0) || (e.plan && PLANB.test(t)) ? `<b>${esc(t)}</b>` : esc(t)}</div>`).join("")}
         ${e.mats.length ? `<div class="cl">${linkList(e.mats, " · ")}</div>` : ""}
         ${e.hw || e.hwl.length ? `<div class="ch"><b>HW:</b> ${dayCell(e.hw, e.hwl)}</div>` : ""}</div>`;
     const render = () => {
