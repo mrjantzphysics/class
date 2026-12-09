@@ -452,7 +452,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     // Riley 12-08: same format as before, but the activities go on separate lines instead of one " · " block.
     const lines = t => String(t || "").split(" · ").map(x => x.trim()).filter(Boolean);
     const cell = e => `<div class="cev${e.off ? " off" : ""}${e.delay ? " delay" : ""}">${e.u ? `<a class="cu" href="#${c.id}-unit-${e.u.num}">Unit ${e.u.num}</a>` : ""}
-        ${e.html || lines(e.text).map((t, i) => `<div class="ct">${(e.bold && i === 0) || (e.plan && PLANB.test(t)) ? `<b>${esc(t)}</b>` : esc(t)}</div>`).join("")}
+        ${e.html || lines(e.text).map((t, i) => `<div class="ct">${(e.bold && i === 0) || (e.plan && (t[0] === "*" || PLANB.test(t))) ? `<b>${esc(t.replace(/^\*/, ""))}</b>` : esc(t)}</div>`).join("")}
         ${e.mats.length ? `<div class="cl">${linkList(e.mats, " · ")}</div>` : ""}
         ${e.hw || e.hwl.length ? `<div class="ch"><b>HW:</b> ${dayCell(e.hw, e.hwl)}</div>` : ""}</div>`;
     const render = () => {

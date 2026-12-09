@@ -1,8 +1,86 @@
 // Physical Science rest-of-year plan, Units 7-14 (Riley 12-09: "add all this to calendar as statements with no links yet").
 // Source: Claude Doc "Physical Science: Rest of 2026-27 Plan (Units 7-14)". Plain text only; add links when materials exist.
 // Riley 12-09: no in-class Retake 1 days; each unit got that day back and ends with its assessment.
-// Lines are split on " · "; lines starting "Unit N starts", "Unit N assessment", "Retake 1" or "Level 1 check" show bold.
+// Lines are split on " · "; a line starting "*" shows bold; lines starting "Unit N starts", "Unit N assessment", "Retake 1" or "Level 1 check" show bold.
 (function () {
+const S1 = [   // Riley 12-09: Semester 1 filled in after the fact (plan doc 'Semester 1 so far'; several days are estimates)
+  ["2026-08-19", "Intro · Get to know you · Inquiry Cubes"],
+  ["2026-08-20", "Inquiry Cubes"],
+  ["2026-08-21", "*Unit 1 starts · Level 1 and 2 vocab notes"],
+  ["2026-08-24", "Unit 1: Lab: Measuring the Measuring Tool"],
+  ["2026-08-25", "Unit 1: Measuring tools, accuracy and precision notes"],
+  ["2026-08-26", "Unit 1: Metric system notes"],
+  ["2026-08-27", "Unit 1: Lab: measuring objects around the room"],
+  ["2026-08-28", "Unit 1: Practice"],
+  ["2026-08-31", "Unit 1: Review"],
+  ["2026-09-01", "*Unit 1: Levels 1-4 assessment, attempt 1"],
+  ["2026-09-02", "Unit 1: Review"],
+  ["2026-09-03", "Unit 1: Review"],
+  ["2026-09-04", "*Unit 1: Levels 1-4 assessment, attempt 2"],
+  ["2026-09-08", "*Unit 2 starts · Level 2 vocab notes · Atomic structure practice"],
+  ["2026-09-09", "Unit 2: PhET Build an Atom"],
+  ["2026-09-10", "Unit 2: Review Build an Atom and structure practice"],
+  ["2026-09-11", "Unit 2: Bohr model notes · Practice"],
+  ["2026-09-14", "Unit 2: Lewis dot structure notes · Practice"],
+  ["2026-09-15", "Unit 2: History of the atom · Average atomic mass"],
+  ["2026-09-16", "Unit 2: Practice"],
+  ["2026-09-17", "Unit 2: Practice"],
+  ["2026-09-18", "*Unit 2: Atoms test"],
+  ["2026-09-21", "Unit 2: Review"],
+  ["2026-09-22", "*Unit 2: Atoms retake"],
+  ["2026-09-23", "Catch-up"],
+  ["2026-09-28", "*Unit 3 starts · Periodic table notes, slides 1-22"],
+  ["2026-09-29", "Unit 3: Level 1 vocab · Practice"],
+  ["2026-09-30", "Unit 3: Periodic table notes"],
+  ["2026-10-01", "Unit 3: Practice"],
+  ["2026-10-02", "Unit 3: Periodic Aliens"],
+  ["2026-10-05", "Unit 3: How the table is arranged (slides 23-28)"],
+  ["2026-10-06", "Unit 3: Valence electrons, charge and reactivity · Octet Trade game"],
+  ["2026-10-07", "Unit 3: Level 4 notes · Practice Levels 3-4"],
+  ["2026-10-08", "Unit 3: Review"],
+  ["2026-10-09", "*Unit 3: Levels 1-4 assessment"],
+  ["2026-10-12", "Unit 3: Review"],
+  ["2026-10-13", "*Unit 3: Reassess"],
+  ["2026-10-14", "*Unit 4 starts · Level 1 vocab · Types of bonds notes"],
+  ["2026-10-15", "Unit 4: Ionic and covalent bonding notes"],
+  ["2026-10-16", "Unit 4: Naming ionic and covalent compounds"],
+  ["2026-10-20", "Unit 4: Naming practice · Level 1 check"],
+  ["2026-10-21", "Unit 4: Compound Bingo"],
+  ["2026-10-22", "Unit 4: Level 3 Build Lab (Lewis models, formulas)"],
+  ["2026-10-23", "Unit 4: Level 3 practice"],
+  ["2026-10-26", "Unit 4: Level 3 practice · Target Practice"],
+  ["2026-10-27", "Unit 4: Sub day: bonding review handout"],
+  ["2026-10-28", "Unit 4: Review sub-day work"],
+  ["2026-10-29", "Unit 4: Practice"],
+  ["2026-10-30", "Unit 4: Practice"],
+  ["2026-11-02", "Unit 4: Target Practice · Level 3 review"],
+  ["2026-11-03", "Unit 4: Level 4 notes: transition metals and polyatomic ions"],
+  ["2026-11-04", "Unit 4: Level 4 Build Lab"],
+  ["2026-11-05", "Unit 4: Review"],
+  ["2026-11-06", "*Unit 4 assessment (VA)"],
+  ["2026-11-09", "*Unit 4: Retake 1 (VB)"],
+  ["2026-11-10", "*Unit 5 starts · Vocab · Elements, compounds and mixtures notes"],
+  ["2026-11-11", "Unit 5: Level 2 vocab · Solutions notes"],
+  ["2026-11-12", "Unit 5: Solubility, saturated solutions · Faster or More?"],
+  ["2026-11-13", "Unit 5: Sub day · *Level 1 check · Classifying Matter online practice"],
+  ["2026-11-16", "Unit 5: Finish notes · Solute and solvent practice"],
+  ["2026-11-17", "Unit 5: Level 4 lab: temperature and solubility"],
+  ["2026-11-18", "Unit 5: Lab: Faster or More? stations"],
+  ["2026-11-19", "Unit 5: Review: Check Your Notes · Target Practice"],
+  ["2026-11-20", "Unit 5: Sub day: review in Target Practice"],
+  ["2026-11-23", "*Unit 5 assessment"],
+  ["2026-11-24", "*Unit 5: Retake 1"],
+  ["2026-11-30", "*Unit 6 starts · Level 1 vocab · Physical and chemical properties notes"],
+  ["2026-12-01", "Unit 6: Finish properties notes · Level 2 vocab · Density notes"],
+  ["2026-12-02", "Unit 6: Physical and chemical changes notes"],
+  ["2026-12-03", "Unit 6: Density Lab · *Level 1 check"],
+  ["2026-12-04", "Unit 6: Density Practice · Midterm study guide handed out"],
+  ["2026-12-07", "Unit 6: Levels 1-4 practice"],
+  ["2026-12-08", "Unit 6: Review game (Levels 1-4)"],
+  ["2026-12-09", "Unit 6: Review: Check your notes"],
+  ["2026-12-10", "*Unit 6 assessment"],
+  ["2026-12-11", "*Unit 6: Retake 1"],
+];
 const P = [
   ["2026-12-14", "Midterm review"], ["2026-12-15", "Midterm review"],
   // Unit 7 States of Matter (1/4 - 1/20)
@@ -101,7 +179,7 @@ const P = [
   ["2027-05-17", "Unit 14 assessment"],
   ["2027-05-18", "Final review"], ["2027-05-20", "Final review"], ["2027-05-21", "Final review"],
 ];
-SITE.plan = Object.assign(SITE.plan || {}, { ps: P });
+SITE.plan = Object.assign(SITE.plan || {}, { ps: S1.concat(P) });
 // Same no-school days as the other classes (school-wide calendar).
-SITE.noSchool = Object.assign(SITE.noSchool || {}, { ps: SITE.noSchool.honors });
+SITE.noSchool = Object.assign(SITE.noSchool || {}, { ps: [["2026-08-17", "No school"], ["2026-08-18", "No school"]].concat(SITE.noSchool.honors) });
 })();
