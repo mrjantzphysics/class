@@ -440,6 +440,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     return ev.sort((a, b) => a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : (b.delay ? 1 : 0) - (a.delay ? 1 : 0));   // a delay note goes first in its day
   }
   const PLANB = /^(Unit \d+ (starts|assessment)|Retake 1|Level 1 check)/;
+  const keyLink = l => l.key ? ` <span class="small">(<a href="${esc(l.key)}" target="_blank" rel="noopener">Key</a>)</span>` : l.keyNote ? ` <span class="small">(${esc(l.keyNote)})</span>` : "";   // Riley 12-09: PS keys inline
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   function calendarView({ c }) {
     document.title = `${c.name} · Calendar`;
@@ -455,7 +456,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const cell = e => `<div class="cev${e.off ? " off" : ""}${e.delay ? " delay" : ""}">${e.u ? (c.ps && !(window.PS_UNITS || []).some(x => x.n === e.u.num) ? `<span class="cu">Unit ${e.u.num}</span>` : `<a class="cu" href="#${c.id}-unit-${e.u.num}">Unit ${e.u.num}</a>`) : ""}
         ${testFmt(e) ? `<div class="ct"><b>${esc(lines(e.text)[0])}</b></div><ul class="cfmt">${lines(e.text).slice(1).map(t => `<li>${esc(t)}</li>`).join("")}</ul>`
           : e.html || lines(e.text).map((t, i) => `<div class="ct">${(e.bold && i === 0) || (e.plan && (t[0] === "*" || PLANB.test(t))) ? `<b>${esc(t.replace(/^\*/, ""))}</b>` : esc(t)}</div>`).join("")}
-        ${e.mats.length ? `<div class="cstack">${e.dl ? dayCell("", e.mats) : e.mats.map(l => `<div>${linkList([l], "")}</div>`).join("")}</div>` : ""}
+        ${e.mats.length ? `<div class="cstack">${e.dl ? dayCell("", e.mats) : e.mats.map(l => `<div>${linkList([l], "")}${keyLink(l)}</div>`).join("")}</div>` : ""}
         ${e.hw || e.hwl.length ? `<div class="ch"><b>HW:</b> ${dayCell(e.hw, e.hwl)}</div>` : ""}</div>`;
     const render = () => {
       const [y, m] = cur.split("-").map(Number);
@@ -483,7 +484,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <table class="cal clickable"><tr><th>Monday</th><th>Tuesday</th><th>Wednesday</th><th>Thursday</th><th>Friday</th></tr>${weeks.join("")}</table><div id="dayp"></div>`;
       // Riley 12-09: click a day to see everything for it below the calendar.
       app.querySelectorAll("td[data-iso]").forEach(td => td.onclick = ev => { if (ev.target.closest("a")) return; const es = byDay[td.dataset.iso] || []; app.querySelectorAll("td.sel").forEach(x => x.classList.remove("sel")); td.classList.add("sel");
-        const dt = new Date(td.dataset.iso + "T12:00"); document.getElementById("dayp").innerHTML = `<div class="box daypanel"><b class="t">${dt.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</b>${es.map(e => `${e.html ? e.html : `<p>${lines(e.text).map(t => esc(t.replace(/^\*/, ""))).join("<br>")}</p>`}${e.mats.length ? `<p><b>Materials</b></p>${e.dl ? dayCell("", e.mats) : `<ul>${e.mats.map(l => `<li>${linkList([l], "")}</li>`).join("")}</ul>`}` : ""}${e.hw || e.hwl.length ? `<p><b>HW:</b> ${dayCell(e.hw, e.hwl)}</p>` : ""}`).join("")}</div>`; document.getElementById("dayp").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+        const dt = new Date(td.dataset.iso + "T12:00"); document.getElementById("dayp").innerHTML = `<div class="box daypanel"><b class="t">${dt.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</b>${es.map(e => `${e.html ? e.html : `<p>${lines(e.text).map(t => esc(t.replace(/^\*/, ""))).join("<br>")}</p>`}${e.mats.length ? `<p><b>Materials</b></p>${e.dl ? dayCell("", e.mats) : `<ul>${e.mats.map(l => `<li>${linkList([l], "")}${keyLink(l)}</li>`).join("")}</ul>`}` : ""}${e.hw || e.hwl.length ? `<p><b>HW:</b> ${dayCell(e.hw, e.hwl)}</p>` : ""}`).join("")}</div>`; document.getElementById("dayp").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
       app.querySelectorAll(".calnav button, .calmonths button").forEach(b => b.onclick = () => { cur = b.dataset.m; render(); });
     };
     render();
