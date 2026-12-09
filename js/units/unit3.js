@@ -236,7 +236,8 @@ function build(U, cls, P, d, hasBoard, has34) {
       practice: [F("3.2 Practice", P.P32.file)], extra: [F("3.1–3.2 Group Practice", P.Group.file)],
       keys: [F("3.2 Answers", d + "3.2_Practice_Answers.pdf"), key(P.P32, "3.2 Full Solutions")], more: [MP("3-2")] },
     { secs: [["3.3", "Ramps and friction", `#${cls}-3-3`]],
-      notes: [S("3-3")],
+      notes: [S("3-3"), { ...F("Ramp worked examples", d + "Ramp_Worked_Examples.pdf"),
+        sub: [F("Full Solutions", d + "Ramp_Worked_Examples_Key.pdf")] }],   // Riley 12-09: more ramp worked examples, handout + red key
       practice: [F("3.1–3.3 Practice", P.P313.file)],
       keys: [key(P.P313, "3.1–3.3 Full Solutions")],
       more: [MP("3-3")] },
@@ -262,6 +263,7 @@ function build(U, cls, P, d, hasBoard, has34) {
     if (r[0] === "break") return;
     // Riley 12-08: In class is plain text; activity handouts and sims go in Materials.
     r[5] = [...(MAT[r[3]] || []), ...((r[3] === "3-3" || r[3] === "unit3-review") && /third law/i.test(r[1]) ? MAT["3-4"] : []), ...(r[3] !== "carts-lab" && /Connected Carts Lab/.test(r[1]) ? MAT["carts-lab"] : []), ...(hasBoard && /3\.4 More examples/.test(r[1]) ? [F("3.4 Board examples", "honors/unit3/3.4_Board_Examples.pdf"), F("Full Solutions", "honors/unit3/3.4_Board_Examples_Key.pdf")] : []), ...(/Hover Pucks/i.test(r[1]) ? [F("Hover Pucks handout", P.Pucks.file)] : []), ...(/FBD Lab|free-body diagram lab/i.test(r[1]) ? [{ title: "FBD Lab sim", url: "sims/fbd-lab.html" }] : [])];
+    if (r[0] === "2026-12-10") r[5].push(F("Ramp worked examples", d + "Ramp_Worked_Examples.pdf"), F("Full Solutions", d + "Ramp_Worked_Examples_Key.pdf"));
     r[6] = HW.filter(([re, l]) => l && re.test(r[2] || "")).map(([, l]) => l).filter((l, i, a) => a.findIndex(x => x.url === l.url) === i);
   });
 }
