@@ -41,6 +41,9 @@
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
   const num = v => v === "" || v == null || isNaN(+v) ? null : +v;
   const pct = x => x == null ? "–" : `${(Math.round(x * 10) / 10).toFixed(1)}%`;
+  // Letter grade (students asked, 12-09). District cutoffs (Riley 12-09 gradebook screenshot).
+  const CUTS = [[98, "A+"], [93, "A"], [90, "A-"], [87, "B+"], [83, "B"], [80, "B-"], [77, "C+"], [73, "C"], [70, "C-"], [67, "D+"], [63, "D"], [60, "D-"]];
+  const letter = x => x == null ? "" : ` (${(CUTS.find(([m]) => Math.round(x * 10) / 10 >= m) || [0, "F"])[1]})`;
 
   window.GRADE_CLASSES = Object.keys(W); // honors + general only (AP and PS weights not given)
   window.GRADE_VIEW = function (app, c) {
@@ -77,7 +80,7 @@
     }
     const summary = t => CATS.map(([k, name]) => `${name} (${w[k]}%) ${pct(t.cur.p[k])}`).join(" · ");
     const wiCat = (t, k) => t.wi && t.wi.p[k] !== t.cur.p[k] ? ` <i class="gwi">what if ${pct(t.wi.p[k])}</i>` : "";
-    const totHtml = t => `<b>Current overall: ${pct(t.cur.overall)}</b>${t.wi ? ` <b class="gwi">What-if overall: ${pct(t.wi.overall)}</b>` : ""}`;
+    const totHtml = t => `<b>Current overall: ${pct(t.cur.overall)}${letter(t.cur.overall)}</b>${t.wi ? ` <b class="gwi">What-if overall: ${pct(t.wi.overall)}${letter(t.wi.overall)}</b>` : ""}`;
 
     function render() {
       const t = totals();
