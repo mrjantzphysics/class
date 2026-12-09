@@ -163,6 +163,7 @@
   // Row 2: a short fixed bar for the current class: All units, the unit you're in, Schedule, Course info.
   const navEl = document.getElementById("sitenav");
   const unitsOf = c => c.ps ? (window.PS_UNITS || []).map(u => ({ num: u.n, title: u.name, live: true, ref: u }))
+      .concat((window.PS_SOON || []).map(u => ({ num: u.n, title: u.name, live: false, soon: true })))   // Riley 12-09: later units listed gray, "coming soon"
     : c.units.map(u => ({ num: u.num, title: u.title, eq: u.eq, live: isLive(u), ref: u }));
   function siteNav(f) {
     if (!navEl) return;
@@ -241,7 +242,7 @@
           <table class="seq units">
             ${us.map(u => u.live
               ? `<tr${u === cur ? ' class="cur"' : ""}><td class="nowrap">Unit ${u.num}</td><td><a href="#${c.id}-unit-${u.num}"><b>${esc(u.title)}</b></a>${u === cur ? ' <span class="small">(current unit)</span>' : ""}${u.eq ? `<br><span class="small">${esc(u.eq)}</span>` : ""}</td></tr>`
-              : `<tr class="gray"><td class="nowrap">Unit ${u.num}</td><td>${esc(u.title)} <span class="small">(coming later)</span></td></tr>`).join("")}
+              : `<tr class="gray"><td class="nowrap">Unit ${u.num}</td><td>${esc(u.title)} <span class="small">(coming ${u.soon ? "soon" : "later"})</span></td></tr>`).join("")}
           </table>
           ${(window.MIDTERM || {})[c.id] ? `<p class="mlink"><a href="#${c.id}-midterm"><b>Midterm Review</b></a> · Units 1 to 3: review guide, practice with answers, and online practice for every unit</p>` : ""}
           ${c.ps && window.PS_MIDTERM ? `<p class="mlink"><a href="#${c.id}-midterm"><b>Midterm Review</b></a>${window.PS_MIDTERM.date ? ` (midterm ${esc(window.PS_MIDTERM.date)})` : ""} · Units 1 to 6: study guide with answers, a 100-question practice midterm, a review quiz, and practice for every unit</p>` : ""}
