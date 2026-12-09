@@ -131,6 +131,12 @@ table.sched tr.past td { color: #555; }
 table.sched td.brk { text-align: center; font-style: italic; }
 .box.today { border: 2px solid #000; }
 .box.today p { margin: 4px 0; }
+.box.today .ct { margin: 3px 0; }
+.box.today .cl, .box.today .ch { margin-top: 6px; }
+.box.today ul.cell { margin: 0; padding-left: 1.2em; }
+.box.today a.full { display: inline-block; margin-top: 8px; }
+.box.today.quizday { background: #dbe9f7; }
+.box.today.testday { background: #fbefc8; }
 
 /* site menu: class tabs, then the class's units and pages */
 nav.site { max-width: 1100px; padding: 14px 28px 0; }
