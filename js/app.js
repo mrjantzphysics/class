@@ -143,22 +143,30 @@
     const mo = +m[1], ty = +todayISO.slice(0, 4), tm = +todayISO.slice(5, 7);
     const y = mo >= 7 && tm < 7 ? ty - 1 : mo < 7 && tm >= 7 ? ty + 1 : ty;
     return `${y}-${pad(mo)}-${pad(+m[2])}`; };
+  // Riley 12-09: the Today box looks like a calendar day: one activity per line, links as bullets
+  // (Answers / Full Solutions indented under their set), HW below, quiz days blue and test days gold.
+  function todayCard(c, iso, text, test, mats, hw, hwl, href) {
+    const ls = String(text || "").split(" · ").map(x => x.trim()).filter(Boolean);
+    const shade = test ? (ls.some(t => /quiz/i.test(t)) && !ls.some(t => /test|exam/i.test(t)) ? " quizday" : " testday") : "";
+    return `<div class="box today${shade}"><b class="t">${iso === todayISO ? "Today" : "Next class"} · ${fmtDate(iso)}</b>
+      ${ls.map((t, i) => `<div class="ct">${test && i === 0 ? `<b>${esc(t)}</b>` : esc(t)}</div>`).join("")}
+      ${(mats || []).length ? `<div class="cl">${dayCell("", mats)}</div>` : ""}
+      ${hw || (hwl || []).length ? `<div class="ch"><b>HW:</b> ${dayCell(hw, hwl)}</div>` : ""}
+      <a class="full" href="${href}">Full schedule</a></div>`;
+  }
   function datedTodayBox(c, u) {
     const it = u.items.filter(x => x.kind === "day").find(x => dayISO(x.date) >= todayISO);
     if (!it) return "";
-    const iso = dayISO(it.date), hw = [it.hw, ...(it.hwLinks || []).slice(0, 1).map(l => l.title)].filter(Boolean)[0];
-    return `<div class="box today"><b class="t">${iso === todayISO ? "Today" : "Next class"} · ${fmtDate(iso)}</b>
-      <p>${esc(it.title)}</p>${hw ? `<p><b>HW:</b> ${esc(hw)}</p>` : ""}<a href="#${c.id}-unit-${u.num}-days">Full schedule</a></div>`;
+    return todayCard(c, dayISO(it.date), it.title, it.test, it.links, it.hw, it.hwLinks, `#${c.id}-unit-${u.num}-days`);
   }
   function todayBox(c, u) {
     if (u.dated) return datedTodayBox(c, u);
     if (!u.schedule) return "";
     const r = todayRow(u.schedule);
     if (!r) return "";
-    const isToday = r[0] === todayISO;
-    return `<div class="box today"><b class="t">${isToday ? "Today" : "Next class"} · ${fmtDate(r[0])}</b>
-      <p>${esc(r[1])}</p>${(r[5] || []).length ? `<p><b>Materials:</b> ${linkList(r[5], ", ")}</p>` : ""}${r[2] ? `<p><b>HW:</b> ${dayCell(r[2], r[6])}</p>` : ""}<a href="#${c.id}-${u.topics ? "unit-" + u.num + "-days" : "unit-" + u.num + "-schedule"}">Full schedule</a></div>`;
+    return todayCard(c, r[0], r[1], r[4], r[5], r[2], r[6], `#${c.id}-${u.topics ? "unit-" + u.num + "-days" : "unit-" + u.num + "-schedule"}`);
   }
+
 
   // ---------- site menu (every page) ----------
   // Row 1: one tab per class (each opens that class's landing page, where students pick a unit).
