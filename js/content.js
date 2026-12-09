@@ -78,8 +78,9 @@ SITE.syllabus = { apc: "syllabus/AP_Physics_C_Syllabus_26-27.pdf", honors: "syll
   general: "syllabus/Physics_Syllabus_26-27.pdf", ps: "syllabus/Physical_Science_Syllabus_26-27.pdf" };
 // Riley 12-09: quiz corrections + test retake policy (one shared PDF), linked under the syllabus.
 SITE.retakes = { honors: "syllabus/Quiz_Corrections_and_Test_Retakes.pdf", general: "syllabus/Quiz_Corrections_and_Test_Retakes.pdf" };
-// Riley 12-09: "Retake Email" link under the retake policy opens a pre-filled retake request email to Mr. Jantz.
-SITE.retakeEmail = "mailto:jantzri@delawarecityschools.net?subject=Retake%20request&body=Name%3A%0AClass%20and%20period%3A%0AQuiz%20retake%20or%20test%20retake%3A%0AWhich%20quiz%20or%20test%3A%0ADate%20I%20got%20it%20back%3A%0ATest%20retakes%20only%2C%20sections%20I%20am%20retaking%20%28multiple%20choice%2C%20extended%20response%2C%20or%20whole%20test%29%3A%0AWhen%20I%20plan%20to%20take%20the%20retake%20%28day%20and%20time%29%3A%0A";
+// Riley 12-09: "Retake Request" page (#<cls>-retake) under the retake policy link: Open in Gmail button + copy-and-paste template.
+SITE.retakeRequest = { to: "jantzri@delawarecityschools.net", subject: "Retake request",
+  body: "Name:\nClass: {class}\nPeriod:\nQuiz or Test I'm Retaking:\nDate I got it back:\nTest retakes only, sections I am retaking (multiple choice, extended response, or whole test):\nDay and class period I can retake:" };
 
 // Look up a class's unit: unit("honors", 3)
 window.unit = (classId, num) => CLASSES.find(c => c.id === classId).units.find(u => u.num === num);
