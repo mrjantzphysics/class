@@ -80,7 +80,7 @@ SITE.syllabus = { apc: "syllabus/AP_Physics_C_Syllabus_26-27.pdf", honors: "syll
 SITE.retakes = { honors: "syllabus/Quiz_Corrections_and_Test_Retakes.pdf", general: "syllabus/Quiz_Corrections_and_Test_Retakes.pdf" };
 // Riley 12-09: "Retake Request" page (#<cls>-retake) under the retake policy link: Open in Gmail button + copy-and-paste template.
 SITE.retakeRequest = { to: "jantzri@delawarecityschools.net", subject: "Retake request",
-  body: "Name:\nClass: {class}\nPeriod:\nQuiz retake or test retake:\nWhich quiz or test:\nDate I got it back:\nTest retakes only, sections I am retaking (multiple choice, extended response, or whole test):\nWhen I plan to take the retake (day and time):" };
+  body: "Name:\nClass: {class}\nPeriod:\nQuiz or Test I'm Retaking:\nDate I got it back:\nTest retakes only, sections I am retaking (multiple choice, extended response, or whole test):\nWhen I plan to take the retake (day and time):" };
 
 // Look up a class's unit: unit("honors", 3)
 window.unit = (classId, num) => CLASSES.find(c => c.id === classId).units.find(u => u.num === num);
