@@ -13,6 +13,9 @@ window.PS_MIDTERM = {
   guide: [L("Midterm Study Guide (PDF)","f","1N3tm2_gb_GsWhFw0xiFjKBKvqeJ7KLRF")],
   key: [L("Full Solutions (PDF)","f","1PZmXuZKCNLhQGJ__oaWxGRP3Zy4GOWOz")]
 };
+// Riley 12-09: "get the other units added to the website as coming soon" (names from the PS.# shared-drive folders). Gray, not linked.
+window.PS_SOON = [{n:7,name:"States of Matter"},{n:8,name:"Reactions of Matter"},{n:9,name:"Data Analysis and Graphing"},{n:10,name:"Motion"},
+  {n:11,name:"Forces"},{n:12,name:"Energy"},{n:13,name:"Waves, Sound and Light"},{n:14,name:"Electricity"}];
 window.PS_UNITS = [
 {n:1,name:"Measurement",scale:["d","1uvav9xCFqa12bcpO54rGnTpV4Jee2P1ar-fG6594_CI"],pk:L("Student Packet","d","1TX_ge0SsSZNLeLlBA2WYTJ8gSvYFkQutnR-DIdvSJCw"),pkKey:L("Full Solutions","d","1GrrMlRW2qLDD0UknB4y0IYFoVQ3HUg6FHOWvzS8V9GY"),
 notes:[L("Measurement Vocabulary","s","18UxK1TpkioVLYKbEyO4ig2YQ8oXhFeW2oz2Np_NNRKA",[1,2]),L("Measurement","s","1MDI9BFCSHuOCBED1uyK-PLGSXPD6lah72NBnT_5gUFI",[1,2,3,4]),L("Metric and SI Units","s","1SnC9rdxKHKuYzmLzlslq-5D-YitJD97w06N-yrW_3OU",[1,2]),L("Units and Conversions","s","1v2P34jkO6qvqeqRfMllM12drFbjaToEPuy4wfXwlx5o",[2,4]),L("Significant Figures","s","1tSUhdKLQtL77LkUXpKVeBv5B7_2BVXoL74AH6770J-U",[4])],
