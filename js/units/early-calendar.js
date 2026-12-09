@@ -119,9 +119,11 @@ SITE.examDays = {
   "2027-05-27": [[3, "7:25–8:55 AM"], [6, "9:00–10:30 AM"], [8, "10:35 AM–12:05 PM"]],
 };
 SITE.lastDay = "2027-05-27";
-// Riley 12-09: state-testing delay days, shown on every class's Calendar.
+// Riley 12-09: state-testing delay days and school-wide events, shown first on every class's Calendar.
 SITE.delayDays = [["2027-04-06", "2.5-hour delay"], ["2027-04-08", "2.5-hour delay"], ["2027-04-13", "3-hour delay"],
-  ["2027-04-15", "3-hour delay"], ["2027-04-20", "2.5-hour delay"], ["2027-04-22", "2.5-hour delay"]];
+  ["2027-04-15", "3-hour delay"], ["2027-04-20", "2.5-hour delay"], ["2027-04-22", "2.5-hour delay"],
+  // Riley 12-09: school-wide days, same style.
+  ["2027-05-19", "House Games Day (no regular class)"], ["2027-05-21", "Graduation (evening)"]];
 SITE.examPeriods = { apc: [1], ps: [2], honors: [4, 8], general: [6] };
 const ORD = n => n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th");
 // Each class's own exam slots (used for the "Exam:" line on midterm pages).

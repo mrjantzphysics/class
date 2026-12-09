@@ -98,7 +98,7 @@ const P = [
   ["2027-05-13", "Unit 14: Review"],
   ["2027-05-14", "Unit 14 assessment"],
   ["2027-05-17", "Retake 1 · Unit 14"],
-  ["2027-05-18", "Final review"], ["2027-05-19", "Final review"], ["2027-05-20", "Final review"], ["2027-05-21", "Final review"],
+  ["2027-05-18", "Final review"], ["2027-05-20", "Final review"], ["2027-05-21", "Final review"],
 ];
 SITE.plan = Object.assign(SITE.plan || {}, { ps: P });
 // Same no-school days as the other classes (school-wide calendar).
