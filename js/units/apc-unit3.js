@@ -18,11 +18,11 @@ const AP3 = {
   sl34: [D.pdf("3.3–3.4 Slides", "1hxVAhq9_NQxenxm6dFeMwweTgwuLaRcr")],
   sl58: [D.pdf("3.5–3.8 Slides", "1b-8g_685m4-BhCFPq9JmLJ8CiWuttrF9")],
   sl79: [D.pdf("3.7 and 3.9 Slides", "1HCaLGW7JbHapwgZQuG_xJbgDoZWbpgUH")],
-  ps12: [D.pdf("Problem Set 3.1–3.2", "1wUCZ5Mn01Tuv_6fqwvEL2vjnOZ4lzkUp"), D.pdf("Answers", "1xphLAt4p8u7Qy4BlhpafbR4pPJBlkoIG"), D.pdf("Full Solutions", "1k1TWO1RJfItZlG-rYPVkPxRzgpnEUe7f")],
-  ps34: [D.pdf("Problem Set 3.3–3.4", "1ax7_QKZiMLNHm4iVtvNocOGALMyc34wC"), D.pdf("Answers", "170bJytqIx4OBmtRj5o6eMrHbNHYTXBk9"), D.pdf("Full Solutions", "13sFCoY3Vu_LeejmmotJxkQ6s-wQ4OCJO")],
-  ps58: [D.pdf("Problem Set 3.5–3.8", "19PP4y-O193JPkdUOpfJPOuNuGdpHY6i9"), D.pdf("Answers", "1rtR3hQ7SeQSuVzSgO-hCZgX_IJL3exyU"), D.pdf("Full Solutions", "1i4iFr_qGOZ1y39et8XnqGnPLVzeYPspq")],
-  ps79: [D.pdf("Problem Set 3.7, 3.9", "1ZZ3AB5IS_81lYbNInhNki-BUnHvAN0if"), D.pdf("Answers", "1anjDz9mJ047h_kUbE-xm9K_o7lhfPUxP"), D.pdf("Full Solutions", "1X3DaoSJZEZba8wLfBfRL57YS6mjolQDm")],
-  mt: [D.pdf("Midterm Review Guide, Units 1–3", "1kvj9Eij-wzLu1579QxFaVxexuUuw2qSZ"), D.pdf("Answers", "1zSVwve4CdHwe3tXOlByjbLdFdAWETSgt"), D.pdf("Full Solutions", "1b-4mm_rAzO0o0hdwhAiUC39blQWWdY7m")],
+  ps12: [D.pdf("Problem Set 3.1–3.2", "1wUCZ5Mn01Tuv_6fqwvEL2vjnOZ4lzkUp"), D.pdf("Answers", "1xphLAt4p8u7Qy4BlhpafbR4pPJBlkoIG"), D.pdf("Full Solutions", "1jct3kszg_fGRNf-g4MQEZWWwH0Ao_faz")],
+  ps34: [D.pdf("Problem Set 3.3–3.4", "1ax7_QKZiMLNHm4iVtvNocOGALMyc34wC"), D.pdf("Answers", "170bJytqIx4OBmtRj5o6eMrHbNHYTXBk9"), D.pdf("Full Solutions", "1pQgv6exiTobdU1_2mSaf8XscRmugbHXo")],
+  ps58: [D.pdf("Problem Set 3.5–3.8", "19PP4y-O193JPkdUOpfJPOuNuGdpHY6i9"), D.pdf("Answers", "1rtR3hQ7SeQSuVzSgO-hCZgX_IJL3exyU"), D.pdf("Full Solutions", "1X3BRIwtNOKYeHlk8rB8qbzjo8sIP5cI2")],
+  ps79: [D.pdf("Problem Set 3.7, 3.9", "1ZZ3AB5IS_81lYbNInhNki-BUnHvAN0if"), D.pdf("Answers", "1anjDz9mJ047h_kUbE-xm9K_o7lhfPUxP"), D.pdf("Full Solutions", "1Wsuxzsd6Be9TuCPXOVa03I3E1E91gX8k")],
+  mt: [D.pdf("Midterm Review Guide, Units 1–3", "1kvj9Eij-wzLu1579QxFaVxexuUuw2qSZ"), D.pdf("Answers", "1zSVwve4CdHwe3tXOlByjbLdFdAWETSgt"), D.pdf("Full Solutions", "15G3xcpxthuN78bVkmluyXvzbPUjkMGi4")],
   u3ps: [D.pdf("Unit 3 Problem Set", "1Al9EWQbgjwVn0un5tlh6KTzP2-20T6Pb"), D.pdf("Answers", "1ZHQZR-xuyyEP1cCmIL6XOv6USjRi-xKD"), D.pdf("Full Solutions", "1UW_G9x9kFtj4_rWZPnQtTVfFzCmAsKT3")],
 };
 
@@ -118,7 +118,7 @@ CLASSES.find(c => c.id === "apc").midterm = {
     "Finish with a few past AP free-response questions, timed at about 20–25 minutes each.",
   ],
   blocks: [
-    { h: "Review guide", links: [{ title: "Midterm Review Guide, Units 1–3", url: "https://drive.google.com/file/d/1kvj9Eij-wzLu1579QxFaVxexuUuw2qSZ/view?usp=sharing" }, { title: "Answers", url: "https://drive.google.com/file/d/1zSVwve4CdHwe3tXOlByjbLdFdAWETSgt/view?usp=sharing" }, { title: "Full Solutions", url: "https://drive.google.com/file/d/1b-4mm_rAzO0o0hdwhAiUC39blQWWdY7m/view?usp=sharing" }] },   // Riley approved 12-08
+    { h: "Review guide", links: [{ title: "Midterm Review Guide, Units 1–3", url: "https://drive.google.com/file/d/1kvj9Eij-wzLu1579QxFaVxexuUuw2qSZ/view?usp=sharing" }, { title: "Answers", url: "https://drive.google.com/file/d/1zSVwve4CdHwe3tXOlByjbLdFdAWETSgt/view?usp=sharing" }, { title: "Full Solutions", url: "https://drive.google.com/file/d/15G3xcpxthuN78bVkmluyXvzbPUjkMGi4/view?usp=sharing" }] },   // Riley approved 12-08
     { h: "AP practice", links: [...U1PS, ...U2PS, AP3.u3ps[0], AP3.u3ps[1], AP3.u3ps[2]] },
   ],
 };
