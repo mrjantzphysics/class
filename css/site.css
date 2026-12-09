@@ -373,6 +373,7 @@ table.cal td.out { background: #f4f4f4; }
 /* Riley 12-09: no-school days gray, quiz/test/exam days light gold */
 table.cal td.offday { background: #e4e4e4; }
 table.cal td.testday { background: #fbefc8; }
+table.cal td.quizday { background: #dbe9f7; }
 table.cal td.now { background: var(--tint); outline: 2px solid var(--acc); outline-offset: -2px; }
 table.cal td.past { color: #444; }
 table.cal .cd { font-weight: bold; color: #555; }
