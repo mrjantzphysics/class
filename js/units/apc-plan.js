@@ -7,12 +7,15 @@ const SLD = (n, ...secs) => [...new Map(secs.flatMap(s => top(n, s).notes).map(l
 const isPS = l => /^Problem Set/.test(l.title);
 const PS = (n, ...secs) => secs.flatMap(s => { const t = top(n, s); return [...t.practice.filter(isPS), ...t.keys]; });
 const SC = (n, ...secs) => secs.flatMap(s => top(n, s).practice.filter(l => /^Skill Check/.test(l.title)));
+const LAB = (t, id) => ({ title: t, url: `https://drive.google.com/file/d/${id}/view?usp=sharing` });
+const VG = LAB("Verify g Lab", "1CAf5iTgJ0keZovTk_VtNHOh6m2u_FHuY"), DZ = LAB("Drop Zone Lab", "1H8vWNryYTh5M-zEIWmseSDjcPZVSrJ5A"),
+  PC = LAB("Projectile Challenge Lab", "1ovcilhHMMV8n4-5Wun-K0w8iXTyAy7CN"), DL = LAB("Drag Lab", "1HjXeqphQWxyD5GQCkMVh2NY5SnM1E5ul");
 const REV = n => { const t = top(n, "Review"); return [t.practice[0], ...t.keys, ...t.practice.slice(1)].filter(Boolean); };
 SITE.planDays = SITE.planDays || {};
 SITE.planDays.apc = [
   // Aug–Nov 2026 (Riley 12-09): filled in after the fact from Riley's Google Doc calendar; 10/28–11/5 estimated from Drive files; review 11/6 + 11/9, test 11/10–11 per Riley.
-  ["2026-08-19", "Unit 1 begins · Lab: Verify g is still 9.8 m/s²", false, SLD(1,"1.3").filter(l => /Linearizing/.test(l.title))],
-  ["2026-08-20", "Discuss linearization · Continue lab", false, SLD(1,"1.3").filter(l => /Linearizing/.test(l.title))],
+  ["2026-08-19", "Unit 1 begins · Lab: Verify g is still 9.8 m/s²", false, [VG, ...SLD(1,"1.3").filter(l => /Linearizing/.test(l.title))]],
+  ["2026-08-20", "Discuss linearization · Continue lab", false, [VG, ...SLD(1,"1.3").filter(l => /Linearizing/.test(l.title))]],
   ["2026-08-21", "Derivatives Notes", false, SLD(1,"1.2").filter(l => /Derivatives/.test(l.title))],
   ["2026-08-24", "Warmup problem · Derivatives Notes · Book practice", false, [...SLD(1,"1.2").filter(l => /Derivatives/.test(l.title)), ...SC(1,"1.2")]],
   ["2026-08-25", "Integrals Notes · Practice", false, [...SLD(1,"1.2").filter(l => /Integrals/.test(l.title)), ...SC(1,"1.3")]],
@@ -25,24 +28,24 @@ SITE.planDays.apc = [
   ["2026-09-03", "Practice · Check work with the 1D and 2D kinematics keys", false, SC(1,"1.4","1.5")],
   ["2026-09-04", "Quiz 2: Kinematics and relative motion", true],
   ["2026-09-08", "Warmup: relative motion · Projectiles (2D kinematics)", false, SLD(1,"1.5").filter(l => /Projectile/.test(l.title))],
-  ["2026-09-09", "Pass back quiz · Lab: Drop Zone · FRQ practice handed out", false],
-  ["2026-09-10", "Practice and lab", false, SC(1,"1.5")],
+  ["2026-09-09", "Pass back quiz · Lab: Drop Zone · FRQ practice handed out", false, [DZ]],
+  ["2026-09-10", "Practice and lab", false, [DZ, ...SC(1,"1.5")]],
   ["2026-09-11", "Quiz 3: 2D kinematics", true],
   ["2026-09-14", "Unit 1 Review", false, REV(1)],
   ["2026-09-15", "Unit 1 Review", false, REV(1)],
   ["2026-09-16", "Unit 1 Review · FRQ key", false, REV(1)],
   ["2026-09-17", "Unit 1 Test: MC · AP Classroom MC due", true],
   ["2026-09-18", "Unit 1 Test: FRQs · FRQs due", true],
-  ["2026-09-21", "Discuss tests · Read Ch. 5 · Work on lab", false],
-  ["2026-09-22", "Ch. 5 · Lab", false],
-  ["2026-09-23", "Lab testing day", false],
+  ["2026-09-21", "Discuss tests · Read Ch. 5 · Work on Projectile Challenge lab", false, [PC]],
+  ["2026-09-22", "Ch. 5 · Projectile Challenge lab", false, [PC]],
+  ["2026-09-23", "Projectile Challenge: lab testing day", false, [PC]],
   ["2026-09-28", "Unit 2 begins · Forces Notes (systems and center of mass) · Begin Workbook A", false, [...SLD(2,"2.1"), ...PS(2,"2.1")]],
   ["2026-09-29", "Practice: Workbook A", false, [...PS(2,"2.1"), ...SC(2,"2.1")]],
   ["2026-09-30", "Free-Body Diagram Notes · Practice: Workbook B · Linear mass density practice", false, [...SLD(2,"2.2"), ...PS(2,"2.2")]],
   ["2026-10-01", "Practice: Workbook A, B · Linear mass density practice", false, [...PS(2,"2.1","2.2"), ...SC(2,"2.2")]],
   ["2026-10-02", "Quiz 2.1", true],
   ["2026-10-05", "Newton's Third Law Notes", false, [...SLD(2,"2.3"), ...PS(2,"2.3")]],
-  ["2026-10-06", "Mass of Keys Lab", false],
+  ["2026-10-06", "Newton's Third Law Notes, day 2", false, SLD(2,"2.3")],
   ["2026-10-07", "Newton's First and Second Law Notes", false, [...SLD(2,"2.4"), ...PS(2,"2.4","2.5")]],
   ["2026-10-08", "Practice", false, SC(2,"2.3","2.4","2.5")],
   ["2026-10-09", "Gravitation Notes, day 1", false, SLD(2,"2.6")],
@@ -53,8 +56,8 @@ SITE.planDays.apc = [
   ["2026-10-16", "Friction Notes", false, [...SLD(2,"2.7"), ...PS(2,"2.7")]],
   ["2026-10-20", "Spring Force Notes", false, [...SLD(2,"2.8"), ...PS(2,"2.8")]],
   ["2026-10-21", "Resistive Forces Notes", false, [...SLD(2,"2.9"), ...PS(2,"2.9")]],
-  ["2026-10-22", "Drag Lab", false],
-  ["2026-10-23", "Drag Lab", false],
+  ["2026-10-22", "Drag Lab", false, [DL]],
+  ["2026-10-23", "Drag Lab", false, [DL]],
   ["2026-10-26", "Work day", false, SC(2,"2.7","2.8","2.9")],
   ["2026-10-27", "Quiz 2.3: Gravitation, friction, springs, drag", true],
   ["2026-10-28", "Drag lab write-up · Unit 2 practice", false, SC(2,"2.6","2.7","2.8","2.9")],
