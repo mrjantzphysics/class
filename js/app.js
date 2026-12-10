@@ -154,7 +154,7 @@
   const toolsBox = (c, k, title) => {
     const ns = notesFor(c, k), M = (window.MIDTERM || {})[c.id], every = (SITE.everyday || {})[c.id] || [];
     const ext = h => `href="${h}" target="_blank" rel="noopener"`;
-    const ex = (((SITE.examples || {})[c.id] || {})[title] || []).filter(([d]) => window.deckHref && deckHref(d));
+    const exAll = (SITE.examples || {})[c.id] || {}, ex = (exAll[title] || exAll[k] || []).filter(([d]) => window.deckHref && deckHref(d));
     const decks = ns.length ? ns.map(it => [it.deck, `${it.sec} Slides`]) : [];
     ex.forEach(([d]) => { if (!decks.some(x => x[0] === d)) decks.push([d, `${deckSec(c, d)} Slides`]); });
     const notes = decks.length ? decks.map(([d, t]) => `<li><a ${ext(deckHref(d))}>${esc(t)}</a></li>`).join("")
@@ -919,7 +919,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const titles = new Set();
       for (let n = 0; n < 25; n++) { try { const t = PRACTICE[k].gen().title; if (t) titles.add(t); } catch (e) { break; } }
       const ex = [];
-      titles.forEach(t => (exm[t] || []).forEach(e => { if (window.deckHref && deckHref(e[0]) && !ex.some(x => x[0] === e[0] && x[1] === e[1])) ex.push(e); }));
+      [...titles, k].forEach(t => (exm[t] || []).forEach(e => { if (window.deckHref && deckHref(e[0]) && !ex.some(x => x[0] === e[0] && x[1] === e[1])) ex.push(e); }));
       return [PRACTICE[k].name, ex.sort((a, b) => a[0] === b[0] ? a[1] - b[1] : 0)];
     }).filter(([, ex]) => ex.length);
   }
