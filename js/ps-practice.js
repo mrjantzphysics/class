@@ -71,8 +71,21 @@
     if (s.prefixes) body = PREFIX_TABLE + body;
     if (s.ref) body = `<p class="small">${esc(s.refTitle || "Reference")}:</p><table class="pfx ref"><tr>${s.ref.map(r => `<td>${chem(r[0])}</td>`).join("")}</tr><tr>${s.ref.map(r => `<td>${esc(r[1])}</td>`).join("")}</tr></table>` + body;
     if (s.intro) body = `<div class="intro">${s.intro}</div>` + body;
-    return `<div class="psq" data-n="${n}"><p class="qh"><b>${n + 1}. ${esc(s.target)}.</b> <i>${esc(s.how)}</i></p>${body}${s.tip ? `<p class="tip hidden small">${esc(s.tip)}</p>` : ""}</div>`;
+    const tip = s.tip || help("hints", s.target), ex = help("examples", s.target);
+    return `<div class="psq" data-n="${n}"><p class="qh"><b>${n + 1}. ${esc(s.target)}.</b> <i>${esc(s.how)}</i></p>${ex ? `<details class="ex"><summary>See a worked example</summary>${ex}</details>` : ""}${body}${tip ? `<p class="tip hidden small"><b>Hint:</b> ${esc(tip)}</p>` : ""}</div>`;
   }
+
+  // hints + worked examples by target (js/ps-help.js); first entry whose key starts the target wins
+  const help = (k, t) => { const H = (window.PS_HELP || {})[k] || [], hit = H.find(([key]) => String(t || "").startsWith(key)); return hit ? hit[1] : ""; };
+  // the targets a level practices, from its sections ("Recognize or recall terms: accuracy..." counts as "Recognize or recall terms")
+  const levelTargets = (n, l) => {
+    const P = (window.PS_PRACTICE || {})[n]; if (!P || !P[l]) return [];
+    const all = [];
+    for (let k = 0; k < 6; k++) P[l]().forEach(s => { const t = String(s.target || "").replace(/:.*$/, ""); if (t && !all.includes(t)) all.push(t); });
+    return all.filter(t => !all.some(o => o !== t && o.startsWith(t)));
+  };
+  window.PS_LEVEL_TARGETS = levelTargets;
+  const targetBox = (n, l) => { const ts = levelTargets(n, l); return ts.length ? `<div class="lvt"><b>Level ${l}: you should be able to</b><ul>${ts.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""; };
 
   // every blank in order
   function blanks(s) {
@@ -122,9 +135,9 @@
   // the same level's printed practice (from js/ps.js PS_UNITS), so students can switch between online and printed
   const DRIVE = { d: i => `https://docs.google.com/document/d/${i}/edit?usp=sharing`, s: i => `https://docs.google.com/presentation/d/${i}/edit?usp=sharing`, f: i => `https://drive.google.com/file/d/${i}/view?usp=sharing` };
   function printed(u, lv) {
-    const pr = u.pr || {}, xs = [...(pr[lv] || []), ...(pr.m || []).filter(x => /Levels 1-4/.test(x.t))].filter(x => !x.x);
-    return `<div class="box prt"><b class="t">Printed practice for Level ${lv}</b>${xs.length ? xs.map(x => `<a href="${DRIVE[x.k](x.i)}" target="_blank" rel="noopener">${esc(x.t)}</a>${/Levels 1-4/.test(x.t) ? ` <span class="small">(every level, answers on the last page)</span>` : ""}`).join("<br>") : `<span class="gray">None yet</span>`}
-      <br><a href="#ps-unit-${u.n}">All Unit ${u.n} practice and notes</a></div>`;
+    const xs = (u.notes || []).filter(x => !x.x && (!x.lv || x.lv.includes(lv)));
+    return `<div class="box prt"><b class="t">Notes for Level ${lv}</b>${xs.length ? xs.map(x => `<a href="${DRIVE[x.k](x.i)}" target="_blank" rel="noopener">${esc(x.t)}</a>${x.lv ? ` <span class="small">(Level${x.lv.length > 1 ? "s" : ""} ${x.lv.join(", ")})</span>` : ""}`).join("<br>") : `<span class="gray">None yet</span>`}
+      <br><a href="#ps-unit-${u.n}">All Unit ${u.n} notes and practice</a></div>`;
   }
 
   // Midterm review quiz: Level 1 vocabulary + two Level 2 sections from each unit, a few rows of each.
@@ -138,8 +151,10 @@
     units.forEach(n => {
       const P = window.PS_PRACTICE[n]; if (!P) return;
       const name = ((window.PS_UNITS || []).find(u => u.n === n) || {}).name || "";
-      const l1 = (P[1] ? P[1]() : []).filter(s => s.kind === "match").slice(0, 1).map(s => trim(s, 4));
-      const l2 = sample((P[2] ? P[2]() : []).filter(s => s.kind !== "sim"), 2).map(s => trim(s, s.kind === "grid" ? 2 : 3));
+      // Riley 12-10 "more questions": 6 vocabulary rows + 3 Level 2 sections of 4 rows (grids 2) per unit, about 110 blanks
+      const l1 = (P[1] ? P[1]() : []).filter(s => s.kind === "match").slice(0, 1).map(s => trim(s, 6));
+      const l2 = sample((P[2] ? P[2]() : []).filter(s => s.kind !== "sim"), 3).map(s => trim(s, s.kind === "grid" ? 2 : 4));
+      l1.forEach(s => { s.lv = 1; }); l2.forEach(s => { s.lv = 2; });
       [...l1, ...l2].forEach((s, i) => { s.unit = n; if (!i) s.unitHead = `Unit ${n}: ${name}`; out.push(s); });
     });
     return out;
@@ -150,28 +165,33 @@
     const levels = [1, 2, 3, 4].filter(l => P[l]);
     if (!opt && !levels.includes(lv)) lv = levels[0];
     document.title = opt ? `${opt.title} · ${c.name}` : `Unit ${u.n} Online Practice · ${c.name}`;
-    let set = [];
+    let set = [], first = null, shownAns = false;
     const draw = () => {
-      set = opt ? opt.gen() : P[lv]();
+      set = opt ? opt.gen() : P[lv](); first = null; shownAns = false;
       set.forEach(s => { if (s.kind === "type") { s.kind = "table"; s.rows = s.rows.map(r => ({ q: r.q, qh: r.qh, cells: [{ a: r.a, alt: r.alt }] })); } });
       app.innerHTML = `
         <div class="ps psp">
           ${opt ? opt.head : `<p class="crumb"><a href="#${c.id}-unit-${u.n}">Unit ${u.n}: ${esc(u.name)}</a> › Online practice</p>
           <h2 class="first">Unit ${u.n} Online Practice: Level ${lv}</h2>
           <p class="lvnav">${[1, 2, 3, 4].map(l => l === lv ? `<b>Level ${l}</b>` : P[l] ? `<a href="#${c.id}-unit-${u.n}-practice-L${l}">Level ${l}</a>` : `<span class="gray">Level ${l}</span>`).join(" | ")}</p>
+          ${targetBox(u.n, lv)}
           ${printed(u, lv)}
-          <p class="small">${lv === 1 ? "Level 1 is the unit's vocabulary." : `These questions are set up like the Level ${lv} part of the unit assessment.`} Answer every blank, then check your answers. New questions gives you a fresh set.</p>`}
-          ${set.map((s, n) => (s.unitHead ? `<h3 class="qunit">${esc(s.unitHead)}</h3>` : "") + sectionHTML(s, n)).join("")}
-
-          <p class="btns"><button data-a="check">Check my answers</button> <button data-a="show">Show answers</button> <button data-a="new">New questions</button>
-            <span class="score" aria-live="polite"></span></p>
-          <div class="unitscore"></div>
+          <p class="small">${lv === 1 ? "Level 1 is the unit's vocabulary." : `These questions are set up like the Level ${lv} part of the unit assessment.`} Flag any question you want to come back to, and press Submit at the end. New questions gives you a fresh set.</p>`}
+          <div class="tmq">${set.map((s, n) => (s.unitHead ? `<h3 class="qunit">${esc(s.unitHead)}</h3>` : "") + sectionHTML(s, n)).join("")}</div>
+          <div class="tmr"><p class="btns"><span class="tmpost"><span class="score" aria-live="polite"></span> <button data-a="check">Check again</button> <button data-a="show">Show answers</button></span> <button data-a="new">New questions</button></p>
+          <div class="unitscore"></div></div>
         </div>`;
       app.querySelector('[data-a="check"]').onclick = check;
       app.querySelector('[data-a="show"]').onclick = show;
       app.querySelector('[data-a="new"]').onclick = () => { draw(); window.scrollTo(0, 0); };
-      app.querySelectorAll("input[type=text]").forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
+      // Riley 12-10: test mode (numbers, flags, Submit at the end) everywhere, Physical Science included
+      const pgs = [...app.querySelectorAll(".psq")];
+      tm = window.TESTMODE.attach({ host: app.querySelector(".tmq"), pages: pgs, title: opt ? opt.title : `Unit ${u.n} Level ${lv}`, results: app.querySelector(".tmr"),
+        answered: k => [...pgs[k].querySelectorAll("[data-b]")].some(el => valueOf(el).trim() || (el.querySelector(".st") && el.querySelector(".st").textContent !== "not checked yet")),
+        submit: () => { check(); return pgs.map(pg => !pg.querySelector(".fb.no") && !!pg.querySelector(".fb.ok")); } });
+      app.querySelectorAll("input[type=text]").forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter" && tm.state.done) check(); }));
     };
+    let tm = null;
     const each = f => set.forEach((s, n) => { const els = app.querySelectorAll(`.psq[data-n="${n}"] [data-b]`); blanks(s).forEach((b, j) => f(els[j], b, s)); });
     function check() {
       let right = 0, total = 0;
@@ -185,14 +205,16 @@
         if (ok) right++;
         fb.className = "fb " + (ok ? "ok" : "no"); fb.textContent = ok ? "✓" : "✗";
       });
-      app.querySelectorAll(".tip").forEach(t => t.classList.remove("hidden"));
+      app.querySelectorAll(".psq").forEach(q => { const t = q.querySelector(".tip"); if (t) t.classList.toggle("hidden", !q.querySelector(".fb.no")); });
       app.querySelector(".score").textContent = `${right} of ${total} correct`;
       if (set.some(s => s.unit)) {
-        const by = {}; each((el, b, s) => { const t = by[s.unit] = by[s.unit] || [0, 0]; t[1]++; if (el.querySelector(".fb.ok")) t[0]++; });
-        app.querySelector(".unitscore").innerHTML = `<p><b>Your score by unit</b></p><table class="uscore"><tr><th>Unit</th><th>Correct</th><th>Practice more</th></tr>${Object.keys(by).map(n => `<tr><td>Unit ${n}</td><td>${by[n][0]} of ${by[n][1]}</td><td>${by[n][0] < by[n][1] ? `<a href="#${c.id}-unit-${n}-practice-L1">Level 1</a> · <a href="#${c.id}-unit-${n}-practice-L2">Level 2</a>` : "✓"}</td></tr>`).join("")}</table>`;
+        const rs = []; each((el, b, s) => rs.push({ unit: s.unit, lv: s.lv, target: s.target, term: s.kind === "match" ? b.ans[0] : "", ok: !!el.querySelector(".fb.ok") }));
+        if (!first && !shownAns) first = rs;
+        app.querySelector(".unitscore").innerHTML = window.PS_RESULTS_HTML(c, rs, first, { what: (opt && opt.title) || "Quiz", shown: shownAns });
       }
     }
     function show() {
+      shownAns = true;
       each((el, b, s) => {
         const fb = el.querySelector(".fb"); fb.className = "fb"; fb.textContent = "";
         if (b.sim != null) { const st = el.querySelector(".st"); if (st) st.textContent = "answer shown"; (simRes[s.id] = simRes[s.id] || {})[b.sim] = false; return; }

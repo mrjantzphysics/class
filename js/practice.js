@@ -57,6 +57,18 @@
 
   const num = (ask, sym, unit, value, extra = {}) => ({ type: "num", ask, sym, unit, value, ...extra });
   const choice = (ask, options, answer) => ({ type: "choice", ask, options, answer });
+  // Step-by-step mode (Riley 12-10, Units 1 and 2): stepwise parts follow the deck routine (table, three knowns, equation, number).
+  const KV = {
+    yi: { n: "y_i", tex: "y_i", u: [0, 1, 0], al: ["yi", "h"], lo: 0.5, hi: 30 },
+    ay: { n: "a_y", tex: "a_y", u: [0, 1, -2], al: ["ay", "a"], lo: -9.8, hi: -9.8 },
+    vix: { n: "v_ix", tex: "v_{ix}", u: [0, 1, -1], al: ["vix", "v_x", "vx"], lo: 1, hi: 25 },
+    viy: { n: "v_iy", tex: "v_{iy}", u: [0, 1, -1], al: ["viy", "v_y", "vy"], lo: 1, hi: 25 },
+    t: { n: "t", tex: "t", u: [0, 0, 1], lo: 0.3, hi: 5 },
+  };
+  const kx = (ask, sym, tex, vars, f, u, hint, traps = []) => ({ type: "expr", ask, sym, tex, vars, f, u, traps, hint: hint || "Not quite. Check your kinematic equation and your algebra." });
+  const SIGN = "Check your signs: $a_y = -9.8\\text{ m/s}^2$ is negative, so the top needs a minus sign too.";
+  const worldStep = (why) => ({ ...choice("Which world has three knowns?", ["The x-world", "The y-world"], 1), step: "Plan",
+    why: [`The x-world only has $x_i$, $v_{ix}$ and $a_x = 0$ known: $x_f$ and $t$ are both missing. ${why}`, why] });
 
   // ---------- 2.1 scalars and vectors ----------
   const QUANTITIES = [
@@ -81,7 +93,7 @@
     return {
       title: "Scalar or vector?",
       intro: "Decide whether each quantity is a <b>scalar</b> (size only) or a <b>vector</b> (size and direction).",
-      parts: items.map(([t, v]) => choice(t, ["Scalar", "Vector"], v ? 1 : 0)),
+      parts: items.map(([t, v, why]) => ({ ...choice(t, ["Scalar", "Vector"], v ? 1 : 0), why: v ? [`Does it tell you which way? ${why}`, why] : [why, `Does it tell you which way? ${why}`] })),
       steps: [
         "Ask one question: <i>does it tell you which way?</i> If yes, it's a vector.",
         "<ul>" + items.map(([t, v, why]) => `<li><b>${t}:</b> ${v ? "vector" : "scalar"}. ${why}</li>`).join("") + "</ul>",
@@ -108,8 +120,8 @@
       diagram: DIAG.tipTail({ aLabel: `${As} ${ctx.u} ${d1}`, bLabel: `${Bs} ${ctx.u} ${d2}`, aDir: D1, bDir: D2 }),
       intro: `${ctx.who} ${ctx.verb} ${As} ${ctx.u} ${d1}, then ${Bs} ${ctx.u} ${d2}.`,
       parts: [
-        num("Total distance traveled", "d", u, A + B),
-        num("Size of the displacement", "R", u, R),
+        num("Total distance traveled", "d", u, A + B, { traps: [[R, "That's the size of the displacement. Distance adds both moves."]] }),
+        num("Size of the displacement", "R", u, R, { traps: [[A + B, "Perpendicular vectors don't add like plain numbers. Use the Pythagorean theorem: $R = \\sqrt{A^2 + B^2}$."]] }),
         num(`Direction: angle measured from ${d1} toward ${d2}`, "\\theta", U.deg, th, { abs: 0.6 }),
       ],
       steps: [
@@ -291,7 +303,7 @@
         num("y part of the resultant (north is +)", "R_y", u, Ry),
         num("Size of the resultant", "R", u, R),
         num("Angle measured from the east-west line", "\\theta", U.deg, th, { abs: 0.6 }),
-        choice("Direction", QUADS, QUADS.indexOf(quadrant(Rx, Ry))),
+        { ...choice("Direction", QUADS, QUADS.indexOf(quadrant(Rx, Ry))), why: QUADS.map(() => `Use the signs of the parts: $R_x$ is ${Rx >= 0 ? "positive (east)" : "negative (west)"} and $R_y$ is ${Ry >= 0 ? "positive (north)" : "negative (south)"}, so it points ${Ry >= 0 ? "north" : "south"} of ${Rx >= 0 ? "east" : "west"}.`) },
       ],
       tail: [
         S.part(2, "Size of the resultant"),
@@ -352,9 +364,9 @@
       steps: [
         S.say("East and north are positive, west and south are negative."),
         S.part(0, "x part of the resultant"),
-        S.lines([`R_x &= ${xs} = ${q(Rx, U.m)}`]),
+        S.lines([/[+-]/.test(xs.replace(/^-/, "")) ? `R_x &= ${xs} = ${q(Rx, U.m)}` : `R_x &= ${q(Rx, U.m)}`]),
         S.part(1, "y part of the resultant"),
-        S.lines([`R_y &= ${ys} = ${q(Ry, U.m)}`]),
+        S.lines([/[+-]/.test(ys.replace(/^-/, "")) ? `R_y &= ${ys} = ${q(Ry, U.m)}` : `R_y &= ${q(Ry, U.m)}`]),
         ...r.tail,
       ],
     };
@@ -372,9 +384,9 @@
         diagram: DIAG.river({ vb: g3(vb), vr: g3(vc), w: d }),
         intro: `${who} straight across a ${d} m wide river at ${g3(vb)} m/s relative to the water. The current flows downstream at ${g3(vc)} m/s. Derive an expression for each quantity first, then solve.`,
         parts: [
-          num("Speed relative to the shore", "v", U.ms, v),
+          num("Speed relative to the shore", "v", U.ms, v, { traps: [[vb + vc, "The current is perpendicular to the boat's velocity, so add them with the Pythagorean theorem, not as plain numbers."]] }),
           num("Angle downstream from straight across", "\\theta", U.deg, th, { abs: 0.6 }),
-          num("Time to cross", "t", U.s, t),
+          num("Time to cross", "t", U.s, t, { traps: [[d / v, "Only the boat's own speed carries it across. The current pushes it downstream, not across, so $t = \\dfrac{w}{v_b}$."]] }),
           num("How far downstream it lands", "x_f", U.m, x),
         ],
         steps: [
@@ -443,6 +455,7 @@
       return {
         title: "Land directly across",
         intro: `Mr. White can row at ${g3(vb)} m/s relative to the water. The river is ${d} m wide and flows at ${g3(vc)} m/s. He wants to land directly across from where he starts.`,
+        diagram: window.DIAG ? DIAG.aim({ v: g3(vb), vc: g3(vc), w: d }) : "",
         parts: [
           num("Angle to aim upstream (from straight across)", "\\theta", U.deg, th, { abs: 0.6 }),
           num("Speed across the river (relative to shore)", "v", U.ms, v),
@@ -466,6 +479,7 @@
     return {
       title: "Fly due north in a crosswind",
       intro: `A pilot flies at ${vp} km/h relative to the air. The wind blows toward the east at ${vw} km/h. The airport is ${D} km due north.`,
+      diagram: window.DIAG ? DIAG.aim({ plane: true, v: vp, vc: vw, w: D }) : "",
       parts: [
         num("Heading angle west of north", "\\theta", U.deg, th, { abs: 0.6 }),
         num("Speed relative to the ground", "v", U.kmh, v),
@@ -511,8 +525,15 @@
     return {
       title: "Horizontal launch: time and distance",
       diagram: DIAG.launch({ h, hl: hs, v: vs }),
-      intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}. Derive an expression for each quantity first, then solve.`,
+      intro: `${c.s} at ${vs} m/s. The launch point is ${hs} m above ${c.end}. Derive an expression for each quantity first, then solve.`,
       parts: [num("Time in the air", "t", U.s, t), num("Horizontal distance from the edge to where it lands", "x_f", U.m, x)],
+      stepwise: [
+        worldStep("The y-world has $y_i$, $y_f = 0$ and $v_{iy} = 0$ (it leaves horizontally), so it gives $t$."),
+        { ...kx("Derive an expression for the time in the air in terms of $y_i$ and $a_y$", "t", "\\sqrt{\\dfrac{-2y_i}{a_y}}", [KV.yi, KV.ay], x => Math.sqrt(-2 * x.y_i / x.a_y), [0, 0, 1], SIGN), step: "Time in the air" },
+        num("Solve for the time in the air", "t", U.s, t),
+        { ...kx("Derive an expression for the horizontal distance in terms of $v_{ix}$ and $t$", "x_f", "v_{ix}t", [KV.vix, KV.t], x => x.v_ix * x.t, [0, 1, 0]), step: "Horizontal distance" },
+        num("Solve for the horizontal distance", "x_f", U.m, x),
+      ],
       steps: [
         S.setup([
           ["Set up", hSetup(c.end)],
@@ -527,8 +548,8 @@
         S.say("Start from the y-world position equation. $v_{iy} = 0$ and $y_f = 0$:"),
         S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = \\tfrac{1}{2}a_y t^2 + y_i`, `t = \\sqrt{\\dfrac{-2y_i}{a_y}}`, `t = \\sqrt{\\dfrac{-2(${hs})}{-9.8}}`, `t = ${q(t, U.s)}`]),
         S.part(1, "Horizontal distance"),
-        S.say("Now $t$ is known. Use the x-world equation with $x_i = 0$:"),
-        S.lines([`x_f = v_{ix}t + x_i`, `x_f = v_{ix}t`, `x_f = (${vs})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
+        S.say("Now $t$ is known. Use the x-world equation:"),
+        S.lines([`x_f = v_{ix}t`, `x_f = v_{ix}t`, `x_f = (${vs})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
       ],
     };
   }
@@ -560,7 +581,7 @@
         S.say("Start from the y-world position equation. $v_{iy} = 0$ and $y_f = 0$:"),
         S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = \\tfrac{1}{2}a_y t^2 + y_i`, `t = \\sqrt{\\dfrac{-2y_i}{a_y}}`, `t = \\sqrt{\\dfrac{-2(${hs})}{-9.8}}`, `t = ${q(t, U.s)}`]),
         S.part(2, "Horizontal distance"),
-        S.lines([`x_f = v_{ix}t + x_i`, `x_f = (${sf(v)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
+        S.lines([`x_f = v_{ix}t`, `x_f = (${sf(v)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
         S.say(`Put the target ${sf(x)} m from the edge of the table, measured along the floor.`),
       ],
     };
@@ -575,7 +596,7 @@
       return {
         title: "Horizontal launch: calculate the launch speed",
         diagram: DIAG.launch({ h, hl: hs, vLabel: "v = ?", x: `${xs} m` }),
-        intro: `${c.s}. It starts ${hs} m above ${c.end} and lands ${xs} m from the edge. Calculate how fast it was moving when it left. Derive an expression for each quantity first, then solve.`,
+        intro: `${c.s}. The launch point is ${hs} m above ${c.end}, and it lands ${xs} m from the edge. Calculate how fast it was moving when it left. Derive an expression for each quantity first, then solve.`,
         parts: [num("Time in the air", "t", U.s, tt), num("Launch speed", "v_{ix}", U.ms, vv)],
         steps: [
           S.setup([
@@ -591,8 +612,8 @@
           S.say("Start from the y-world position equation. $v_{iy} = 0$ and $y_f = 0$:"),
           S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = \\tfrac{1}{2}a_y t^2 + y_i`, `t = \\sqrt{\\dfrac{-2y_i}{a_y}}`, `t = \\sqrt{\\dfrac{-2(${hs})}{-9.8}}`, `t = ${q(tt, U.s)}`]),
           S.part(1, "Launch speed"),
-          S.say("Now $t$ is known. Use the x-world equation with $x_i = 0$:"),
-          S.lines([`x_f = v_{ix}t + x_i`, `v_{ix} = \\dfrac{x_f}{t}`, `v_{ix} = \\dfrac{${xs}}{${sf(tt)}}`, `v_{ix} = ${q(vv, U.ms)}`]),
+          S.say("Now $t$ is known. Use the x-world equation:"),
+          S.lines([`x_f = v_{ix}t`, `v_{ix} = \\dfrac{x_f}{t}`, `v_{ix} = \\dfrac{${xs}}{${sf(tt)}}`, `v_{ix} = ${q(vv, U.ms)}`]),
         ],
       };
     }
@@ -613,8 +634,8 @@
           ["Kinematic equations", KIN()],
         ]),
         S.part(0, "Time in the air"),
-        S.say("Start from the x-world equation with $x_i = 0$:"),
-        S.lines([`x_f = v_{ix}t + x_i`, `t = \\dfrac{x_f}{v_{ix}}`, `t = \\dfrac{${xs}}{${vs}}`, `t = ${q(tt, U.s)}`]),
+        S.say("Start from the x-world equation:"),
+        S.lines([`x_f = v_{ix}t`, `t = \\dfrac{x_f}{v_{ix}}`, `t = \\dfrac{${xs}}{${vs}}`, `t = ${q(tt, U.s)}`]),
         S.part(1, "Launch height"),
         S.say("Now $t$ is known. Use the y-world position equation with $v_{iy} = 0$ and $y_f = 0$:"),
         S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = \\tfrac{1}{2}a_y t^2 + y_i`, `y_i = -\\tfrac{1}{2}a_y t^2`, `y_i = -\\tfrac{1}{2}(-9.8)(${sf(tt)})^2`, `y_i = ${q(hh, U.m)}`]),
@@ -640,7 +661,7 @@
       return {
         title: "Velocity at impact",
         diagram: DIAG.launch({ h, hl: hs, v: vs }),
-        intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}. Calculate the time in the air and the velocity parts just before it lands. Derive an expression for each quantity first, then solve.`,
+        intro: `${c.s} at ${vs} m/s. The launch point is ${hs} m above ${c.end}. Calculate the time in the air and the velocity parts just before it lands. Derive an expression for each quantity first, then solve.`,
         parts: [num("Time in the air", "t", U.s, t), num("Horizontal velocity at impact", "v_{fx}", U.ms, v), num("Vertical velocity at impact (down is −)", "v_{fy}", U.ms, vfy)],
         steps: [
           setup("Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$ and then $v_{fy}$. In the x-world $a_x = 0$, so $v_{fx}$ never changes."),
@@ -660,7 +681,7 @@
     return {
       title: "Velocity at impact",
       diagram: DIAG.launch({ h, hl: hs, v: vs }),
-      intro: `${c.s} at ${vs} m/s. It starts ${hs} m above ${c.end}. Calculate its velocity just before it lands. Derive an expression for each quantity first, then solve.`,
+      intro: `${c.s} at ${vs} m/s. The launch point is ${hs} m above ${c.end}. Calculate its velocity just before it lands. Derive an expression for each quantity first, then solve.`,
       parts: [
         num("Horizontal velocity at impact", "v_{fx}", U.ms, v),
         num("Vertical velocity at impact (down is −)", "v_{fy}", U.ms, vfy),
@@ -721,6 +742,18 @@
         num("Maximum height", "y_{max}", U.m, ymax),
         num("Range (horizontal distance)", "x_f", U.m, x),
       ],
+      stepwise: [
+        { ...num("Horizontal part of the launch velocity", "v_{ix}", U.ms, vix), step: "Split" },
+        num("Vertical part of the launch velocity", "v_{iy}", U.ms, viy),
+        worldStep("The y-world has $y_i = 0$, $y_f = 0$ and $v_{iy}$, so it gives $t$."),
+        { ...kx("Derive an expression for the time in the air in terms of $v_{iy}$ and $a_y$", "t", "\\dfrac{-2v_{iy}}{a_y}", [KV.viy, KV.ay], x => -2 * x.v_iy / x.a_y, [0, 0, 1], SIGN,
+            [[x => -x.v_iy / x.a_y, "That's the time to the top. It lands when $y_f = 0$ again, which takes twice as long."]]), step: "Time in the air" },
+        num("Solve for the time in the air", "t", U.s, t),
+        { ...kx("Derive an expression for the maximum height in terms of $v_{iy}$ and $a_y$", "y_{max}", "\\dfrac{-v_{iy}^2}{2a_y}", [KV.viy, KV.ay], x => -x.v_iy * x.v_iy / (2 * x.a_y), [0, 1, 0], SIGN), step: "Maximum height" },
+        num("Solve for the maximum height", "y_{max}", U.m, ymax),
+        { ...kx("Derive an expression for the range in terms of $v_{ix}$ and $t$", "x_f", "v_{ix}t", [KV.vix, KV.t], x => x.v_ix * x.t, [0, 1, 0]), step: "Range" },
+        num("Solve for the range", "x_f", U.m, x),
+      ],
       steps: [
         S.setup([
           ["Set up", "Origin at the launch point, up and forward are +. It lands at the same height, so $y_i = y_f = 0$."],
@@ -744,7 +777,7 @@
         S.lines([`v_{fy}^2 = v_{iy}^2 + 2a_y(y_{max} - y_i)`, `0 = v_{iy}^2 + 2a_y y_{max}`, `y_{max} = \\dfrac{-v_{iy}^2}{2a_y}`, `y_{max} = \\dfrac{-(${sf(viy)})^2}{2(-9.8)}`, `y_{max} = ${q(ymax, U.m)}`]),
         S.part(4, "Range"),
         S.say("Now $t$ is known. Use the x-world equation:"),
-        S.lines([`x_f = v_{ix}t + x_i`, `x_f = (${sf(vix)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
+        S.lines([`x_f = v_{ix}t`, `x_f = (${sf(vix)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
         S.say(`<b>Desmos check:</b> graph $y = -4.9x^2 + ${sf(viy)}x$ (x stands for time). It crosses zero at $x \\approx ${sf(t)}$ and peaks at $y \\approx ${sf(ymax)}$.`),
       ],
     };
@@ -822,7 +855,7 @@
         S.say(`<b>Or use Desmos:</b> graph $y = -4.9x^2 ${pm(viy)}x + ${hs}$ and click where it crosses $y = 0$ on the right: $x \\approx ${sf(t)}$. On a quiz, write the equation you typed, the point you clicked and what it means.`),
         S.part(1, "Horizontal distance"),
         S.say("Now $t$ is known. Use the x-world equation:"),
-        S.lines([`x_f = v_{ix}t + x_i`, `x_f = (${sf(vix)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
+        S.lines([`x_f = v_{ix}t`, `x_f = (${sf(vix)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
         S.part(2, "Speed just before it lands"),
         S.say("Use the y-world velocity equation, then put the parts together:"),
         S.lines([`v_{fy} = a_y t + v_{iy}`, `v_{fy} = (-9.8)(${sf(t)}) ${pm(viy)}`, `v_{fy} = ${q(vfy, U.ms)}`, `v_f = \\sqrt{v_{fx}^2 + v_{fy}^2}`, `v_f = \\sqrt{(${sf(vix)})^2 + (${sf(vfy)})^2}`, `v_f = ${q(sp, U.ms)}`]),

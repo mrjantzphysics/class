@@ -87,10 +87,50 @@
       case "neg": return `-${tex(n.a, vars)}`;
       case "+": return `${tex(n.a, vars)} + ${tex(n.b, vars)}`;
       case "-": return `${tex(n.a, vars)} - ${tex(n.b, vars)}`;
-      case "*": return `${tex(n.a, vars)}${n.imp ? "\\," : " \\cdot "}${tex(n.b, vars)}`;
+      case "*": return `${tex(n.a, vars)}${lead(n.b) ? " \\cdot " : " "}${tex(n.b, vars)}`;   // dot only before a number
       case "/": return `\\dfrac{${tex(strip(n.a), vars)}}{${tex(strip(n.b), vars)}}`;
       case "^": return `{${tex(n.a, vars)}}^{${tex(strip(n.b), vars)}}`;
     }
+  }
+  const lead = n => "num" in n || (n.op && n.op !== "()" && n.op !== "neg" && lead(n.a));
+  // Units check (Riley 12-09: more specific hints). Each var may carry u = [kg, m, s] powers; pt.u = the answer's.
+  // Returns a message for the student, or "" when the units look right (or can't be judged).
+  const UNIT_NAMES = [[[1, 1, -2], "N"], [[0, 1, -2], "m/s²"], [[0, 1, -1], "m/s"], [[0, 1, 0], "m"], [[0, 0, 1], "s"], [[1, 0, 0], "kg"]];
+  const same = (a, b) => a.every((x, i) => Math.abs(x - b[i]) < 1e-9);
+  function unitName(d) {
+    const hit = UNIT_NAMES.find(([u]) => same(u, d));
+    if (hit) return hit[1];
+    if (same(d, [0, 0, 0])) return "no units";
+    const sup = x => x === 1 ? "" : x === 2 ? "²" : x === 3 ? "³" : x === 0.5 ? "^½" : "^" + x;
+    const part = sgn => ["kg", "m", "s"].map((u, i) => sgn * d[i] > 0 ? u + sup(sgn * d[i]) : "").filter(Boolean).join("·");
+    const top = part(1), bot = part(-1);
+    return (top || "1") + (bot ? "/" + bot : "");
+  }
+  function units(ast, pt) {
+    if (!pt.u || pt.vars.some(v => !v.u)) return "";
+    const strip = m => m.op === "()" ? strip(m.a) : m;
+    const T = m => "$" + tex(strip(m), pt.vars) + "$";
+    function d(n) {
+      if ("num" in n) return [0, 0, 0];
+      if ("v" in n) return pt.vars.find(v => v.n === n.v).u;
+      if (n.fn) {
+        const a = d(n.a);
+        if (n.fn === "sqrt") return a.map(x => x / 2);
+        if (!same(a, [0, 0, 0])) throw `Check the units: ${n.fn} needs an angle inside, like $\\${n.fn}\\theta$.`;
+        return [0, 0, 0];
+      }
+      switch (n.op) {
+        case "()": case "neg": return d(n.a);
+        case "+": case "-": { const a = d(n.a), b = d(n.b); if (!same(a, b)) throw `Check the units: ${T(n.a)} and ${T(n.b)} have different units, so they can't be ${n.op === "+" ? "added" : "subtracted"}.`; return a; }
+        case "*": { const a = d(n.a), b = d(n.b); return a.map((x, i) => x + b[i]); }
+        case "/": { const a = d(n.a), b = d(n.b); return a.map((x, i) => x - b[i]); }
+        case "^": { const b = strip(n.b), k = "num" in b ? b.num : b.op === "neg" && "num" in strip(b.a) ? -strip(b.a).num : null; const a = d(n.a); if (k == null) return a; return a.map(x => x * k); }
+      }
+    }
+    try {
+      const got = d(ast);
+      return same(got, pt.u) ? "" : `Check the units: your expression comes out in ${unitName(got)}, but $${pt.sym}$ should be in ${unitName(pt.u)}.`;
+    } catch (msg) { if (typeof msg === "string") return msg; throw msg; }
   }
   // compare with the answer f(vals) at random points inside each variable's range
   function check(ast, pt) {
@@ -107,5 +147,5 @@
     }
     return same === tried && tried ? "ok" : neg === tried && tried ? "sign" : "no";
   }
-  window.EXPR = { parse, tex, check, norm };
+  window.EXPR = { parse, tex, check, norm, units, ev };
 })();

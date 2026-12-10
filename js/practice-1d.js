@@ -28,8 +28,10 @@
     return {
       title: "Distance and displacement",
       intro: `${who} ${d1} m east in ${t1} s, then turns around and goes ${d2} m west in ${t2} s. Call east positive.`,
-      parts: [num("Total distance traveled", "d", U.m, d1 + d2), num("Displacement", "\\Delta x", U.m, d1 - d2),
-        num("Average speed", "\\text{avg speed}", U.ms, (d1 + d2) / T), num("Average velocity", "v_{\\text{avg}}", U.ms, (d1 - d2) / T)],
+      parts: [num("Total distance traveled", "d", U.m, d1 + d2, { traps: [[d1 - d2, "That's the displacement. Distance adds up every leg of the trip, with no signs."], [Math.abs(d1 - d2), "That's the size of the displacement. Distance adds up every leg of the trip."]] }),
+        num("Displacement", "\\Delta x", U.m, d1 - d2, { traps: [[d1 + d2, "That's the distance. Displacement is where it ends minus where it started, so the west leg subtracts."]] }),
+        num("Average speed", "\\text{avg speed}", U.ms, (d1 + d2) / T, { traps: [[(d1 + d2) / t1, "Use the total time for the whole trip."], [Math.abs(d1 - d2) / T, "Average speed uses the distance, not the displacement."]] }),
+        num("Average velocity", "v_{\\text{avg}}", U.ms, (d1 - d2) / T, { traps: [[(d1 + d2) / T, "That's the average speed. Average velocity uses the displacement."]] })],
       diagram: D.walk({ d1, d2 }),
       steps: [
         S.part(0, "Total distance"),
@@ -37,7 +39,7 @@
         S.eqs([`d = ${d1} + ${d2}`, `d = ${d1 + d2}\\text{ m}`]),
         S.part(1, "Displacement"),
         S.say("Displacement is where you end up compared with where you started, with a sign. East is +, west is −."),
-        S.eqs([`\\Delta x = x_f - x_i = (+${d1}) + (-${d2}) = ${d1 - d2}\\text{ m}`]),
+        S.eqs([`\\Delta x = (+${d1}) + (-${d2}) = ${d1 - d2}\\text{ m}`]),
         S.part(2, "Average speed"),
         S.say(`Total time: $t = ${t1} + ${t2} = ${T}\\text{ s}$.`),
         S.eqs([`\\text{avg speed} = \\dfrac{d}{t} = \\dfrac{${d1 + d2}}{${T}} = ${q((d1 + d2) / T, U.ms)}`]),
@@ -64,19 +66,19 @@
       return {
         title: "Kinematic equations: speeding up",
         intro: `${who} speeds up from $v_i = ${vi}\\text{ m/s}$ to $v_f = ${vf}\\text{ m/s}$ in $t = ${t}\\text{ s}$ with constant acceleration. ${DERIVE}`,
-        parts: [num("Acceleration", "a", U.ms2, a), num("Displacement during the speed-up", "\\Delta x", U.m, dx)],
+        parts: [num("Acceleration", "a", U.ms2, a), num("Displacement during the speed-up", "x_f", U.m, dx)],
         diagram: D.road({ vi: `${vi} m/s`, vf: `${vf} m/s`, tm: `${t} s`, dx: "Δx = ?" }),
         steps: [
           setup1(ROAD,
             table("Variables", [["x_i", "0", "a"], ["x_f", "?", "g"], ["v_i", `${vi}\\text{ m/s}`, "q"], ["v_f", `${vf}\\text{ m/s}`, "q"], ["a", "?", "g"], ["t", `${t}\\text{ s}`, "q"]]),
-            "Three knowns: $v_i$, $v_f$, $t$. The velocity equation has no $x$, so it gives $a$ first. Then the position equation gives $\\Delta x$.",
+            "Three knowns: $v_i$, $v_f$, $t$. The velocity equation has no $x$, so it gives $a$ first. Then the position equation gives $x_f$.",
             [KEQ.vel, KEQ.pos]),
           S.part(0, "Acceleration"),
           S.say("Start from the velocity equation and solve for $a$:"),
           S.eqs([`v_f = at + v_i`, `a = \\dfrac{v_f - v_i}{t} = \\dfrac{${vf} - ${vi}}{${t}} = ${q(a, U.ms2)}`]),
           S.part(1, "Displacement"),
-          S.say("Now $a$ is known. Use the position equation with $x_i = 0$:"),
-          S.eqs([`x_f = \\tfrac{1}{2}at^2 + v_i t + x_i`, `\\Delta x = \\tfrac{1}{2}(${sf(a)})(${t})^2 + (${vi})(${t}) = ${q(dx, U.m)}`]),
+          S.say("Now $a$ is known. Use the position equation:"),
+          S.eqs([`x_f = \\tfrac{1}{2}at^2 + v_i t`, `x_f = \\tfrac{1}{2}(${sf(a)})(${t})^2 + (${vi})(${t}) = ${q(dx, U.m)}`]),
         ],
       };
     }
@@ -94,7 +96,7 @@
             [KEQ.v2, KEQ.vel]),
           S.part(0, "Speed when the skid started"),
           S.say("Start from the v² equation with $v_f = 0$ and solve for $v_i$:"),
-          S.eqs([`v_f^2 = v_i^2 + 2a(x_f - x_i)`, `0 = v_i^2 + 2a\\,\\Delta x`, `v_i = \\sqrt{-2a\\,\\Delta x} = \\sqrt{-2(${a})(${d})} = ${q(vi, U.ms)}`]),
+          S.eqs([`v_f^2 = v_i^2 + 2ax_f`, `0 = v_i^2 + 2ax_f`, `v_i = \\sqrt{-2ax_f} = \\sqrt{-2(${a})(${d})} = ${q(vi, U.ms)}`]),
           S.say("The minus sign under the root cancels with the negative $a$, so $v_i$ comes out positive."),
           S.part(1, "Time to stop"),
           S.say("Now $v_i$ is known. Use the velocity equation:"),
@@ -107,19 +109,19 @@
       return {
         title: "Kinematic equations: moving in the negative direction",
         intro: `${who} is moving west at $${-vi}\\text{ m/s}$ and speeds up with an acceleration of $${-a}\\text{ m/s}^2$ west for $${t}\\text{ s}$. Call east positive. ${DERIVE}`,
-        parts: [num("Final velocity (east is +)", "v_f", U.ms, vf), num("Displacement (east is +)", "\\Delta x", U.m, dx)],
+        parts: [num("Final velocity (east is +)", "v_f", U.ms, vf), num("Displacement (east is +)", "x_f", U.m, dx)],
         diagram: D.road({ left: true, vi: `${-vi} m/s`, vf: "?", a: `${-a} m/s² west`, tm: `${t} s`, dx: "Δx = ?" }),
         steps: [
           setup1(`Origin where the motion starts, east is +. West is negative, so $v_i = ${vi}\\text{ m/s}$ and $a = ${a}\\text{ m/s}^2$.`,
             table("Variables (east is +)", [["x_i", "0", "a"], ["x_f", "?", "g"], ["v_i", `${vi}\\text{ m/s}`, "q"], ["v_f", "?", "g"], ["a", `${a}\\text{ m/s}^2`, "q"], ["t", `${t}\\text{ s}`, "q"]]),
-            "Three knowns: $v_i$, $a$, $t$. The velocity equation gives $v_f$ and the position equation gives $\\Delta x$. Same signs for $v$ and $a$ means it is speeding up.",
+            "Three knowns: $v_i$, $a$, $t$. The velocity equation gives $v_f$ and the position equation gives $x_f$. Same signs for $v$ and $a$ means it is speeding up.",
             [KEQ.vel, KEQ.pos]),
           S.part(0, "Final velocity"),
           S.say("Start from the velocity equation. Keep the signs:"),
           S.eqs([`v_f = at + v_i`, `v_f = (${a})(${t}) + (${vi}) = ${q(vf, U.ms)}`]),
           S.part(1, "Displacement"),
-          S.say("Use the position equation with $x_i = 0$:"),
-          S.eqs([`x_f = \\tfrac{1}{2}at^2 + v_i t + x_i`, `\\Delta x = \\tfrac{1}{2}(${a})(${t})^2 + (${vi})(${t}) = ${q(dx, U.m)}`]),
+          S.say("Use the position equation:"),
+          S.eqs([`x_f = \\tfrac{1}{2}at^2 + v_i t`, `x_f = \\tfrac{1}{2}(${a})(${t})^2 + (${vi})(${t}) = ${q(dx, U.m)}`]),
           S.say(`Both answers are negative: it ends up moving west, ${sf(-dx)} m west of where it started.`),
         ],
       };
@@ -128,7 +130,7 @@
     return {
       title: "Kinematic equations: braking to a stop",
       intro: `${who} is moving at $v_i = ${vi}\\text{ m/s}$ when the driver brakes. It slows with a constant acceleration of $a = ${a}\\text{ m/s}^2$ until it stops. ${DERIVE}`,
-      parts: [num("Stopping distance", "\\Delta x", U.m, d), num("Time to stop", "t", U.s, t)],
+      parts: [num("Stopping distance", "x_f", U.m, d), num("Time to stop", "t", U.s, t)],
       diagram: D.road({ vi: `${vi} m/s`, vf: 0, a: `${a} m/s²`, dx: "Δx = ?" }),
       steps: [
         setup1("Origin where the braking starts, forward is +. The acceleration is negative because it points opposite the motion.",
@@ -137,7 +139,7 @@
           [KEQ.v2, KEQ.vel]),
         S.part(0, "Stopping distance"),
         S.say("Start from the v² equation with $v_f = 0$:"),
-        S.eqs([`v_f^2 = v_i^2 + 2a(x_f - x_i)`, `0 = v_i^2 + 2a\\,\\Delta x`, `\\Delta x = \\dfrac{-v_i^2}{2a} = \\dfrac{-(${vi})^2}{2(${a})} = ${q(d, U.m)}`]),
+        S.eqs([`v_f^2 = v_i^2 + 2ax_f`, `0 = v_i^2 + 2ax_f`, `x_f = \\dfrac{-v_i^2}{2a} = \\dfrac{-(${vi})^2}{2(${a})} = ${q(d, U.m)}`]),
         S.part(1, "Time to stop"),
         S.say("Use the velocity equation:"),
         S.eqs([`v_f = at + v_i`, `t = \\dfrac{v_f - v_i}{a} = \\dfrac{0 - ${vi}}{${a}} = ${q(t, U.s)}`]),
@@ -211,6 +213,18 @@
       title: "Free fall: dropped from rest",
       intro: `${s}, $h = ${h}\\text{ m}$ above the ground. Ignore air resistance. ${DERIVE}`,
       parts: [num("Time to reach the ground", "t", U.s, t), num("Velocity just before it hits (up is +)", "v_f", U.ms, vf)],
+      stepwise: (() => {
+        const V = { h: { n: "h", tex: "h", u: [0, 1, 0], al: ["y_i", "yi"], lo: 2, hi: 40 }, g: { n: "g", tex: "g", u: [0, 1, -2], lo: 9.8, hi: 9.8 }, t: { n: "t", tex: "t", u: [0, 0, 1], lo: 0.5, hi: 4 } };
+        const ex = (ask, sym, tex, vars, f, u, hint) => ({ type: "expr", ask, sym, tex, vars, f, u, hint });
+        return [
+          { ...choice("You know $y_i$, $y_f$, $v_i$ and $a$. Which equation gives the time?", ["$y_f = \\tfrac{1}{2}at^2 + v_i t + y_i$", "$v_f = at + v_i$", "$v_f^2 = v_i^2 + 2a(y_f - y_i)$"], 0), math: true, step: "Plan",
+            why: ["It has $t$, and every other quantity in it is known.", "That one needs $v_f$, which you don't know yet.", "That one has no $t$ in it."] },
+          { ...ex("Derive an expression for the time to reach the ground in terms of $h$ and $g$", "t", "\\sqrt{\\dfrac{2h}{g}}", [V.h, V.g], x => Math.sqrt(2 * x.h / x.g), [0, 0, 1], "Not quite. Start from $0 = \\tfrac{1}{2}(-g)t^2 + h$ and solve for $t$."), step: "Time to reach the ground" },
+          num("Solve for the time", "t", U.s, t),
+          { ...ex("Derive an expression for the velocity just before it hits in terms of $g$ and $t$ (up is +)", "v_f", "-gt", [V.g, V.t], x => -x.g * x.t, [0, 1, -1], "Not quite. Use $v_f = at + v_i$ with $a = -g$ and $v_i = 0$."), step: "Velocity just before it hits" },
+          num("Solve for the velocity (up is +)", "v_f", U.ms, vf),
+        ];
+      })(),
       diagram: D.vertical({ h }),
       steps: [
         setup1(GSET,
@@ -261,7 +275,9 @@
     return {
       title: "Free fall: thrown straight up",
       intro: `${s} straight up at $v_i = ${vi}\\text{ m/s}$. Ignore air resistance and measure from the release point. ${DERIVE}`,
-      parts: [num("Time to reach the top", "t", U.s, tTop), num("Maximum height above the release point", "y_{max}", U.m, hMax), num("Total time until it comes back to the release point", "t", U.s, 2 * tTop)],
+      parts: [num("Time to reach the top", "t", U.s, tTop, { traps: [[2 * tTop, "That's the whole trip up and back down. At the top, $v_{fy} = 0$."]] }),
+        num("Maximum height above the release point", "y_{max}", U.m, hMax, { traps: [[vi * tTop, "It slows down on the way up, so it doesn't go $v_i t$. At the top $v_{fy} = 0$, so use $v_{fy}^2 = v_{iy}^2 + 2a_y y_{max}$."]] }),
+        num("Total time until it comes back to the release point", "t", U.s, 2 * tTop, { traps: [[tTop, "That's only the trip up. Coming back down takes the same time again."]] })],
       diagram: D.vertical({ up: true, v: vi }),
       steps: [
         setup1("Origin at the release point, up is +. Use the trip up: at the top the ball stops for an instant, so $v_f = 0$.",
@@ -424,7 +440,7 @@
     return {
       title: `Reading a ${xt ? "position" : "velocity"}-time graph`,
       intro: `The graph shows the ${xt ? "position" : "velocity"} of a cart on a straight track (forward is +). Describe the motion during each lettered piece.`,
-      parts: ans.map((a, k) => choice(`Piece ${"ABC"[k]}`, MOTION, a)),
+      parts: ans.map((a, k) => ({ ...choice(`Piece ${"ABC"[k]}`, MOTION, a), why: MOTION.map((o, j) => j === a ? `Piece ${"ABC"[k]} is ${why[a]}.` : `"${o}" would be ${why[j]}. Piece ${"ABC"[k]} is ${why[a]}.`) })),
       diagram: lbl,
       steps: [
         xt ? `<b>On an x-t graph, the slope is the velocity.</b> Up is forward, down is backward, flat is at rest. A straight piece means constant velocity. A curve means the velocity is changing: getting steeper is speeding up, getting flatter is slowing down.`

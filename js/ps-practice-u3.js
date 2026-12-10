@@ -39,12 +39,12 @@
     const k = rint(0, 3);
     if (k === 0) { const p = rint(2, 5), a = EL.find(e => e && e.group === 1 && period(e.z) === p), o = pick(els(1, 56, e => period(e.z) === p && e.group > 1 && e.group !== 18));
       return [`This element is very reactive, forms a 1+ charge, and is in the same period as ${o.name}.`, a]; }
-    if (k === 1) { const p = rint(1, 5), a = EL.find(e => e && e.group === 18 && period(e.z) === p); return [`This element is completely nonreactive and has ${p} shell${p > 1 ? "s" : ""} of electrons.`, a]; }
-    if (k === 2) { const p = rint(2, 5), a = EL.find(e => e && e.group === 2 && period(e.z) === p); return [`This element forms a 2+ charge and has ${p} shells of electrons.`, a]; }
+    if (k === 1) { const p = rint(1, 5), a = EL.find(e => e && e.group === 18 && period(e.z) === p); return [`This element is completely nonreactive and has electrons in ${p} orbital${p > 1 ? "s" : ""}.`, a]; }
+    if (k === 2) { const p = rint(2, 5), a = EL.find(e => e && e.group === 2 && period(e.z) === p); return [`This element forms a 2+ charge and has electrons in ${p} orbitals.`, a]; }
     const a = pick(els(5, 36, e => e.group >= 13 && e.group <= 17)), v = valence(a), p = period(a.z);
-    return [`This element has ${v} valence electrons and ${p} shells of electrons.`, a];
+    return [`This element has ${v} valence electrons and electrons in ${p} orbitals.`, a];
   }
-  const WHY = ["It has more electron shells, so its valence electrons are farther from the nucleus", "Its valence electrons are closer to the nucleus, so they are held more tightly", "It has fewer valence electrons"];
+  const WHY = ["It has more orbitals, so its valence electrons are farther from the nucleus", "Its valence electrons are closer to the nucleus, so they are held more tightly", "It has fewer valence electrons"];
 
   window.PSP.add(3, {
     1: () => [match(L1, 6)],
@@ -67,15 +67,15 @@
       return [
         { target: "Explain how valence electrons relate to the chemical properties of the element (charge, reactivity)", how: "Using your periodic table, fill in the charge, valence electrons, and reactivity of each element.",
           kind: "table", head: ["Element", "Charge", "# of valence e−", "Reactivity"], rows: tbl.map(e => ({ q: nm(e), cells: [{ charge: ION[e.group] }, { num: valence(e), abs: 0 }, { opts: ["Very reactive", "Reactive", "Not reactive"], a: REACT[e.group] }] })),
-          tip: "Elements with 1 or 7 valence electrons react the most; a full outer shell (8) doesn't react." },
+          tip: "Elements with 1 or 7 valence electrons react the most; a full outer orbital (8) doesn't react." },
         { target: "Explain how valence electrons relate to the chemical properties of the element", how: "Name the element each description fits (name or symbol).",
           kind: "table", head: ["Description", "Element"], rows: rid.map(([q, e]) => ({ q, cells: [{ a: e.name, alt: [e.sym] }] })) },
         { target: "Explain how the modern periodic table is arranged", how: "Answer each question.", kind: "table", head: ["Question", "Answer"], rows: [
-          { q: "For groups 1, 2, and 13-18, what does the group number tell you about an element?", cells: [{ opts: ["The number of valence electrons (dots on its Lewis dot diagram)", "The number of electron shells", "The number of protons", "Its atomic mass"], a: "The number of valence electrons (dots on its Lewis dot diagram)" }] },
-          { q: "What does the period (row) number tell you about an element?", cells: [{ opts: ["The number of valence electrons", "The number of electron shells", "The number of neutrons", "Its charge"], a: "The number of electron shells" }] },
+          { q: "For groups 1, 2, and 13-18, what does the group number tell you about an element?", cells: [{ opts: ["The number of valence electrons (dots on its Lewis dot diagram)", "The number of orbitals", "The number of protons", "Its atomic mass"], a: "The number of valence electrons (dots on its Lewis dot diagram)" }] },
+          { q: "What does the period (row) number tell you about an element?", cells: [{ opts: ["The number of valence electrons", "The number of orbitals", "The number of neutrons", "Its charge"], a: "The number of orbitals" }] },
           { q: "How is the modern periodic table arranged?", cells: [{ opts: ["By atomic number", "By atomic mass", "By date of discovery", "Alphabetically"], a: "By atomic number" }] }] },
-        { target: "Predict the number of electron shells an element has by its location", how: "Write the number of electron shells for each element.",
-          kind: "table", head: ["Element", "# of shells"], rows: sh.map(e => ({ q: e.sym, cells: [{ num: period(e.z), abs: 0 }] })) },
+        { target: "Predict the number of orbitals an element has by its location", how: "Write the number of orbitals for each element.",
+          kind: "table", head: ["Element", "# of orbitals"], rows: sh.map(e => ({ q: e.sym, cells: [{ num: period(e.z), abs: 0 }] })) },
         { target: "Predict the charge of an ion based on its location on the periodic table", how: "Write the charge (+ or − and the number; 0 for a noble gas).",
           kind: "table", head: ["Element", "Charge"], rows: ch.map(e => ({ q: e.sym, cells: [{ charge: ION[e.group] }] })) },
         { target: "Predict if an element is a metal, metalloid, or nonmetal given a list of properties", how: "Identify the type of element from each description.",
@@ -105,7 +105,7 @@
             row("Charge of ion", e => { const q = ION[e.group]; return q === 0 ? "0" : `${Math.abs(q)}${q > 0 ? "+" : "−"}`; }, [0, 0, 1]),
             row("Type of element", e => TYPE[e.type], [0, 0, 0]),
             row("Electrical conductor?", e => cond[e.type], [0, 0, 0]),
-            row("Number of electron shells", e => period(e.z), [0, 1, 1])] },
+            row("Number of orbitals", e => period(e.z), [0, 1, 1])] },
         { target: "Construct the Lewis dot diagram of an atom", how: "Draw the Lewis dot diagram for Element #1 and two more elements.", kind: "sim", sim: "lewis-dots.html",
           items: [e1, ...sample(els(3, 20, e => !E.includes(e)), 2)].map(e => e.sym), what: "Element", label: f => esc(cap(EL.find(e => e && e.sym === f).name)) },
         { target: "Explain periodic trends such as atomic radius and ionization energy in relationship to the Bohr model", how: `Draw the Bohr models for ${cap(pair[0].name)} and ${cap(pair[1].name)}, then answer the questions.`,

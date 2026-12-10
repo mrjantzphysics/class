@@ -11,7 +11,8 @@
   const num = (ask, sym, unit, value, extra = {}) => ({ type: "num", ask, sym, unit, value, ...extra });
   const choice = (ask, options, answer) => ({ type: "choice", ask, options, answer });
   const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-  const mc = (ask, opts) => { const s = shuffle(opts.map((o, k) => [o, k])); return choice(ask, s.map(x => x[0]), s.findIndex(x => x[1] === 0)); };
+  // whys (optional) = one explanation per option, same order as opts (correct first); shuffled along with them
+  const mc = (ask, opts, whys) => { const s = shuffle(opts.map((o, k) => [o, k])); return { ...choice(ask, s.map(x => x[0]), s.findIndex(x => x[1] === 0)), ...(whys ? { why: s.map(x => whys[x[1]]) } : {}) }; };
   const lines = arr => `$$\\begin{aligned}${arr.join(" \\\\[2pt] ")}\\end{aligned}$$`;
   const DERIVE = "Derive an expression for each quantity first, then solve.";
   const D = window.DIAG, sb = D.sub, S = window.SOL;
@@ -44,7 +45,7 @@
           ln(220, 88, 175, 88, { ar: 1, c: "#1a4fb0" }) + tx(200, 80, `${vB} m/s`, { c: "#1a4fb0" }) + ln(38, 150, 242, 150, { w: 1.2, ar: 1 }) + ln(242, 150, 38, 150, { w: 1.2, ar: 1 }) + tx(140, 168, `${d} m`)),
         steps: [
           setup1("Origin at the motorcycle's start, toward the car is +. Each vehicle gets its own position equation.",
-            "Motorcycle: $x_i = 0$, $v = +" + vA + "\\text{ m/s}$, $a = 0$.<br>Car: $x_i = " + d + "\\text{ m}$, $v = -" + vB + "\\text{ m/s}$, $a = 0$.",
+            "Motorcycle: $v = +" + vA + "\\text{ m/s}$, $a = 0$.<br>Car: $x_i = " + d + "\\text{ m}$, $v = -" + vB + "\\text{ m/s}$, $a = 0$.",
             "They meet when they are at the same position at the same time, so set the two position equations equal and solve for $t$.",
             ["x_f = v_i t + x_i \\quad (a = 0)"]),
           S.say("Write a position equation for each vehicle:"),
@@ -65,7 +66,7 @@
       parts: [num("Time for the police car to catch the speeder", "t", U.s, t), num("Distance from the start where it catches up", "x", U.m, x), num("Speed of the police car when it catches up", "v", U.ms, vp)],
       diagram: D.road({ who: "car", vi: `${v} m/s (speeder)`, a: `${a} m/s² (police)`, dx: "x = ?" }),
       steps: [
-        setup1("Origin at the police car, forward is +. Both start at $x_i = 0$ at the same moment.",
+        setup1("Origin at the police car, forward is +. Both start at the same place at the same moment.",
           "Speeder: $v = " + v + "\\text{ m/s}$, $a = 0$.<br>Police: $v_i = 0$, $a = " + a + "\\text{ m/s}^2$.",
           "Caught means the same position at the same time. Set the two position equations equal and solve for $t$. Then the velocity equation gives the police car's speed.",
           ["x_f = \\tfrac{1}{2}at^2 + v_i t + x_i", "v_f = at + v_i"]),
@@ -98,7 +99,7 @@
           "Reacting has constant speed, so distance = speed × time. Braking has three knowns ($v_i$, $v_f$, $a$) and no time, so use the v² equation. Then add.",
           ["x_f = v_i t + x_i \\quad (a = 0)", "v_f^2 = v_i^2 + 2a(x_f - x_i)"]),
         S.part(0, "Reacting"),
-        S.eqs([`x_f = v_i t + x_i`, `\\Delta x_1 = v_i t = (${v})(${tr}) = ${q(dr, U.m)}`]),
+        S.eqs([`x_f = v_i t`, `\\Delta x_1 = v_i t = (${v})(${tr}) = ${q(dr, U.m)}`]),
         S.part(1, "Braking"),
         S.say("Start from the v² equation with $v_f = 0$:"),
         S.eqs([`v_f^2 = v_i^2 + 2a\\Delta x_2`, `\\Delta x_2 = \\dfrac{v_f^2 - v_i^2}{2a} = \\dfrac{0 - ${v}^2}{2(${a})} = ${q(db, U.m)}`]),
@@ -156,7 +157,11 @@
     return {
       title: "Name the direction",
       intro: `A hiker's displacement is $${mag}\\text{ m}$, drawn on the compass. The angle is measured from the ${CMP[base]} axis.`,
-      parts: [mc("Name of the direction", [right, ...wrong]),
+      parts: [mc("Name of the direction", [right, ...wrong], [
+          `Start pointing ${CMP[base]}, then turn ${th}° toward ${CMP[tow]}. The last word is where you start.`,
+          `That swaps the words: it would start on the ${CMP[tow]} axis. The arc starts on the ${CMP[base]} axis.`,
+          `${90 - th}° is the angle from the ${CMP[tow]} axis. Measured from ${CMP[base]}, the angle is ${th}°.`,
+          `It turns toward ${CMP[tow]}, not ${CMP[OPP[tow]]}. Look at which way the arc opens.`]),
         num(`Same direction measured from the ${CMP[tow]} axis: ___° ${CMP[base]} of ${CMP[tow]}`, "\\theta", U.deg, 90 - th, { abs: 0.5 })],
       diagram: D.compass({ std, ref: base, label: `${mag} m`, th }),
       steps: [
@@ -195,7 +200,7 @@
         num("Size of the resultant", "R", U.m, R), num("Angle from the east-west line", "\\theta", U.deg, th, { abs: 0.6 }), choice("Direction", QUADS, QUADS.indexOf(quad))],
       diagram: diag,
       steps: [
-        S.say(`Count squares from the start to the tip of $\\vec B$: ${Math.abs(ax + bx)} squares ${ax + bx > 0 ? "right (east)" : "left (west)"} and ${Math.abs(ay + by)} squares ${ay + by > 0 ? "up (north)" : "down (south)"}.`),
+        S.say(`Count squares from the start to the tip of $\\vec B$: ${Math.abs(ax + bx)} square${Math.abs(ax + bx) === 1 ? "" : "s"} ${ax + bx > 0 ? "right (east)" : "left (west)"} and ${Math.abs(ay + by)} square${Math.abs(ay + by) === 1 ? "" : "s"} ${ay + by > 0 ? "up (north)" : "down (south)"}.`),
         S.part(0, "x part"),
         S.eqs([`R_x = (${ax + bx})(${sc}) = ${Rx}\\text{ m}`]),
         S.part(1, "y part"),
@@ -216,7 +221,8 @@
     return {
       title: "Time to cross",
       intro: `${who} straight across a river $${w}\\text{ m}$ wide, aimed directly at the far bank at $${vb}\\text{ m/s}$ relative to the water. The current flows downstream at $${vr}\\text{ m/s}$. ${DERIVE}`,
-      parts: [num("Time to cross", "t", U.s, t), num("Distance carried downstream", "d", U.m, dd), num("Speed relative to the shore", "v", U.ms, vres)],
+      parts: [num("Time to cross", "t", U.s, t, { traps: [[w / vres, "Only the boat's own speed carries it across. The current pushes it downstream, not across, so $t = \\dfrac{w}{v_b}$."], [w / vr, "Use the boat's speed to cross, not the current's."]] }),
+        num("Distance carried downstream", "d", U.m, dd), num("Speed relative to the shore", "v", U.ms, vres, { traps: [[vb + vr, "The two velocities are perpendicular, so use the Pythagorean theorem, not plain addition."]] })],
       diagram: D.river({ vb, vr, w }),
       steps: [
         S.say("Split into two worlds. Across: only the boat's own speed moves it across. Downstream: only the current carries it downstream. Both happen during the same time."),
@@ -245,7 +251,7 @@
       steps: [
         S.setup([
           ["Set up", `Origin on the floor below the edge, up is +. The marble must end at the TOP of the cup, $y_f = ${hc.toFixed(2)}\\text{ m}$, not at the floor.`],
-          ["Split, then fill the table", `It leaves horizontally, so there is nothing to split.<br>x-world: $x_i = 0$, $v_{ix} = ${v.toFixed(2)}\\text{ m/s}$, $a_x = 0$.<br>y-world: $y_i = ${h.toFixed(2)}\\text{ m}$, $y_f = ${hc.toFixed(2)}\\text{ m}$, $v_{iy} = 0$, $a_y = -9.8\\text{ m/s}^2$.`],
+          ["Split, then fill the table", `It leaves horizontally, so there is nothing to split.<br>x-world: $v_{ix} = ${v.toFixed(2)}\\text{ m/s}$, $a_x = 0$.<br>y-world: $y_i = ${h.toFixed(2)}\\text{ m}$, $y_f = ${hc.toFixed(2)}\\text{ m}$, $v_{iy} = 0$, $a_y = -9.8\\text{ m/s}^2$.`],
           ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The x-world needs that $t$ to place the cup."],
           ["Kinematic equations", S.lines(["\\text{x-world: } x_f = v_{ix}t + x_i", "\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i"])],
         ]),
@@ -275,14 +281,14 @@
     return {
       title: "Clear the wall",
       intro: `${c.who} launches a ${c.obj} from the ground at $${v}\\text{ m/s}$, $${th}^\\circ$ above the horizontal. ${c.bar[0].toUpperCase() + c.bar.slice(1)} is $${d}\\text{ m}$ away and $${c.H.toFixed(2)}\\text{ m}$ high. Ignore air resistance. ${DERIVE}`,
-      parts: [num("Time to reach the wall", "t", U.s, t), num(`Height of the ${c.obj} when it gets there`, "y", U.m, y), choice("Does it clear it", ["Yes, it clears", "No, it is too low"], clears ? 0 : 1)],
+      parts: [num("Time to reach the wall", "t", U.s, t), num(`Height of the ${c.obj} when it gets there`, "y", U.m, y), { ...choice("Does it clear it", ["Yes, it clears", "No, it is too low"], clears ? 0 : 1), why: [0, 1].map(() => `Compare its height at the wall, $y = ${sf(y)}\\text{ m}$, with the wall's height, $${c.H.toFixed(2)}\\text{ m}$: it is ${clears ? "higher, so it clears" : "lower, so it hits the wall"}.`) }],
       diagram: svg(floor(0, 280, 160) + `<circle cx="30" cy="160" r="5"/>` + ln(30, 160, 30 + 50 * Math.cos(th * D2R), 160 - 50 * Math.sin(th * D2R), { ar: 1, c: "#1a4fb0" }) +
         tx(36 + 55 * Math.cos(th * D2R), 152 - 50 * Math.sin(th * D2R), `${v} m/s, ${th}°`, { a: "start", c: "#1a4fb0" }) + `<rect x="226" y="95" width="6" height="65" fill="#888"/>` +
         tx(240, 128, `${c.H.toFixed(2)} m`, { a: "start" }) + ln(30, 176, 229, 176, { w: 1.2, ar: 1 }) + tx(130, 190, `${d} m`), 290, 195),
       steps: [
         S.setup([
           ["Set up", "Origin at the launch point on the ground, up and forward are +."],
-          ["Split, then fill the table", S.eqs([`v_{ix} = v\\cos\\theta = (${v})\\cos ${th}^\\circ = ${q(vx, U.ms)}`, `v_{iy} = v\\sin\\theta = (${v})\\sin ${th}^\\circ = ${q(vy, U.ms)}`]) + `x-world: $x_i = 0$, $x_f = ${d}\\text{ m}$, $a_x = 0$.<br>y-world: $y_i = 0$, $a_y = -9.8\\text{ m/s}^2$.`],
+          ["Split, then fill the table", S.eqs([`v_{ix} = v\\cos\\theta = (${v})\\cos ${th}^\\circ = ${q(vx, U.ms)}`, `v_{iy} = v\\sin\\theta = (${v})\\sin ${th}^\\circ = ${q(vy, U.ms)}`]) + `x-world: $x_f = ${d}\\text{ m}$, $a_x = 0$.<br>y-world: $y_i = 0$, $a_y = -9.8\\text{ m/s}^2$.`],
           ["Plan", "Which world has three knowns? The x-world ($x_i$, $x_f$, $v_{ix}$), so it gives the time to reach the wall. Then the y-world gives the height at that time."],
           ["Kinematic equations", S.lines(["\\text{x-world: } x_f = v_{ix}t + x_i", "\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i"])],
         ]),
@@ -309,7 +315,7 @@
       title: "Static or kinetic friction",
       intro: `${who} pushes horizontally on a $${m}\\text{ kg}$ crate resting on a level floor ($\\mu_s = ${ms}$, $\\mu_k = ${mk}$). First the push is $${F1}\\text{ N}$, then it is increased to $${F2}\\text{ N}$. ${DERIVE}`,
       parts: [num("Maximum static friction", "F_{sf,\\max}", U.N, fsMax), num(`Friction force while pushing with ${F1} N`, "F_f", U.N, F1),
-        choice(`Does the crate move with the ${F2} N push`, ["Yes", "No"], 0), num(`Acceleration with the ${F2} N push`, "a", U.ms2, a2)],
+        { ...choice(`Does the crate move with the ${F2} N push`, ["Yes", "No"], 0), why: [`The ${F2} N push is more than the maximum static friction, ${sf(fsMax)} N, so the crate starts to slide.`, `Compare the push with the maximum static friction: ${F2} N is more than ${sf(fsMax)} N, so static friction can't hold it.`] }, num(`Acceleration with the ${F2} N push`, "a", U.ms2, a2)],
       diagram: svg(floor(10, 270, 140) + boxR(110, 90, 80, 50, `${m} kg`) + ln(40, 115, 106, 115, { ar: 1 }) + tx(72, 106, "push") + tx(150, 162, `μs = ${ms}   μk = ${mk}`), 280, 175),
       steps: [S.setup([
           ["Set up", fig([D.fbd([[0, 60, sb("F", "push")], [180, 50, sb("F", "f")], [90, 60, sb("F", "N")], [270, 60, sb("F", "g")]], { note: "+x = direction of the push, up is +" })])],
@@ -358,8 +364,8 @@
         S.say(`Now $a$ is known. We know $v_i = 0$ (from rest), $a$ and $t$, so use the velocity equation:`),
         S.lines([`v_f &= at + v_i`, `v_f &= (${sf(a)})(${t}) + 0 = ${q(v, U.ms)}`]),
         S.part(2, "Distance"),
-        S.say("Use the position equation with $v_i = 0$ and $x_i = 0$:"),
-        S.lines([`x_f &= \\tfrac{1}{2}at^2 + v_i t + x_i`, `x_f &= \\tfrac{1}{2}(${sf(a)})(${t})^2 + 0 + 0 = ${q(dx, U.m)}`]),
+        S.say("Use the position equation with $v_i = 0$:"),
+        S.lines([`x_f &= \\tfrac{1}{2}at^2 + v_i t`, `x_f &= \\tfrac{1}{2}(${sf(a)})(${t})^2 + 0 + 0 = ${q(dx, U.m)}`]),
       ],
     };
   }
@@ -399,7 +405,7 @@
   function twoBlocks() {
     const m1 = rnd(2, 12, 1), m2 = rnd(2, 12, 1), F = rnd(20, 80), fr = Math.random() < 0.4, mk = fr ? rnd(0.10, 0.25, 2) : 0;
     const a = F / (m1 + m2) - mk * G, Fc = m2 * (a + mk * G);
-    if (a <= 0.2) return twoBlocks();
+    if (a <= 0.2 || a > 8) return twoBlocks();
     const who = pick(["Mr. Graham", "Mrs. Kraus", "Dr. Shafer", "Mr. White"]);
     return {
       title: "Two blocks pushed together",
@@ -437,21 +443,21 @@
       return {
         title: "Proportional reasoning",
         intro: `${P.ctx} Use $${P.eq}$. If ${P.xw} ($${P.x}$) ${KW[k]} and everything else stays the same, how does ${P.yw} change?`,
-        parts: [choice(`${P.yw[0].toUpperCase() + P.yw.slice(1)}`, ["Increases", "Decreases", "Stays the same"], dir),
+        parts: [{ ...choice(`${P.yw[0].toUpperCase() + P.yw.slice(1)}`, ["Increases", "Decreases", "Stays the same"], dir), why: [0, 1, 2].map(() => P.p === 0 ? `$${P.x}$ isn't in $${P.eq}$, so ${P.yw} stays the same.` : `In $${P.eq}$, $${P.x}$ is ${POW(P.p)}. ${P.p > 0 ? "They change the same way" : "They change opposite ways"}, so ${P.yw} ${dir === 0 ? "increases" : "decreases"}.`) },
           num(`${P.yw[0].toUpperCase() + P.yw.slice(1)} is multiplied by`, "\\text{factor}", "", f, { tol: 0.01 })],
         steps: [`<b>Identify the power.</b> In $${P.eq}$, $${P.x}$ is ${POW(P.p)}.`,
           P.p === 0 ? `<b>${P.yw[0].toUpperCase() + P.yw.slice(1)} does not depend on ${P.xw}</b>, so the factor is 1. ${P.why || ""}` :
-            lines([`\\text{factor} &= (${FR(k)})^{${P.p === 0.5 ? "1/2" : P.p === -0.5 ? "-1/2" : P.p}} = ${FR(f)}`]),
+            lines([P.p === 0.5 ? `\\text{factor} &= \\sqrt{${FR(k)}} = ${FR(f)}` : P.p === -0.5 ? `\\text{factor} &= \\dfrac{1}{\\sqrt{${FR(k)}}} = ${FR(f)}` : `\\text{factor} &= (${FR(k)})^{${P.p}} = ${FR(f)}`]),
           P.why && P.p !== 0 ? P.why : ""].filter(Boolean),
       };
     };
   }
   const PROP1 = [
-    { ctx: "A cart starts from rest with constant acceleration.", eq: "x_f - x_i = \\tfrac{1}{2}at^2", x: "t", xw: "the time", yw: "the displacement", p: 2 },
-    { ctx: "A car brakes to a stop with the same acceleration.", eq: "x_f - x_i = \\dfrac{-v_i^2}{2a}", x: "v_i", xw: "the starting speed", yw: "the stopping distance", p: 2 },
+    { ctx: "A cart starts from rest with constant acceleration.", eq: "x_f = \\tfrac{1}{2}at^2", x: "t", xw: "the time", yw: "the displacement", p: 2 },
+    { ctx: "A car brakes to a stop with the same acceleration.", eq: "x_f = \\dfrac{-v_i^2}{2a}", x: "v_i", xw: "the starting speed", yw: "the stopping distance", p: 2 },
     { ctx: "A runner speeds up from rest.", eq: "v_f = at", x: "t", xw: "the time", yw: "the final speed", p: 1 },
     { ctx: "A rock is dropped from rest.", eq: "t = \\sqrt{\\dfrac{2h}{g}}", x: "h", xw: "the drop height", yw: "the fall time", p: 0.5 },
-    { ctx: "A car brakes to a stop from the same speed.", eq: "x_f - x_i = \\dfrac{-v_i^2}{2a}", x: "a", xw: "the size of the braking acceleration", yw: "the stopping distance", p: -1 },
+    { ctx: "A car brakes to a stop from the same speed.", eq: "x_f = \\dfrac{-v_i^2}{2a}", x: "a", xw: "the size of the braking acceleration", yw: "the stopping distance", p: -1 },
     { ctx: "Mrs. Gordon runs a fixed distance.", eq: "v_{\\text{avg}} = \\dfrac{\\Delta x}{t}", x: "t", xw: "her time", yw: "her average speed", p: -1 },
     { ctx: "A ball is thrown straight up.", eq: "h_{\\max} = \\dfrac{v_i^2}{2g}", x: "v_i", xw: "the launch speed", yw: "the maximum height", p: 2 },
   ];
@@ -470,8 +476,8 @@
     { ctx: "A box slides down a frictionless ramp.", eq: "a = g\\sin\\theta", x: "m", xw: "the mass", yw: "the acceleration", p: 0, why: "Mass cancels: a heavier box has more gravity pulling it but is also harder to speed up." },
     { ctx: "A box is pulled from rest for a fixed time.", eq: "v_f = \\dfrac{F_{\\text{net}}}{m}t", x: "F_{\\text{net}}", xw: "the net force", yw: "the final speed", p: 1 },
     { ctx: "A crate rests on a level floor.", eq: "F_{sf,\\max} = \\mu_s mg", x: "m", xw: "the mass", yw: "the push needed to start it moving", p: 1 },
-    { ctx: "A sled slides to a stop on level snow.", eq: "x_f - x_i = \\dfrac{v_i^2}{2\\mu_k g}", x: "m", xw: "the mass", yw: "the stopping distance", p: 0, why: "Friction and inertia both grow with mass, so mass cancels." },
-    { ctx: "A sled slides to a stop on level snow.", eq: "x_f - x_i = \\dfrac{v_i^2}{2\\mu_k g}", x: "v_i", xw: "the starting speed", yw: "the stopping distance", p: 2 },
+    { ctx: "A sled slides to a stop on level snow.", eq: "x_f = \\dfrac{v_i^2}{2\\mu_k g}", x: "m", xw: "the mass", yw: "the stopping distance", p: 0, why: "Friction and inertia both grow with mass, so mass cancels." },
+    { ctx: "A sled slides to a stop on level snow.", eq: "x_f = \\dfrac{v_i^2}{2\\mu_k g}", x: "v_i", xw: "the starting speed", yw: "the stopping distance", p: 2 },
   ];
 
   Object.assign(window.PRACTICE, {

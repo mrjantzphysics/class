@@ -1,0 +1,576 @@
+
+
+######## scalarVector — Vectors: Scalar or Vector
+--- sample 1
+STEM: Decide whether each quantity is a scalar (size only) or a vector (size and direction).
+   [choice] A speed of 25 m/s {*Scalar / Vector}
+   [choice] An acceleration of 9.8 m/s² downward {Scalar / *Vector}
+   [choice] A mass of 60 kg {*Scalar / Vector}
+   [choice] The 8 hours you slept last night {*Scalar / Vector}
+SOL: Ask one question: does it tell you which way? If yes, it's a vector. | A speed of 25 m/s: scalar. Speed has a size but no direction. An acceleration of 9.8 m/s² downward: vector. Acceleration includes a direction (down). A mass of 60 kg: scalar. Mass has no direction. The 8 hours you slept last night: scalar. Time has no direction.
+
+
+######## perpWalk — Vectors: Add Perpendicular Vectors
+--- sample 1
+STEM: Ivy runs 56 m east, then 23 m north.
+   [num] Total distance traveled => d = 79 \text{ m}
+   [num] Size of the displacement => R = 60.53924347066125 \text{ m}
+   [num] Direction: angle measured from east toward north => \theta = 22.328656378019147 ^\circ
+SOL: (a) Distance | Distance is a scalar, so add the path lengths: | $$\begin{aligned}&d = 56 + 23 = 79.0\text{ m}\end{aligned}$$ | (b) Size of the displacement | Displacement is a vector. Draw the moves tip-to-tail. They make a right triangle, and the resultant $R$ is the hypotenuse: | $$\begin{aligned}&R = \sqrt{A^2 + B^2} \\[4pt] &R = \sqrt{(56)^2 + (23)^2} = 60.5\text{ m}\end{aligned}$$ | (c) Direction | The angle at the start sits between the east leg (adjacent) and the resultant. The north leg is opposite: | $$\begin{aligned}&\theta = \tan^{-1}\left(\dfrac{\text{opp}}{\text{adj}}\right) \\[4pt] &\theta = \tan^{-1}\left(\dfrac{23}{56}\right) = 22.3^\circ\end{aligned}$$ | The displacement is $60.5\text{ m}$ at $22.3^\circ$ N of E.
+
+
+######## components — Vectors: Split into Components
+--- sample 1
+STEM: A hiker's displacement is 4.19 km at 18° north of east. Calculate how far east and how far north the hiker ended up.
+   [num] East part => d_x = 3.984926803276694 \text{ km}
+   [num] North part => d_y = 1.2947812064310298 \text{ km}
+SOL: Sketch it: the displacement is the hypotenuse. The angle is measured from east, so the east part is next to the angle (cos) and the north part is across from it (sin). | (a) East part | $$\begin{aligned}&d_x = d\cos\theta \\[4pt] &d_x = (4.19)\cos 18^\circ \\[4pt] &d_x = 3.98\text{ km}\end{aligned}$$ | (b) North part | $$\begin{aligned}&d_y = d\sin\theta \\[4pt] &d_y = (4.19)\sin 18^\circ \\[4pt] &d_y = 1.29\text{ km}\end{aligned}$$ | Check: both parts are shorter than 4.19 km, and the bigger part is east because the angle is less than 45°.
+
+
+######## fromComponents — Vectors: Resultant from Components
+--- sample 1
+STEM: A ball leaves the ground with $v_{ix} = 11.2\text{ m/s}$ and $v_{iy} = 14.9\text{ m/s}$. Calculate its launch speed and launch angle above the horizontal.
+   [num] Launch speed => v_i = 18.640010729610648 \text{ m/s}
+   [num] Launch angle above horizontal => \theta = 53.068626219471525 ^\circ
+SOL: The parts are the legs of a right triangle and the velocity is the hypotenuse. | (a) Launch speed | $$\begin{aligned}&v_i = \sqrt{v_{ix}^2 + v_{iy}^2} \\[4pt] &v_i = \sqrt{(11.2)^2 + (14.9)^2} = 18.6\text{ m/s}\end{aligned}$$ | (b) Launch angle | $v_{iy}$ is across from the angle and $v_{ix}$ is next to it: | $$\begin{aligned}&\theta = \tan^{-1}\left(\dfrac{v_{iy}}{v_{ix}}\right) \\[4pt] &\theta = \tan^{-1}\left(\dfrac{14.9}{11.2}\right) = 53.1^\circ\end{aligned}$$
+
+
+######## addComponents — Vectors: Add Two Vectors
+--- sample 1
+STEM: A sailboat sails 55 m at 51° S of W, then 80 m at 60° W of S. Calculate the resultant displacement.
+   [num] x part of the resultant (east is +) => R_x = -103.89465381049615 \text{ m}
+   [num] y part of the resultant (north is +) => R_y = -82.74302788013341 \text{ m}
+   [num] Size of the resultant => R = 132.81757320917808 \text{ m}
+   [num] Angle measured from the east-west line => \theta = 38.534263295535396 ^\circ
+   [choice] Direction {N of E / N of W / *S of W / S of E}
+SOL: Split each vector into x (east +) and y (north +) parts. Sine or cosine depends on which line the angle is measured from. | $\vec A$: 55 m at 51° S of W. Sketch it: it points west and south, so $A_x$ is negative and $A_y$ is negative. The angle is measured from west, so x uses cos. | $$\begin{aligned}&A_x = -(55)\cos 51^\circ = -34.6\text{ m} \\[4pt] &A_y = -(55)\sin 51^\circ = -42.7\text{ m}\end{aligned}$$ | $\vec B$: 80 m at 60° W of S. Sketch it: it points west and south, so $B_x$ is negative and $B_y$ is negative. The angle is measured from south, so y uses cos. | $$\begin{aligned}&B_x = -(80)\sin 60^\circ = -69.3\text{ m} \\[4pt] &B_y = -(80)\cos 60^\circ = -40.0\text{ m}\end{aligned}$$ | (a) x part of the resultant | $$\begin{aligned}&R_x = A_x + B_x \\[4pt] &R_x = (-34.6) + (-69.3) = -104\text{ m}\end{aligned}$$ | (b) y part of the resultant | $$\begin{aligned}&R_y = A_y + B_y \\[4pt] &R_y = (-42.7) + (-40.0) = -82.7\text{ m}\end{aligned}$$ | (c) Size of the resultant | $$\begin{aligned}&R = \sqrt{R_x^2 + R_y^2} \\[4pt] &R = \sqrt{(-104)^2 + (-82.7)^2} = 133\text{ m}\end{aligned}$$ | (d) Angle | Use the sizes of the parts for the angle from the east-west line (the x-axis): | $$\begin{aligned}&\theta = \tan^{-1}\left(\dfrac{|R_y|}{|R_x|}\right) \\[4pt] &\theta = \tan^{-1}\l
+
+
+######## multiLeg — Vectors: Add Several Displacements
+--- sample 1
+STEM: Mrs. Gordon's runner jogs: 210 m south, then 600 m east, then 620 m north. Calculate the resultant displacement.
+   [num] x part of the resultant (east is +) => R_x = 600 \text{ m}
+   [num] y part of the resultant (north is +) => R_y = 410 \text{ m}
+   [num] Size of the resultant => R = 726.7048919609665 \text{ m}
+   [num] Angle measured from the east-west line => \theta = 34.34609740006152 ^\circ
+   [choice] Direction {*N of E / N of W / S of W / S of E}
+SOL: East and north are positive, west and south are negative. | (a) x part of the resultant | $$\begin{aligned}&R_x = 600\text{ m}\end{aligned}$$ | (b) y part of the resultant | $$\begin{aligned}&R_y = -210 +620 = 410\text{ m}\end{aligned}$$ | (c) Size of the resultant | $$\begin{aligned}&R = \sqrt{R_x^2 + R_y^2} \\[4pt] &R = \sqrt{(600)^2 + (410)^2} = 727\text{ m}\end{aligned}$$ | (d) Angle | Use the sizes of the parts for the angle from the east-west line (the x-axis): | $$\begin{aligned}&\theta = \tan^{-1}\left(\dfrac{|R_y|}{|R_x|}\right) \\[4pt] &\theta = \tan^{-1}\left(\dfrac{410}{600}\right) = 34.3^\circ\end{aligned}$$ | (e) Direction | Read the direction from the signs. $R_x$ is positive (east) and $R_y$ is positive (north), so the resultant points $34.3^\circ$ N of E .
+
+
+######## relVelPerp — Relative Velocity: River or Crosswind
+--- sample 1
+STEM: Mr. White rows a boat straight across a 56 m wide river at 5.40 m/s relative to the water and lands 34.2 m downstream. Derive an expression for each quantity first, then solve.
+   [num] Time to cross => t = 10.37037037037037 \text{ s}
+   [num] Speed of the current => v_c = 3.297857142857143 \text{ m/s}
+SOL: The across motion and the downstream motion are separate. The current does not change the crossing time. | (a) Time to cross | $$\begin{aligned}&t = \dfrac{\text{width}}{v_{\text{boat}}} \\[4pt] &t = \dfrac{56}{5.40} \\[4pt] &t = 10.4\text{ s}\end{aligned}$$ | (b) Speed of the current | In that same time the current carries it 34.2 m downstream. | $$\begin{aligned}&v_c = \dfrac{x_f}{t} \\[4pt] &v_c = \dfrac{34.2}{10.4} \\[4pt] &v_c = 3.30\text{ m/s}\end{aligned}$$
+
+
+######## relVelAngle — Relative Velocity: Aim Upstream
+--- sample 1
+STEM: Mr. White can row at 4.50 m/s relative to the water. The river is 171 m wide and flows at 3.10 m/s. He wants to land directly across from where he starts.
+   [num] Angle to aim upstream (from straight across) => \theta = 43.54221902815587 ^\circ
+   [num] Speed across the river (relative to shore) => v = 3.261901286060018 \text{ m/s}
+   [num] Time to cross => t = 52.423413525964584 \text{ s}
+SOL: To land straight across, the boat's upstream part must cancel the current. The boat's 4.50 m/s is the hypotenuse , the current is the side opposite $\theta$, and the resultant points straight across. | (a) Angle to aim upstream | $$\begin{aligned}&\sin\theta = \dfrac{\text{opp}}{\text{hyp}} = \dfrac{v_{\text{current}}}{v_{\text{boat}}} \\[4pt] &\theta = \sin^{-1}\left(\dfrac{3.10}{4.50}\right) \\[4pt] &\theta = 43.5^\circ\end{aligned}$$ | (b) Speed across | The leftover leg of the triangle is the speed across. | $$\begin{aligned}&v = \sqrt{v_{\text{boat}}^2 - v_{\text{current}}^2} \\[4pt] &v = \sqrt{(4.50)^2 - (3.10)^2} \\[4pt] &v = 3.26\text{ m/s}\end{aligned}$$ | (c) Time to cross | $$\begin{aligned}&t = \dfrac{\text{width}}{v} \\[4pt] &t = \dfrac{171}{3.26} \\[4pt] &t = 52.4\text{ s}\end{aligned}$$ | Aiming upstream always takes longer than pointing straight across.
+
+
+######## horizLaunch — Horizontal Launch: Time and Distance
+--- sample 1
+STEM: Ivy leaps horizontally off a dock at 3.90 m/s. The launch point is 0.670 m above the water. Derive an expression for each quantity first, then solve.
+   [num] Time in the air => t = 0.36977654587270814 \text{ s}
+   [num] Horizontal distance from the edge to where it lands => x_f = 1.4421285289035617 \text{ m}
+SOL: [table: 1. Set up Origin on the water below the edge, up is +. It leaves horizontally, so $v_{iy} = 0$. 2. Split, then fill the table It leaves horizontally, so there is nothing to split. Fill the table. x-world y-world $x_i$ $0$ $y_i$ $0.670\text{ m}$ $x_f$ $?$ $y_f$ $0$ $v_{ix}$ $3.90\text{ m/s}$ $v_{iy}$ $0$ $a_x$ $0$ $a_y$ $-9.8\text{ m/s}^2$ $t$ $?$] always true from the question goal 3. Plan Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The goal $x_f$ needs that $t$. 4. Kinematic equations $$\begin{aligned}&\text{x-world: } x_f = v_{ix}t + x_i \\[4pt] &\text{y-world: } y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i \\[4pt] &v_{fy} = a_y t + v_{iy} \\[4pt] &v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i)\end{aligned}$$ | (a) Time in the air | Start from the y-world position equation. $v_{iy} = 0$ and $y_f = 0$: | $$\begin{aligned}&y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i \\[4pt] &0 = \tfrac{1}{2}a_y t^2 + y_i \\[4pt] &t = \sqrt{\dfrac{-2y_i}{a_y}} \\[4pt] &t = \sqrt{\dfrac{-2(0.670)}{-9.8}} \\[4pt] &t = 0.370\text{ s}\end{aligned}$$ | (b) Horizontal distance | Now $t$ is known. Use the x-world equation: | $$\begin{aligned}&x_f = v_{ix}t \\[4pt] &x_f = (3.90)(0.370) \\[4pt] &x_f = 1.44\text{ m}\end{aligned}$$
+
+
+######## horizBackward — Horizontal Launch: Launch Speed or Height
+--- sample 1
+STEM: Ivy leaps horizontally off a dock at 6.10 m/s and lands 1.99 m from the edge. Calculate how high above the water it started. Derive an expression for each quantity first, then solve.
+   [num] Time in the air => t = 0.3262295081967213 \text{ s}
+   [num] Launch height => y_i = 0.5214858908895458 \text{ m}
+SOL: [table: 1. Set up Origin on the water below the edge, up is +. It leaves horizontally, so $v_{iy} = 0$. 2. Split, then fill the table It leaves horizontally, so there is nothing to split. Fill the table. x-world y-world $x_i$ $0$ $y_i$ $?$ $x_f$ $1.99\text{ m}$ $y_f$ $0$ $v_{ix}$ $6.10\text{ m/s}$ $v_{iy}$ $0$ $a_x$ $0$ $a_y$ $-9.8\text{ m/s}^2$ $t$ $?$] always true from the question goal 3. Plan Which world has three knowns? This time the x-world ($x_i$, $x_f$, $v_{ix}$), so it gives $t$. Then the y-world gives $y_i$. 4. Kinematic equations $$\begin{aligned}&\text{x-world: } x_f = v_{ix}t + x_i \\[4pt] &\text{y-world: } y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i \\[4pt] &v_{fy} = a_y t + v_{iy} \\[4pt] &v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i)\end{aligned}$$ | (a) Time in the air | Start from the x-world equation: | $$\begin{aligned}&x_f = v_{ix}t \\[4pt] &t = \dfrac{x_f}{v_{ix}} \\[4pt] &t = \dfrac{1.99}{6.10} \\[4pt] &t = 0.326\text{ s}\end{aligned}$$ | (b) Launch height | Now $t$ is known. Use the y-world position equation with $v_{iy} = 0$ and $y_f = 0$: | $$\begin{aligned}&y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i \\[4pt] &0 = \tfrac{1}{2}a_y t^2 + y_i \\[4pt] &y_i = -\tfrac{1}{2}a_y t^2 \\[4pt] &y_i = -\tfrac{1}{2}(-9.8)(0.326)^2 \\[4pt] &y_i = 0.521\text{ m}\end{aligned}$$
+
+
+######## marbleTable — Horizontal Launch: Marble off the Table
+--- sample 1
+STEM: In the lab, a marble rolls 0.79 m across the table at a steady speed in 0.96 s, then rolls off the edge. The table is 0.99 m tall. Predict where to put the target. Derive an expression for each quantity first, then solve.
+   [num] Speed of the marble on the table => v_{ix} = 0.8229166666666667 \text{ m/s}
+   [num] Time in the air => t = 0.4494895063586364 \text{ s}
+   [num] Horizontal distance from the edge to where it lands => x_f = 0.36989240627429454 \text{ m}
+SOL: (a) Speed on the table | It rolls at a steady speed, so speed = distance ÷ time. That speed is $v_{ix}$ when it leaves the edge. | $$\begin{aligned}&v_{ix} = \dfrac{d}{t_{\text{roll}}} \\[4pt] &v_{ix} = \dfrac{0.79}{0.96} \\[4pt] &v_{ix} = 0.823\text{ m/s}\end{aligned}$$ | [table: 1. Set up Origin on the floor below the edge, up is +. It leaves horizontally, so $v_{iy} = 0$. 2. Split, then fill the table It leaves horizontally, so there is nothing to split. Fill the table. x-world y-world $x_i$ $0$ $y_i$ $0.99\text{ m}$ $x_f$ $?$ $y_f$ $0$ $v_{ix}$ $0.823\text{ m/s}$ $v_{iy}$ $0$ $a_x$ $0$ $a_y$ $-9.8\text{ m/s}^2$ $t$ $?$] always true from the question goal 3. Plan Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. Then the x-world gives $x_f$. 4. Kinematic equations $$\begin{aligned}&\text{x-world: } x_f = v_{ix}t + x_i \\[4pt] &\text{y-world: } y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i \\[4pt] &v_{fy} = a_y t + v_{iy} \\[4pt] &v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i)\end{aligned}$$ | (b) Time in the air | Start from the y-world position equation. $v_{iy} = 0$ and $y_f = 0$: | $$\begin{aligned}&y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i \\[4pt] &0 = \tfrac{1}{2}a_y t^2 + y_i \\[4pt] &t = \sqrt{\dfrac{-2y_i}{a_y}} \\[4pt] &t = \sqrt{\dfrac{-2(0.99)}
+
+
+######## velFlight — Horizontal Launch: Velocity at Impact
+--- sample 1
+STEM: Mrs. Luksic throws a softball horizontally from the top of the dugout roof at 7.51 m/s. The launch point is 2.30 m above the ground. Calculate its velocity just before it lands. Derive an expression for each quantity first, then solve.
+   [num] Horizontal velocity at impact => v_{fx} = 7.51 \text{ m/s}
+   [num] Vertical velocity at impact (down is −) => v_{fy} = -6.714164132637808 \text{ m/s}
+   [num] Speed at impact => v_f = 10.073733170974899 \text{ m/s}
+   [num] Angle below the horizontal => \theta = 41.79766446820578 ^\circ
+SOL: [table: 1. Set up Origin on the ground below the edge, up is +. It leaves horizontally, so $v_{iy} = 0$. 2. Split, then fill the table It leaves horizontally, so there is nothing to split. Fill the table. x-world y-world $x_i$ $0$ $y_i$ $2.30\text{ m}$ $v_{ix}$ $7.51\text{ m/s}$ $y_f$ $0$ $v_{fx}$ $?$ $v_{iy}$ $0$ $a_x$ $0$ $v_{fy}$ $?$ $a_y$ $-9.8\text{ m/s}^2$ $t$] always true from the question goal 3. Plan Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so the v² equation gives $v_{fy}$ without needing $t$. In the x-world $a_x = 0$, so $v_{fx}$ never changes. 4. Kinematic equations $$\begin{aligned}&\text{x-world: } x_f = v_{ix}t + x_i \\[4pt] &\text{y-world: } y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i \\[4pt] &v_{fy} = a_y t + v_{iy} \\[4pt] &v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i)\end{aligned}$$ | (a) Horizontal velocity at impact | $a_x = 0$, so the horizontal velocity never changes. | $$\begin{aligned}&v_{fx} = v_{ix} \\[4pt] &v_{fx} = 7.51\text{ m/s}\end{aligned}$$ | (b) Vertical velocity at impact | Use the y-world v² equation. The time isn't needed: | $$\begin{aligned}&v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i) \\[4pt] &v_{fy}^2 = 0 + 2(-9.8)(0 - 2.30) \\[4pt] &v_{fy} = -\sqrt{45.08} \\[4pt] &v_{fy} = -6.71\text{ m/s}\end{aligned}$$ | Take the negative root
+
+
+######## velFlightGeneral — Horizontal Launch: Velocity at Impact
+--- sample 1
+STEM: A package slides horizontally off the back of a delivery truck bed at 2.20 m/s. The launch point is 1.25 m above the road. Calculate the time in the air and the velocity parts just before it lands. Derive an expression for each quantity first, then solve.
+   [num] Time in the air => t = 0.5050762722761054 \text{ s}
+   [num] Horizontal velocity at impact => v_{fx} = 2.2 \text{ m/s}
+   [num] Vertical velocity at impact (down is −) => v_{fy} = -4.949747468305833 \text{ m/s}
+SOL: [table: 1. Set up Origin on the road below the edge, up is +. It leaves horizontally, so $v_{iy} = 0$. 2. Split, then fill the table It leaves horizontally, so there is nothing to split. Fill the table. x-world y-world $x_i$ $0$ $y_i$ $1.25\text{ m}$ $v_{ix}$ $2.20\text{ m/s}$ $y_f$ $0$ $v_{fx}$ $?$ $v_{iy}$ $0$ $a_x$ $0$ $v_{fy}$ $?$ $a_y$ $-9.8\text{ m/s}^2$ $t$] always true from the question goal 3. Plan Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$ and then $v_{fy}$. In the x-world $a_x = 0$, so $v_{fx}$ never changes. 4. Kinematic equations $$\begin{aligned}&\text{x-world: } x_f = v_{ix}t + x_i \\[4pt] &\text{y-world: } y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i \\[4pt] &v_{fy} = a_y t + v_{iy} \\[4pt] &v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i)\end{aligned}$$ | (a) Time in the air | Start from the y-world position equation. $v_{iy} = 0$ and $y_f = 0$: | $$\begin{aligned}&y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i \\[4pt] &0 = \tfrac{1}{2}a_y t^2 + y_i \\[4pt] &t = \sqrt{\dfrac{-2y_i}{a_y}} \\[4pt] &t = \sqrt{\dfrac{-2(1.25)}{-9.8}} \\[4pt] &t = 0.505\text{ s}\end{aligned}$$ | (b) Horizontal velocity at impact | $a_x = 0$, so the horizontal velocity never changes. | $$\begin{aligned}&v_{fx} = v_{ix} \\[4pt] &v_{fx} = 2.20\text{ m/s}\end{aligned
+
+
+######## angledSplit — Angled Launch: Split the Launch Velocity
+--- sample 1
+STEM: Mr. White punts a football at 19.6 m/s, 58° above the horizontal, and it lands at the same height it started. Derive an expression for each quantity first, then solve.
+   [num] Horizontal part of the launch velocity => v_{ix} = 10.386417578970816 \text{ m/s}
+   [num] Vertical part of the launch velocity => v_{iy} = 16.621742684665954 \text{ m/s}
+   [num] Time to reach the top => t_{\text{top}} = 1.6960961923128524 \text{ s}
+   [num] Total time in the air => t = 3.3921923846257047 \text{ s}
+SOL: [svg] | (a) Horizontal part | $$\begin{aligned}&v_{ix} = v_i\cos\theta \\[4pt] &v_{ix} = (19.6)\cos 58^\circ \\[4pt] &v_{ix} = 10.4\text{ m/s}\end{aligned}$$ | (b) Vertical part | $$\begin{aligned}&v_{iy} = v_i\sin\theta \\[4pt] &v_{iy} = (19.6)\sin 58^\circ \\[4pt] &v_{iy} = 16.6\text{ m/s}\end{aligned}$$ | (c) Time to the top | At the top the vertical velocity is zero, $v_{fy} = 0$. Use the y-world velocity equation: | $$\begin{aligned}&v_{fy} = a_y t + v_{iy} \\[4pt] &0 = (-9.8)t_{\text{top}} + 16.6 \\[4pt] &t_{\text{top}} = \dfrac{16.6}{9.8} \\[4pt] &t_{\text{top}} = 1.70\text{ s}\end{aligned}$$ | (d) Total time | On level ground the way down takes as long as the way up. | $$\begin{aligned}&t = 2t_{\text{top}} \\[4pt] &t = 2(1.70) \\[4pt] &t = 3.39\text{ s}\end{aligned}$$
+
+
+######## angledLevel — Angled Launch: Level Ground
+--- sample 1
+STEM: Mrs. Kraus's long jumper leaves the board at 9.00 m/s, 23° above the horizontal. It lands at the same height it started. Derive an expression for each quantity first, then solve.
+   [num] Horizontal part of the launch velocity => v_{ix} = 8.284543681071963 \text{ m/s}
+   [num] Vertical part of the launch velocity => v_{iy} = 3.5165801564034638 \text{ m/s}
+   [num] Time in the air => t = 0.7176694196741762 \text{ s}
+   [num] Maximum height => y_{max} = 0.6309355100209495 \text{ m}
+   [num] Range (horizontal distance) => x_f = 5.945563655860279 \text{ m}
+SOL: [table: 1. Set up Origin at the launch point, up and forward are +. It lands at the same height, so $y_i = y_f = 0$. 2. Split, then fill the table [svg] $$\begin{aligned}&v_{ix} = v_i\cos\theta \\[4pt] &v_{ix} = (9.00)\cos 23^\circ \\[4pt] &v_{ix} = 8.28\text{ m/s} \\[4pt] &v_{iy} = v_i\sin\theta \\[4pt] &v_{iy} = (9.00)\sin 23^\circ \\[4pt] &v_{iy} = 3.52\text{ m/s}\end{aligned}$$ x-world y-world $x_i$ $0$ $y_i$ $0$ $x_f$ $?$ $y_f$ $0$ $v_{ix}$ $8.28\text{ m/s}$ $v_{iy}$ $3.52\text{ m/s}$ $a_x$ $0$ $a_y$ $-9.8\text{ m/s}^2$ $t$ $?$] always true from the question goal 3. Plan Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The top is where $v_{fy} = 0$, which gives $y_{max}$. The x-world needs $t$ for the range. 4. Kinematic equations $$\begin{aligned}&\text{x-world: } x_f = v_{ix}t + x_i \\[4pt] &\text{y-world: } y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i \\[4pt] &v_{fy} = a_y t + v_{iy} \\[4pt] &v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i)\end{aligned}$$ | (a) Horizontal part | $$\begin{aligned}&v_{ix} = v_i\cos\theta \\[4pt] &v_{ix} = 8.28\text{ m/s}\end{aligned}$$ | (b) Vertical part | $$\begin{aligned}&v_{iy} = v_i\sin\theta \\[4pt] &v_{iy} = 3.52\text{ m/s}\end{aligned}$$ | (c) Time in the air | Start from the y-world position equation. $y_i = y
+
+
+######## cliffAngled — Angled Launch: From a Height
+--- sample 1
+STEM: Mr. Vincenzo throws a ball from the top of the bleachers at 17.8 m/s, 45° above the horizontal. The launch point is 6.40 m above the floor. Derive an expression for each quantity first, then solve.
+   [num] Time in the air => t = 3.003535306493807 \text{ s}
+   [num] Horizontal distance to where it lands => x_f = 37.80399925303876 \text{ m}
+   [num] Speed just before it lands => v_f = 21.0304541082688 \text{ m/s}
+   [num] Angle below the horizontal at impact => \theta = 53.238225406630704 ^\circ
+SOL: [table: 1. Set up Origin on the floor below the launch point, up and forward are +. 2. Split, then fill the table [svg] $$\begin{aligned}&v_{ix} = v_i\cos\theta \\[4pt] &v_{ix} = (17.8)\cos 45^\circ \\[4pt] &v_{ix} = 12.6\text{ m/s} \\[4pt] &v_{iy} = v_i\sin\theta \\[4pt] &v_{iy} = (17.8)\sin 45^\circ \\[4pt] &v_{iy} = 12.6\text{ m/s}\end{aligned}$$ x-world y-world $x_i$ $0$ $y_i$ $6.40\text{ m}$ $x_f$ $?$ $y_f$ $0$ $v_{ix}$ $12.6\text{ m/s}$ $v_{iy}$ $12.6\text{ m/s}$ $a_x$ $0$ $v_{fy}$ $a_y$ $-9.8\text{ m/s}^2$ $t$ $?$] always true from the question goal 3. Plan Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. Then the x-world gives $x_f$, and the y-world velocity equation gives $v_{fy}$. 4. Kinematic equations $$\begin{aligned}&\text{x-world: } x_f = v_{ix}t + x_i \\[4pt] &\text{y-world: } y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i \\[4pt] &v_{fy} = a_y t + v_{iy} \\[4pt] &v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i)\end{aligned}$$ | (a) Time in the air | Start from the y-world position equation. $v_{iy} \neq 0$ and $y_f \neq y_i$, so this is a quadratic: | $$\begin{aligned}&y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i \\[4pt] &0 = -4.9t^2 + 12.6t + 6.40\end{aligned}$$ | Quadratic formula with $a = -4.9$, $b = 12.6$, $c = 6.40$: | $$\begin{aligned}&t =
+
+
+######## workBackward — Angled Launch: Work Backward
+--- sample 1
+STEM: Mrs. Luksic wants to throw a softball 48.9 m across level ground, launching at 42° above the horizontal. Calculate the launch speed needed. Derive an expression for each quantity first, then solve.
+   [num] Launch speed => v_i = 21.95130241540188 \text{ m/s}
+   [num] Time in the air => t = 2.9976098562417404 \text{ s}
+SOL: [table: 1. Set up Origin at the launch point, up and forward are +. Level ground, so $y_i = y_f = 0$. 2. Split, then fill the table The launch speed is unknown, so split it in symbols: $$\begin{aligned}&v_{ix} = v_i\cos\theta \\[4pt] &v_{iy} = v_i\sin\theta\end{aligned}$$ x-world y-world $x_i$ $0$ $y_i$ $0$ $x_f$ $48.9\text{ m}$ $y_f$ $0$ $v_{ix}$ $v_i\cos\theta$ $v_{iy}$ $v_i\sin\theta$ $a_x$ $0$ $a_y$ $-9.8\text{ m/s}^2$ $t$ $?$] always true from the question goal 3. Plan No world has three numbers. Both worlds share $t$ and $v_i$: get $t$ in terms of $v_i$ from the y-world, then put it into the x-world. 4. Kinematic equations $$\begin{aligned}&\text{x-world: } x_f = v_{ix}t + x_i \\[4pt] &\text{y-world: } y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i \\[4pt] &v_{fy} = a_y t + v_{iy} \\[4pt] &v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i)\end{aligned}$$ | (a) Launch speed | Start from the y-world position equation with $y_i = y_f = 0$: | $$\begin{aligned}&0 = \tfrac{1}{2}a_y t^2 + v_{iy}t \\[4pt] &t = \dfrac{-2v_{iy}}{a_y} \\[4pt] &t = \dfrac{2v_i\sin\theta}{9.8}\end{aligned}$$ | Substitute that $t$ into the x-world equation: | $$\begin{aligned}&x_f = v_{ix}t \\[4pt] &x_f = (v_i\cos\theta)\left(\dfrac{2v_i\sin\theta}{9.8}\right) \\[4pt] &x_f = \dfrac{2v_i^2\sin\theta\cos\theta}{9.8} \\[4pt]
+
+
+######## normalForce — Forces: Normal Force
+--- sample 1
+STEM: A box of lab supplies (mass $m = 8\text{ kg}$) sits at rest on a bathroom scale. Mr. Jantz pushes down on it, and the scale reads $F_N = 106\text{ N}$. Derive an expression for each quantity first, then solve.
+   [choice] Direction of the hand's force {up / *down}
+   [num] Size of the hand's force => F_{\text{hand}} = 27.599999999999994 \text{ N}
+SOL: [table: 1. Set up [svg] 2. Split No angled forces, so there is nothing to split. 3. Net force equations $$\begin{aligned}&\Sigma F_y = F_N - F_g - F_{\text{hand}} = 0 \quad{\small\text{(balanced forces, at rest)}}\end{aligned}$$ 4. Plan Compare the scale reading ($F_N$) with the weight to get the direction, then solve the y equation for $F_{\text{hand}}$.] | (a) Direction of the hand's force | $$\begin{aligned}&F_g = mg = (8)(9.8) = 78.4\text{ N}\end{aligned}$$ | The scale reads more than the weight, so the hand pushes down . | (b) Size of the hand's force | Start from the y equation. Solve for $F_{\text{hand}}$: | $$\begin{aligned}&F_N - F_g - F_{\text{hand}} = 0 \\[4pt] &F_{\text{hand}} = F_N - mg \\[4pt] &F_{\text{hand}} = 106 - 78.4 = 27.6\text{ N}\end{aligned}$$
+
+
+######## drawFBD — Forces: Draw the Free-Body Diagram
+--- sample 1
+STEM: A string pulls a lab cart to the right along a level, frictionless track. The cart speeds up. Draw the free-body diagram for the cart: pick a force, then click the direction it points.
+   [fbd] Free-body diagram for the cart
+   [choice] Net force on the cart {zero (balanced forces) / up / down / left / *right}
+SOL: [svg] | Forces on the cart: | $F_{T}$, right: the rope, string or cord pulls. $F_{N}$, up: the surface pushes, perpendicular to it. $F_{g}$, down: Earth pulls down (gravity). | Only real pushes and pulls. Each force needs something exerting it. There is no "force of motion": an object can keep moving with no forward force (first law). | Net force. The cart speeds up to the right, so the net force points right .
+
+
+######## thirdLaw — Forces: Third-Law Pairs
+--- sample 1
+STEM: For each force, pick its third-law pair. Swap the objects: “A on B” becomes “B on A.”
+   [choice] Mr. White's hand pushes on the wall {Friction pushes on Mr. White's shoes / *The wall pushes back on Mr. White's hand / Earth pulls down on the wall / The floor pushes up on Mr. White}
+   [choice] The floor pushes up on Mrs. Kraus {Earth pulls down on Mrs. Kraus / Mrs. Kraus pulls up on Earth / *Mrs. Kraus pushes down on the floor / The floor pushes up on Earth}
+   [choice] Mrs. Luksic's bat pushes forward on the softball {*The softball pushes backward on the bat / Earth pulls down on the softball / The bat pushes forward on Mrs. Luksic / Air pushes backward on the softball}
+SOL: A third-law pair always acts on two different objects , is the same type of force, has the same size , and points the opposite way . | Mr. White's hand pushes on the wall pairs with The wall pushes back on Mr. White's hand . | The floor pushes up on Mrs. Kraus pairs with Mrs. Kraus pushes down on the floor . | Mrs. Luksic's bat pushes forward on the softball pairs with The softball pushes backward on the bat . | Forces that act on the same object (like weight and normal force on Phoebe) are never a third-law pair, even when they balance.
+
+
+######## levelPull — Second Law: Level Floor with Friction
+--- sample 1
+STEM: Mr. Madigan pulls a bucket of baseballs (mass $m = 54\text{ kg}$) across a level floor with a horizontal force $F_T = 276\text{ N}$. The coefficient of kinetic friction is $\mu_k = 0.36$. Derive an expression for each quantity first, then solve.
+   [num] Normal force on the object => F_N = 529.2 \text{ N}
+   [num] Kinetic friction force => F_{kf} = 190.512 \text{ N}
+   [num] Acceleration => a = 1.5831111111111111 \text{ m/s}^2
+SOL: [table: 1. Set up [svg] 2. Split No angled forces, so there is nothing to split. 3. Net force equations $$\begin{aligned}&\Sigma F_x = F_T - F_{kf} = ma \\[4pt] &\Sigma F_y = F_N - mg = 0 \quad{\small\text{(balanced forces, no vertical acceleration)}}\end{aligned}$$ 4. Plan Friction depends on $F_N$, so calculate $F_N$ first (y equation). Then $F_{kf} = \mu_k F_N$. Then the x equation gives $a$.] | (a) Normal force | Start from the y equation: | $$\begin{aligned}&F_N - mg = 0 \\[4pt] &F_N = mg \\[4pt] &F_N = (54)(9.8) = 529\text{ N}\end{aligned}$$ | (b) Kinetic friction | Substitute $F_N = mg$: | $$\begin{aligned}&F_{kf} = \mu_k F_N \\[4pt] &F_{kf} = \mu_k mg \\[4pt] &F_{kf} = (0.36)(529) = 191\text{ N}\end{aligned}$$ | (c) Acceleration | Start from the x equation. Substitute $F_{kf} = \mu_k mg$: | $$\begin{aligned}&F_T - \mu_k mg = ma \\[4pt] &a = \dfrac{F_T - \mu_k mg}{m} \\[4pt] &a = \dfrac{276 - 191}{54} = 1.58\text{ m/s}^2\end{aligned}$$
+
+
+######## angledPull — Second Law: Pull or Push at an Angle
+--- sample 1
+STEM: Mr. Peck pushes a bin of dog food (mass $m = 19\text{ kg}$) across a level floor. The push is $F_P = 115\text{ N}$, directed $\theta = 25^\circ$ below the horizontal, and $\mu_k = 0.27$. Derive an expression for each quantity first, then solve.
+   [num] Normal force on the object => F_N = 234.80110010018046 \text{ N}
+   [num] Acceleration => a = 2.148899920114001 \text{ m/s}^2
+SOL: [table: 1. Set up [svg] 2. Split $F_{Px}$ is next to the 25° angle: $F_{Px} = F_P\cos\theta$ (forward). $F_{Py}$ is across from the 25° angle: $F_{Py} = F_P\sin\theta$ (down, into the floor). 3. Net force equations $$\begin{aligned}&\Sigma F_x = F_{Px} - F_{kf} = ma \\[4pt] &\Sigma F_y = F_N - F_{Py} - mg = 0 \quad{\small\text{(balanced forces, no vertical acceleration)}}\end{aligned}$$ 4. Plan Friction depends on $F_N$, so calculate $F_N$ first (y equation). Then substitute $F_{kf} = \mu_k F_N$ into the x equation for $a$.] | (a) Normal force | Start from the y equation. Substitute $F_{Py} = F_P\sin\theta$: | $$\begin{aligned}&F_N - F_P\sin\theta - mg = 0 \\[4pt] &F_N = mg + F_P\sin\theta \\[4pt] &F_N = (19)(9.8) + (115)\sin 25^\circ = 235\text{ N}\end{aligned}$$ | Check: pushing down at an angle presses it into the floor, so $F_N$ is more than $mg$. | (b) Acceleration | Start from the x equation. Substitute $F_{Px} = F_P\cos\theta$ and $F_{kf} = \mu_k F_N$: | $$\begin{aligned}&F_P\cos\theta - \mu_k F_N = ma \\[4pt] &a = \dfrac{F_P\cos\theta - \mu_k F_N}{m} \\[4pt] &a = \dfrac{(115)\cos 25^\circ - (0.27)(235)}{19} = 2.15\text{ m/s}^2\end{aligned}$$
+
+
+######## elevator — Second Law: Elevator Scale
+--- sample 1
+STEM: Mrs. Gordon (mass $m = 61\text{ kg}$) stands on a bathroom scale in an elevator that is speeding up going down with an acceleration of size 0.9 m/s². Derive an expression for each quantity first, then solve.
+   [choice] Direction of the acceleration {up / *down}
+   [num] Scale reading => F_N = 542.9 \text{ N}
+SOL: [table: 1. Set up [svg] 2. Split No angled forces, so there is nothing to split. 3. Net force equations $$\begin{aligned}&\Sigma F_y = F_N - mg = ma\end{aligned}$$ 4. Plan Decide which way $a$ points (that gives its sign). Then the y equation gives $F_N$, which is what the scale reads.] | (a) Direction of the acceleration | Speeding up: $a$ points the way it moves. Slowing down: $a$ points opposite. | It is speeding up going down, so $a$ points down : $a = -0.9\text{ m/s}^2$. | (b) Scale reading | Start from the y equation. Solve for $F_N$: | $$\begin{aligned}&F_N - mg = ma \\[4pt] &F_N = m(g + a) \\[4pt] &F_N = (61)(9.8 + (-0.900)) = 543\text{ N}\end{aligned}$$ | Check: acceleration down makes the scale read less than $mg = 598\text{ N}$.
+
+
+######## rampFrictionless — Ramps: No Friction
+--- sample 1
+STEM: Margot's sled (mass $m = 24\text{ kg}$) starts from rest and slides down a snowy hill tilted at $\theta = 13^\circ$. Ignore friction. It travels 3.6 m along the ramp. Derive an expression for each quantity first, then solve.
+   [num] Normal force => F_N = 229.17183923748735 \text{ N}
+   [num] Acceleration down the ramp => a = 2.204520332569877 \text{ m/s}^2
+   [num] Speed after it travels the distance => v_f = 3.9840364449265664 \text{ m/s}
+SOL: [table: 1. Set up [svg] 2. Split Rotate the axes along the ramp. $F_{gx}$ is across from the 13° angle: $F_{gx} = mg\sin\theta$ (down the slope). $F_{gy}$ is next to it: $F_{gy} = mg\cos\theta$ (into the ramp). 3. Net force equations $$\begin{aligned}&\Sigma F_x = F_{gx} = ma \\[4pt] &\Sigma F_y = F_N - F_{gy} = 0 \quad{\small\text{(balanced forces, no acceleration off the ramp)}}\end{aligned}$$ 4. Plan The y equation gives $F_N$. The x equation gives $a$. Then use kinematics for the speed.] | (a) Normal force | Start from the y equation. Substitute $F_{gy} = mg\cos\theta$: | $$\begin{aligned}&F_N - mg\cos\theta = 0 \\[4pt] &F_N = mg\cos\theta \\[4pt] &F_N = (24)(9.8)\cos 13^\circ = 229\text{ N}\end{aligned}$$ | (b) Acceleration | Start from the x equation. Substitute $F_{gx} = mg\sin\theta$: | $$\begin{aligned}&mg\sin\theta = ma \\[4pt] &a = g\sin\theta \\[4pt] &a = (9.8)\sin 13^\circ = 2.20\text{ m/s}^2\end{aligned}$$ | Check: the mass cancels, so $a$ does not depend on $m$, and it is less than $g$. | (c) Speed | Now $a$ is known. We know $v_i = 0\text{ m/s}$ (from rest), $a$ and the distance, with no time given. Use the $v^2$ equation: | $$\begin{aligned}&v_f^2 = v_i^2 + 2ax_f \\[4pt] &v_f = \sqrt{v_i^2 + 2ax_f} \\[4pt] &v_f = \sqrt{(0)^2 + 2(2.20)(3.6)} = 3.98\text{ m/s}\end{
+
+
+######## rampFriction — Ramps: With Friction
+--- sample 1
+STEM: A box of Mr. Madigan's baseballs (mass $m = 15\text{ kg}$) starts from rest and slides down a loading ramp tilted at $\theta = 34^\circ$, with $\mu_k = 0.4$. It travels 5.4 m along the ramp. Derive an expression for each quantity first, then solve.
+   [num] Acceleration down the ramp => a = 2.2302631695975563 \text{ m/s}^2
+   [num] Speed after it travels the distance => v_f = 4.907834780394875 \text{ m/s}
+SOL: [table: 1. Set up [svg] 2. Split Rotate the axes along the ramp. $F_{gx} = mg\sin\theta$ is across from the 34° angle (down the slope). $F_{gy} = mg\cos\theta$ is next to it (into the ramp). $F_{kf}$ points up the slope. 3. Net force equations $$\begin{aligned}&\Sigma F_x = F_{gx} - F_{kf} = ma \\[4pt] &\Sigma F_y = F_N - F_{gy} = 0 \quad{\small\text{(balanced forces, no acceleration off the ramp)}}\end{aligned}$$ 4. Plan Friction depends on $F_N$, so calculate $F_N$ first (y equation). Then the x equation gives $a$. Then use kinematics for the speed.] | (a) Acceleration | Friction depends on $F_N$, so start from the y equation: | $$\begin{aligned}&F_N - mg\cos\theta = 0 \\[4pt] &F_N = mg\cos\theta\end{aligned}$$ | Back to the x equation. Substitute $F_{gx} = mg\sin\theta$ and $F_{kf} = \mu_k F_N = \mu_k mg\cos\theta$: | $$\begin{aligned}&mg\sin\theta - \mu_k mg\cos\theta = ma \\[4pt] &a = g(\sin\theta - \mu_k\cos\theta) \\[4pt] &a = (9.8)(\sin 34^\circ - (0.4)\cos 34^\circ) = 2.23\text{ m/s}^2\end{aligned}$$ | Check: the mass cancels. Friction makes $a$ smaller than $g\sin\theta = 5.48\text{ m/s}^2$. | (b) Speed | Now $a$ is known. We know $v_i = 0\text{ m/s}$ (from rest), $a$ and the distance, with no time given. Use the $v^2$ equation: | $$\begin{aligned}&v_f^2 = v_i^2 + 2ax_f
+
+
+######## cartHanger — Connected Objects: Cart and Hanging Mass
+--- sample 1
+STEM: A cart (mass $m_1 = 0.42\text{ kg}$) on a level, frictionless track is tied by a string over a pulley to a hanging mass ($m_2 = 0.31\text{ kg}$). They start from rest. Derive an expression for each quantity first, then solve.
+   [num] Acceleration of the system => a = 4.161643835616439 \text{ m/s}^2
+   [num] Tension in the string => F_T = 1.7478904109589042 \text{ N}
+   [num] Speed after the cart moves 0.8 m => v_f = 2.580432160895981 \text{ m/s}
+SOL: [table: 1. Set up [svg] [svg] Positive turns around the pulley: toward the pulley for the cart, down for the hanging mass. 2. Split No angled forces, so there is nothing to split. 3. Net force equations $$\begin{aligned}&\Sigma F_{\text{sys}} = m_2 g + \cancel{F_T} - \cancel{F_T} = (m_1 + m_2)a \\[4pt] &\text{Cart: } \Sigma F_x = F_T = m_1 a \\[4pt] &\text{Hanging: } \Sigma F_y = m_2 g - F_T = m_2 a\end{aligned}$$ 4. Plan Acceleration: use the system (the tension pair is internal and cancels). Tension: use one object, then check with the other. Speed: kinematics last.] | (a) Acceleration | Start from the system equation. $F_T$ is internal, so it cancels. Solve for $a$: | $$\begin{aligned}&m_2 g = (m_1 + m_2)a \\[4pt] &a = \dfrac{m_2 g}{m_1 + m_2} \\[4pt] &a = \dfrac{(0.31)(9.8)}{0.42 + 0.31} = 4.16\text{ m/s}^2\end{aligned}$$ | (b) Tension | Use one object. Start from the cart's equation: | $$\begin{aligned}&F_T = m_1 a \\[4pt] &F_T = (0.42)(4.16) = 1.75\text{ N}\end{aligned}$$ | Check with the hanging mass: | $$\begin{aligned}&m_2 g - F_T = m_2 a \\[4pt] &F_T = m_2(g - a) = (0.31)(9.8 - 4.16) = 1.75\text{ N}\end{aligned}$$ | Same answer, and $F_T$ is less than $m_2 g$: the hanging mass speeds up going down. | (c) Speed | Now $a$ is known. We know $v_i = 0$, $a$ and the distance,
+
+
+######## outBack — Motion: Distance vs. Displacement
+--- sample 1
+STEM: Mr. Peck jogs 87 m east in 24 s, then turns around and goes 61 m west in 11 s. Call east positive.
+   [num] Total distance traveled => d = 148 \text{ m}
+   [num] Displacement => \Delta x = 26 \text{ m}
+   [num] Average speed => \text{avg speed} = 4.228571428571429 \text{ m/s}
+   [num] Average velocity => v_{\text{avg}} = 0.7428571428571429 \text{ m/s}
+SOL: (a) Total distance | Distance counts every meter, no matter the direction. | $$\begin{aligned}&d = 87 + 61 \\[4pt] &d = 148\text{ m}\end{aligned}$$ | (b) Displacement | Displacement is where you end up compared with where you started, with a sign. East is +, west is −. | $$\begin{aligned}&\Delta x = (+87) + (-61) \\[4pt] &\Delta x = 26\text{ m}\end{aligned}$$ | (c) Average speed | Total time: $t = 24 + 11 = 35\text{ s}$. | $$\begin{aligned}&\text{avg speed} = \dfrac{d}{t} \\[4pt] &\text{avg speed} = \dfrac{148}{35} \\[4pt] &\text{avg speed} = 4.23\text{ m/s}\end{aligned}$$ | (d) Average velocity | $$\begin{aligned}&v_{\text{avg}} = \dfrac{\Delta x}{t} \\[4pt] &v_{\text{avg}} = \dfrac{26}{35} \\[4pt] &v_{\text{avg}} = 0.743\text{ m/s}\end{aligned}$$ | Average velocity is smaller than average speed because the trip doubled back. Positive means the net trip was east.
+
+
+######## speedUp — Motion: Speeding Up and Braking
+--- sample 1
+STEM: Mr. Jantz's car skids to a stop. The skid marks are $26\text{ m}$ long, and the acceleration while skidding is $a = -6.2\text{ m/s}^2$. Derive an expression for each quantity first, then solve.
+   [num] Speed when the skid started => v_i = 17.955500549970754 \text{ m/s}
+   [num] Time to stop => t = 2.8960484758017344 \text{ s}
+SOL: [table: 1. Set up Origin where the skid starts, forward is +. 2. List the knowns Variables $x_i$ $0$ $x_f$ $26\text{ m}$ $v_i$ $?$ $v_f$ $0$ $a$ $-6.2\text{ m/s}^2$ $t$ $?$] always true from the question goal 3. Plan Three knowns: the skid length, $v_f = 0$ (it stops), $a$. No time, so the v² equation gives $v_i$. Then the velocity equation gives $t$. 4. Equations $$\begin{aligned}&v_f^2 = v_i^2 + 2a(x_f - x_i) \\[4pt] &v_f = at + v_i\end{aligned}$$ From your equation sheet. | (a) Speed when the skid started | Start from the v² equation with $v_f = 0$ and solve for $v_i$: | $$\begin{aligned}&v_f^2 = v_i^2 + 2ax_f \\[4pt] &0 = v_i^2 + 2ax_f \\[4pt] &v_i = \sqrt{-2ax_f} \\[4pt] &v_i = \sqrt{-2(-6.2)(26)} \\[4pt] &v_i = 18.0\text{ m/s}\end{aligned}$$ | The minus sign under the root cancels with the negative $a$, so $v_i$ comes out positive. | (b) Time to stop | Now $v_i$ is known. Use the velocity equation: | $$\begin{aligned}&v_f = at + v_i \\[4pt] &t = \dfrac{v_f - v_i}{a} \\[4pt] &t = \dfrac{0 - 18.0}{-6.2} \\[4pt] &t = 2.90\text{ s}\end{aligned}$$
+
+
+######## xtGraph — Motion Graphs: Position-Time
+--- sample 1
+STEM: A robot built by Mrs. McCarthy's class drives along a straight line. The graph shows its position (forward is +). Use the graph.
+   [num] Velocity from 0 to 4 s => v = 1.5 \text{ m/s}
+   [num] Velocity from 4 to 8 s => v = -3.5 \text{ m/s}
+   [num] Velocity from 8 to 14 s => v = 2.6666666666666665 \text{ m/s}
+   [num] Displacement from 0 to 14 s => \Delta x = 8 \text{ m}
+   [num] Distance traveled from 0 to 14 s => d = 36 \text{ m}
+   [num] Average velocity from 0 to 14 s => v_{avg} = 0.5714285714285714 \text{ m/s}
+SOL: [table: 1. Check the axis Position vs. time. The height is where it is, not how fast it goes. 2. Read, slope, or area? Velocity = slope (flat means at rest, downhill means moving backward). Displacement = read the start and end.] | (a) Velocity from 0 to 4 s | $$\begin{aligned}&v = \dfrac{\Delta x}{\Delta t} \\[4pt] &v = \dfrac{14 - 8}{4 - 0} \\[4pt] &v = 1.50\text{ m/s}\end{aligned}$$ | (b) Velocity from 4 to 8 s | $$\begin{aligned}&v = \dfrac{\Delta x}{\Delta t} \\[4pt] &v = \dfrac{0 - 14}{8 - 4} \\[4pt] &v = -3.50\text{ m/s}\end{aligned}$$ | (c) Velocity from 8 to 14 s | $$\begin{aligned}&v = \dfrac{\Delta x}{\Delta t} \\[4pt] &v = \dfrac{16 - 0}{14 - 8} \\[4pt] &v = 2.67\text{ m/s}\end{aligned}$$ | (d) Displacement | Displacement only needs the start and end: | $$\begin{aligned}&\Delta x = x_f - x_i \\[4pt] &\Delta x = 16 - 8 \\[4pt] &\Delta x = 8.00\text{ m}\end{aligned}$$ | (e) Distance | Distance adds the size of every piece, forward or back: | $$\begin{aligned}&d = 6 + 14 + 16 \\[4pt] &d = 36.0\text{ m}\end{aligned}$$ | (f) Average velocity | $$\begin{aligned}&v_{avg} = \dfrac{\Delta x}{\Delta t} \\[4pt] &v_{avg} = \dfrac{8}{14} \\[4pt] &v_{avg} = 0.571\text{ m/s}\end{aligned}$$
+
+
+######## vtGraph — Motion Graphs: Velocity-Time
+--- sample 1
+STEM: A cart rolls along a track. The graph shows its velocity (forward is +). Use the graph.
+   [num] Acceleration from 4 to 11 s => a = -2 \text{ m/s}^2
+   [num] Time when the cart turns around => t = 8 \text{ s}
+   [num] Displacement from 0 to 11 s => \Delta x = 39 \text{ m}
+   [num] Distance traveled from 0 to 11 s => d = 57 \text{ m}
+SOL: [table: 1. Check the axis Velocity vs. time, forward is +. 2. Read, slope, or area? Acceleration = slope. Turning around = read where $v = 0$. Displacement = area (above the axis +, below −).] | (a) Acceleration | $$\begin{aligned}&a = \dfrac{\Delta v}{\Delta t} \\[4pt] &a = \dfrac{-6 - 8}{11 - 4} \\[4pt] &a = -2.00\text{ m/s}^2\end{aligned}$$ | (b) Turning around | It turns around where $v = 0$, where the graph crosses the time axis: $t = 8.00\text{ s}$. | (c) Displacement | Area above the axis is forward (+), area below is backward (−): | $$\begin{aligned}&\text{above} = (4)(8) + \tfrac{1}{2}(4.00)(8) \\[4pt] &\text{above} = 48.0\text{ m} \\[4pt] &\text{below} = \tfrac{1}{2}(3.00)(6) \\[4pt] &\text{below} = 9.00\text{ m} \\[4pt] &\Delta x = 48.0 - 9.00 \\[4pt] &\Delta x = 39.0\text{ m}\end{aligned}$$ | (d) Distance | Distance adds every meter, so add both areas: | $$\begin{aligned}&d = 48.0 + 9.00 \\[4pt] &d = 57.0\text{ m}\end{aligned}$$
+
+
+######## atGraph — Motion Graphs: Acceleration-Time
+--- sample 1
+STEM: Mrs. Gordon's sprinter is moving at $v_i = 0\text{ m/s}$ at $t = 0$. The graph shows her acceleration. Use the graph.
+   [num] Velocity at 4 s => v = 8 \text{ m/s}
+   [num] Velocity at 7 s => v = 5 \text{ m/s}
+SOL: [table: 1. Check the axis Acceleration vs. time. 2. Read, slope, or area? Change in velocity = area under the graph. Each piece is a rectangle, so this is $v_f = at + v_i$ one piece at a time.] | (a) Velocity at 4 s | $$\begin{aligned}&\Delta v = (2)(4) \\[4pt] &\Delta v = 8.00\text{ m/s} \\[4pt] &v = 0 + 8.00 \\[4pt] &v = 8.00\text{ m/s}\end{aligned}$$ | (b) Velocity at 7 s | The second rectangle is below the axis, so its area is negative: | $$\begin{aligned}&\Delta v = (-1)(3) \\[4pt] &\Delta v = -3.00\text{ m/s} \\[4pt] &v = 8.00 - 3.00 \\[4pt] &v = 5.00\text{ m/s}\end{aligned}$$ | Negative acceleration while moving forward means slowing down.
+
+
+######## readGraph — Motion Graphs: Read the Graph
+--- sample 1
+STEM: The graph shows the velocity of a cart on a straight track (forward is +). Describe the motion during each lettered piece.
+   [choice] Piece A {At rest / Constant velocity, forward / Constant velocity, backward / Speeding up / *Slowing down}
+   [choice] Piece B {*At rest / Constant velocity, forward / Constant velocity, backward / Speeding up / Slowing down}
+   [choice] Piece C {At rest / Constant velocity, forward / Constant velocity, backward / *Speeding up / Slowing down}
+SOL: On a v-t graph, read the height first. Above the axis is moving forward, below is backward, on the axis is at rest. Then the slope: away from the axis is speeding up, toward the axis is slowing down. | Piece A: slowing down (moving toward the time axis: the speed is shrinking). Piece B: at rest (on the time axis: $v = 0$). Piece C: speeding up (moving away from the time axis: the speed is growing).
+
+
+######## matchGraphs — Motion Graphs: Match x-t, v-t, a-t
+--- sample 1
+STEM: Mr. Peck's runner on a straight track moves along a straight line (forward is +). The graph shows its velocity. Pick the graphs that show the same motion.
+   [choice] Matching position-time graph {[svg] / *[svg] / [svg] / [svg]}
+   [choice] Matching acceleration-time graph {*[svg] / [svg] / [svg] / [svg]}
+SOL: Go piece by piece. Slope of x-t = velocity. Slope of v-t = acceleration. | [table: Piece Motion x-t v-t a-t A (0–2 s) Constant velocity, backward straight, going down flat zero B (2–4 s) Slowing down, backward curving, getting flatter sloped toward the axis above the axis C (4–6 s) Speeding up, forward curving, getting steeper sloped away from the axis above the axis] | [svg] [svg] [svg] | Watch for. A v-t graph is not a picture of the path, and it is not the x-t graph copied. Read each graph's slope to build the next one.
+
+
+######## predictGraphs — Motion Graphs: Predict the Shapes
+--- sample 1
+STEM: Press Play to watch the cart (a dot is left every half second). The graph shows its position (forward is +). Sketch the shape of the velocity-time and acceleration-time graphs: drag each point up or down, then press Check.
+   [sketch] Velocity-time graph
+   [sketch] Acceleration-time graph
+SOL: Velocity = slope of the x-t graph. Going up is forward (+), going down is backward (−), flat is at rest. Getting steeper means the speed is growing; getting flatter means it is shrinking. | Acceleration = slope of the v-t graph. If the v-t graph rises, $a$ is above the axis; if it falls, $a$ is below; if it is flat, $a = 0$. | [table: Piece Motion x-t v-t a-t A (0–2 s) Slowing down, backward curving, getting flatter sloped toward the axis above the axis B (2–4 s) At rest flat on the axis zero C (4–6 s) Speeding up, backward curving, getting steeper sloped away from the axis below the axis] | [svg] [svg] [svg]
+
+
+######## dropped — Free Fall: Dropped or Thrown Down
+--- sample 1
+STEM: Mr. Lehman drops a pumpkin from a lift, $h = 21\text{ m}$ above the ground. Ignore air resistance. Derive an expression for each quantity first, then solve.
+   [num] Time to reach the ground => t = 2.0701966780270626 \text{ s}
+   [num] Velocity just before it hits (up is +) => v_f = -20.287927444665215 \text{ m/s}
+SOL: [table: 1. Set up Origin on the ground, up is +. Free fall, so $a = -9.8\text{ m/s}^2$. 2. List the knowns Variables (up is +) $y_i$ $21\text{ m}$ $y_f$ $0$ $v_i$ $0$ $v_f$ $?$ $a$ $-9.8\text{ m/s}^2$ $t$ $?$] always true from the question goal 3. Plan Three knowns: $y_i = h$, $y_f = 0$, $v_i = 0$ (dropped). The position equation gives $t$. Then the velocity equation gives $v_f$. 4. Equations $$\begin{aligned}&y_f = \tfrac{1}{2}at^2 + v_i t + y_i \\[4pt] &v_f = at + v_i\end{aligned}$$ From your equation sheet. | (a) Time to reach the ground | Start from the position equation with $v_i = 0$ and $y_f = 0$: | $$\begin{aligned}&y_f = \tfrac{1}{2}at^2 + v_i t + y_i \\[4pt] &0 = \tfrac{1}{2}(-g)t^2 + h \\[4pt] &t = \sqrt{\dfrac{2h}{g}} \\[4pt] &t = \sqrt{\dfrac{2(21)}{9.8}} \\[4pt] &t = 2.07\text{ s}\end{aligned}$$ | (b) Velocity just before it hits | Now $t$ is known. Use the velocity equation: | $$\begin{aligned}&v_f = at + v_i \\[4pt] &v_f = -gt \\[4pt] &v_f = -(9.8)(2.07) \\[4pt] &v_f = -20.3\text{ m/s}\end{aligned}$$ | $v_f$ is negative because the object is moving down.
+
+
+######## tossUp — Free Fall: Thrown Up
+--- sample 1
+STEM: Mr. Graham throws a football straight up at $v_i = 11\text{ m/s}$. Ignore air resistance and measure from the release point. Derive an expression for each quantity first, then solve.
+   [num] Time to reach the top => t = 1.1224489795918366 \text{ s}
+   [num] Maximum height above the release point => y_{max} = 6.173469387755102 \text{ m}
+   [num] Total time until it comes back to the release point => t = 2.2448979591836733 \text{ s}
+SOL: [table: 1. Set up Origin at the release point, up is +. Use the trip up: at the top the ball stops for an instant, so $v_f = 0$. 2. List the knowns Variables, release to top (up is +) $y_i$ $0$ $y_f$ $y_{max}$ $v_i$ $11\text{ m/s}$ $v_f$ $0$ $a$ $-9.8\text{ m/s}^2$ $t$ $?$] always true from the question goal 3. Plan Three knowns for the trip up: $v_i$, $v_f = 0$, $a$. The velocity equation gives the time to the top and the v² equation gives the height. Symmetry gives the total time. 4. Equations $$\begin{aligned}&v_f = at + v_i \\[4pt] &v_f^2 = v_i^2 + 2a(y_f - y_i)\end{aligned}$$ From your equation sheet. | (a) Time to the top | Start from the velocity equation with $v_f = 0$: | $$\begin{aligned}&v_f = at + v_i \\[4pt] &0 = -gt + v_i \\[4pt] &t = \dfrac{v_i}{g} \\[4pt] &t = \dfrac{11}{9.8} \\[4pt] &t = 1.12\text{ s}\end{aligned}$$ | (b) Maximum height | Use the v² equation with $v_f = 0$, so the time isn't needed: | $$\begin{aligned}&v_f^2 = v_i^2 + 2a(y_f - y_i) \\[4pt] &0 = v_i^2 - 2g\,y_{max} \\[4pt] &y_{max} = \dfrac{v_i^2}{2g} \\[4pt] &y_{max} = \dfrac{(11)^2}{2(9.8)} \\[4pt] &y_{max} = 6.17\text{ m}\end{aligned}$$ | (c) Total time | The way down takes as long as the way up: | $$\begin{aligned}&t = 2t_{\text{top}} \\[4pt] &t = 2(1.12) \\[4pt] &t = 2.24\text{ s}\end{aligned}
+
+
+######## solveFor — Algebra: Solve for a Variable
+--- sample 1
+STEM: Mr. Lehman's motorcycle speeds up from $v_i = 6\text{ m/s}$ to $v_f = 13\text{ m/s}$ in $t = 3.6\text{ s}$. Start from $v_f = at + v_i$.
+   [choice] Expression solved for a {$a = (v_f - v_i)\,t$ / $a = \dfrac{v_f + v_i}{t}$ / $a = \dfrac{t}{v_f - v_i}$ / *$a = \dfrac{v_f - v_i}{t}$}
+   [num] Calculate a => a = 1.9444444444444444 \text{ m/s}^2
+SOL: Get the goal alone. Undo each operation on both sides, the last one done first. | $$\begin{aligned}&v_f = at + v_i \\[4pt] &v_f - v_i = at \quad \text{(subtract } v_i\text{)} \\[4pt] &a = \dfrac{v_f - v_i}{t} \quad \text{(divide by } t\text{)}\end{aligned}$$ | Substitute. | $$\begin{aligned}&a = \dfrac{13 - 6}{3.6} \\[4pt] &a = 1.94\text{ m/s}^2\end{aligned}$$
+
+
+######## solveSystem — Algebra: Systems of Equations
+--- sample 1
+STEM: Two masses hang over a pulley: $m_1 = 2.3\text{ kg}$ rises and $m_2 = 4.6\text{ kg}$ falls. The two equations below (one per mass, up positive for $m_1$, down positive for $m_2$) share the unknowns $F_T$ and $a$. Use $g = 9.8\text{ m/s}^2$. $$F_T - m_1 g = m_1 a \qquad m_2 g - F_T = m_2 a$$
+   [num] Acceleration => a = 3.2666666666666666 \text{ m/s}^2
+   [num] Tension in the string => F_T = 30.05333333333333 \text{ N}
+SOL: Plan. Add the two equations. $F_T$ cancels, leaving one equation with one unknown. | $$\begin{aligned}&(F_T - m_1 g) + (m_2 g - F_T) = m_1 a + m_2 a \\[4pt] &m_2 g - m_1 g = (m_1 + m_2)a \\[4pt] &a = \dfrac{(m_2 - m_1)g}{m_1 + m_2} \\[4pt] &a = \dfrac{(4.6 - 2.3)(9.8)}{2.3 + 4.6} \\[4pt] &a = 3.27\text{ m/s}^2\end{aligned}$$ | Back to the first equation for $F_T$: | $$\begin{aligned}&F_T = m_1 g + m_1 a \\[4pt] &F_T = m_1(g + a) \\[4pt] &F_T = (2.3)(9.8 + 3.27) \\[4pt] &F_T = 30.1\text{ N}\end{aligned}$$ | Check with the second equation: $F_T = m_2(g - a) = (4.6)(9.8 - 3.27) = 30.1\text{ N}$.
+
+
+######## trigSides — Trig: Calculate a Side
+--- sample 1
+STEM: Mr. Peck's dog leash makes an angle with the ground. The leash (hypotenuse) is $18.2\text{ m}$ long and makes $\theta = 31^\circ$ with the ground.
+   [num] The height of his hand (opposite side) => \text{opp} = 9.373692963362986 \text{ m}
+   [num] The horizontal distance to the dog (adjacent side) => \text{adj} = 15.600444872778445 \text{ m}
+SOL: SOH CAH TOA. The hypotenuse is known, so use sine for the opposite side and cosine for the adjacent side. | $$\begin{aligned}&\sin\theta = \dfrac{\text{opp}}{\text{hyp}} \\[4pt] &\text{opp} = \text{hyp}\,\sin\theta \\[4pt] &\text{opp} = (18.2)\sin 31^\circ \\[4pt] &\text{opp} = 9.37\text{ m} \\[4pt] &\cos\theta = \dfrac{\text{adj}}{\text{hyp}} \\[4pt] &\text{adj} = \text{hyp}\,\cos\theta \\[4pt] &\text{adj} = (18.2)\cos 31^\circ \\[4pt] &\text{adj} = 15.6\text{ m}\end{aligned}$$ | Check. $\sqrt{(9.37)^2 + (15.6)^2} = 18.2\text{ m}$, the hypotenuse. Calculator in degree mode.
+
+
+######## trigAngle — Trig: Calculate an Angle
+--- sample 1
+STEM: Mrs. McCarthy designs a wheelchair ramp. The ramp is $18.9\text{ m}$ long and the rise is $15.3\text{ m}$.
+   [num] Angle between the ramp and the ground => \theta = 54.04943238038222 ^\circ
+   [num] The run (adjacent side) => \text{adj} = 11.095945205344153 \text{ m}
+SOL: Opposite and hypotenuse known. That is sine. Undo it with $\sin^{-1}$. | $$\begin{aligned}&\sin\theta = \dfrac{\text{opp}}{\text{hyp}} \\[4pt] &\theta = \sin^{-1}\left(\dfrac{15.3}{18.9}\right) \\[4pt] &\theta = 54.0^\circ\end{aligned}$$ | $$\begin{aligned}&\text{adj} = \sqrt{\text{hyp}^2 - \text{opp}^2} \\[4pt] &\text{adj} = \sqrt{(18.9)^2 - (15.3)^2} \\[4pt] &\text{adj} = 11.1\text{ m}\end{aligned}$$
+
+
+######## graphFit — Graphs: Desmos Best-Fit Line
+--- sample 1
+STEM: Mrs. Codding drops marbles one at a time into a graduated cylinder on a balance and records the total mass. Enter the data in Desmos and fit a line, $M_1 \sim mN_1 + b$.
+   [num] Slope of the best-fit line => m = 7.55 
+   [num] Vertical intercept => b = 122.3 
+   [choice] Meaning of the slope {*The mass of one marble / The total mass / The number of marbles / The mass of the empty cylinder}
+   [choice] Units of the slope {marbles/g / *g/marble / g·marble / g}
+   [choice] Meaning of the vertical intercept {*The mass of the cylinder with no marbles / The number of marbles / The total mass of the marbles / The mass of one marble}
+   [num] Predict M when N = 24 marbles => M = 303.5 \text{ g}
+SOL: Desmos. Add a table, type the data, then on a new line type $M_1 \sim mN_1 + b$. Desmos reports the best-fit values: | $$\begin{aligned}&m = 7.55 \\[4pt] &b = 122\end{aligned}$$ | Meaning. Write the line with the real variables: $M = 7.55\,N + 122$. The slope is rise over run, $\dfrac{\Delta M}{\Delta N}$, so its units are g/marble . The mass of one marble. The intercept is the value of $M$ when $N = 0$: the mass of the cylinder with no marbles. | Predict by substituting into the line: | $$\begin{aligned}&M = (7.55)(24) + 122 \\[4pt] &M = 304\text{ g}\end{aligned}$$
+
+
+######## propReason — Graphs: Proportional Reasoning
+--- sample 1
+STEM: Use $KE = \tfrac{1}{2}mv^2$. Everything else stays the same while the speed ($v$) triples.
+   [choice] Type of relationship between the kinetic energy and the speed {Inverse square / Square root / Inverse / *Quadratic}
+   [num] The kinetic energy is multiplied by => \text{factor} = 9 
+SOL: Identify the power. $v$ is squared on top: quadratic. | Apply the change to that power: | $$\begin{aligned}&\text{factor} = (3.00)^{2} \\[4pt] &\text{factor} = 9.00\end{aligned}$$ | Check. The answer is bigger than 1, so the kinetic energy increases.
+
+
+######## metricConvert — Units: Convert Metric and Time
+--- sample 1
+STEM: (a) Ivy's dog food bag has a mass of $723\ \text{g}$. (b) Mrs. Gordon's long run is $11.49\ \text{km}$. Convert each one. Set up the conversion factor so the old unit cancels.
+   [num] Convert to kg => m = 0.723 \text{ kg}
+   [num] Convert to m => d = 11490 \text{ m}
+SOL: (a) Convert to kg Put g on the bottom of the factor so it cancels. | $$\begin{aligned}&723\text{ g}\;\left(\dfrac{1\text{ kg}}{1000\text{ g}}\right) = 0.723\text{ kg}\end{aligned}$$ | (b) Convert to m Put km on the bottom of the factor so it cancels. | $$\begin{aligned}&11.49\text{ km}\;\left(\dfrac{1000\text{ m}}{1\text{ km}}\right) = 11500\text{ m}\end{aligned}$$
+
+
+######## sciNotation — Units: Scientific Notation
+--- sample 1
+STEM: Calculate $(4.9 \times 10^{-4})(6.9 \times 10^{6})$. Give the answer in scientific notation, $C \times 10^{n}$ with $1 \le C < 10$.
+   [num] Coefficient => C = 3.381 
+   [num] Power of ten => n = 3 
+SOL: Multiply the coefficients and add the powers. | $$\begin{aligned}&(4.9)(6.9) = 33.81 \\[4pt] &-4 + (6) = 2\end{aligned}$$ | Fix the coefficient so it is between 1 and 10: $33.81 \times 10^{2} = 3.38 \times 10^{3}$. | Calculator: type it with the EE or ×10ˣ key to check.
+
+
+######## meetCars — Motion: Two Cars Meet
+--- sample 1
+STEM: Mr. Lehman's motorcycle and Mrs. McCarthy's car start $230\text{ m}$ apart on a straight road and drive toward each other. The motorcycle moves at $10\text{ m/s}$ and the car at $19\text{ m/s}$, both at constant speed. Put the motorcycle at $x = 0$ and call its direction positive. Derive an expression for each quantity first, then solve.
+   [num] Time until they meet => t = 7.931034482758621 \text{ s}
+   [num] Where they meet, measured from the motorcycle's start => x = 79.3103448275862 \text{ m}
+SOL: [table: 1. Set up Origin at the motorcycle's start, toward the car is +. Each vehicle gets its own position equation. 2. List the knowns Motorcycle: $v = +10\text{ m/s}$, $a = 0$. Car: $x_i = 230\text{ m}$, $v = -19\text{ m/s}$, $a = 0$. 3. Plan They meet when they are at the same position at the same time, so set the two position equations equal and solve for $t$. 4. Equations $$\begin{aligned}&x_f = v_i t + x_i \quad (a = 0)\end{aligned}$$ From your equation sheet.] | Write a position equation for each vehicle: | $$\begin{aligned}&\text{Motorcycle: } x = (+10)t + 0 \\[4pt] &\text{Car: } x = (-19)t + 230\end{aligned}$$ | (a) Time until they meet | Set the two positions equal: | $$\begin{aligned}&10t = 230 - 19t \\[4pt] &t = \dfrac{230}{10 + 19} \\[4pt] &t = 7.93\text{ s}\end{aligned}$$ | (b) Where they meet | Put $t$ into the motorcycle's equation: | $$\begin{aligned}&x = (10)(7.93) \\[4pt] &x = 79.3\text{ m}\end{aligned}$$ | Check with the car: $x = 230 - (19)(7.93) = 79.3\text{ m}$. Same spot.
+
+
+######## reactionDistance — Motion: Reaction Distance
+--- sample 1
+STEM: Mrs. Codding is driving at $26\text{ m/s}$ and sees a deer on the road. It takes $1.4\text{ s}$ to react and hit the brakes. Then the car slows at $a = -4.2\text{ m/s}^2$ until it stops. Derive an expression for each quantity first, then solve.
+   [num] Distance traveled while reacting => \Delta x_1 = 36.4 \text{ m}
+   [num] Braking distance => \Delta x_2 = 80.47619047619047 \text{ m}
+   [num] Total stopping distance => \Delta x = 116.87619047619046 \text{ m}
+SOL: [table: 1. Set up Origin where the driver sees the deer, forward is +. Two parts: reacting (constant speed, $a = 0$), then braking. 2. List the knowns Reacting: $v = 26\text{ m/s}$, $t = 1.4\text{ s}$, $a = 0$. Braking: $v_i = 26\text{ m/s}$, $v_f = 0$, $a = -4.2\text{ m/s}^2$. 3. Plan Reacting has constant speed, so distance = speed × time. Braking has three knowns ($v_i$, $v_f$, $a$) and no time, so use the v² equation. Then add. 4. Equations $$\begin{aligned}&x_f = v_i t + x_i \quad (a = 0) \\[4pt] &v_f^2 = v_i^2 + 2a(x_f - x_i)\end{aligned}$$ From your equation sheet.] | (a) Reacting | $$\begin{aligned}&x_f = v_i t \\[4pt] &\Delta x_1 = v_i t \\[4pt] &\Delta x_1 = (26)(1.4) \\[4pt] &\Delta x_1 = 36.4\text{ m}\end{aligned}$$ | (b) Braking | Start from the v² equation with $v_f = 0$: | $$\begin{aligned}&v_f^2 = v_i^2 + 2a\Delta x_2 \\[4pt] &\Delta x_2 = \dfrac{v_f^2 - v_i^2}{2a} \\[4pt] &\Delta x_2 = \dfrac{0 - 26^2}{2(-4.2)} \\[4pt] &\Delta x_2 = 80.5\text{ m}\end{aligned}$$ | (c) Total stopping distance | $$\begin{aligned}&\Delta x = \Delta x_1 + \Delta x_2 \\[4pt] &\Delta x = 36.4 + 80.5 \\[4pt] &\Delta x = 117\text{ m}\end{aligned}$$ | The reaction part grows with speed, but the braking part grows with speed squared, so speeding hurts most during braking.
+
+
+######## rockCliff — Free Fall: Rock off a Cliff
+--- sample 1
+STEM: Mrs. Kraus throws a rock straight up at $6\text{ m/s}$ from the edge of a cliff $19\text{ m}$ above the water. It goes up, comes back down past the edge, and falls into the water. Put the origin at the water, up positive. Derive an expression for each quantity first, then solve.
+   [num] Highest point above the water => y_{\max} = 20.836734693877553 \text{ m}
+   [num] Velocity just before it hits the water => v_f = -20.208908926510606 \text{ m/s}
+   [num] Total time in the air => t = 2.6743784618888373 \text{ s}
+SOL: [table: 1. Set up Origin at the water, up is +. The whole trip, up and down, is one free-fall motion. 2. List the knowns $y_i = 19\text{ m}$, $y_f = 0$, $v_i = +6\text{ m/s}$, $a = -9.8\text{ m/s}^2$. 3. Plan For the top, $v_f = 0$, so the v² equation gives $y_{\max}$. For the landing, the v² equation gives $v_f$, then the velocity equation gives $t$ without a quadratic. 4. Equations $$\begin{aligned}&y_f = \tfrac{1}{2}at^2 + v_i t + y_i \\[4pt] &v_f = at + v_i \\[4pt] &v_f^2 = v_i^2 + 2a(y_f - y_i)\end{aligned}$$ From your equation sheet.] | (a) Highest point | At the top $v = 0$. Use the v² equation: | $$\begin{aligned}&0 = v_i^2 + 2a(y_{\max} - y_i) \\[4pt] &y_{\max} = y_i - \dfrac{v_i^2}{2a} \\[4pt] &y_{\max} = 19 - \dfrac{6^2}{2(-9.8)} \\[4pt] &y_{\max} = 20.8\text{ m}\end{aligned}$$ | (b) Final velocity | Use the whole trip with the v² equation. Take the negative root because the rock is moving down: | $$\begin{aligned}&v_f^2 = v_i^2 + 2a(y_f - y_i) \\[4pt] &v_f^2 = 6^2 + 2(-9.8)(0 - 19) \\[4pt] &v_f = -\sqrt{408.4} \\[4pt] &v_f = -20.2\text{ m/s}\end{aligned}$$ | (c) Time | Now $v_f$ is known. Use the velocity equation: | $$\begin{aligned}&v_f = at + v_i \\[4pt] &t = \dfrac{v_f - v_i}{a} \\[4pt] &t = \dfrac{-20.2 - 6}{-9.8} \\[4pt] &t = 2.67\text{ s}\end{aligned}$$ | It ta
+
+
+######## propU1 — Proportional Reasoning: Motion
+--- sample 1
+STEM: A rock is dropped from rest. Use $t = \sqrt{\dfrac{2h}{g}}$. If the drop height ($h$) is multiplied by 9 and everything else stays the same, how does the fall time change?
+   [choice] The fall time {*Increases / Decreases / Stays the same}
+   [num] The fall time is multiplied by => \text{factor} = 3 
+SOL: Identify the power. In $t = \sqrt{\dfrac{2h}{g}}$, $h$ is under a square root. | $$\begin{aligned}\text{factor} &= \sqrt{9.00} = 3.00\end{aligned}$$
+
+
+######## nameDirection — Vectors: Name the Direction
+--- sample 1
+STEM: A hiker's displacement is $41\text{ m}$, drawn on the compass. The angle is measured from the east axis.
+   [choice] Name of the direction {40° east of north / 40° south of east / 50° north of east / *40° north of east}
+   [num] Same direction measured from the north axis: ___° east of north => \theta = 50 ^\circ
+SOL: (a) Name of the direction | Read the name backward. "40° north of east" means: start pointing east, then turn 40° toward north. The LAST word is where you start. | The arc starts on the east axis and opens toward north, so the name is 40° north of east . | Watch for "40° east of north": it swaps the words, so it starts on the wrong axis. | (b) From the other axis | The two angles in the corner add to 90°: | $$\begin{aligned}&\theta = 90^\circ - 40^\circ \\[4pt] &\theta = 50^\circ\end{aligned}$$ | The same direction is 50° east of north .
+
+
+######## graphicalAdd — Vectors: Graphical Addition
+--- sample 1
+STEM: Mrs. Gordon's runner makes two moves, $\vec A$ then $\vec B$, drawn tip to tail on the grid. Each square is $10\text{ m}$. Read the resultant (start to finish) from the grid.
+   [num] x part of the resultant (east is +) => R_x = 70 \text{ m}
+   [num] y part of the resultant (north is +) => R_y = 40 \text{ m}
+   [num] Size of the resultant => R = 80.62257748298549 \text{ m}
+   [num] Angle from the east-west line => \theta = 29.74488129694222 ^\circ
+   [choice] Direction {*N of E / N of W / S of W / S of E}
+SOL: Count squares from the start to the tip of $\vec B$: 7 squares right (east) and 4 squares up (north). | (a) x part | $$\begin{aligned}&R_x = (7)(10) \\[4pt] &R_x = 70\text{ m}\end{aligned}$$ | (b) y part | $$\begin{aligned}&R_y = (4)(10) \\[4pt] &R_y = 40\text{ m}\end{aligned}$$ | (c) Size of the resultant | $$\begin{aligned}&R = \sqrt{R_x^2 + R_y^2} \\[4pt] &R = \sqrt{(70)^2 + (40)^2} \\[4pt] &R = 80.6\text{ m}\end{aligned}$$ | (d) Angle | $$\begin{aligned}&\theta = \tan^{-1}\left(\dfrac{40}{70}\right) \\[4pt] &\theta = 29.7^\circ\end{aligned}$$ | (e) Direction | $R_x$ is positive (east) and $R_y$ is positive (north): 29.7° N of E .
+
+
+######## crossTime — Relative Velocity: Time to Cross
+--- sample 1
+STEM: Mr. White drives a small motorboat straight across a river $250\text{ m}$ wide, aimed directly at the far bank at $6.3\text{ m/s}$ relative to the water. The current flows downstream at $3.7\text{ m/s}$. Derive an expression for each quantity first, then solve.
+   [num] Time to cross => t = 39.682539682539684 \text{ s}
+   [num] Distance carried downstream => d = 146.82539682539684 \text{ m}
+   [num] Speed relative to the shore => v = 7.306161783043131 \text{ m/s}
+SOL: Split into two worlds. Across: only the boat's own speed moves it across. Downstream: only the current carries it downstream. Both happen during the same time. | (a) Time to cross | $$\begin{aligned}&t = \dfrac{w}{v_b} \\[4pt] &t = \dfrac{250}{6.3} \\[4pt] &t = 39.7\text{ s}\end{aligned}$$ | (b) Distance downstream | $$\begin{aligned}&d = v_r t \\[4pt] &d = (3.7)(39.7) \\[4pt] &d = 147\text{ m}\end{aligned}$$ | (c) Speed relative to the shore | Add the two perpendicular velocities: | $$\begin{aligned}&v = \sqrt{v_b^2 + v_r^2} \\[4pt] &v = \sqrt{6.3^2 + 3.7^2} \\[4pt] &v = 7.31\text{ m/s}\end{aligned}$$ | A faster current carries the boat farther downstream but does not change the crossing time. The boat lands $290\text{ m}$ from where it started.
+
+
+######## hitTarget — Horizontal Launch: Hit the Target
+--- sample 1
+STEM: A marble rolls off a table $1.05\text{ m}$ tall at $1.76\text{ m/s}$. Mr. Jantz wants it to land in a cup $0.16\text{ m}$ tall sitting on the floor. Derive an expression for each quantity first, then solve.
+   [num] Vertical displacement from the table top to the top of the cup => \Delta y = -0.89 \text{ m}
+   [num] Time to fall that far => t = 0.4261838254336085 \text{ s}
+   [num] Distance from the table edge to the cup => x_f = 0.750083532763151 \text{ m}
+SOL: [table: 1. Set up Origin on the floor below the edge, up is +. The marble must end at the TOP of the cup, $y_f = 0.16\text{ m}$, not at the floor. 2. Split, then fill the table It leaves horizontally, so there is nothing to split. x-world: $v_{ix} = 1.76\text{ m/s}$, $a_x = 0$. y-world: $y_i = 1.05\text{ m}$, $y_f = 0.16\text{ m}$, $v_{iy} = 0$, $a_y = -9.8\text{ m/s}^2$. 3. Plan Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The x-world needs that $t$ to place the cup. 4. Kinematic equations $$\begin{aligned}&\text{x-world: } x_f = v_{ix}t + x_i \\[4pt] &\text{y-world: } y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i\end{aligned}$$] | (a) Vertical displacement | $$\begin{aligned}&\Delta y = y_f - y_i \\[4pt] &\Delta y = 0.16 - 1.05 \\[4pt] &\Delta y = -0.890\text{ m}\end{aligned}$$ | (b) Time to fall | Start from the y-world position equation with $v_{iy} = 0$: | $$\begin{aligned}&y_f = \tfrac{1}{2}a_y t^2 + y_i \\[4pt] &t = \sqrt{\dfrac{2(y_f - y_i)}{a_y}} \\[4pt] &t = \sqrt{\dfrac{2(-0.890)}{-9.8}} \\[4pt] &t = 0.426\text{ s}\end{aligned}$$ | (c) Distance to the cup | Now $t$ is known. Use the x-world equation: | $$\begin{aligned}&x_f = v_{ix} t \\[4pt] &x_f = (1.76)(0.426) \\[4pt] &x_f = 0.750\text{ m}\end{aligned}$$ | Aiming for the floor ins
+
+
+######## clearWall — Angled Launch: Clear the Wall
+--- sample 1
+STEM: Mr. Graham's kicker launches a football from the ground at $24\text{ m/s}$, $34^\circ$ above the horizontal. The crossbar is $28\text{ m}$ away and $3.05\text{ m}$ high. Ignore air resistance. Derive an expression for each quantity first, then solve.
+   [num] Time to reach the wall => t = 1.4072542732545563 \text{ s}
+   [num] Height of the football when it gets there => y = 9.18245198258122 \text{ m}
+   [choice] Does it clear it {*Yes, it clears / No, it is too low}
+SOL: [table: 1. Set up Origin at the launch point on the ground, up and forward are +. 2. Split, then fill the table $$\begin{aligned}&v_{ix} = v\cos\theta \\[4pt] &v_{ix} = (24)\cos 34^\circ \\[4pt] &v_{ix} = 19.9\text{ m/s} \\[4pt] &v_{iy} = v\sin\theta \\[4pt] &v_{iy} = (24)\sin 34^\circ \\[4pt] &v_{iy} = 13.4\text{ m/s}\end{aligned}$$x-world: $x_f = 28\text{ m}$, $a_x = 0$. y-world: $y_i = 0$, $a_y = -9.8\text{ m/s}^2$. 3. Plan Which world has three knowns? The x-world ($x_i$, $x_f$, $v_{ix}$), so it gives the time to reach the wall. Then the y-world gives the height at that time. 4. Kinematic equations $$\begin{aligned}&\text{x-world: } x_f = v_{ix}t + x_i \\[4pt] &\text{y-world: } y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i\end{aligned}$$] | (a) Time to reach the wall | Start from the x-world equation: | $$\begin{aligned}&x_f = v_{ix}t \\[4pt] &t = \dfrac{x_f}{v_{ix}} \\[4pt] &t = \dfrac{28}{19.9} \\[4pt] &t = 1.41\text{ s}\end{aligned}$$ | (b) Height at the wall | Now $t$ is known. Use the y-world position equation: | $$\begin{aligned}&y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i \\[4pt] &y_f = \tfrac{1}{2}(-9.8)(1.41)^2 + (13.4)(1.41) + 0 \\[4pt] &y_f = 9.18\text{ m}\end{aligned}$$ | (c) Does it clear it | $9.18\text{ m}$ is more than $3.05\text{ m}$, so it clears the crossbar.
+
+
+######## propU2 — Proportional Reasoning: Launches and Rivers
+--- sample 1
+STEM: A ball rolls off a table. Use $x_f = v_{ix}\sqrt{\dfrac{2h}{g}}$. If the launch speed ($v_{ix}$) triples and everything else stays the same, how does the landing distance change?
+   [choice] The landing distance {*Increases / Decreases / Stays the same}
+   [num] The landing distance is multiplied by => \text{factor} = 3 
+SOL: Identify the power. In $x_f = v_{ix}\sqrt{\dfrac{2h}{g}}$, $v_{ix}$ is first power on top. | $$\begin{aligned}\text{factor} &= (3.00)^{1} = 3.00\end{aligned}$$
+
+
+######## staticKinetic — Friction: Static or Kinetic
+--- sample 1
+STEM: Mr. Madigan pushes horizontally on a $33\text{ kg}$ crate resting on a level floor ($\mu_s = 0.54$, $\mu_k = 0.43$). First the push is $100\text{ N}$, then it is increased to $217\text{ N}$. Derive an expression for each quantity first, then solve.
+   [num] Maximum static friction => F_{sf,\max} = 174.63600000000002 \text{ N}
+   [num] Friction force while pushing with 100 N => F_f = 100 \text{ N}
+   [choice] Does the crate move with the 217 N push {*Yes / No}
+   [num] Acceleration with the 217 N push => a = 2.3617575757575753 \text{ m/s}^2
+SOL: [table: 1. Set up [svg] 2. Split No angled forces, so there is nothing to split. 3. Net force equations $$\begin{aligned}&\Sigma F_x = F_{\text{push}} - F_f = ma \\[4pt] &\Sigma F_y = F_N - mg = 0 \quad{\small\text{(balanced forces, no vertical acceleration)}}\end{aligned}$$ 4. Plan Friction depends on $F_N$, so calculate $F_N$ first. Compare each push with the most static friction can hold, $F_{sf,\max} = \mu_s F_N$. If it moves, use kinetic friction in the x equation.] | (a) Maximum static friction | Friction depends on $F_N$, so start from the y equation: | $$\begin{aligned}&F_N - mg = 0 \\[4pt] &F_N = mg = (33)(9.8) = 323\text{ N}\end{aligned}$$ | Substitute $F_N = mg$: | $$\begin{aligned}&F_{sf,\max} = \mu_s F_N \\[4pt] &F_{sf,\max} = (0.54)(323) = 175\text{ N}\end{aligned}$$ | (b) Friction with the 100 N push | $100\text{ N}$ is less than $175\text{ N}$, so static friction holds and the crate stays at rest. Start from the x equation with $a = 0$: | $$\begin{aligned}&F_{\text{push}} - F_f = 0 \quad{\small\text{(balanced forces, at rest)}} \\[4pt] &F_f = F_{\text{push}} = 100\text{ N}\end{aligned}$$ | Not $175\text{ N}$: that is only the most static friction can do. | (c) Does it move with 217 N? | Yes. $217\text{ N}$ is more than $175\text{ N}$, so the crate breaks loose and
+
+
+######## speedAfterPush — Second Law: Speed After a Push
+--- sample 1
+STEM: Mr. White pulls a tackling sled ($m = 22\text{ kg}$) from rest across a level floor with a horizontal force of $163\text{ N}$. $\mu_k = 0.32$. Derive an expression for each quantity first, then solve.
+   [num] Acceleration => a = 4.273090909090909 \text{ m/s}^2
+   [num] Speed after 3.6 s => v_f = 15.383127272727274 \text{ m/s}
+   [num] Distance traveled in 3.6 s => \Delta x = 27.689629090909094 \text{ m}
+SOL: [table: 1. Set up [svg] 2. Split No angled forces, so there is nothing to split. 3. Net force equations $$\begin{aligned}&\Sigma F_x = F - F_{kf} = ma \\[4pt] &\Sigma F_y = F_N - mg = 0 \quad{\small\text{(balanced forces, no vertical acceleration)}}\end{aligned}$$ 4. Plan Friction depends on $F_N$: the y equation gives $F_N = mg$. The x equation gives $a$. Then $a$ is the bridge to the motion: use kinematics.] | (a) Acceleration | Friction depends on $F_N$. From the y equation, $F_N = mg$. | Start from the x equation. Substitute $F_{kf} = \mu_k F_N = \mu_k mg$: | $$\begin{aligned}&F - \mu_k mg = ma \\[4pt] &a = \dfrac{F - \mu_k mg}{m} \\[4pt] &a = \dfrac{163 - (0.32)(22)(9.8)}{22} = 4.27\text{ m/s}^2\end{aligned}$$ | (b) Speed | Now $a$ is known. We know $v_i = 0$ (from rest), $a$ and $t$, so use the velocity equation: | $$\begin{aligned}&v_f = at + v_i \\[4pt] &v_f = (4.27)(3.6) + 0 = 15.4\text{ m/s}\end{aligned}$$ | (c) Distance | Use the position equation with $v_i = 0$: | $$\begin{aligned}&x_f = \tfrac{1}{2}at^2 + v_i t \\[4pt] &x_f = \tfrac{1}{2}(4.27)(3.6)^2 + 0 + 0 = 27.7\text{ m}\end{aligned}$$
+
+
+######## rampPushConst — Ramps: Push Up at Constant Speed
+--- sample 1
+STEM: Mr. Jantz pushes a $20\text{ kg}$ box up a ramp tilted $17^\circ$, pushing parallel to the ramp. The box moves up at a constant speed. The ramp is frictionless. Derive an expression for each quantity first, then solve.
+   [num] Normal force => F_N = 187.43573216875495 \text{ N}
+   [num] Push needed to keep it moving up at constant speed => F_P = 57.304854125656405 \text{ N}
+SOL: [table: 1. Set up [svg] 2. Split Rotate the axes along the ramp. $F_{gx} = mg\sin\theta$ is across from the 17° angle (down the slope). $F_{gy} = mg\cos\theta$ is next to it (into the ramp). 3. Net force equations $$\begin{aligned}&\Sigma F_x = F_P - F_{gx} = 0 \quad{\small\text{(balanced forces, constant speed)}} \\[4pt] &\Sigma F_y = F_N - F_{gy} = 0 \quad{\small\text{(balanced forces, no acceleration off the ramp)}}\end{aligned}$$ 4. Plan The y equation gives $F_N$. The x equation gives the push.] | (a) Normal force | Start from the y equation. Substitute $F_{gy} = mg\cos\theta$: | $$\begin{aligned}&F_N - mg\cos\theta = 0 \\[4pt] &F_N = mg\cos\theta \\[4pt] &F_N = (20)(9.8)\cos 17^\circ = 187\text{ N}\end{aligned}$$ | (b) Push | Start from the x equation. Substitute $F_{gx} = mg\sin\theta$: | $$\begin{aligned}&F_P - mg\sin\theta = 0 \\[4pt] &F_P = mg\sin\theta \\[4pt] &F_P = 57.3 = 57.3\text{ N}\end{aligned}$$ | Check: the push is less than the weight ($196\text{ N}$). That is why ramps make lifting easier.
+
+
+######## twoBlocks — Connected Objects: Two Blocks Pushed Together
+--- sample 1
+STEM: Mr. White pushes horizontally with $32\text{ N}$ on block 1 ($m_1 = 5.7\text{ kg}$), which pushes block 2 ($m_2 = 5.8\text{ kg}$) across the floor. Both blocks have $\mu_k = 0.15$ with the floor. Derive an expression for each quantity first, then solve.
+   [num] Acceleration of the blocks => a = 1.3126086956521739 \text{ m/s}^2
+   [num] Force block 1 exerts on block 2 => F_{12} = 16.139130434782608 \text{ N}
+SOL: [table: 1. Set up [svg] [svg] 2. Split No angled forces, so there is nothing to split. 3. Net force equations $$\begin{aligned}&\Sigma F_{\text{sys}} = F_{\text{push}} + \cancel{F_{21}} - \cancel{F_{12}} - \mu_k(m_1 + m_2)g = (m_1 + m_2)a \\[4pt] &\text{Block 2: } \Sigma F_x = F_{12} - \mu_k m_2 g = m_2 a \\[4pt] &\text{Block 1: } \Sigma F_x = F_{\text{push}} - F_{21} - \mu_k m_1 g = m_1 a\end{aligned}$$ 4. Plan Acceleration: use the system (the contact forces are an internal third-law pair and cancel). Contact force: use one object (block 2 is simplest), then check with block 1.] | (a) Acceleration | Start from the system equation. The contact pair is internal, so it cancels. Solve for $a$: | $$\begin{aligned}&F_{\text{push}} - \mu_k(m_1 + m_2)g = (m_1 + m_2)a \\[4pt] &a = \dfrac{F_{\text{push}} - \mu_k(m_1 + m_2)g}{m_1 + m_2} \\[4pt] &a = \dfrac{32 - (0.15)(5.7 + 5.8)(9.8)}{5.7 + 5.8} = 1.31\text{ m/s}^2\end{aligned}$$ | (b) Contact force | Use one object. Start from block 2's equation: | $$\begin{aligned}&F_{12} - \mu_k m_2 g = m_2 a \\[4pt] &F_{12} = m_2 a + \mu_k m_2 g \\[4pt] &F_{12} = (5.8)(1.31) + (0.15)(5.8)(9.8) = 16.1\text{ N}\end{aligned}$$ | Check with block 1: $F_{\text{push}} - F_{21} - \mu_k m_1 g = 7.48\text{ N}$ and $m_1 a = 7.48\text{ N}$. They match.
+
+
+######## propU3 — Proportional Reasoning: Forces
+--- sample 1
+STEM: A crate rests on a level floor. Use $F_{sf,\max} = \mu_s mg$. If the mass ($m$) triples and everything else stays the same, how does the push needed to start it moving change?
+   [choice] The push needed to start it moving {*Increases / Decreases / Stays the same}
+   [num] The push needed to start it moving is multiplied by => \text{factor} = 3 
+SOL: Identify the power. In $F_{sf,\max} = \mu_s mg$, $m$ is first power on top. | $$\begin{aligned}\text{factor} &= (3.00)^{1} = 3.00\end{aligned}$$
+
+
+######## derivePull — Derive an Expression: Angled Pull
+--- sample 1
+STEM: Mr. White drags a tackling sled (mass $m = 26\text{ kg}$) across a level floor with a rope that pulls with tension $F_T = 120\text{ N}$ at $\theta = 20^\circ$ above the horizontal. The coefficient of kinetic friction is $\mu_k = 0.35$. Type the expression using the buttons or the keyboard. Any correct algebraic form counts.
+   [expr] Derive an expression for the acceleration of the sled ($a$) in terms of $F_T$, $\theta$, $\mu_k$, $m$, and $g$ => a = \dfrac{F_T\cos\theta - \mu_k(mg - F_T\sin\theta)}{m}
+   [num] Solve for the acceleration => a = 1.4595369428456577 \text{ m/s}^2
+   [choice] Use your expression from (a): if the tension doubles, the acceleration {Less than doubles / Doubles / *More than doubles}
+SOL: [table: 1. Set up Forces: $F_T$ at $\theta$ above horizontal, $F_{kf}$ backward, $F_N$ up, $F_g = mg$ down. +x forward, up is +. 2. Split $F_{Tx}$ is next to the angle: $F_{Tx} = F_T\cos\theta$. $F_{Ty}$ is across from the angle: $F_{Ty} = F_T\sin\theta$ (up). 3. Net force equations $$\begin{aligned}&\Sigma F_x = F_{Tx} - F_{kf} = ma \\[4pt] &\Sigma F_y = F_N + F_{Ty} - mg = 0 \quad{\small\text{(balanced forces, no vertical acceleration)}}\end{aligned}$$ 4. Plan Friction depends on $F_N$, so solve the y equation for $F_N$ first. Then substitute into the x equation and solve for $a$.] | (a) Derive | Friction depends on $F_N$, so start from the y equation: | $$\begin{aligned}&F_N + F_T\sin\theta - mg = 0 \\[4pt] &F_N = mg - F_T\sin\theta\end{aligned}$$ | Back to the x equation. Substitute $F_{kf} = \mu_k F_N = \mu_k(mg - F_T\sin\theta)$: | $$\begin{aligned}&F_T\cos\theta - \mu_k(mg - F_T\sin\theta) = ma \\[4pt] &a = \dfrac{F_T\cos\theta - \mu_k(mg - F_T\sin\theta)}{m}\end{aligned}$$ | (b) Solve | $$\begin{aligned}&a = \dfrac{(120)\cos 20^\circ - (0.35)\left[(26)(9.8) - (120)\sin 20^\circ\right]}{26} \\[4pt] &a = 1.46\text{ m/s}^2\end{aligned}$$ | (c) Tension doubles | The forward pull doubles, and the bigger upward pull also lowers $F_N$, so friction shrinks. The acceleration more 
+
+
+######## deriveLift — Derive an Expression: Lifting with a Cable
+--- sample 1
+STEM: A helicopter lifts a crate (mass $m = 150\text{ kg}$) straight up from rest with a cable. It rises a height $h = 5\text{ m}$ in a time $t = 2.8\text{ s}$ with constant acceleration. Type the expression using the buttons or the keyboard. Any correct algebraic form counts.
+   [expr] Derive an expression for the tension in the cable ($F_T$) in terms of $m$, $h$, $t$, and $g$ => F_T = m\left(g + \dfrac{2h}{t^2}\right)
+   [num] Solve for the tension in the cable => F_T = 1661.3265306122448 \text{ N}
+   [choice] Use your expression from (a): if the mass doubles (same height and time), the tension {Less than doubles / *Doubles / More than doubles}
+SOL: [table: 1. Set up Forces: $F_T$ up (cable), $F_g = mg$ down. Up is +. 2. Split No angled forces, so there is nothing to split. 3. Net force equations $$\begin{aligned}&\Sigma F_y = F_T - mg = ma\end{aligned}$$ 4. Plan We need $a$, and kinematics gives it from the height and time (from rest, $v_i = 0$). Then substitute $a$ into the net force equation.] | (a) Derive | We know $v_i = 0$, the height and the time, so use the position equation for $a$: | $$\begin{aligned}&y_f = \tfrac{1}{2}at^2 + v_i t + y_i \\[4pt] &h = \tfrac{1}{2}at^2 \\[4pt] &a = \dfrac{2h}{t^2}\end{aligned}$$ | Start from the net force equation. Substitute $a = \dfrac{2h}{t^2}$: | $$\begin{aligned}&F_T - mg = ma \\[4pt] &F_T = mg + ma \\[4pt] &F_T = m\left(g + \dfrac{2h}{t^2}\right)\end{aligned}$$ | (b) Solve | $$\begin{aligned}&F_T = (150)\left(9.8 + \dfrac{2(5)}{(2.8)^2}\right) = 1660\text{ N}\end{aligned}$$ | (c) Mass doubles | $m$ multiplies everything, so the tension doubles: $3320\text{ N}$.
+
+
+######## deriveRamp — Derive an Expression: Shoved up a Rough Ramp
+--- sample 1
+STEM: Mr. Lehman launches a sled up a ramp tilted $\theta = 15^\circ$ above horizontal. It leaves the push moving at $v_i = 7\text{ m/s}$ and slides up until it stops. The coefficient of kinetic friction is $\mu_k = 0.1$. Type the expression using the buttons or the keyboard. Any correct algebraic form counts.
+   [expr] Derive an expression for the distance it slides up the ramp ($d$) in terms of $v_i$, $\theta$, $\mu_k$, and $g$ => d = \dfrac{v_i^2}{2g(\sin\theta + \mu_k\cos\theta)}
+   [num] Solve for the distance => d = 7.034097381555464 \text{ m}
+   [choice] Use your expression from (a): if the push speed is tripled, the distance is multiplied by {3 / *6 / 9}
+SOL: [table: 1. Set up Tilted axes: +x up the ramp (the way it moves). Forces: $F_N$, $F_g$, and $F_{kf}$ down the slope (it slides up). 2. Split $F_{gx} = mg\sin\theta$ is across from the angle (down the slope). $F_{gy} = mg\cos\theta$ is next to it (into the ramp). 3. Net force equations $$\begin{aligned}&\Sigma F_x = -F_{gx} - F_{kf} = ma \\[4pt] &\Sigma F_y = F_N - F_{gy} = 0 \quad{\small\text{(balanced forces, no acceleration off the ramp)}}\end{aligned}$$ 4. Plan Friction depends on $F_N$: the y equation gives $F_N$. The x equation gives $a$. It stops and no time is given, so the $v^2$ equation gives the distance.] | (a) Derive | Friction depends on $F_N$, so start from the y equation: | $$\begin{aligned}&F_N - mg\cos\theta = 0 \\[4pt] &F_N = mg\cos\theta\end{aligned}$$ | Back to the x equation. Substitute $F_{kf} = \mu_k mg\cos\theta$: | $$\begin{aligned}&-mg\sin\theta - \mu_k mg\cos\theta = ma \\[4pt] &a = -g(\sin\theta + \mu_k\cos\theta)\end{aligned}$$ | Now use kinematics with $v_f = 0$. Substitute $a$: | $$\begin{aligned}&v_f^2 = v_i^2 + 2ax_f \\[4pt] &0 = v_i^2 - 2g(\sin\theta + \mu_k\cos\theta)\,d \\[4pt] &d = \dfrac{v_i^2}{2g(\sin\theta + \mu_k\cos\theta)}\end{aligned}$$ | (b) Solve | $$\begin{aligned}&d = \dfrac{(7)^2}{2(9.8)(\sin 15^\circ + 0.1\cos 15^\circ)} = 7.03\te
+
+
+######## deriveCart — Derive an Expression: Cart and Hanging Mass
+--- sample 1
+STEM: A cart (mass $m_1 = 0.6\text{ kg}$) sits on a level, frictionless track. A string runs over a light pulley at the end of the track to a hanging mass ($m_2 = 0.1\text{ kg}$). The cart is released from rest. Type the expression using the buttons or the keyboard. Any correct algebraic form counts.
+   [expr] Derive an expression for the acceleration of the cart ($a$) in terms of $m_1$, $m_2$, and $g$ => a = \dfrac{m_2 g}{m_1 + m_2}
+   [num] Solve for the acceleration => a = 1.4000000000000001 \text{ m/s}^2
+   [choice] Use your expression from (a): if the cart's mass doubles, the acceleration becomes {Less than half as large / Half as large / *More than half as large}
+SOL: [table: 1. Set up Cart: $F_T$ toward the pulley ($F_N$ and $F_g$ balance). Hanging mass: $m_2 g$ down, $F_T$ up. Positive turns around the pulley: toward the pulley for the cart, down for the hanging mass. 2. Split No angled forces, so there is nothing to split. 3. Net force equations $$\begin{aligned}&\Sigma F_{\text{sys}} = m_2 g + \cancel{F_T} - \cancel{F_T} = (m_1 + m_2)a \\[4pt] &\text{Cart: } \Sigma F_x = F_T = m_1 a \\[4pt] &\text{Hanging: } \Sigma F_y = m_2 g - F_T = m_2 a\end{aligned}$$ 4. Plan Acceleration: use the system (the tension pair is internal and cancels). Tension: use one object.] | (a) Derive | Start from the system equation. $F_T$ is internal, so it cancels. Solve for $a$: | $$\begin{aligned}&m_2 g = (m_1 + m_2)a \\[4pt] &a = \dfrac{m_2 g}{m_1 + m_2}\end{aligned}$$ | (b) Solve | $$\begin{aligned}&a = \dfrac{(0.1)(9.8)}{0.6 + 0.1} = 1.40\text{ m/s}^2\end{aligned}$$ | (c) Cart's mass doubles | Only part of the bottom doubles, so the bottom grows by less than 2 times and $a$ is more than half as large: $0.754\text{ m/s}^2$.
+
+
+######## deriveHoriz — Derive an Expression: Horizontal Launch Distance
+--- sample 1
+STEM: Mrs. Luksic's softball rolls off the edge of the bleachers at $v_i = 2.4\text{ m/s}$, a height $h = 1.97\text{ m}$ above the floor. Type the expression using the buttons or the keyboard. Any correct algebraic form counts.
+   [expr] Derive an expression for the horizontal distance it travels before it lands ($x$) in terms of $v_i$, $h$, and $g$ => x = v_i\sqrt{\dfrac{2h}{g}}
+   [num] Solve for the horizontal distance => x = 1.52176052716609 \text{ m}
+   [choice] Use your expression from (a): if the height is multiplied by 9, the distance is multiplied by {*3 / 9 / 81}
+SOL: [table: 1. Set up Origin on the floor below the edge, up is +. It leaves horizontally, so $v_{iy} = 0$. 2. Split, then fill the table Nothing to split. x-world: $v_{ix} = v_i$, $a_x = 0$. y-world: $y_i = h$, $y_f = 0$, $v_{iy} = 0$, $a_y = -g$. 3. Plan Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The x-world needs that $t$ for the distance. 4. Kinematic equations $$\begin{aligned}&\text{x-world: } x_f = v_{ix}t + x_i \\[4pt] &\text{y-world: } y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i\end{aligned}$$] | (a) Derive | Start from the y-world position equation. $v_{iy} = 0$, $y_i = h$, $y_f = 0$: | $$\begin{aligned}&y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i \\[4pt] &0 = -\tfrac{1}{2}gt^2 + h \\[4pt] &t = \sqrt{\dfrac{2h}{g}}\end{aligned}$$ | Now use the x-world equation. No horizontal acceleration, so the speed stays $v_i$: | $$\begin{aligned}&x = v_i t \\[4pt] &x = v_i\sqrt{\dfrac{2h}{g}}\end{aligned}$$ | (b) Solve | $$\begin{aligned}&x = (2.4)\sqrt{\dfrac{2(1.97)}{9.8}} \\[4pt] &x = 1.52\text{ m}\end{aligned}$$ | (c) Height × 9 | $h$ is under a square root, so the distance is multiplied by $\sqrt{9} = 3$.
+
+
+######## deriveAngled — Derive an Expression: Angled Launch
+--- sample 1
+STEM: Mr. Graham chips a golf ball from ground level at $v_i = 29\text{ m/s}$, $\theta = 35^\circ$ above the horizontal. It lands back at the same height. Type the expression using the buttons or the keyboard. Any correct algebraic form counts.
+   [expr] Derive an expression for the time in the air ($t$) in terms of $v_i$, $\theta$, and $g$ => t = \dfrac{2v_i\sin\theta}{g}
+   [num] Solve for the time in the air => t = 3.3946360518735377 \text{ s}
+   [choice] Use your expression from (a): if the launch speed is multiplied by 3 (same angle), the time is multiplied by {*3 / 9 / √3}
+SOL: [table: 1. Set up Origin at the launch point, up and forward are +. It lands at the same height, so $y_i = y_f = 0$. 2. Split, then fill the table $$\begin{aligned}&v_{ix} = v_i\cos\theta \\[4pt] &v_{iy} = v_i\sin\theta\end{aligned}$$x-world: $a_x = 0$. y-world: $y_i = y_f = 0$, $a_y = -g$. 3. Plan Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. 4. Kinematic equations $$\begin{aligned}&\text{x-world: } x_f = v_{ix}t + x_i \\[4pt] &\text{y-world: } y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i\end{aligned}$$] | (a) Derive | Start from the y-world position equation with $y_i = y_f = 0$, then factor out $t$: | $$\begin{aligned}&y_f = \tfrac{1}{2}a_y t^2 + v_{iy}t + y_i \\[4pt] &0 = -\tfrac{1}{2}gt^2 + (v_i\sin\theta)t \\[4pt] &t = \dfrac{2v_i\sin\theta}{g}\end{aligned}$$ | (b) Solve | $$\begin{aligned}&t = \dfrac{2(29)\sin 35^\circ}{9.8} \\[4pt] &t = 3.39\text{ s}\end{aligned}$$ | (c) Speed × 3 | $v_i$ is to the first power, so the time is multiplied by 3.

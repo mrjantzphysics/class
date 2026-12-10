@@ -1,7 +1,7 @@
 // Unit 0 (honors Math Skills / general Physics Skills) practice generators. Loaded after practice.js.
 // Topics from the 26-27 Unit 0 tests and practice packets: solving for a variable, systems of equations,
 // right-triangle trig, Desmos linear fits (slope/intercept meaning + units, predictions), proportional
-// reasoning, metric conversions, scientific notation, sig figs.
+// reasoning, metric conversions, scientific notation.
 (function () {
   const sf = window.PRACTICE_UTIL.sf;
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -245,7 +245,7 @@
       diagram: scatter(pts, f.xl, f.yl) + tbl,
       steps: [`<b>Desmos.</b> Add a table, type the data, then on a new line type $${f.y}_1 \\sim m${f.x}_1 + b$. Desmos reports the best-fit values:`,
         lines([`m &= ${sf(M)}`, `b &= ${sf(B)}`]),
-        `<b>Meaning.</b> Write the line with the real variables: $${f.y} = ${sf(M)}\\,${f.x} + ${sf(B)}$. The slope is rise over run, $\\dfrac{\\Delta ${f.y}}{\\Delta ${f.x}}$, so its units are ${f.yu} per ${f.xu}: <b>${f.unit}</b>. ${f.mean}. The intercept is the value of $${f.y}$ when $${f.x} = 0$: ${f.bmean.charAt(0).toLowerCase() + f.bmean.slice(1)}.`,
+        `<b>Meaning.</b> Write the line with the real variables: $${f.y} = ${sf(M)}\\,${f.x} + ${sf(B)}$. The slope is rise over run, $\\dfrac{\\Delta ${f.y}}{\\Delta ${f.x}}$, so its units are <b>${f.unit}</b>. ${f.mean}. The intercept is the value of $${f.y}$ when $${f.x} = 0$: ${f.bmean.charAt(0).toLowerCase() + f.bmean.slice(1)}.`,
         `<b>Predict</b> by substituting into the line:`,
         lines([`${f.y} &= (${sf(M)})(${xNew}) + ${sf(B)} = ${sf(yNew)}\\text{ ${f.yu}}`])],
     };
@@ -256,10 +256,10 @@
     { eq: "a = \\dfrac{F_{\\text{net}}}{m}", y: "a", x: "m", xw: "the mass", yw: "the acceleration", p: -1, kind: "Inverse" },
     { eq: "a = \\dfrac{F_{\\text{net}}}{m}", y: "a", x: "F_{\\text{net}}", xw: "the net force", yw: "the acceleration", p: 1, kind: "Linear (direct)" },
     { eq: "KE = \\tfrac{1}{2}mv^2", y: "KE", x: "v", xw: "the speed", yw: "the kinetic energy", p: 2, kind: "Quadratic" },
-    { eq: "x_f - x_i = \\tfrac{1}{2}at^2", y: "x_f - x_i", x: "t", xw: "the time (starting from rest)", yw: "the displacement", p: 2, kind: "Quadratic" },
+    { eq: "x_f = \\tfrac{1}{2}at^2", y: "x_f", x: "t", xw: "the time (starting from rest)", yw: "the displacement", p: 2, kind: "Quadratic" },
     { eq: "t = \\sqrt{\\dfrac{2h}{g}}", y: "t", x: "h", xw: "the drop height", yw: "the fall time", p: 0.5, kind: "Square root" },
     { eq: "F_g = \\dfrac{Gm_1m_2}{r^2}", y: "F_g", x: "r", xw: "the distance between the objects", yw: "the gravitational force", p: -2, kind: "Inverse square" },
-    { eq: "v_f^2 = 2a(x_f - x_i)", y: "x_f - x_i", x: "v_f", xw: "the final speed (starting from rest, same acceleration)", yw: "the stopping distance", p: 2, kind: "Quadratic" },
+    { eq: "v_f^2 = 2ax_f", y: "x_f", x: "v_f", xw: "the final speed (starting from rest, same acceleration)", yw: "the stopping distance", p: 2, kind: "Quadratic" },
   ];
   const KINDS = ["Linear (direct)", "Inverse", "Quadratic", "Square root", "Inverse square"];
   const FR = k => ({ 0.5: "\\tfrac{1}{2}", 0.25: "\\tfrac{1}{4}", [1 / 3]: "\\tfrac{1}{3}", [1 / 9]: "\\tfrac{1}{9}", [1 / 16]: "\\tfrac{1}{16}" })[k] || sf(k);
@@ -276,7 +276,7 @@
         num(`${P.yw.charAt(0).toUpperCase() + P.yw.slice(1)} is multiplied by`, "\\text{factor}", "", f, { tol: 0.01 })],
       steps: [`<b>Identify the power.</b> ${P.p === 1 ? `$${P.x}$ is to the first power on top: linear.` : P.p === -1 ? `$${P.x}$ is in the bottom: inverse.` : P.p === 2 ? `$${P.x}$ is squared on top: quadratic.` : P.p === -2 ? `$${P.x}$ is squared in the bottom: inverse square.` : `$${P.x}$ is under a square root: square root.`}`,
         `<b>Apply the change</b> to that power:`,
-        lines([`\\text{factor} &= (${FR(k)})^{${P.p === 0.5 ? "1/2" : P.p}} = ${FR(f)}`]),
+        lines([P.p === 0.5 ? `\\text{factor} &= \\sqrt{${FR(k)}} = ${FR(f)}` : `\\text{factor} &= (${FR(k)})^{${P.p}} = ${FR(f)}`]),
         `<b>Check.</b> ${f > 1 ? "The answer is bigger than 1, so " + P.yw + " increases." : "The answer is less than 1, so " + P.yw + " decreases."}`],
     };
   }
@@ -343,39 +343,6 @@
     };
   }
 
-  // ---------- sig figs (general) ----------
-  function sfCase() {
-    const k = pick(["lead", "trail", "capt", "whole", "plain"]);
-    if (k === "lead") { const d = rnd(1, 9) + "" + rnd(0, 9) + (Math.random() < 0.5 ? "0" : ""), z = "0." + "0".repeat(rnd(1, 3)); return [z + d, d.length, "Leading zeros only hold the place. They never count."]; }
-    if (k === "trail") { const n = rnd(1, 99) + "." + "0".repeat(rnd(1, 2)); return [n, n.replace(".", "").replace(/^0+/, "").length, "Zeros at the end count when there is a decimal point."]; }
-    if (k === "capt") { const n = rnd(1, 9) + "0".repeat(rnd(1, 2)) + rnd(1, 9); return [n, n.length, "Zeros between nonzero digits always count."]; }
-    if (k === "whole") { const d = rnd(1, 9) + "" + rnd(1, 9), n = d + "0".repeat(rnd(1, 3)); return [n, d.length, "Zeros at the end of a whole number with no decimal point do not count."]; }
-    const n = (rnd(1, 999) + rnd(0.1, 0.9, 1)).toFixed(rnd(1, 2)); return [n, n.replace(".", "").replace(/^0+/, "").length, "All nonzero digits count."];
-  }
-  function sigFigs() {
-    const cs = [sfCase(), sfCase(), sfCase()];
-    let d, t, op, lo, val;
-    do {
-      d = rnd(10, 99, 1); while (String(d).endsWith("0")) d = rnd(10, 99, 1);
-      t = rnd(1, 9, 2); while (String(t).endsWith("0")) t = rnd(1, 9, 2);
-      op = pick(["div", "mult"]);
-      lo = Math.min(String(d).replace(".", "").length, String(t).replace(".", "").length);
-      val = op === "div" ? d / t : d * t;
-    } while (/0$/.test(sf(val, lo)) && !sf(val, lo).includes("."));
-    const right = sf(val, lo), opts = [right];
-    for (const o of [sf(val, lo + 2), sf(val, Math.max(1, lo - 1)), val.toFixed(4), sf(val, lo + 1), sf(val, lo + 3), val.toFixed(5)]) if (opts.length < 4 && !opts.some(x => +x === +o && x.length === o.length) && !opts.includes(o)) opts.push(o);
-    const units = op === "div" ? ["m", "s", "m/s"] : ["m/s", "s", "m"];
-    return {
-      title: "Significant figures",
-      intro: `In (a) to (c), count the significant figures. In (d), ${op === "div" ? `a cart travels $${d}\\text{ m}$ in $${t}\\text{ s}$. Its speed is $\\dfrac{${d}}{${t}}$.` : `a cart moves at $${d}\\text{ m/s}$ for $${t}\\text{ s}$. Its distance is $(${d})(${t})$.`}`,
-      parts: [...cs.map((c, k) => num(`${c[0]}`, "\\text{sig figs}", "", c[1], { abs: 0.01 })),
-        mc(`Answer with the correct sig figs`, opts.map(o => `${o} ${units[2]}`))],
-      steps: [...cs.map((c, k) => S.part(k, `$${c[0]}$`) + S.say(`$${c[0]}$ has <b>${c[1]}</b>. ${c[2]}`)),
-        S.part(3, "Answer with the correct sig figs") + `When you multiply or divide, the answer keeps the fewest sig figs of the measurements. $${d}$ has ${String(d).replace(".", "").length} and $${t}$ has ${String(t).replace(".", "").length}, so keep ${lo}.`,
-        lines([`${op === "div" ? `\\dfrac{${d}}{${t}}` : `(${d})(${t})`} &= ${val.toFixed(4)}`, `${op === "div" ? `\\dfrac{${d}}{${t}}` : `(${d})(${t})`} &\\approx ${right}\\text{ ${units[2]}}`])],
-    };
-  }
-
   Object.assign(window.PRACTICE, {
     solveFor: { name: "Algebra: Solve for a Variable", gen: solveFor },
     solveSystem: { name: "Algebra: Systems of Equations", gen: solveSystem },
@@ -385,6 +352,5 @@
     propReason: { name: "Graphs: Proportional Reasoning", gen: propReason },
     metricConvert: { name: "Units: Convert Metric and Time", gen: metricConvert },
     sciNotation: { name: "Units: Scientific Notation", gen: sciNotation },
-    sigFigs: { name: "Units: Count Sig Figs", gen: sigFigs },
   });
 })();

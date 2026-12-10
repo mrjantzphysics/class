@@ -8,10 +8,19 @@ window.PS_TP = "https://script.google.com/macros/s/AKfycbwr-sO2xwW5sSQjx-wIXQ41f
 // Semester 1 midterm review page (#ps-midterm). Files are the approved study guide + key (Physical Science > Semester & Final Exams).
 window.PS_MIDTERM = {
   title: "Semester 1 Midterm Review",
-  about: "The midterm is 100 multiple-choice questions on the Level 1 and Level 2 targets from Units 1-6. You will have a full periodic table during the test.",
+  date: "Thursday 12/17",
+  about: "The midterm is Thursday, December 17. It has 100 multiple-choice questions on the Level 1 and Level 2 targets from Units 1-6. You will have a full periodic table during the test.",
   guide: [L("Midterm Study Guide (PDF)","f","1N3tm2_gb_GsWhFw0xiFjKBKvqeJ7KLRF")],
-  key: [L("Full Solutions (PDF)","f","1PZmXuZKCNLhQGJ__oaWxGRP3Zy4GOWOz")]
+  key: [L("Full Solutions (PDF)","f","1PZmXuZKCNLhQGJ__oaWxGRP3Zy4GOWOz")],
+  // first page of each unit in the study guide PDF (7 = answers), for "Study guide: pages 4-5" in quiz results
+  pages: {1: 2, 2: 4, 3: 6, 4: 8, 5: 11, 6: 13, 7: 15}
 };
+// Riley 12-10: midterm quiz results go to Mr. Jantz through a Google Form (pre-filled link; entry = the Results question).
+// null = no "Send my results" box.
+window.PS_RESULTS_FORM = null;
+// Riley 12-09: "get the other units added to the website as coming soon" (names from the PS.# shared-drive folders). Gray, not linked.
+window.PS_SOON = [{n:7,name:"States of Matter"},{n:8,name:"Reactions of Matter"},{n:9,name:"Data Analysis and Graphing"},{n:10,name:"Motion"},
+  {n:11,name:"Forces"},{n:12,name:"Energy"},{n:13,name:"Waves, Sound and Light"},{n:14,name:"Electricity"}];
 window.PS_UNITS = [
 {n:1,name:"Measurement",scale:["d","1uvav9xCFqa12bcpO54rGnTpV4Jee2P1ar-fG6594_CI"],pk:L("Student Packet","d","1TX_ge0SsSZNLeLlBA2WYTJ8gSvYFkQutnR-DIdvSJCw"),pkKey:L("Full Solutions","d","1GrrMlRW2qLDD0UknB4y0IYFoVQ3HUg6FHOWvzS8V9GY"),
 notes:[L("Measurement Vocabulary","s","18UxK1TpkioVLYKbEyO4ig2YQ8oXhFeW2oz2Np_NNRKA",[1,2]),L("Measurement","s","1MDI9BFCSHuOCBED1uyK-PLGSXPD6lah72NBnT_5gUFI",[1,2,3,4]),L("Metric and SI Units","s","1SnC9rdxKHKuYzmLzlslq-5D-YitJD97w06N-yrW_3OU",[1,2]),L("Units and Conversions","s","1v2P34jkO6qvqeqRfMllM12drFbjaToEPuy4wfXwlx5o",[2,4]),L("Significant Figures","s","1tSUhdKLQtL77LkUXpKVeBv5B7_2BVXoL74AH6770J-U",[4])],
@@ -37,3 +46,50 @@ ck:["Four files (the packet, Level 4 notes, Level 4 sheet, the lab) are in your 
 notes:[L("Properties of Matter Vocabulary","s","1qi8jnW5NKynFjF6Au7OaJ_nKdcXXmR1OS-zf6v2WrmM",[1,2]),L("Chemical and Physical Properties","s","1sITHVoxwcK779gFwRwXnYkkc3IKHKrJqgZDnPANAaDs",[1,2]),L("Chemical vs. Physical Changes","f","1KaiTAehwtVdOaoCIgztPOJF-lHFvWSTd",[2,3]),L("Density","f","18xDik_PqAzoFST0y0T9lbvqcCJ79NWOp",[2,3]),L("Properties at Work","s","1hCeQKFNPgihELGNqcnSfGumKa3bhNxyUqgWkiLwb538",[4])],
 pr:{2:[L("Physical and Chemical Properties","f","1-ZkCMlBrGRxLSAfS9zryHgbF8kmnbv2P"),L("Chemical and Physical Changes","f","1-_7fCaFMgpSXtUzTt_K6cfJX-hQMXb0r"),L("Chemical and Physical Changes (Tier 2)","f","1-oVb6ZXLfmi5vHGRLwt61hUEvDyrUs8c")],3:[L("Chemical and Physical Changes (Tier 3)","f","1-ouaCE18fb1XappVl9s3EZk4vmNsoJj_")],4:[L("Properties at Work Practice","f","1ZsAdM3UCYA_CH4d1Nb0dt4qxVvD3sOS9")],m:[L("Levels 1-4 Practice","f","1lOdG6bWjV346rpx7qQwuv0HUMfdJTjqA"),L("Unit 6 Mixed Review","f","10jACIb0aKQcIZLrkOT_Scf7oRzcSJtjK")]},
 ck:["The Density Practice and Density Lab handouts aren't in Drive yet. Once they're in PS.6, I'll add them under Level 2 and Level 3.","Properties at Work Practice and Levels 1-4 Practice are the draft PDFs in your My Drive mockups folder (keys on the last page). Final copies in PS.6 should replace these links.","No separate Level 1 file; Level 1 practice is page 1 of Levels 1-4 Practice.","The Tier 2 and Tier 3 PDFs are from 2022."]}];
+// Printed practice with the answers on its last page (shown next to the link). Riley 12-08 site review.
+// Riley 12-08 "make keys for everything ... in red": practice file id -> its red key PDF (My Drive unit folders).
+// practice sheet id -> red answer key PDF (Riley 12-08 "make keys for everything ... in red"; My Drive unit folders)
+window.PS_KEYS = {
+  "1CvXSFmJ7obwdOlOhMgl_jjlN54-W7lnVosEGkshKpHY": "1YR5DTLQf-tIPpFlVdEZtL1_1EKQMC3E1",
+  "137itSe1OXoPWFQCyF6Kdv6HeQJcYGNGQADIX_1N9jQM": "1fXpGE7xKENu6vqe7JVQez281pXIrroWL",
+  "1kQCYKXk302S54GgE-r3PGaFza8zQOMd2dSzmTWpRUHo": "1WuIuvnUoJxFv2jvjFlDyQVM_qhvxL67w",
+  "1mbbp8kUezLdjys308Lrj0UOtW7YwqLvu": "11YjLs4p1tMXv1mGA9M_7SAVXAmK9FlVz",
+  "19bKRP4Rqs6-KEmn6C9-wOKNfaVtxa3P7linEab7Y9nQ": "1VqEWf5UUu0OQfwpK8MjLNW1G6BuoymuR",
+  "1FGN9bo7usHrIGdLpFgIL7ssn2MdSb6Sc": "1jaZHdKW75sxPRdlFznF3QSyytzOHB8hT",
+  "1DjD0r2VDHOhDuMZVhbgqs9xOmtXAt89Y": "1_49VjXoPb92y16eMggj0WtOhR4EXAJSn",
+  "14YKoZhWRmKW3Ew2XzzZCG_f9cS8WuJ8X": "1ENkNiBnaYdEUgwNvIpEQfw5uaYdCxXh6",
+  "1MMeDudDczEIpKlG0wq-IxZVV8b_p20jF": "1cK9m_l1Uk1r5IhcEWpQHJ3mOwDCuwAiz",
+  "1FMMOM_CqlM3RIFnZ_5nXEahZDb4iSSY_": "1IL7c4NEMsaV9XQsRCggIzbDQaGxtQ8bc",
+  "1FiYU4D3_0794hImdIa_zXM1b-cIgi_LcvXPDo9S-34M": "1l-r0oVKj6125dO1iuVF2t_l0PanxVPWa",
+  "1MzNoEXaM971_SqtrPV5fK0wOeJiFvkrh": "1UyYPwAYQkbs3UqcpPrXiMzDiuIrTFHoP",
+  "1t1p5-W29iZ5gP_6BhmNnRh-XI4RqnvAuP8HPtmrzTWU": "1qJ_7T6qcauopepQG1gjKvHB4fvfYIIOk",
+  "1M6JcRg77HFwI_P76h-sbg8DrjkaR3RWoIkjQcNW7gEI": "1Sk_xwaMnhPfXelTNWkP6KXKAG57aIUTi",
+  "1BffEfLJN1Ey17XF4zk0PQhFvHes_Kdan": "1WJzpbiJgZnjQBYJtX3J7Sg1gfXi_w_Gi",
+  "1Bik_Dp5ZKJnGXIatIzRict9s0qBWQ9_X": "1gG-o9Mznuo9HieWjju14BErS0If2mId3",
+  "1zMhlaxvzkv6fRdj6bVRCPWb8AsByvDeX": "19EpezHl-zl4SiFy5-y2io_76gtCcRW9H",
+  "1Bju5zVKClRAObYEBMPqil0DP9SBfG7Z_": "1-sWAjJqJQEAc8B2p_DtVpAENrC70gjQ1",
+  "1xU4MO4Lm8UF2rTgzupX-b6yLHOy9vRSQ": "1eByt6JH37_mNZ-H1RoqC5y_WtvI9igu7",
+  "1kKdXoKLA0sgXWhFNK6jK7z4hkRGBrggZ": "1nmZXzpHlzQwER40TyrMWDRvmmB3VKXki",
+  "1_CQolFBnX-c56zCsw6txARrlHh3CijYZ": "1LZIUlEh6J9Xrp2roEOlC0G9bHy4Xt-8n",
+  "1ic4oOSEOJps8noeD5pk4sYRsX6aQrsiF": "1IjXbtA04RyAkg4oN4O3TKWTXJVwOKNDy",
+  "1RuHSqTBIrEUwwiLqiaZClW9VRZZ4XFjf8p-wXDrLn_c": "1aREHici-1blYOUNyX2Zt3qRctGZyXkBJ",
+  "1Bj8PRV41CVf1JDtuiCHeG4p1Bblv5GkS": "1YWp-H-M37PljKUkKMOKt0oJASqIW7kNX",
+  "1nAslRkZzdXPXYhYXxlA9iywL-eeJ0btb": "11CG-xz46zLb7x24-K-hLXR4jPg8Ip18T",
+  "1xVnUpnZnHDLdrYdyJqe6qQkS0fLFDCIz": "1IaJ6vTW5Jxa6KYCZ_qohrPt4aOLX07yy",
+  "1m5O5uMWiUbDJc9JdJSQWKBHa2fKg0CaRDoRbWB8qaFk": "18WdogUK2RwRTpXw1xcrpIG1wO2vaVRTj",
+  "1ujQjxNKtxGU9w7D2NYSpI_giYiE38mAD": "1rJTSqv3lclp1Ms1sMPz83-jZQUxNsAQk",
+  "1G0dU2jD4xQ5PMC5SzT3JJpJ3vReAtUPZWXd2XWl2TRU": "12lcUOP4j_vq_ug_4AUkc9tAKKsEjB9kY",
+  "1J_vlJYIz8WkclTyRYuZ9DQYZTXWJR8Es": "1kxZ015UP5evqf4fvlXSZDTyQomPP7jXc",
+  "1SZSlBWC4Tzi3SupOn23as3XYmT64T93l": "1CXK2Hp3M_gcVdX7o-8WnUZDe-qZroe7f",
+  "1uZxKEdKRFibPfHxyw5FISDTkOnjqHPxx": "1eaTT4wzy5-yc3RAchdT7cBJ8elpwp6T5",
+  "1-_7fCaFMgpSXtUzTt_K6cfJX-hQMXb0r": "18SqM2KUnlx2R0jb56mft2_T-DTwmUWTD",
+  "1ZsAdM3UCYA_CH4d1Nb0dt4qxVvD3sOS9": "1J5oC9plSMOBmjbq9Cxt4gvpubr7Qwjzz",
+  "1-ZkCMlBrGRxLSAfS9zryHgbF8kmnbv2P": "1eRz4SrfNfNvPmMiJGVdRH2zkEaD145XM",
+  "1-oVb6ZXLfmi5vHGRLwt61hUEvDyrUs8c": "1h6C4eT1L8ZDXBBkcH6DvQAD1QVyG2GFM",
+  "1-ouaCE18fb1XappVl9s3EZk4vmNsoJj_": "1Kxzp7HobDZmgtb7HOj-WJH8_JD3Ccp-Q"
+};
+// slide decks whose answers are already on the slides
+window.PS_SLIDE_KEY = ["17fx9veWr7jTDdRpEqn1ihKAqAYKGhNud", "1dzPxW67t3Q0SFRkPuMz2hyCkuQtVaqtN"];
+window.PS_HAS_KEY = ["1Rsqp6rVDdUrr3fSPCIn4m9gU1XkPhaOu", "1LgVrxQkfw6N0V6hZD26QfY1LdhSOH3r1", "1dF534tclk-JnR_ft_8eW3zaRs_2RCX-x", "1bv0hWSLkwLZ7mqix2IqeHaY_voQt-1Y3",
+  "1rXALheUAPGVb57Bm_HkSUc3jYONhsAEP", "14U_67ShKMIodjMYiiE9N1G8bKdBQFzKk", "16jUb9aLGRQqppjqyKcFCP8OA0Cw0HprF", "1ASS4kn_x_G0qwDvKAe4iUIrJmf9wiB3T",
+  "1cFxU3ANiSYcauHFCNEr3RYiK4H3IV76b", "17R1usMF4HcumhTCuvM_joEHM-5I6sZsx", "1NR8mqEKjAluNsy1pUoWxQCxzctK2oWBB", "1W7stCKwT_E792ytiWYLqsL9wk6zs10Pq", "10jACIb0aKQcIZLrkOT_Scf7oRzcSJtjK"];
