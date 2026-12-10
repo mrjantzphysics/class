@@ -64,7 +64,7 @@
         mass ? choice("Use your expression from (a): if the mass doubles, the acceleration becomes", ["Less than half as large", "Half as large", "More than half as large"], 0)
           : choice("Use your expression from (a): if the tension doubles, the acceleration", ["Less than doubles", "Doubles", "More than doubles"], 2)],
       steps: [S.setup([
-          ["Set up", fig([D.fbd([[th, 80, sb("F", "T")], [180, 40, sb("F", "kf")], [90, 45, sb("F", "N"), false, -7], [270, 65, sb("F", "g")]], { note: "+x forward, up is +" })])],
+          ["Set up", fig([D.fbd([[th, 80, sb("F", "T")], [180, 40, sb("F", "kf")], [90, 45, sb("F", "N")], [270, 65, sb("F", "g")]], { note: "+x forward, up is +" })])],
           ["Split", "$F_{Tx}$ is next to the angle: $F_{Tx} = F_T\\cos\\theta$.<br>$F_{Ty}$ is across from the angle: $F_{Ty} = F_T\\sin\\theta$ (up)."],
           ["Net force equations", S.lines([`\\Sigma F_x &= F_{Tx} - F_{kf} = ma`, `\\Sigma F_y &= F_N + F_{Ty} - mg = 0 ${S.bal("no vertical acceleration")}`])],
           ["Plan", "Friction depends on $F_N$, so solve the y equation for $F_N$ first. Then substitute into the x equation and solve for $a$."],

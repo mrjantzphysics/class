@@ -281,12 +281,14 @@
       return line(cx - xr[0] * L, cy - xr[1] * L, cx + xr[0] * L, cy + xr[1] * L, { d: 1, w: 1, c: "#1a4fb0" }) + t(cx + xr[0] * (L + 12), cy + xr[1] * (L + 12) + 4, "+x", { c: "#1a4fb0", s: 11 }) +
         line(cx - yr[0] * L, cy - yr[1] * L, cx + yr[0] * L, cy + yr[1] * L, { d: 1, w: 1, c: "#1a4fb0" }) + t(cx + yr[0] * (L + 12), cy + yr[1] * (L + 12) + 4, "+y", { c: "#1a4fb0", s: 11 }); })() : "";
     const arrows = forces.map(([a, len, label, dash, dx = 0]) => {
-      const r = a * Math.PI / 180, cx = 140 + dx, x = cx + len * Math.cos(r), y = cy - len * Math.sin(r);
-      const lx = cx + (len + 16) * Math.cos(r) + (dx ? Math.sign(dx) * 8 : 0), ly = cy - (len + 16) * Math.sin(r) + 4;
-      return (dash ? line(cx, cy, x, y, { d: 1, w: 1.3 }) + `<polygon points="${x},${y} ${x - 7 * Math.cos(r) + 3 * Math.sin(r)},${y + 7 * Math.sin(r) + 3 * Math.cos(r)} ${x - 7 * Math.cos(r) - 3 * Math.sin(r)},${y + 7 * Math.sin(r) - 3 * Math.cos(r)}" fill="#555"/>` : arrow(cx, cy, x, y)) +
+      // dx = sideways offset for forces that share a line: shifted perpendicular to the force (to the right for a vertical force), starting inside a bigger dot
+      const r = a * Math.PI / 180; let px = Math.sin(r), py = Math.cos(r); if (px < -1e-6 || (Math.abs(px) < 1e-6 && py < 0)) { px = -px; py = -py; }
+      const sx = 140 + dx * px, sy = cy + dx * py, x = sx + len * Math.cos(r), y = sy - len * Math.sin(r);
+      const lx = sx + (len + 16) * Math.cos(r) + (dx ? Math.sign(dx) * 8 * px : 0), ly = sy - (len + 16) * Math.sin(r) + 4 + (dx ? Math.sign(dx) * 8 * py : 0);
+      return (dash ? line(sx, sy, x, y, { d: 1, w: 1.3 }) + `<polygon points="${x},${y} ${x - 7 * Math.cos(r) + 3 * Math.sin(r)},${y + 7 * Math.sin(r) + 3 * Math.cos(r)} ${x - 7 * Math.cos(r) - 3 * Math.sin(r)},${y + 7 * Math.sin(r) - 3 * Math.cos(r)}" fill="#555"/>` : arrow(sx, sy, x, y)) +
         t(lx, ly, label, { a: dx > 0 ? "start" : dx < 0 ? "end" : Math.cos(r) > 0.3 ? "start" : Math.cos(r) < -0.3 ? "end" : "middle", s: 12, c: dash ? "#555" : "#000" });
     }).join("");
-    return svg(ax + arrows + `<circle cx="${cx}" cy="${cy}" r="5" fill="#000"/>` + (o.note ? t(140, 212, o.note, { s: 11 }) : ""), 280, 220);
+    return svg(ax + arrows + `<circle cx="${cx}" cy="${cy}" r="${forces.some(f => f[4]) ? Math.max(...forces.map(f => Math.abs(f[4] || 0))) + 4 : 5}" fill="#000"/>` + (o.note ? t(140, 212, o.note, { s: 11 }) : ""), 280, 220);
   };
   const sub = (a, b) => `${a}<tspan baseline-shift="sub" font-size="9">${b}</tspan>`;
   D.sub = sub;
