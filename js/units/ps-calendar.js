@@ -76,8 +76,11 @@ const M = {
   "2026-12-04": W("Midterm Review page", "#ps-midterm"),
   "2026-12-07": [...F("Levels 1-4 Practice", "1lOdG6bWjV346rpx7qQwuv0HUMfdJTjqA"), ...S("Properties at Work Notes", "1hCeQKFNPgihELGNqcnSfGumKa3bhNxyUqgWkiLwb538"), ...F("Properties at Work Practice", "1ZsAdM3UCYA_CH4d1Nb0dt4qxVvD3sOS9")],
   "2026-12-08": [...ONL(6), ...F("Unit 6 Mixed Review", "10jACIb0aKQcIZLrkOT_Scf7oRzcSJtjK")],
-  "2026-12-10": [...W("Midterm Review Quiz", "#ps-midterm-quiz"), ...W("Midterm Review page", "#ps-midterm")],
-  "2026-12-11": W("Midterm Review page", "#ps-midterm"), "2026-12-14": W("Midterm Review page", "#ps-midterm"), "2026-12-15": W("Midterm Review page", "#ps-midterm"),
+  // Midterm review (Riley 12-10): student materials only, no teacher keys.
+  "2026-12-10": [...W("Midterm Review Quiz", "#ps-midterm-quiz"), ...F("Results and Study Plan sheet", "1GrP_1dlWIK6F-KY3JHAOoHuwKIp8jAXO"), ...F("Midterm Study Guide", "1N3tm2_gb_GsWhFw0xiFjKBKvqeJ7KLRF"), ...W("Midterm Review page", "#ps-midterm")],
+  "2026-12-11": [...F("Midterm Study Guide", "1N3tm2_gb_GsWhFw0xiFjKBKvqeJ7KLRF"), ...W("Midterm Review page", "#ps-midterm")],
+  "2026-12-14": [...F("Stations Recording Sheet", "16WLCLfDjs2HuPzpjnbJRaEq9XxosFC-l"), ...F("Midterm Study Guide", "1N3tm2_gb_GsWhFw0xiFjKBKvqeJ7KLRF"), ...W("Midterm Review page", "#ps-midterm")],
+  "2026-12-15": [...W("Practice Midterm (100 questions)", "#ps-midterm-test"), ...F("Midterm Study Guide", "1N3tm2_gb_GsWhFw0xiFjKBKvqeJ7KLRF"), ...W("Midterm Review page", "#ps-midterm")],
   // Unit 7 States of Matter (Riley's PS.7 decks; 25-26 calendar links)
   "2027-01-04": [...F("Unit 7 Notes Packet", "1DefYbG5jBbEASZL52lU4LbG0S27E6wgt"), ...S("States of Matter Vocabulary Notes", "1Tb2RuQqCsyJb5eMkoTEr012fAfaq__8MDHkEUaDeihk")],
   "2027-01-05": S("States of Matter Notes", "1xAguxk3D1XqHdv0aNIxC9omVcVg7_VyACNDazyjdkBM"),
@@ -198,7 +201,7 @@ const S1 = [   // Riley 12-09: Semester 1 filled in after the fact (plan doc 'Se
 ];
 const P = [
   // Midterm review days (Riley 12-10)
-  ["2026-12-10", "Midterm review: Find your weak spots (online review quiz, then study guide)"],
+  ["2026-12-10", "Midterm review: Find your weak spots · Take the Midterm Review Quiz and copy your results onto your study plan sheet · Work on your weakest units in the study guide"],
   ["2026-12-11", "Midterm review: Quiz-Quiz-Trade (terms from all 6 units)"],
   ["2026-12-14", "Midterm review: Unit stations"],
   ["2026-12-15", "Midterm review: Midterm Showdown team game"],
