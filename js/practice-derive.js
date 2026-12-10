@@ -4,6 +4,9 @@
 (function () {
   const G = 9.8, D2R = Math.PI / 180;
   const sf = window.PRACTICE_UTIL.sf;
+  // Riley 12-10: the Set up step draws the free-body diagrams instead of describing them
+  const D = window.DIAG, sb = D.sub;
+  const fig = (...figs) => `<div class="sfig">${figs.map(([svg, cap]) => `<figure>${svg}${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`).join("")}</div>`;
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const rnd = (lo, hi, dp = 0) => { const k = Math.pow(10, dp); return Math.round((lo + Math.random() * (hi - lo)) * k) / k; };
   const U = { m: "\\text{ m}", s: "\\text{ s}", ms: "\\text{ m/s}", ms2: "\\text{ m/s}^2", N: "\\text{ N}" };
@@ -61,7 +64,7 @@
         mass ? choice("Use your expression from (a): if the mass doubles, the acceleration becomes", ["Less than half as large", "Half as large", "More than half as large"], 0)
           : choice("Use your expression from (a): if the tension doubles, the acceleration", ["Less than doubles", "Doubles", "More than doubles"], 2)],
       steps: [S.setup([
-          ["Set up", "Forces: $F_T$ at $\\theta$ above horizontal, $F_{kf}$ backward, $F_N$ up, $F_g = mg$ down. +x forward, up is +."],
+          ["Set up", fig([D.fbd([[th, 80, sb("F", "T")], [180, 40, sb("F", "kf")], [90, 45, sb("F", "N"), false, -7], [270, 65, sb("F", "g")]], { note: "+x forward, up is +" })])],
           ["Split", "$F_{Tx}$ is next to the angle: $F_{Tx} = F_T\\cos\\theta$.<br>$F_{Ty}$ is across from the angle: $F_{Ty} = F_T\\sin\\theta$ (up)."],
           ["Net force equations", S.lines([`\\Sigma F_x &= F_{Tx} - F_{kf} = ma`, `\\Sigma F_y &= F_N + F_{Ty} - mg = 0 ${S.bal("no vertical acceleration")}`])],
           ["Plan", "Friction depends on $F_N$, so solve the y equation for $F_N$ first. Then substitute into the x equation and solve for $a$."],
@@ -93,7 +96,7 @@
         half ? choice("Use your expression from (a): if the same lift takes half the time, the tension", ["Less than quadruples", "Quadruples", "More than quadruples"], 0)
           : choice("Use your expression from (a): if the mass doubles (same height and time), the tension", ["Less than doubles", "Doubles", "More than doubles"], 1)],
       steps: [S.setup([
-          ["Set up", "Forces: $F_T$ up (cable), $F_g = mg$ down. Up is +."],
+          ["Set up", fig([D.fbd([[90, 80, sb("F", "T")], [270, 60, sb("F", "g")]], { note: "Up is +" })])],
           ["Split", "No angled forces, so there is nothing to split."],
           ["Net force equations", S.lines([`\\Sigma F_y &= F_T - mg = ma`])],
           ["Plan", "We need $a$, and kinematics gives it from the height and time (from rest, $v_i = 0$). Then substitute $a$ into the net force equation."],
@@ -128,7 +131,7 @@
         mass ? choice("Use your expression from (a): if the mass doubles (same push speed), the distance", ["Is cut in half", "Stays the same", "Doubles"], 1)
           : choice(`Use your expression from (a): if the push speed is ${k === 2 ? "doubled" : "tripled"}, the distance is multiplied by`, k === 2 ? ["2", "4", "8"] : ["3", "9", "27"], 1)],
       steps: [S.setup([
-          ["Set up", "Tilted axes: +x up the ramp (the way it moves). Forces: $F_N$, $F_g$, and $F_{kf}$ down the slope (it slides up)."],
+          ["Set up", fig([D.fbd([[90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 50, sb("F", "kf")]], { tilt: th, flipY: true, note: "Tilted axes: +x points up the slope, the way it moves" })])],
           ["Split", "$F_{gx} = mg\\sin\\theta$ is across from the angle (down the slope).<br>$F_{gy} = mg\\cos\\theta$ is next to it (into the ramp)."],
           ["Net force equations", S.lines([`\\Sigma F_x &= -F_{gx} - F_{kf} = ma`, `\\Sigma F_y &= F_N - F_{gy} = 0 ${S.bal("no acceleration off the ramp")}`])],
           ["Plan", "Friction depends on $F_N$: the y equation gives $F_N$. The x equation gives $a$. It stops and no time is given, so the $v^2$ equation gives the distance."],
@@ -158,7 +161,8 @@
       boxR(60, 45, 60, 25, "m₁") + ln(200, 72, 208, 64, { w: 2.5 }) + `<path d="M120,57 L208,57 A7,7 0 0 1 215,64 L215,110" fill="none" stroke="#000" stroke-width="1.5"/>` +
       `<circle cx="208" cy="64" r="7" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="208" cy="64" r="1.3" fill="#000"/>` + boxR(200, 110, 30, 28, "m₂"), 260, 170);
     const setup = [S.setup([
-        ["Set up", "Cart: $F_T$ toward the pulley ($F_N$ and $F_g$ balance). Hanging mass: $m_2 g$ down, $F_T$ up. Positive turns around the pulley: toward the pulley for the cart, down for the hanging mass."],
+        ["Set up", fig([D.fbd([[0, 60, sb("F", "T")], [90, 50, sb("F", "N")], [270, 50, sb("m", "1") + "g"]], { note: "Cart (+ toward the pulley)" }), ""],
+          [D.fbd([[90, 45, sb("F", "T")], [270, 70, sb("m", "2") + "g"]], { note: "Hanging mass (+ down)" }), ""]) + `<p class="small">Positive turns around the pulley: toward the pulley for the cart, down for the hanging mass.</p>`],
         ["Split", "No angled forces, so there is nothing to split."],
         ["Net force equations", S.lines([`\\Sigma F_{\\text{sys}} &= m_2 g + \\cancel{F_T} - \\cancel{F_T} = (m_1 + m_2)a`, `\\text{Cart: } \\Sigma F_x &= F_T = m_1 a`, `\\text{Hanging: } \\Sigma F_y &= m_2 g - F_T = m_2 a`])],
         ["Plan", "Acceleration: use the system (the tension pair is internal and cancels). Tension: use one object."],

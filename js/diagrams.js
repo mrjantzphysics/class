@@ -77,10 +77,11 @@
       ${d ? (up ? dim(x0 + bpos + 34 + dg, y0 - dy, x0 + Ls - 10, y0 - dy) + `<text x="${x0 + (bpos + 34 + dg + Ls - 10) / 2}" y="${y0 - dy - 6}" text-anchor="middle" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`
         : dim(x0 + bpos - dg, y0 - dy, x0 + bpos - 90, y0 - dy) + `<text x="${x0 + bpos - 47}" y="${y0 - dy - 6}" text-anchor="middle" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`) : ""}
       <!-- Riley 12-10: velocity arrow sits under the block (inside the ramp), blue, so it is not read as a force -->
-      ${vi ? (() => { const ya = vb ? y0 + 13 : y0 - 34, yl = vb ? y0 + 29 : y0 - 40;
-        return (up ? arrow(x0 + bpos - 5, ya, x0 + bpos + 39, ya, { c: "#1a4fb0" }) : arrow(x0 + bpos + 39, ya, x0 + bpos - 5, ya, { c: "#1a4fb0" })) + `<text x="${x0 + bpos + 17}" y="${yl}" text-anchor="middle" font-size="11" fill="#1a4fb0">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${vi} m/s</text>`; })() : ""}
+      ${vi ? (() => { const ya = vb ? y0 + 13 : y0 - 36, yl = vb ? y0 + 29 : y0 - 43;
+        const e0 = vb ? -5 : 1, e1 = vb ? 39 : 33, fs = vb ? 11 : 10;   // above the block: a shorter arrow and smaller label so it stays clear of the mass label
+        return (up ? arrow(x0 + bpos + e0, ya, x0 + bpos + e1, ya, { c: "#1a4fb0" }) : arrow(x0 + bpos + e1, ya, x0 + bpos + e0, ya, { c: "#1a4fb0" })) + `<text x="${x0 + bpos + 17}" y="${yl}" text-anchor="middle" font-size="${fs}" fill="#1a4fb0">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${vi} m/s</text>`; })() : ""}
     </g>`;
-    const mx = x0 + (bpos + 17) * Math.cos(r) - (va ? 60 : 40) * Math.sin(r), my = y0 - (bpos + 17) * Math.sin(r) - (va ? 60 : 40) * Math.cos(r);
+    const mx = x0 + (bpos + 17) * Math.cos(r) - (va ? 64 : 40) * Math.sin(r), my = y0 - (bpos + 17) * Math.sin(r) - (va ? 64 : 40) * Math.cos(r);
     const lx = Math.max(50, 18 / Math.tan(r));   // angle label clear of the slope on shallow ramps
     return svg(`<path d="M${x0},${y0} L${xt},${y0} L${xt},${yt} z" fill="#eee" stroke="#000" stroke-width="1.5"/>` + onSlope +
       arc(x0, y0, 36, 0, th) + t(x0 + lx, y0 - 5, thl || `${th}°`, { a: "start", s: 12 }) + t(mx, my, kg(m), { s: 12 }) +
