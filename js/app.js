@@ -6,6 +6,25 @@
 (function () {
   const $ = (s, el = document) => el.querySelector(s);
   const app = $("#app");
+  // Riley 12-10: arrowheads were missing on many diagrams. Every SVG defines its markers with the same ids (ah, ahb, ...),
+  // and when the first copy sits in a hidden question (test mode) the browser draws no heads anywhere. Give each SVG's
+  // markers their own ids as it is added to the page.
+  let MKN = 0;
+  const uniqMarkers = node => {
+    if (!node || node.nodeType !== 1) return;
+    const ms = node.matches("marker[id]") ? [node] : [...node.querySelectorAll("marker[id]")];
+    ms.forEach(m => {
+      if (m.dataset.u) return;
+      const s = m.closest("svg"); if (!s) return;
+      const old = m.id, nu = `${old}-u${++MKN}`; m.id = nu; m.dataset.u = "1";
+      s.querySelectorAll("[marker-end], [marker-start], [marker-mid]").forEach(e => ["marker-end", "marker-start", "marker-mid"].forEach(at => { if (e.getAttribute(at) === `url(#${old})`) e.setAttribute(at, `url(#${nu})`); }));
+    });
+    // shapes added later to an SVG whose markers were already renamed (FBD builder redraws)
+    const sv = node.closest && node.closest("svg");
+    if (sv && !node.matches("marker")) sv.querySelectorAll("marker[data-u]").forEach(m => { const base = m.id.replace(/-u\d+$/, "");
+      node.querySelectorAll && [node, ...node.querySelectorAll("*")].forEach(e => ["marker-end", "marker-start", "marker-mid"].forEach(at => { if (e.getAttribute && e.getAttribute(at) === `url(#${base})`) e.setAttribute(at, `url(#${m.id})`); })); });
+  };
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(uniqMarkers))).observe(document.body, { childList: true, subtree: true });
   const CFG = window.SITE_CONFIG || {};
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 

@@ -36,6 +36,9 @@
     <g font-family="Cambria, Caladea, serif" font-size="13" fill="#000">${body}</g></svg>`;
   const tx = (x, y, s, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || "middle"}"${o.c ? ` fill="${o.c}"` : ""} font-size="${o.s || 12}"${o.i ? ' font-style="italic"' : ""}>${s}</text>`;
   const ln = (x1, y1, x2, y2, o = {}) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.c || "#000"}" stroke-width="${o.w || 1.5}"${o.d ? ' stroke-dasharray="4 3"' : ""}${o.ar ? ' marker-end="url(#ahd)"' : ""}/>`;
+  // Riley 12-10: a distance is a dimension line (end bars, no arrowheads); arrows mean velocity or force
+  const dimL = (x1, y1, x2, y2) => { const L = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / L * 6, ny = (x2 - x1) / L * 6;
+    return `<g stroke="#555" stroke-width="1.2"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x1 + nx}" y2="${y1 + ny}"/><line x1="${x2 - nx}" y1="${y2 - ny}" x2="${x2 + nx}" y2="${y2 + ny}"/></g>`; };
   const boxR = (x, y, w, h, label, rot) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f2e6cf" stroke="#000" stroke-width="1.5"${rot ? ` transform="rotate(${rot} ${x + w / 2} ${y + h})"` : ""}/>${label ? tx(x + w / 2, y + h / 2 + 4, label, { i: 1 }) : ""}`;
   const B = "#1a4fb0", S = window.SOL;
 
@@ -84,7 +87,7 @@
     return {
       title: "Derive: lifting with a cable",
       intro: `${who} (mass $m = ${m}\\text{ kg}$) straight up from rest with a cable. It rises a height $h = ${h}\\text{ m}$ in a time $t = ${t}\\text{ s}$ with constant acceleration.`,
-      diagram: svg(ln(130, 10, 130, 85, { w: 2 }) + boxR(105, 85, 50, 35, "m") + ln(175, 120, 175, 40, { c: B, ar: 1 }) + tx(195, 85, "h", { i: 1 }) + tx(130, 150, "starts from rest", { s: 11 }), 260, 160),
+      diagram: svg(ln(130, 10, 130, 85, { w: 2 }) + boxR(105, 85, 50, 35, "m") + dimL(175, 120, 175, 40) + tx(190, 85, "h", { i: 1 }) + tx(130, 150, "starts from rest", { s: 11 }), 260, 160),
       parts: [expr("Derive an expression for the tension in the cable ($F_T$) in terms of $m$, $h$, $t$, and $g$", "F_T", "m\\left(g + \\dfrac{2h}{t^2}\\right)", [V.m, V.h, V.t, V.g], x => x.m * (x.g + 2 * x.h / (x.t * x.t))),
         num("Solve for the tension in the cable", "F_T", U.N, F),
         half ? choice("Use your expression from (a): if the same lift takes half the time, the tension", ["Less than quadruples", "Quadruples", "More than quadruples"], 0)

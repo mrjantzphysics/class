@@ -9,6 +9,9 @@
   const t = (x, y, s, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || "middle"}"${o.i ? ' font-style="italic"' : ""}${o.c ? ` fill="${o.c}"` : ""}${o.s ? ` font-size="${o.s}"` : ""}>${s}</text>`;
   const line = (x1, y1, x2, y2, o = {}) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.c || "#000"}" stroke-width="${o.w || 1.5}"${o.d ? ' stroke-dasharray="4 3"' : ""}${o.arrow ? ` marker-end="url(#${o.c ? "ahb" : "ah"})"` : ""}/>`;
   const arrow = (x1, y1, x2, y2, o = {}) => line(x1, y1, x2, y2, { ...o, arrow: true, w: o.w || 2 });
+  // Riley 12-10: a distance is a dimension line (end bars, no arrowheads); arrows mean velocity or force
+  const dim = (x1, y1, x2, y2) => { const L = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / L * 6, ny = (x2 - x1) / L * 6;
+    return `<g stroke="#555" stroke-width="1.2"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x1 + nx}" y2="${y1 + ny}"/><line x1="${x2 - nx}" y1="${y2 - ny}" x2="${x2 + nx}" y2="${y2 + ny}"/></g>`; };
   const box = (x, y, w, h, label) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/>${label ? t(x + w / 2, y + h / 2 + 4, label, { s: 12 }) : ""}`;
   const ground = (x1, x2, y) => line(x1, y, x2, y) + Array.from({ length: Math.floor((x2 - x1) / 12) }, (_, k) => line(x1 + 6 + k * 12, y, x1 + k * 12, y + 6, { w: 1 })).join("");
   const arc = (cx, cy, r, a0, a1) => {   // angles in degrees, counterclockwise from +x (screen y flipped)
@@ -69,8 +72,8 @@
     const bpos = up ? Ls * 0.42 : Ls - 75;
     const onSlope = `<g transform="rotate(${-th} ${x0} ${y0})">
       <rect x="${x0 + bpos}" y="${y0 - 26}" width="34" height="26" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/>
-      ${d ? (up ? arrow(x0 + bpos + 38, y0 - 34, x0 + Ls - 10, y0 - 34, { c: "#1a4fb0" }) + `<text x="${x0 + (bpos + 38 + Ls - 10) / 2}" y="${y0 - 40}" text-anchor="middle" fill="#1a4fb0" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`
-        : arrow(x0 + bpos - 4, y0 - 34, x0 + bpos - 90, y0 - 34, { c: "#1a4fb0" }) + `<text x="${x0 + bpos - 47}" y="${y0 - 40}" text-anchor="middle" fill="#1a4fb0" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`) : ""}
+      ${d ? (up ? dim(x0 + bpos + 38, y0 - 34, x0 + Ls - 10, y0 - 34) + `<text x="${x0 + (bpos + 38 + Ls - 10) / 2}" y="${y0 - 40}" text-anchor="middle" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`
+        : dim(x0 + bpos - 4, y0 - 34, x0 + bpos - 90, y0 - 34) + `<text x="${x0 + bpos - 47}" y="${y0 - 40}" text-anchor="middle" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`) : ""}
       ${vi && up ? arrow(x0 + bpos - 50, y0 - 10, x0 + bpos - 6, y0 - 10) + `<text x="${x0 + bpos - 54}" y="${y0 - 6}" text-anchor="end" font-size="11">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${vi} m/s</text>` : ""}
       ${vi && !up ? arrow(x0 + bpos - 3, y0 - 10, x0 + bpos - 40, y0 - 10) + `<text x="${x0 + bpos - 44}" y="${y0 - 6}" text-anchor="end" font-size="11">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${vi} m/s</text>` : ""}
     </g>`;
