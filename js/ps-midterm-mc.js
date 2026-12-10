@@ -126,7 +126,7 @@
           return `${head}<div class="mcq" data-i="${i}">${q.pre ? `<div class="intro">${q.pre}</div>` : ""}<div class="stem"><b>${i + 1}.</b> ${q.stem}</div>
             <div class="mco${q.choices.every(o => String(o).length <= 16) ? " row" : ""}">${q.choices.map((o, k) => `<label><input type="radio" name="mc${i}" value="${k}"> ${L[k]}. ${chem(String(o))}</label>`).join("")}</div><span class="fb"></span></div>`;
         }).join("")}</div>
-        <div class="tmpost tmr"><p class="btns"><span class="score" aria-live="polite"></span> <button data-a="show">Show answers</button> <button data-a="new">New test</button></p>
+        <div class="tmpost tmr"><p class="btns pbtns"><span class="score" aria-live="polite"></span> <button class="pb2" data-a="show">Show answers</button><span class="pbgap"></span><button class="pb3" data-a="new">↻ New test</button></p>
         <div class="unitscore"></div></div></div>`;
       window.TESTMODE.attach({ host: app.querySelector(".tmq"), pages: [...app.querySelectorAll(".mcq")], title: `Practice Midterm`, results: app.querySelector(".tmr"),
         answered: k => !!app.querySelector(`input[name="mc${k}"]:checked`), submit: () => { check(); return qs.map((q, i) => !!right(q, i)); } });
