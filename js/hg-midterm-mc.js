@@ -711,6 +711,30 @@
     why: "The forward part of the tension is $F_T\\cos\\theta$, which is biggest when $\\theta = 0°$ (horizontal)." }] }));
 
   const BY_ID = Object.fromEntries(BANK.map(b => [b.id, b]));
+  // Riley 12-10: results by SECTION ("3.2 Newton's Second Law"), each with a link to that section's online practice.
+  // [honors section, general section, template ids (without the u1-/u2-/u3-/q- prefix)]
+  const SECS = [
+    ["1.1", "1.1", "acc-meaning avg-vel disp-vs-dist signs vector"], ["1.2", "1.2", "accel-calc double-speed from-rest skid"],
+    ["1.3", "1.3", "a-graph pick-vt pick-xt rest-on-graph slope-area two-cars-vt two-lines-xt two-xt vt-read vt-turn xt-read xt-segs"],
+    ["1.4", "1.4", "drop-speed drop-time freefall-def max-height top"],
+    ["2.1", "2.1", "1d-add angle-name signs"], ["2.3", "2.3", "comp"], ["2.4", "2.4", "resultant walk"],
+    ["2.5", "2.5", "river river-time current-faster"], ["2.6", "2.5", "plane-wind"],
+    ["2.7", "2.6", "horiz-time plane-drop same-height shared-t"], ["2.9", "2.8", "land-speed"],
+    ["2.10", "2.10", "double-launch range-angle time-to-top top-of-flight vertical-shot three-knowns"],
+    ["3.1", "3.1", "first-law inertia no-force net-zero-moving const-speed balanced net-const rolling-slows weight-calc weight-moon mass-weight-units fbd-count fbd-flight"],
+    ["3.2", "3.2", "newton2 double-force net-dir mass-ratio both-change fa-graph xnet-eq xnet-angled pull-angle top-ball top-net same-fall terminal fn-angle fn-scale elevator elevator-calc elevator-force normal-rest spring-scale friction-dir kinetic-calc mass-friction static-friction static-kinetic"],
+    ["3.3", "3.3", "ramp-a ramp-fn ramp-gx ramp-mass"],
+    ["3.4", "3.4", "third-law mosquito runner earth-pair propel atwood-max hang-accel hang-system internal system-a tension-ratio"],
+  ];
+  const secOf = (cls, id, u) => {
+    const k = id.replace(/^(u\d|q)-/, ""), row = SECS.find(r => r[0][0] === String(u) && r[2].split(" ").includes(k));
+    const want = row ? row[cls === "general" ? 1 : 0] : null;
+    const C = (window.CLASSES || []).find(x => x.id === cls), unit = C && (C.units || []).find(x => x.num === u);
+    const it = want && unit && unit.items.find(i => i.sec && (i.sec === want || i.sec.split("–")[0] === want));
+    if (!it) return [`Unit ${u}`, `${cls}-midterm-u${u}`, u * 100, "", `${cls}-unit-${u}`];
+    const [a, b] = it.sec.split("–")[0].split(".").map(Number), sl = `${cls}-${it.sec.replace(/[.–]/g, "-").replace(/-+/g, "-")}`;
+    return [it.title, `${sl}-practice`, a * 100 + b, it.sec, sl];
+  };
   // per-test unit mix, close to last year's exams (honors 15/5/20 of 40, general 12/5/12 of 29)
   const QUOTA = { honors: { 1: 9, 2: 5, 3: 11 }, general: { 1: 9, 2: 6, 3: 10 } }, TOTAL = 25;   // Riley 12-08: 25 questions, like the real midterm
   const GRAPH = new Set(["u1-xt-read", "u1-vt-read", "u1-pick-xt", "u1-pick-vt", "u1-two-cars-vt", "u1-two-xt", "u1-a-graph", "u1-xt-segs", "u1-vt-turn", "u1-two-lines-xt", "u3-fa-graph"]);
@@ -743,9 +767,11 @@
     const out = shuf(groups);
     // keep the order of choices sensible: shuffle unless fixed; tail choices stay last
     out.forEach(gp => gp.qs.forEach(q => {
-      if (!q.fixed) q.ch = q.ch.filter((x, i) => i === 0 || (x !== q.ch[0] && q.ch.indexOf(x) === i));   // never two identical choices
-      if (q.fixed) { q.ans = q.a || 0; return; }
-      const tail = q.tail || 0, body = q.ch.slice(0, q.ch.length - tail).map((c, i) => [c, i === 0]), sh = shuf(body);
+      let oi = q.ch.map((_, i) => i);   // original index of each choice (for the misconception lines in js/mc-chains.js)
+      if (!q.fixed) { const keep = q.ch.map((x, i) => i === 0 || (x !== q.ch[0] && q.ch.indexOf(x) === i)); oi = oi.filter(i => keep[i]); q.ch = q.ch.filter((_, i) => keep[i]); }   // never two identical choices
+      if (q.fixed) { q.ans = q.a || 0; q.oi = oi; return; }
+      const tail = q.tail || 0, body = q.ch.slice(0, q.ch.length - tail).map((c, i) => [c, i === 0, oi[i]]), sh = shuf(body);
+      q.oi = [...sh.map(x => x[2]), ...oi.slice(oi.length - tail)];
       q.ch = [...sh.map(x => x[0]), ...q.ch.slice(q.ch.length - tail)]; q.ans = sh.findIndex(x => x[1]);
     }));
     return out;
@@ -754,6 +780,17 @@
   // ---------- page ----------
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const math = html => !window.katex ? html : html.replace(/\$([^$]+?)\$/g, (_, t) => katex.renderToString(t, { throwOnError: false }));
+  // Riley 12-10: concept questions explain with a train of logic (arrows), the misconception named, and one line on the wrong pick
+  function chainHtml(q, picked) {
+    const e = (window.MC_CHAINS || {})[q.id]; if (!e) return "";
+    const steps = typeof e.chain === "function" ? e.chain(q) : e.chain; if (!steps) return "";
+    let out = `<p class="chain">${steps.map(s => math(s)).join(' <span class="arr">→</span> ')}.</p>`;
+    if (picked >= 0 && e.miss) {
+      const oi = q.oi ? q.oi[picked] : picked, m = typeof e.miss === "function" ? e.miss(oi, q.ch[picked], q) : e.miss[oi];
+      if (m) out += `<p class="miscon"><b>Misconception:</b> ${math(m[0])}</p><p class="misline">${math(m[1])}</p>`;
+    }
+    return out;
+  }
   const KEY = cls => "phys:mcseen:" + cls;
   const getSeen = cls => { try { return JSON.parse(localStorage.getItem(KEY(cls))) || []; } catch (e) { return []; } };
   const setSeen = (cls, a) => { try { localStorage.setItem(KEY(cls), JSON.stringify(a)); } catch (e) { } };
@@ -770,7 +807,7 @@
       if (pool.length - seen.length < N) seen = [];   // used up the bank: start over
       groups = buildTest(c.id, seen, only);
       setSeen(c.id, [...new Set([...all.filter(id => !pool.includes(id)), ...seen, ...groups.map(gp => gp.id)])]);
-      flat = []; groups.forEach(gp => gp.qs.forEach(q => flat.push({ ...q, u: gp.u })));
+      flat = []; groups.forEach(gp => gp.qs.forEach(q => flat.push({ ...q, u: gp.u, id: gp.id })));
       let n = 0;
       const qHtml = (q, i) => `<div class="part mc" data-i="${i}"><p class="mcstem"><b>${i + 1}.</b> ${math(q.q)}</p>
         <div class="opts${q.graphs ? " graphs" : q.ch.every(o => o.length <= 14) ? " row" : ""}">${q.ch.map((o, k) => `<label class="opt"><input type="radio" name="q${i}" value="${k}"><span class="ltr">${"ABCDE"[k]}</span><span>${q.graphs ? o : math(o)}</span></label>`).join("")}</div>
@@ -800,11 +837,14 @@
         marks.push(!!good);
         box.querySelectorAll(".opt").forEach((o, k) => { o.classList.toggle("right", k === q.ans); o.classList.toggle("wrong", !!pk && k === +pk.value && !good); });
         const w = box.querySelector(".why"); w.hidden = false;
-        w.innerHTML = `<b class="${good ? "ok" : "no"}">${good ? "✓ Correct." : pk ? `✗ The answer is ${"ABCDE"[q.ans]}.` : `Not answered. The answer is ${"ABCDE"[q.ans]}.`}</b> ${math(q.why || "")}`;
-        const t = by[q.u] = by[q.u] || [0, 0]; t[1]++; if (good) { t[0]++; ok++; }
+        const head = `<b class="${good ? "ok" : "no"}">${good ? "✓ Correct." : pk ? `✗ Your answer: ${"ABCDE"[+pk.value]}. The answer is ${"ABCDE"[q.ans]}.` : `Not answered. The answer is ${"ABCDE"[q.ans]}.`}</b>`;
+        w.innerHTML = head + " " + (chainHtml(q, pk && !good ? +pk.value : -1) || math(q.why || ""));
+        const [cn, cl, ord, sec, sl] = secOf(c.id, q.id, q.u);
+        const t = by[cn] = by[cn] || [0, 0, ord, cn, cl, sec, sl]; t[1]++; if (good) { t[0]++; ok++; }
       });
       app.querySelector(".score").textContent = `${ok} of ${flat.length} correct`;
-      app.querySelector(".unitscore").innerHTML = `<table class="uscore"><tr><th>Unit</th><th>Correct</th><th></th></tr>${Object.keys(by).sort().map(u => `<tr><td>Unit ${u}: ${UNIT_NAMES[u]}</td><td>${by[u][0]} of ${by[u][1]}</td><td>${by[u][0] < by[u][1] ? `<a href="#${c.id}-midterm-u${u}">Online Practice</a>` : "✓"}</td></tr>`).join("")}</table>`;
+      const rows = Object.values(by).sort((a, b) => a[2] - b[2]);
+      app.querySelector(".unitscore").innerHTML = `<table class="uscore"><tr><th>Section</th><th>Correct</th><th></th></tr>${rows.map(([r, n, , cn, cl, sec, sl]) => `<tr><td>${sec ? `<a href="#${sl}">${sec}</a> ` : ""}${esc(cn)}</td><td class="nowrap">${r} of ${n}</td><td>${r < n ? `<a href="#${cl}">Practice</a>` : "✓"}</td></tr>`).join("")}</table>`;
       return marks;
     }
     draw();

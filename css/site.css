@@ -422,6 +422,11 @@ table.seq a.topic .sec { margin-right: 2px; }
 .xwrap + .fb.ok { padding: 5px 10px; background: #e9f6ec; color: #17612b; border-left: 4px solid #2e8b47; border-radius: 4px; font-weight: bold; }
 .mixbtn { margin: 4px 0 12px; }
 .ptmix { margin: 0 0 8px; }
+/* ranking tasks (Riley 12-08) */
+.rks { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin: 6px 0; }
+.rk { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; }
+.rk .rkc { flex: 1; }
+.rk select { font: inherit; }
 /* worked-solution format (Riley 12-08): setup table, part headers, gray commentary */
 .setupt { border-collapse: collapse; width: 100%; margin: 4px 0 10px; background: #fff; }
 .setupt th { width: 7.5em; text-align: left; vertical-align: top; padding: 6px 8px; background: #eef3fb; border: 1px solid #d5deec; font-weight: bold; }
@@ -445,6 +450,8 @@ table.seq a.topic .sec { margin-right: 2px; }
 .mcstem { margin: 4px 0 !important; }
 .mctest .why { margin: 6px 0 0 22px; padding: 4px 10px; background: #f6f6f6; border-left: 3px solid #999; max-width: 640px; }
 .mctest .why .ok { color: #070; } .mctest .why .no { color: #b00; }
+.mctest .why .chain { margin: 4px 0; } .mctest .why .arr { color: #26489a; padding: 0 2px; }
+.mctest .why .miscon { margin: 6px 0 2px; } .mctest .why .miscon b { color: #b00; } .mctest .why .misline { margin: 0 0 2px; }
 table.uscore { border-collapse: collapse; margin-top: 6px; }
 table.uscore th, table.uscore td { border: 1px solid #999; padding: 4px 10px; text-align: left; }
 table.uscore th { background: #f2f2f2; }
@@ -628,3 +635,20 @@ body.tmdone .tmside { position: sticky; top: 10px; max-height: calc(100vh - 20px
 .tmmain { min-width: 0; overflow-x: auto; }
 .tmside .tmres-src .score { display: none; }
 .mc .tmside .score { display: none; }
+
+/* Splitting into Components (Riley 12-10) */
+.sn { color: #0f7c7c; } .sc { color: #c05a00; } .sa { color: #555; padding: 0 6px; }
+.splitrule { display: inline-block; border: 2px solid var(--acc); border-radius: 6px; background: var(--tint); padding: 10px 22px; margin: 4px 0 10px; font-size: 22px; }
+.splitrule p { margin: 4px 0; }
+.splitsteps { margin: 6px 0 16px; padding-left: 22px; } .splitsteps li { margin: 3px 0; }
+.splitex { border: 1px solid #ccc; border-radius: 6px; padding: 12px 14px; max-width: 900px; }
+.splitcases { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.splitcases button { font: inherit; padding: 5px 12px; border: 1.5px solid var(--acc); border-radius: 4px; background: #fff; color: var(--acc); cursor: pointer; }
+.splitcases button.on { background: var(--acc); color: #fff; }
+.splitbody { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.splitside { flex: 1; min-width: 260px; }
+.splitsl { display: block; margin: 6px 0 10px; } .splitsl input { width: 100%; max-width: 320px; display: block; margin-top: 4px; }
+.spliteq p { margin: 0 0 12px; line-height: 1.6; }
+.splitph { margin-top: 26px; }
+.splitsol { margin: 4px 0 8px; }
+a.splithelp { font-size: 0.85em; white-space: nowrap; margin-left: 6px; }

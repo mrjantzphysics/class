@@ -64,6 +64,8 @@
     if (rtk && SITE.retakeRequest) return { view: "retake", c: rtk };   // Riley 12-09: retake request page (Gmail button + copy template)
     const ohub = CLASSES.find(c => !c.ps && c.id !== "apc" && hash === `${c.id}-online`);
     if (ohub) return { view: "onlinehub", c: ohub };
+    const spl = window.SPLIT && CLASSES.find(c => !c.ps && c.id !== "apc" && hash.replace(/-practice$/, "") === `${c.id}-split`);
+    if (spl) return { view: "split", c: spl };   // Riley 12-10: Splitting into Components help page
     // Riley 12-09 upgrades: Test Prep (a set shaped like the next quiz or test), Spiral Skills (old-unit problems), teacher code page
     const hg = CLASSES.find(c => !c.ps && c.id !== "apc" && (hash === `${c.id}-prep` || hash === `${c.id}-spiral`));
     if (hg && window.PRACTICE) return { view: "pset", c: hg, kind: hash.endsWith("-prep") ? "prep" : "spiral" };
@@ -156,6 +158,7 @@
     const row = (h, body) => body ? `<tr><th>${h}</th></tr><tr><td><ul>${body}</ul></td></tr>` : "";
     return `<table class="helpbox"><caption>Need Help?</caption>
       ${row("Notes", notes)}
+      ${splitHelp(c, [k]) ? row("Splitting", `<li><a href="#${c.id}-split">Splitting into Components</a></li>`) : ""}
       ${row("Examples", ex.map(([d, pg, name]) => `<li><a ${ext(deckHref(d) + "#page=" + pg)}>${esc(name)}</a> <span class="small">(${deckSec(c, d)} slide ${pg})</span></li>`).join(""))}
       ${row("Tools", every.map(f => `<li><a ${ext(fileHref(f))}>${esc(f.title)}</a></li>`).join(""))}
     </table>`;
@@ -313,6 +316,12 @@
         <h1>Unit ${u.num}: ${esc(u.title)} · Practice a Mix</h1>
         <div id="panel"></div>
         <p class="inav"><span></span><a href="#${c.id}-online">Back to Online Practice</a><span></span></p>`;
+      // A whole-unit set (Ranking Tasks, Concept Checks) opened by name: one problem type, no test structure.
+      if (pendingType && /^(rank|concept)U/.test(pendingType) && mixTypes.includes(pendingType)) {
+        app.querySelector("h1").textContent = `Unit ${u.num}: ${u.title} · Online Practice`;
+        practicePanel($("#panel"), { kind: "event", id: `unit-${u.num}-sets`, title: `Unit ${u.num}`, practice: mixTypes.filter(k => /^(rank|concept)U/.test(k)) }, c);
+        return;
+      }
       // Riley 12-10: the mix uses the Test Prep structure (numbered questions, flags, Submit at the end): 8 different types from the unit.
       const pool = mixTypes.filter(k => !/^(rank|concept)U/.test(k)), mk = () => shuffle(pool.length ? pool : mixTypes).slice(0, 8), sq = mk();
       practicePanel($("#panel"), { kind: "event", id: `unit-${u.num}-mix`, title: `Unit ${u.num}`, setTitle: `Unit ${u.num} Mix`, practice: mixTypes, seq: sq, reseq: mk, test: true, href: k => hrefFor(c, k) }, c);
@@ -585,16 +594,18 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (c.id === "apc" || !window.PRACTICE) return [];
     const seen = new Map();
     (u.items || []).forEach(it => (it.practice || []).forEach(k => { if (PRACTICE[k] && !seen.has(k)) seen.set(k, it); }));
+    // Riley 12-08: Ranking Tasks + Concept Checks cover the whole unit (no section); they open on the unit's mix page.
+    if (seen.size) ((window.UNIT_SETS || {})[u.num] || []).forEach(k => { if (PRACTICE[k]) seen.set(k, null); });
     return [...seen.entries()];
   }
   // Riley 12-08: arranged by section, a header for each section and its problem types under it.
   function onlineList(c, u, types) {
-    const row = (k, it) => `<a class="mrow" href="#${c.id}-${itemId(it)}-practice.${k}"><span>${esc(PRACTICE[k].name)}</span><small>${esc((window.PRACTICE_BLURB || {})[k] || "")}</small><b>›</b></a>`;
+    const row = (k, it) => `<a class="mrow" href="#${it ? `${c.id}-${itemId(it)}` : `${c.id}-unit-${u.num}`}-practice.${k}"><span>${esc(PRACTICE[k].name)}</span><small>${esc((window.PRACTICE_BLURB || {})[k] || "")}</small><b>›</b></a>`;
     const secs = (u.items || []).filter(it => it.kind === "section" && (it.practice || []).some(k => PRACTICE[k]));
     const listed = new Set(secs.flatMap(it => it.practice));
-    const rest = types.filter(([k]) => !listed.has(k));
+    const whole = types.filter(([, it]) => !it), rest = types.filter(([k, it]) => it && !listed.has(k));
     return `<p class="mixbtn"><a class="mbtn" href="#${c.id}-unit-${u.num}-practice">Practice a Mix</a></p>
-      <div class="mmenu">${secs.map(it => `<div class="mhd"><a href="#${c.id}-${itemId(it)}">${esc(it.sec)} ${esc(it.title)}</a></div>${it.practice.filter(k => PRACTICE[k]).map(k => row(k, it)).join("")}`).join("")}
+      <div class="mmenu">${whole.length ? `<div class="mhd">Whole Unit</div>${whole.map(([k]) => row(k, null)).join("")}` : ""}${secs.map(it => `<div class="mhd"><a href="#${c.id}-${itemId(it)}">${esc(it.sec)} ${esc(it.title)}</a></div>${it.practice.filter(k => PRACTICE[k]).map(k => row(k, it)).join("")}`).join("")}
       ${rest.length ? `<div class="mhd">More</div>${rest.map(([k, it]) => row(k, it)).join("")}` : ""}</div>`;
   }
   // Riley 12-08: Online Practice = one hub in the top bar (next to Midterm review) for every unit.
@@ -677,12 +688,25 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const us = liveUnits(c).map(u => [u, unitTypes(c, u)]).filter(([, t]) => t.length);
     const A = nextAssess(c), sp = spiralSeq(c);
     const top = `<div class="mmenu">${A ? `<a class="mrow" href="#${c.id}-prep"><span>${esc(prepName(A))}</span><small>${A.it.types ? `Two of each extended response problem type on the test on ${esc(longDate(A.iso))}.` : `A practice set shaped like the quiz on ${esc(longDate(A.iso))}.`}</small><b>›</b></a>` : ""}
+      ${window.SPLIT ? `<a class="mrow" href="#${c.id}-split"><span>Splitting into Components</span><small>Next to the angle uses cos; across from the angle uses sin. Practice splitting forces and velocities.</small><b>›</b></a>` : ""}
       ${sp.length ? `<a class="mrow" href="#${c.id}-spiral"><span>Spiral Skills</span><small>Three problems from earlier units. A new set comes out every day.</small><b>›</b></a>` : ""}</div>`;
     app.innerHTML = `<h1>${esc(c.name)} · Online Practice</h1>${A || sp.length ? top : ""}
       <p class="olnav">${us.map(([u]) => `<a href="#ol-${u.num}">Unit ${u.num}</a>`).join(" · ")}</p>
       ${us.map(([u, t]) => `<h2 id="ol-${u.num}" class="olh">Unit ${u.num}: ${esc(u.title)}</h2>${onlineList(c, u, t)}`).join("")}`;
     app.querySelectorAll(".olnav a").forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.getAttribute("href").slice(1)).scrollIntoView({ behavior: "smooth" }); });
   }
+  // Riley 12-10: one page for the step many students find hardest. The rule, a picture to play with, then practice.
+  function splitView({ c }) {
+    document.title = `Splitting into Components · ${c.name}`;
+    app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-online">Online Practice</a> › Splitting into Components</p>
+      <h1>Splitting into Components</h1>
+      <div class="splitpage">${renderMath(SPLIT.page(c))}</div>
+      <h2 class="splitph">Practice</h2>
+      <div id="panel"></div>`;
+    SPLIT.wire($(".splitpage"), renderMath);
+    practicePanel($("#panel"), { kind: "event", id: "split", title: "Splitting", practice: ["splitComp", "components", "angledSplit"] }, c);
+  }
+  const splitHelp = (c, ks) => window.SPLIT && !c.ps && c.id !== "apc" && ks.some(k => SPLIT.types.includes(k)) && !/-split(-|$|\.)/.test(location.hash);
   function unitSwitch(c, u, tab) {
     const byDay = () => u.dated ? scheduleTable(u) : dayTable(c, u);
     const types = unitTypes(c, u), base = `#${c.id}-unit-${u.num}`;
@@ -871,6 +895,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       ${card("Notes", list(N1.out))}
       ${card("Practice", list([...P1.out, ...N1.left, ...(it.online || [])]))}
       ${card("Worked Examples", exs.map(([name, ex]) => `<p class="extype">${esc(name)}</p><ul>${ex.map(([d, pg, nm]) => `<li><a ${ext(deckHref(d) + "#page=" + pg)}>${esc(nm)}</a> <span class="small">(${esc(deckSec(c, d))} slide ${pg})</span></li>`).join("")}</ul>`).join(""))}
+      ${card("Need Help?", splitHelp(c, it.practice || []) ? `<ul><li><a href="#${c.id}-split">Splitting into Components</a></li></ul>` : "")}
       ${card("Online Practice", online.length ? `<ul>${online.map(l => `<li><a href="${l.url}">${esc(l.title)}</a></li>`).join("")}</ul>` : "")}
       ${card("Simulation", sims.length ? `<ul>${sims.map(x => `<li><a ${ext(x.file)}>${esc(x.title)}</a></li>`).join("")}</ul>` : "")}
       ${card("In Class", days.length ? `<ul>${days.map(r => `<li><b>${esc(fmtDate(r[0]))}</b> ${esc(r[1])}</li>`).join("")}</ul>` : "")}
@@ -1010,6 +1035,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   const titleCase = t => String(t).split(" ").map((w, i, a) => /^[xva]-t,?$/.test(w) || (i && !a[i - 1].endsWith(":") && SMALLW.has(w.toLowerCase())) ? w
     : w.split("-").map(x => x.charAt(0).toUpperCase() + x.slice(1)).join("-")).join(" ");
   const PTYPE_GROUPS = [
+    ["Splitting", ["splitComp"]],
     ["Units", ["metricConvert", "sciNotation"]],
     ["Algebra", ["solveFor", "solveSystem"]],
     ["Trig", ["trigSides", "trigAngle"]],
@@ -1026,6 +1052,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     ["Friction", ["staticKinetic"]],
     ["Ramps", ["rampFrictionless", "rampFriction", "rampPushConst"]],
     ["Connected Objects", ["cartHanger", "twoBlocks", "roughTable", "tableTrain", "rampHanger", "sledsRamp", "stackedBlocks"]],
+    ["Ranking Task", ["rankU1", "rankU2", "rankU3"]],
+    ["Concept Check", ["conceptU1", "conceptU2", "conceptU3"]],
     ["Derive an Expression", ["deriveHoriz", "deriveAngled", "derivePull", "deriveLift", "deriveRamp", "deriveCart"]],
     ["Proportional Reasoning", ["propU1", "propU2", "propU3"]],
   ];
@@ -1035,6 +1063,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   function sketchBuilder(pt) {
     const n = pt.kind === "v" ? pt.times.length : pt.times.length - 1;
     return `<span class="fb" aria-live="polite"></span><div class="skb" data-vals="${esc(JSON.stringify(Array(n).fill(0)))}"><svg viewBox="0 0 ${SK.W} ${SK.H}" width="${SK.W}" height="${SK.H}" role="application" aria-label="${esc(pt.ask)}: drag the points"></svg></div>`;
+  }
+  // Ranking tasks (Riley 12-08): each case gets a rank, 1 = greatest; equal cases share a rank.
+  function rankBuilder(pt, j) {
+    return `<p class="small">Give 1 to the greatest. If two are equal, give them the same rank.</p><div class="rks">${pt.cases.map((cs, i) => `<label class="rk"><span class="ltr">${"ABCD"[i]}</span><span class="rkc">${renderMath(cs)}</span>
+      <select aria-label="Rank for ${"ABCD"[i]}"><option value="">Rank</option>${pt.cases.map((_, r) => `<option value="${r + 1}">${r + 1}</option>`).join("")}</select></label>`).join("")}</div>`;
   }
   // Riley 12-08: derive problems = type the expression. Riley 12-09 picked the math box (js/mathbox.js): it typesets
   // fractions, powers and roots as you type. Buttons = this problem's symbols, then the structures (sin/cos only with an angle).
@@ -1168,8 +1201,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <div class="prob">
           ${prob.diagram ? `<div class="pstem"><p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p><div class="pdiag">${prob.diagram}</div></div>` : `<p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>`}
           ${prob.anim ? animBlock(prob.anim) : ""}
-          ${prob.parts.map((pt, j) => `${steps && pt.step ? `<p class="stepl${j ? " locked" : ""}" data-sj="${j}">${esc(pt.step)}</p>` : ""}<div class="part${pt.type === "num" || pt.type === "expr" ? "" : " mc"}${steps && j ? " locked" : ""}" data-j="${j}">(${String.fromCharCode(97 + j)}) ${/\$/.test(pt.ask) ? renderMath(esc(pt.ask)) : esc(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}
-            ${pt.type === "expr" ? exprBuilder(pt, `${rid}-${j}`) : pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
+          ${prob.parts.map((pt, j) => `${steps && pt.step ? `<p class="stepl${j ? " locked" : ""}" data-sj="${j}">${esc(pt.step)}</p>` : ""}<div class="part${pt.type === "num" || pt.type === "expr" || pt.type === "rank" ? "" : " mc"}${steps && j ? " locked" : ""}" data-j="${j}">(${String.fromCharCode(97 + j)}) ${/\$/.test(pt.ask) ? renderMath(esc(pt.ask)) : esc(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}
+            ${pt.type === "rank" ? rankBuilder(pt, j) : pt.type === "expr" ? exprBuilder(pt, `${rid}-${j}`) : pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
               ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${rid}-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}</span>`
               : pt.type === "sketch" ? sketchBuilder(pt)
               : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${rid}-${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : pt.math ? renderMath(o) : esc(o)}</span></label>`).join("")}</div>`}
@@ -1190,7 +1223,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (s.classList.toggle("hidden")) { e.target.textContent = "Show solution"; return; }
         e.target.textContent = "Hide solution";
         s.innerHTML = prob.steps.map(st => `<div class="step">${renderMath(st)}</div>`).join("") +
-          `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}: ${esc(pt.options[pt.answer])}`).join("; ")}</p>`;
+          `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "rank" ? `${esc(pt.ask)}: ${pt.order}` : pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}: ${esc(pt.options[pt.answer])}`).join("; ")}</p>`;
       };
     }
     function check(only, auto) {   // auto: a free-body diagram just changed; mark it only once it is right (Riley 12-10)
@@ -1226,6 +1259,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
             : wrong.length ? `Check the direction of ${fbdLbl(pt, wrong[0])}.` : "";
           row.querySelector(".fbdb").classList.toggle("done", ok);
           if (auto && !ok) { fb.textContent = ""; fb.className = "fb"; return; }
+        } else if (pt.type === "rank") {
+          const got = [...row.querySelectorAll(".rk select")].map(sl => +sl.value);
+          if (got.some(v => !v)) { if (typeof only === "number") return; ok = false; msg = "Give every case a rank."; }
+          else { ok = got.every((v, i) => v === pt.rank[i]); const tieWrong = got.some((v, i) => got.some((w, k) => k !== i && (w === v) !== (pt.rank[k] === pt.rank[i])));
+            msg = tieWrong ? "Not quite. Check which cases are equal." : "Not quite. Check your order."; }
         } else if (pt.type === "expr") {
           const mb = row.querySelector(".xwrap")._mb;
           if (mb.empty()) { fb.textContent = ""; fb.className = "fb"; return; }
@@ -1260,7 +1298,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (row.dataset.done !== "1") { bump(ok); if (ok) row.dataset.done = "1"; }
         if (ok && stepOn && prob.stepwise) box.querySelectorAll(`[data-j="${j + 1}"], [data-sj="${j + 1}"]`).forEach(el => el.classList.remove("locked"));
         fb.className = "fb " + (ok ? "ok" : "no");
-        if (pt.type === "fbd") fb.innerHTML = ok ? okMsg : msg; else fb.innerHTML = ok ? renderMath(esc(okMsg)) : renderMath(esc(msg));
+        if (pt.type === "fbd") fb.innerHTML = ok ? okMsg : msg; else fb.innerHTML = ok ? renderMath(esc(okMsg)) : renderMath(esc(msg)).replace("{{split}}", splitHelp(c, SPLIT.types) ? `<a href="#${c.id}-split">Help with splitting ›</a>` : "");
       });
     }
     // end of a set (Test Prep, Spiral Skills): score, what to practice again, completion code
@@ -1466,7 +1504,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
     document.body.dataset.cls = f.c ? f.c.id : "";
-    ({ home, midterm: midtermView, frqpage: frqPageView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
+    ({ home, midterm: midtermView, frqpage: frqPageView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, split: splitView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
       psmc: f => window.PS_MC_VIEW(app, f.c),
       hgmc: f => window.HG_MC_VIEW(app, f.c, f.only),
       psquiz: f => window.PS_PRACTICE_VIEW(app, f.c, null, 0, { title: "Midterm Review Quiz", gen: () => window.PS_QUIZ_SET((window.PS_UNITS || []).map(u => u.n)),

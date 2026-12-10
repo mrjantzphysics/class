@@ -20,7 +20,10 @@
       return segs.length < 3 ? [t] : segs.slice(1).map(x => `${segs[0].trim()} = ${x.trim()}`);
     })),
     // rows: [heading, body]; falsy rows are skipped and the rest renumbered
-    setup: rows => `<table class="setupt">${rows.filter(Boolean).map(([h, b], i) => `<tr><th>${i + 1}. ${h}</th><td>${b}</td></tr>`).join("")}</table>`,
+    // Riley 12-10: every Split row links to the Splitting into Components page (not when there is nothing to split)
+    setup: rows => `<table class="setupt">${rows.filter(Boolean).map(([h, b], i) => `<tr><th>${i + 1}. ${h}</th><td>${b}${/^Split/.test(h) && !/nothing to split/.test(b) ? window.SOL.splitLink() : ""}</td></tr>`).join("")}</table>`,
+    splitLink: () => { const cls = (location.hash.slice(1).match(/^(honors|general)/) || [])[1];
+      return cls && !/-split(-|$|\.)/.test(location.hash) ? ` <a class="splithelp" href="#${cls}-split">Help with splitting ›</a>` : ""; },
     part: (j, t) => `<p class="spart">(${L[j]}) ${t}</p>`,
     say: t => `<p class="say">${t}</p>`,
     // reason printed on a ΣF = 0 line

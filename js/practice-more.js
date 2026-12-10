@@ -385,7 +385,7 @@
       title: "Push up a ramp at constant speed",
       intro: `${who} pushes a $${m}\\text{ kg}$ box up a ramp tilted $${th}^\\circ$, pushing parallel to the ramp. The box moves up at a constant speed. ${fr ? `$\\mu_k = ${mk}$.` : "The ramp is frictionless."} ${DERIVE}`,
       parts,
-      diagram: D.ramp({ m, th, mu: fr ? mk : undefined, up: true }),
+      diagram: D.ramp({ m, th, mu: fr ? mk : undefined, up: true, push: `F<tspan baseline-shift="sub" font-size="9">P</tspan>` }),   // Riley 12-10: show the push
       steps: [S.setup([
           ["Set up", fig([D.fbd([[th, 60, sb("F", "P")], [90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true, fr ? -9 : 0], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], ...(fr ? [[180 + th, 45, sb("F", "kf"), false, 9]] : [])], { tilt: th, flipY: true, note: "Tilted axes: +x points up the slope" })])],
           ["Split", `Rotate the axes along the ramp. $F_{gx} = mg\\sin\\theta$ is across from the ${th}° angle (down the slope). $F_{gy} = mg\\cos\\theta$ is next to it (into the ramp).${fr ? " It moves up, so $F_{kf}$ points down the slope." : ""}`],
