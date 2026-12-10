@@ -630,3 +630,20 @@ body.tmdone .tmside { position: sticky; top: 10px; max-height: calc(100vh - 20px
 .tmmain { min-width: 0; overflow-x: auto; }
 .tmside .tmres-src .score { display: none; }
 .mc .tmside .score { display: none; }
+
+/* Splitting into Components (Riley 12-10) */
+.sn { color: #0f7c7c; } .sc { color: #c05a00; } .sa { color: #555; padding: 0 6px; }
+.splitrule { display: inline-block; border: 2px solid var(--acc); border-radius: 6px; background: var(--tint); padding: 10px 22px; margin: 4px 0 10px; font-size: 22px; }
+.splitrule p { margin: 4px 0; }
+.splitsteps { margin: 6px 0 16px; padding-left: 22px; } .splitsteps li { margin: 3px 0; }
+.splitex { border: 1px solid #ccc; border-radius: 6px; padding: 12px 14px; max-width: 900px; }
+.splitcases { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.splitcases button { font: inherit; padding: 5px 12px; border: 1.5px solid var(--acc); border-radius: 4px; background: #fff; color: var(--acc); cursor: pointer; }
+.splitcases button.on { background: var(--acc); color: #fff; }
+.splitbody { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.splitside { flex: 1; min-width: 260px; }
+.splitsl { display: block; margin: 6px 0 10px; } .splitsl input { width: 100%; max-width: 320px; display: block; margin-top: 4px; }
+.spliteq p { margin: 0 0 12px; line-height: 1.6; }
+.splitph { margin-top: 26px; }
+.splitsol { margin: 4px 0 8px; }
+a.splithelp { font-size: 0.85em; white-space: nowrap; margin-left: 6px; }

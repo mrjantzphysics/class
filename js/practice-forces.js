@@ -30,7 +30,7 @@
   // Mistake-specific hints (js/hints.js): [the value a common mistake gives, what to check]
   const T = {
     rad: "Is your calculator in radian mode? Switch it to degrees.",
-    swap: "Your sin and cos look swapped. The component across from the angle uses $\\sin\\theta$; the one next to it uses $\\cos\\theta$.",
+    swap: "Your sin and cos look swapped. The component across from the angle uses $\\sin\\theta$; the one next to it uses $\\cos\\theta$. {{split}}",
     fricMg: "It looks like you used $\\mu_k mg$ for friction. Friction is $\\mu_k F_N$, and here $F_N$ is not $mg$.",
     noFric: "It looks like friction is missing from your x equation.",
     noSplit: "It looks like you used the whole force in the x direction. Only its horizontal component ($F\\cos\\theta$) speeds it up.",

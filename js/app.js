@@ -64,6 +64,8 @@
     if (rtk && SITE.retakeRequest) return { view: "retake", c: rtk };   // Riley 12-09: retake request page (Gmail button + copy template)
     const ohub = CLASSES.find(c => !c.ps && c.id !== "apc" && hash === `${c.id}-online`);
     if (ohub) return { view: "onlinehub", c: ohub };
+    const spl = window.SPLIT && CLASSES.find(c => !c.ps && c.id !== "apc" && hash.replace(/-practice$/, "") === `${c.id}-split`);
+    if (spl) return { view: "split", c: spl };   // Riley 12-10: Splitting into Components help page
     // Riley 12-09 upgrades: Test Prep (a set shaped like the next quiz or test), Spiral Skills (old-unit problems), teacher code page
     const hg = CLASSES.find(c => !c.ps && c.id !== "apc" && (hash === `${c.id}-prep` || hash === `${c.id}-spiral`));
     if (hg && window.PRACTICE) return { view: "pset", c: hg, kind: hash.endsWith("-prep") ? "prep" : "spiral" };
@@ -156,6 +158,7 @@
     const row = (h, body) => body ? `<tr><th>${h}</th></tr><tr><td><ul>${body}</ul></td></tr>` : "";
     return `<table class="helpbox"><caption>Need Help?</caption>
       ${row("Notes", notes)}
+      ${splitHelp(c, [k]) ? row("Splitting", `<li><a href="#${c.id}-split">Splitting into Components</a></li>`) : ""}
       ${row("Examples", ex.map(([d, pg, name]) => `<li><a ${ext(deckHref(d) + "#page=" + pg)}>${esc(name)}</a> <span class="small">(${deckSec(c, d)} slide ${pg})</span></li>`).join(""))}
       ${row("Tools", every.map(f => `<li><a ${ext(fileHref(f))}>${esc(f.title)}</a></li>`).join(""))}
     </table>`;
@@ -677,12 +680,25 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const us = liveUnits(c).map(u => [u, unitTypes(c, u)]).filter(([, t]) => t.length);
     const A = nextAssess(c), sp = spiralSeq(c);
     const top = `<div class="mmenu">${A ? `<a class="mrow" href="#${c.id}-prep"><span>${esc(prepName(A))}</span><small>${A.it.types ? `Two of each extended response problem type on the test on ${esc(longDate(A.iso))}.` : `A practice set shaped like the quiz on ${esc(longDate(A.iso))}.`}</small><b>›</b></a>` : ""}
+      ${window.SPLIT ? `<a class="mrow" href="#${c.id}-split"><span>Splitting into Components</span><small>Next to the angle uses cos; across from the angle uses sin. Practice splitting forces and velocities.</small><b>›</b></a>` : ""}
       ${sp.length ? `<a class="mrow" href="#${c.id}-spiral"><span>Spiral Skills</span><small>Three problems from earlier units. A new set comes out every day.</small><b>›</b></a>` : ""}</div>`;
     app.innerHTML = `<h1>${esc(c.name)} · Online Practice</h1>${A || sp.length ? top : ""}
       <p class="olnav">${us.map(([u]) => `<a href="#ol-${u.num}">Unit ${u.num}</a>`).join(" · ")}</p>
       ${us.map(([u, t]) => `<h2 id="ol-${u.num}" class="olh">Unit ${u.num}: ${esc(u.title)}</h2>${onlineList(c, u, t)}`).join("")}`;
     app.querySelectorAll(".olnav a").forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.getAttribute("href").slice(1)).scrollIntoView({ behavior: "smooth" }); });
   }
+  // Riley 12-10: one page for the step many students find hardest. The rule, a picture to play with, then practice.
+  function splitView({ c }) {
+    document.title = `Splitting into Components · ${c.name}`;
+    app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-online">Online Practice</a> › Splitting into Components</p>
+      <h1>Splitting into Components</h1>
+      <div class="splitpage">${renderMath(SPLIT.page(c))}</div>
+      <h2 class="splitph">Practice</h2>
+      <div id="panel"></div>`;
+    SPLIT.wire($(".splitpage"), renderMath);
+    practicePanel($("#panel"), { kind: "event", id: "split", title: "Splitting", practice: ["splitComp", "components", "angledSplit"] }, c);
+  }
+  const splitHelp = (c, ks) => window.SPLIT && !c.ps && c.id !== "apc" && ks.some(k => SPLIT.types.includes(k)) && !/-split(-|$|\.)/.test(location.hash);
   function unitSwitch(c, u, tab) {
     const byDay = () => u.dated ? scheduleTable(u) : dayTable(c, u);
     const types = unitTypes(c, u), base = `#${c.id}-unit-${u.num}`;
@@ -871,6 +887,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       ${card("Notes", list(N1.out))}
       ${card("Practice", list([...P1.out, ...N1.left, ...(it.online || [])]))}
       ${card("Worked Examples", exs.map(([name, ex]) => `<p class="extype">${esc(name)}</p><ul>${ex.map(([d, pg, nm]) => `<li><a ${ext(deckHref(d) + "#page=" + pg)}>${esc(nm)}</a> <span class="small">(${esc(deckSec(c, d))} slide ${pg})</span></li>`).join("")}</ul>`).join(""))}
+      ${card("Need Help?", splitHelp(c, it.practice || []) ? `<ul><li><a href="#${c.id}-split">Splitting into Components</a></li></ul>` : "")}
       ${card("Online Practice", online.length ? `<ul>${online.map(l => `<li><a href="${l.url}">${esc(l.title)}</a></li>`).join("")}</ul>` : "")}
       ${card("Simulation", sims.length ? `<ul>${sims.map(x => `<li><a ${ext(x.file)}>${esc(x.title)}</a></li>`).join("")}</ul>` : "")}
       ${card("In Class", days.length ? `<ul>${days.map(r => `<li><b>${esc(fmtDate(r[0]))}</b> ${esc(r[1])}</li>`).join("")}</ul>` : "")}
@@ -1010,6 +1027,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   const titleCase = t => String(t).split(" ").map((w, i, a) => /^[xva]-t,?$/.test(w) || (i && !a[i - 1].endsWith(":") && SMALLW.has(w.toLowerCase())) ? w
     : w.split("-").map(x => x.charAt(0).toUpperCase() + x.slice(1)).join("-")).join(" ");
   const PTYPE_GROUPS = [
+    ["Splitting", ["splitComp"]],
     ["Units", ["metricConvert", "sciNotation"]],
     ["Algebra", ["solveFor", "solveSystem"]],
     ["Trig", ["trigSides", "trigAngle"]],
@@ -1260,7 +1278,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (row.dataset.done !== "1") { bump(ok); if (ok) row.dataset.done = "1"; }
         if (ok && stepOn && prob.stepwise) box.querySelectorAll(`[data-j="${j + 1}"], [data-sj="${j + 1}"]`).forEach(el => el.classList.remove("locked"));
         fb.className = "fb " + (ok ? "ok" : "no");
-        if (pt.type === "fbd") fb.innerHTML = ok ? okMsg : msg; else fb.innerHTML = ok ? renderMath(esc(okMsg)) : renderMath(esc(msg));
+        if (pt.type === "fbd") fb.innerHTML = ok ? okMsg : msg; else fb.innerHTML = ok ? renderMath(esc(okMsg)) : renderMath(esc(msg)).replace("{{split}}", splitHelp(c, SPLIT.types) ? `<a href="#${c.id}-split">Help with splitting ›</a>` : "");
       });
     }
     // end of a set (Test Prep, Spiral Skills): score, what to practice again, completion code
@@ -1466,7 +1484,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
     document.body.dataset.cls = f.c ? f.c.id : "";
-    ({ home, midterm: midtermView, frqpage: frqPageView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
+    ({ home, midterm: midtermView, frqpage: frqPageView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, split: splitView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
       psmc: f => window.PS_MC_VIEW(app, f.c),
       hgmc: f => window.HG_MC_VIEW(app, f.c, f.only),
       psquiz: f => window.PS_PRACTICE_VIEW(app, f.c, null, 0, { title: "Midterm Review Quiz", gen: () => window.PS_QUIZ_SET((window.PS_UNITS || []).map(u => u.n)),
