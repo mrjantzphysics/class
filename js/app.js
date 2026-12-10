@@ -1257,7 +1257,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
               : pt.type === "sketch" ? sketchBuilder(pt)
               : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${rid}-${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : pt.math ? renderMath(o) : esc(o)}</span></label>`).join("")}</div>`}
             ${pt.type !== "choice" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
-          <p class="btns"><button data-a="check">Check</button> <button data-a="sol">Show solution</button> <button data-a="new">${seq ? (si >= seq.length ? "Finish" : "Next problem ›") : mixing ? "Next problem in the mix" : "New problem"}</button>${mixing && !seq ? ` <button data-a="same">New version of this problem</button>` : ""}</p>
+          <p class="btns pbtns"><button class="pb1" data-a="check">Check</button> <button class="pb2" data-a="sol">Show solution</button><span class="pbgap"></span>${mixing && !seq ? `<button class="pb2" data-a="same">↻ Same kind, new numbers</button> ` : ""}<button class="pb3" data-a="new">${seq ? (si >= seq.length ? "Finish" : "Next problem ›") : mixing ? "Next problem ›" : "↻ New problem"}</button></p>
           <div class="sol hidden"></div>
         </div>`;
       box.querySelectorAll("input[type=text]").forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));

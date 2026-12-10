@@ -692,3 +692,11 @@ details.hdd > .hwhole, details.hdd > .hcols { padding-left: 16px; padding-right:
 .hrev a:hover { background: #e8eef8; }
 .hrev small { color: #555; font-size: 13px; margin-top: 2px; }
 .htest + .hcols { margin-top: 8px; }
+/* Riley 12-10: practice buttons, clearer: Check (main) + Show solution on the left, new problem choices on the right */
+.pbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pbtns .pbgap { flex: 1; }
+.pbtns button { font: inherit; font-size: 15px; padding: 7px 14px; border-radius: 4px; cursor: pointer; }
+.pbtns .pb1 { background: var(--acc, #1a4fb0); color: #fff; border: 1px solid var(--acc, #1a4fb0); font-weight: bold; }
+.pbtns .pb2 { background: #fff; color: var(--acc, #1a4fb0); border: 1px solid var(--acc, #1a4fb0); }
+.pbtns .pb3 { background: #fff; color: var(--acc, #1a4fb0); border: 1px solid var(--acc, #1a4fb0); font-weight: bold; }
+.pbtns button:hover { filter: brightness(0.95); }
