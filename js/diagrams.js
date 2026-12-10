@@ -64,7 +64,7 @@
     (acc ? t(240, 140, "accelerating", { s: 11, c: "#1a4fb0" }) + t(240, 153, acc, { s: 11, c: "#1a4fb0" }) : t(235, 145, `moving ${moving}`, { s: 11, c: "#1a4fb0" })));
 
   // ramp at angle th with a block near the top; d along the slope; optional mu
-  D.ramp = ({ m, th, d, mu, vi = 0, up = false, thl, nomu = false }) => {
+  D.ramp = ({ m, th, d, mu, vi = 0, up = false, thl, nomu = false, push }) => {
     const r = th * Math.PI / 180, x0 = 25, y0 = 155;
     const Ls = Math.min(240 / Math.cos(r), 130 / Math.sin(r));   // slope length that fits
     const xt = x0 + Ls * Math.cos(r), yt = y0 - Ls * Math.sin(r);
@@ -76,6 +76,7 @@
       <rect x="${x0 + bpos}" y="${y0 - 26}" width="34" height="26" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/>
       ${d ? (up ? dim(x0 + bpos + 34 + dg, y0 - dy, x0 + Ls - 10, y0 - dy) + `<text x="${x0 + (bpos + 34 + dg + Ls - 10) / 2}" y="${y0 - dy - 6}" text-anchor="middle" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`
         : dim(x0 + bpos - dg, y0 - dy, x0 + bpos - 90, y0 - dy) + `<text x="${x0 + bpos - 47}" y="${y0 - dy - 6}" text-anchor="middle" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`) : ""}
+      ${push ? arrow(x0 + bpos - 48, y0 - 13, x0 + bpos - 2, y0 - 13) + `<text x="${x0 + bpos - 25}" y="${y0 - 19}" text-anchor="middle" font-size="12">${push}</text>` : ""}
       <!-- Riley 12-10: velocity arrow sits under the block (inside the ramp), blue, so it is not read as a force -->
       ${vi ? (() => { const ya = vb ? y0 + 13 : y0 - 36, yl = vb ? y0 + 29 : y0 - 43;
         const e0 = vb ? -5 : 1, e1 = vb ? 39 : 33, fs = vb ? 11 : 10;   // above the block: a shorter arrow and smaller label so it stays clear of the mass label
