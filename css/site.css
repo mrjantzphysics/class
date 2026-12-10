@@ -722,3 +722,5 @@ details.hdd > .hwhole, details.hdd > .hcols { padding-left: 16px; padding-right:
 b.misc { color: #b00020; }
 @media (max-width: 700px) { .rkpics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 b.misc { color: #b00020; } .fb .mtx { font-weight: normal; color: #222; }
+.rkline.right .rkslot { border-color: #2e7d32; background: #e8f5e9; }
+.rkline.wrong .rkslot { border-color: #b00020; background: #fdecee; }
