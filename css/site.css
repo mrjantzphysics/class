@@ -422,6 +422,11 @@ table.seq a.topic .sec { margin-right: 2px; }
 .xwrap + .fb.ok { padding: 5px 10px; background: #e9f6ec; color: #17612b; border-left: 4px solid #2e8b47; border-radius: 4px; font-weight: bold; }
 .mixbtn { margin: 4px 0 12px; }
 .ptmix { margin: 0 0 8px; }
+/* ranking tasks (Riley 12-08) */
+.rks { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin: 6px 0; }
+.rk { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; }
+.rk .rkc { flex: 1; }
+.rk select { font: inherit; }
 /* worked-solution format (Riley 12-08): setup table, part headers, gray commentary */
 .setupt { border-collapse: collapse; width: 100%; margin: 4px 0 10px; background: #fff; }
 .setupt th { width: 7.5em; text-align: left; vertical-align: top; padding: 6px 8px; background: #eef3fb; border: 1px solid #d5deec; font-weight: bold; }
