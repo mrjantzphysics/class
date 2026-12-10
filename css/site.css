@@ -608,3 +608,45 @@ p.tnav.tsm button { min-width: 30px; height: 28px; font-size: 14px; padding: 0 5
 .tmcheck p { margin: 6px 0; }
 .tmcheck button { font: inherit; padding: 4px 12px; cursor: pointer; }
 a.tmup { position: fixed; right: 18px; bottom: 18px; background: var(--acc, #1a4fb0); color: #fff !important; padding: 6px 12px; border-radius: 18px; text-decoration: none; font-size: 14px; box-shadow: 0 2px 6px rgba(0,0,0,.25); z-index: 20; }
+/* Riley 12-10: after Submit, results + practice links sit in the right column above Need Help; the question review keeps the main column */
+.ptest.tdone .pwrap { grid-template-columns: minmax(0, 1fr) 330px; }
+.tsumside .setsum { padding: 12px 14px; margin-bottom: 14px; }
+.tsumside h2 { margin: 0 0 4px; font-size: 20px; }
+p.tscore { margin: 0 0 8px; font-size: 17px; }
+table.tres { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.tres td { padding: 4px 4px; border-bottom: 1px solid #e3e3e3; vertical-align: top; }
+table.tres td.n { white-space: nowrap; font-weight: bold; }
+table.tres tr.ok td.n { color: #2e7d32; } table.tres tr.no td.n { color: #b23b3b; }
+table.tres td.pa { white-space: nowrap; font-size: 13px; }
+@media (max-width: 900px) { .ptest.tdone .pwrap { grid-template-columns: 1fr; } }
+table.tres tr.cur td { background: #eef3fb; } table.tres tr.cur td:first-child a { font-weight: bold; }
+/* Riley 12-10: bigger tests (MC practice, PS tests and practice) put results in a right column after Submit, like Test Prep */
+body.tmdone .tmwrap { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+body.tmdone .tmside { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
+.tmside:empty { display: none; }
+.tmside .tmbox { padding: 12px 14px; }
+.tmside .tmbox h2 { margin: 0 0 4px; font-size: 20px; }
+.tmside .tmgrid { margin: 6px 0; }
+.tmside .unitscore table, .tmside table { font-size: 14px; }
+.tmside .btns { margin: 8px 0 4px; }
+@media (max-width: 900px) { body.tmdone .tmwrap { display: block; } body.tmdone .tmside { position: static; max-height: none; } }
+.tmmain { min-width: 0; overflow-x: auto; }
+.tmside .tmres-src .score { display: none; }
+.mc .tmside .score { display: none; }
+
+/* Splitting into Components (Riley 12-10) */
+.sn { color: #0f7c7c; } .sc { color: #c05a00; } .sa { color: #555; padding: 0 6px; }
+.splitrule { display: inline-block; border: 2px solid var(--acc); border-radius: 6px; background: var(--tint); padding: 10px 22px; margin: 4px 0 10px; font-size: 22px; }
+.splitrule p { margin: 4px 0; }
+.splitsteps { margin: 6px 0 16px; padding-left: 22px; } .splitsteps li { margin: 3px 0; }
+.splitex { border: 1px solid #ccc; border-radius: 6px; padding: 12px 14px; max-width: 900px; }
+.splitcases { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.splitcases button { font: inherit; padding: 5px 12px; border: 1.5px solid var(--acc); border-radius: 4px; background: #fff; color: var(--acc); cursor: pointer; }
+.splitcases button.on { background: var(--acc); color: #fff; }
+.splitbody { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.splitside { flex: 1; min-width: 260px; }
+.splitsl { display: block; margin: 6px 0 10px; } .splitsl input { width: 100%; max-width: 320px; display: block; margin-top: 4px; }
+.spliteq p { margin: 0 0 12px; line-height: 1.6; }
+.splitph { margin-top: 26px; }
+.splitsol { margin: 4px 0 8px; }
+a.splithelp { font-size: 0.85em; white-space: nowrap; margin-left: 6px; }

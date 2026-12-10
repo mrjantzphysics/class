@@ -41,7 +41,7 @@
     const g = evAll(ast);
     for (const [f, msg] of pt.traps || []) if (match(g, pts.map(([vals]) => f(vals)))) return msg;
     if (hasTrig(ast) && match(evAll(swapTrig(ast)), W))
-      return "Your sin and cos look swapped. The component across from the angle uses $\\sin\\theta$; the one next to it uses $\\cos\\theta$.";
+      return "Your sin and cos look swapped. The component across from the angle uses $\\sin\\theta$; the one next to it uses $\\cos\\theta$. {{split}}";
     const r = g.map((x, i) => x / W[i]);
     if (!r.every(isFinite)) return "";
     const tex = v => v.tex || v.n;
@@ -61,10 +61,10 @@
   const M = { sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan };
   const R2D = 180 / Math.PI;
   const AUTO = [
-    [{ sin: M.cos, cos: M.sin }, "Your sin and cos look swapped. The component across from the angle uses $\\sin\\theta$; the one next to it uses $\\cos\\theta$."],
+    [{ sin: M.cos, cos: M.sin }, "Your sin and cos look swapped. The component across from the angle uses $\\sin\\theta$; the one next to it uses $\\cos\\theta$. {{split}}"],
     [{ sin: x => M.sin(x * R2D), cos: x => M.cos(x * R2D), tan: x => M.tan(x * R2D), asin: x => M.asin(x) / R2D, acos: x => M.acos(x) / R2D, atan: x => M.atan(x) / R2D }, "Is your calculator in radian mode? Switch it to degrees."],
     [{ atan: x => M.atan(1 / x) }, "Your angle looks like it came from the flipped ratio. $\\tan\\theta = \\dfrac{\\text{opposite}}{\\text{adjacent}}$: check which side is across from the angle."],
-    [{ sin: () => 1, cos: () => 1 }, "It looks like you used the whole vector instead of its component. Split it first: $\\cos\\theta$ for the side next to the angle, $\\sin\\theta$ for the side across from it."],
+    [{ sin: () => 1, cos: () => 1 }, "It looks like you used the whole vector instead of its component. Split it first: $\\cos\\theta$ for the side next to the angle, $\\sin\\theta$ for the side across from it. {{split}}"],
   ];
   function rng(s) { return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function auto(gen) {

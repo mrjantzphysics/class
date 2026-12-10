@@ -60,6 +60,7 @@
     conceptU1: "Quick questions about velocity, acceleration, graphs and free fall.",
     conceptU2: "Quick questions about vectors, relative velocity and projectiles.",
     conceptU3: "Quick questions about Newton's laws, friction, ramps and connected objects.",
+    splitComp: "Split a pull, a push, a launch velocity, gravity on a ramp, or a rope measured from the vertical.",
     derivePull: "A rope pulls at an angle on a rough floor: type the expression for the acceleration.",
     deriveLift: "A cable lifts a load from rest a height in a time: type the expression for the tension.",
     deriveRamp: "A box is shoved up a rough ramp: type the expression for how far it slides.",

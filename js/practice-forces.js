@@ -30,7 +30,7 @@
   // Mistake-specific hints (js/hints.js): [the value a common mistake gives, what to check]
   const T = {
     rad: "Is your calculator in radian mode? Switch it to degrees.",
-    swap: "Your sin and cos look swapped. The component across from the angle uses $\\sin\\theta$; the one next to it uses $\\cos\\theta$.",
+    swap: "Your sin and cos look swapped. The component across from the angle uses $\\sin\\theta$; the one next to it uses $\\cos\\theta$. {{split}}",
     fricMg: "It looks like you used $\\mu_k mg$ for friction. Friction is $\\mu_k F_N$, and here $F_N$ is not $mg$.",
     noFric: "It looks like friction is missing from your x equation.",
     noSplit: "It looks like you used the whole force in the x direction. Only its horizontal component ($F\\cos\\theta$) speeds it up.",
@@ -475,7 +475,7 @@
       diagram: D.ramp({ m, th, d: "d = ?", mu, vi, up: true }),
       steps: [
         S.setup([
-          ["Set up", fig([D.fbd([[90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], [180 + th, 35, sb("F", "kf"), false, 8]], { tilt: th, flipY: true, note: "Tilted axes: +x points up the slope, the way it moves" })])],
+          ["Set up", fig([D.fbd([[90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true, -9], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], [180 + th, 45, sb("F", "kf"), false, 9]], { tilt: th, flipY: true, note: "Tilted axes: +x points up the slope, the way it moves" })])],
           ["Split", `Rotate the axes along the ramp. $F_{gx} = mg\\sin\\theta$ is across from the ${th}° angle (down the slope). $F_{gy} = mg\\cos\\theta$ is next to it (into the ramp). It slides up, so $F_{kf}$ points down the slope too.`],
           ["Net force equations", S.lines([`\\Sigma F_x &= -F_{gx} - F_{kf} = ma`, `\\Sigma F_y &= F_N - F_{gy} = 0 ${S.bal("no acceleration off the ramp")}`])],
           ["Plan", `Friction depends on $F_N$, so calculate $F_N$ first (y equation). Then the x equation gives $a$. Then use kinematics for the distance.`],
