@@ -17,7 +17,7 @@
       const wrap = document.createElement("div"); wrap.className = "tmwrap";
       const main = document.createElement("div"); main.className = "tmmain";
       const side = document.createElement("aside"); side.className = "tmside";
-      o.host.before(wrap); main.append(head, o.host, bar); wrap.append(main, side); document.body.append(up);
+      o.host.before(wrap); main.append(head, o.host, bar); wrap.append(main, side); if (n <= 25) document.body.append(up);   // no question list on long tests, so no "↑ Question list" link
       o.host.classList.add("tmpages", "tmscroll");
       up.onclick = e => { e.preventDefault(); head.scrollIntoView({ behavior: "smooth" }); };
       // a flag on every question
