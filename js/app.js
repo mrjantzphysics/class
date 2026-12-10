@@ -1293,11 +1293,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         </div>`;
       box.querySelectorAll("input[type=text]").forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
       // Riley 12-10: ranking tasks wait for Check (ranking + Why? marked together); other choices mark right away
-      const waitCheck = prob.parts.some(pt => pt.type === "rank");
+      const waitCheck = prob.parts.some(pt => pt.type === "rank") || !!(test && it.go);   // Riley 12-10: Extended Response marks nothing until Check
       box.querySelectorAll("input[type=radio]").forEach(r => r.addEventListener("change", () => { const pr = r.closest(".part"); if (!waitCheck) return check(+pr.dataset.j); pr.querySelectorAll(".opt").forEach(l => l.classList.remove("right", "wrong")); const fb = pr.querySelector(".fb"); fb.textContent = ""; fb.className = "fb"; }));
       // Riley 12-10: the ranking gets its own ✓/✗ as soon as every box is filled (and again after any change)
       box.querySelectorAll(".part").forEach(el => { if (el.querySelector(".rkline")) { wireRank(el); el.addEventListener("change", e => { if (e.target === el) { const fb = el.querySelector(".fb"); fb.textContent = ""; fb.className = "fb"; el.querySelector(".rkline").classList.remove("right", "wrong"); } }); } });
-      box.querySelectorAll(".fbdb").forEach(el => { wireFbd(el); el.addEventListener("fbdchange", () => check(+el.closest(".part").dataset.j, true)); });
+      box.querySelectorAll(".fbdb").forEach(el => { wireFbd(el); el.addEventListener("fbdchange", () => { if (!(test && it.go)) check(+el.closest(".part").dataset.j, true); }); });
       box.querySelectorAll(".skb").forEach(wireSketch);
       box.querySelectorAll(".xwrap").forEach(el => wireExpr(el, prob.parts[+el.closest(".part").dataset.j], () => check()));
       if (prob.anim) wireAnim(box.querySelector(".anim"), prob.anim);
