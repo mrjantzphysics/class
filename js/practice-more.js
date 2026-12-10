@@ -27,6 +27,9 @@
     <g font-family="Cambria, Caladea, serif" font-size="13" fill="#000">${body}</g></svg>`;
   const tx = (x, y, s, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || "middle"}"${o.c ? ` fill="${o.c}"` : ""} font-size="${o.s || 12}">${s}</text>`;
   const ln = (x1, y1, x2, y2, o = {}) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.c || "#000"}" stroke-width="${o.w || 1.5}"${o.d ? ' stroke-dasharray="4 3"' : ""}${o.ar ? ` marker-end="url(#${o.c ? "ahmb" : "ahm"})"` : ""}/>`;
+  // Riley 12-10: a distance is a dimension line (end bars, no arrowheads); arrows mean velocity or force
+  const dimL = (x1, y1, x2, y2) => { const L = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / L * 6, ny = (x2 - x1) / L * 6;
+    return `<g stroke="#555" stroke-width="1.2"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x1 + nx}" y2="${y1 + ny}"/><line x1="${x2 - nx}" y1="${y2 - ny}" x2="${x2 + nx}" y2="${y2 + ny}"/></g>`; };
   const boxR = (x, y, w, h, label) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/>${tx(x + w / 2, y + h / 2 + 4, label)}`;
   const floor = (x1, x2, y) => ln(x1, y, x2, y) + Array.from({ length: Math.floor((x2 - x1) / 12) }, (_, k) => ln(x1 + 6 + k * 12, y, x1 + k * 12, y + 6, { w: 1 })).join("");
 
@@ -42,7 +45,7 @@
         intro: `Mr. Lehman's motorcycle and Mrs. McCarthy's car start $${d}\\text{ m}$ apart on a straight road and drive toward each other. The motorcycle moves at $${vA}\\text{ m/s}$ and the car at $${vB}\\text{ m/s}$, both at constant speed. Put the motorcycle at $x = 0$ and call its direction positive. ${DERIVE}`,
         parts: [num("Time until they meet", "t", U.s, t), num("Where they meet, measured from the motorcycle's start", "x", U.m, x)],
         diagram: svg(ln(10, 120, 270, 120, { w: 2 }) + boxR(20, 98, 36, 18, "M") + boxR(224, 98, 36, 18, "C") + ln(60, 88, 105, 88, { ar: 1, c: "#1a4fb0" }) + tx(80, 80, `${vA} m/s`, { c: "#1a4fb0" }) +
-          ln(220, 88, 175, 88, { ar: 1, c: "#1a4fb0" }) + tx(200, 80, `${vB} m/s`, { c: "#1a4fb0" }) + ln(38, 150, 242, 150, { w: 1.2, ar: 1 }) + ln(242, 150, 38, 150, { w: 1.2, ar: 1 }) + tx(140, 168, `${d} m`)),
+          ln(220, 88, 175, 88, { ar: 1, c: "#1a4fb0" }) + tx(200, 80, `${vB} m/s`, { c: "#1a4fb0" }) + dimL(38, 150, 242, 150) + tx(140, 168, `${d} m`)),
         steps: [
           setup1("Origin at the motorcycle's start, toward the car is +. Each vehicle gets its own position equation.",
             "Motorcycle: $v = +" + vA + "\\text{ m/s}$, $a = 0$.<br>Car: $x_i = " + d + "\\text{ m}$, $v = -" + vB + "\\text{ m/s}$, $a = 0$.",
@@ -247,7 +250,7 @@
       diagram: svg(`<rect x="10" y="50" width="80" height="110" fill="#e6e6e6" stroke="#000" stroke-width="1.5"/>` + floor(0, 280, 160) + `<circle cx="90" cy="50" r="5"/>` +
         ln(90, 50, 135, 50, { ar: 1, c: "#1a4fb0" }) + tx(115, 42, `${v.toFixed(2)} m/s`, { c: "#1a4fb0" }) + tx(50, 110, `${h.toFixed(2)} m`) +
         `<path d="M222,160 L218,132 L246,132 L242,160 Z" fill="#fff" stroke="#000" stroke-width="1.5"/>` + tx(258, 150, `${hc.toFixed(2)} m`, { a: "start", s: 10 }) +
-        `<path d="M90,50 Q190,52 232,132" fill="none" stroke="#888" stroke-dasharray="5 4"/>` + ln(90, 176, 232, 176, { w: 1.2, ar: 1 }) + tx(160, 190, "x = ?"), 290, 195),
+        `<path d="M90,50 Q190,52 232,132" fill="none" stroke="#888" stroke-dasharray="5 4"/>` + dimL(90, 176, 232, 176) + tx(160, 190, "x = ?"), 290, 195),
       steps: [
         S.setup([
           ["Set up", `Origin on the floor below the edge, up is +. The marble must end at the TOP of the cup, $y_f = ${hc.toFixed(2)}\\text{ m}$, not at the floor.`],
@@ -284,7 +287,7 @@
       parts: [num("Time to reach the wall", "t", U.s, t), num(`Height of the ${c.obj} when it gets there`, "y", U.m, y), { ...choice("Does it clear it", ["Yes, it clears", "No, it is too low"], clears ? 0 : 1), why: [0, 1].map(() => `Compare its height at the wall, $y = ${sf(y)}\\text{ m}$, with the wall's height, $${c.H.toFixed(2)}\\text{ m}$: it is ${clears ? "higher, so it clears" : "lower, so it hits the wall"}.`) }],
       diagram: svg(floor(0, 280, 160) + `<circle cx="30" cy="160" r="5"/>` + ln(30, 160, 30 + 50 * Math.cos(th * D2R), 160 - 50 * Math.sin(th * D2R), { ar: 1, c: "#1a4fb0" }) +
         tx(36 + 55 * Math.cos(th * D2R), 152 - 50 * Math.sin(th * D2R), `${v} m/s, ${th}°`, { a: "start", c: "#1a4fb0" }) + `<rect x="226" y="95" width="6" height="65" fill="#888"/>` +
-        tx(240, 128, `${c.H.toFixed(2)} m`, { a: "start" }) + ln(30, 176, 229, 176, { w: 1.2, ar: 1 }) + tx(130, 190, `${d} m`), 290, 195),
+        tx(240, 128, `${c.H.toFixed(2)} m`, { a: "start" }) + dimL(30, 176, 229, 176) + tx(130, 190, `${d} m`), 290, 195),
       steps: [
         S.setup([
           ["Set up", "Origin at the launch point on the ground, up and forward are +."],
