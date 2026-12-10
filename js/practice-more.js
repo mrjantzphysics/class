@@ -387,7 +387,7 @@
       parts,
       diagram: D.ramp({ m, th, mu: fr ? mk : undefined, up: true }),
       steps: [S.setup([
-          ["Set up", fig([D.fbd([[th, 70, sb("F", "P")], [90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], ...(fr ? [[180 + th, 30, sb("F", "kf"), false, 8]] : [])], { tilt: th, flipY: true, note: "Tilted axes: +x points up the slope" })])],
+          ["Set up", fig([D.fbd([[th, 60, sb("F", "P")], [90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true, fr ? -9 : 0], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], ...(fr ? [[180 + th, 45, sb("F", "kf"), false, 9]] : [])], { tilt: th, flipY: true, note: "Tilted axes: +x points up the slope" })])],
           ["Split", `Rotate the axes along the ramp. $F_{gx} = mg\\sin\\theta$ is across from the ${th}° angle (down the slope). $F_{gy} = mg\\cos\\theta$ is next to it (into the ramp).${fr ? " It moves up, so $F_{kf}$ points down the slope." : ""}`],
           ["Net force equations", S.lines([`\\Sigma F_x &= F_P - F_{gx}${fr ? " - F_{kf}" : ""} = 0 ${S.bal("constant speed")}`, `\\Sigma F_y &= F_N - F_{gy} = 0 ${S.bal("no acceleration off the ramp")}`])],
           ["Plan", fr ? `Friction depends on $F_N$, so calculate $F_N$ first (y equation). Then $F_{kf} = \\mu_k F_N$. Then the x equation gives the push.` : `The y equation gives $F_N$. The x equation gives the push.`],
