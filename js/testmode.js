@@ -28,7 +28,7 @@
       });
       const flagBtn = k => { const b = o.pages[k].querySelector(".tmflag"); b.classList.toggle("on", st.flags[k]); b.setAttribute("aria-pressed", st.flags[k]); b.textContent = st.flags[k] ? "⚑ Flagged" : "⚑ Flag"; };
       const jump = k => { const pg = o.pages[k]; pg.scrollIntoView({ behavior: "smooth", block: "start" }); pg.classList.remove("tmhi"); void pg.offsetWidth; pg.classList.add("tmhi"); };
-      // Riley 12-10: more than 25 questions -> the number list is split into rows, by topic when the test has unit headings (h3.qunit), else 1-10, 11-20, ...
+      // Riley 12-10: more than 25 questions -> no number list at all (too much); the flagged links and the Submit check still work
       const topicOf = pg => { let e = pg; while (e && e !== o.host) { let p = e.previousElementSibling; while (p) { if (p.matches && p.matches("h3.qunit")) return p.textContent.trim(); p = p.previousElementSibling; } e = e.parentElement; } return null; };
       const groups = (() => { if (n <= 25) return null; const t = o.pages.map(topicOf); const by = t.every(Boolean) ? t : o.pages.map((_, k) => `${Math.floor(k / 10) * 10 + 1}–${Math.min(n, Math.floor(k / 10) * 10 + 10)}`);
         const out = []; by.forEach((g, k) => { if (!out.length || out[out.length - 1].g !== g) out.push({ g, ks: [] }); out[out.length - 1].ks.push(k); }); return out; })();
@@ -37,7 +37,7 @@
         const btn = k => `<button type="button" data-q="${k}" class="${o.answered(k) ? "ans " : ""}${st.flags[k] ? "flag " : ""}${st.done ? (st.marks[k] ? "right" : "wrong") : ""}" aria-label="Question ${k + 1}${st.flags[k] ? ", flagged" : ""}">${k + 1}${st.flags[k] ? "<i>⚑</i>" : ""}</button>`;
         const fl = st.flags.map((f, k) => f ? k : -1).filter(k => k >= 0);
         head.innerHTML = `<p class="ptmix"><b>${esc(o.title)}</b> · ${st.done ? "Submitted" : `${n} question${n > 1 ? "s" : ""}`}${!st.done && fl.length ? ` · Flagged: ${qlinks(fl)}` : ""}</p>
-          ${n > 1 ? (groups ? `<div class="tmgroups">${groups.map(G => `<div class="tmgrow"><span class="tmgl">${esc(G.g)}</span><p class="tnav tsm" role="group" aria-label="${esc(G.g)}">${G.ks.map(k => btn(k)).join("")}</p></div>`).join("")}</div>` : `<p class="tnav tsm" role="group" aria-label="Jump to a question">${o.pages.map((_, k) => btn(k)).join("")}</p>`) : ""}`;
+          ${n > 1 && !groups ? (false ? `<div class="tmgroups">${groups.map(G => `<div class="tmgrow"><span class="tmgl">${esc(G.g)}</span><p class="tnav tsm" role="group" aria-label="${esc(G.g)}">${G.ks.map(k => btn(k)).join("")}</p></div>`).join("")}</div>` : `<p class="tnav tsm" role="group" aria-label="Jump to a question">${o.pages.map((_, k) => btn(k)).join("")}</p>`) : ""}`;
         head.querySelectorAll("[data-q]").forEach(b => b.onclick = () => jump(+b.dataset.q));
         head.querySelectorAll("[data-j]").forEach(a => a.onclick = e => { e.preventDefault(); jump(+a.dataset.j); });
       }
@@ -61,7 +61,7 @@
         const right = st.marks.filter(Boolean).length;
         side.innerHTML = `<div class="prob setsum tmbox"><h2>Results</h2><p class="tscore"><b>${right} of ${n}</b> questions right</p>
           ${n > 1 && n <= 25 ? `<p class="tnav tsm tmgrid">${o.pages.map((_, k) => `<button type="button" data-q="${k}" class="${st.marks[k] ? "right" : "wrong"}" aria-label="Question ${k + 1}, ${st.marks[k] ? "right" : "missed"}">${k + 1}</button>`).join("")}</p>
-          <p class="small">Green = right, red = missed. Click a number to see that question.</p>` : n > 25 ? `<p class="small">Green = right, red = missed. Use the numbers at the top to jump to a question.</p>` : ""}</div>`;
+          <p class="small">Green = right, red = missed. Click a number to see that question.</p>` : n > 25 ? `<p class="small">Missed questions are marked in red below.</p>` : ""}</div>`;
         const box = side.querySelector(".tmbox");
         if (o.results) box.append(o.results);
         side.querySelectorAll("[data-q]").forEach(b => b.onclick = () => jump(+b.dataset.q));
