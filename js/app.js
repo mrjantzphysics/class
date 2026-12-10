@@ -727,14 +727,15 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       if (u.num === 0 && window.SPLIT) groups.push({ title: "Splitting into Components", href: `#${c.id}-split`, links: [{ name: "Splitting: Forces and Velocities", href: `#${c.id}-split` }] });
       const btns = [{ name: "Practice a Mix", href: `#${c.id}-unit-${u.num}-practice`, main: true }];
       const test = [];
-      if (A && A.u === u) test.push({ name: prepName(A), href: `#${c.id}-prep`, note: A.it.types ? `test ${fmtDate(A.iso)}` : fmtDate(A.iso) });
-      if (mc && u.num >= 1 && u.num <= 3) test.push({ name: `Unit ${u.num} Multiple Choice Practice`, href: `#${c.id}-midterm-test-u${u.num}` });
-      test.push(...types.filter(([, it]) => !it).map(([k]) => lk(k, null)));   // Riley 12-10: Ranking Task + Concept Check in the Review line
+      // names drop "Unit N" (the drop-down already says it); the test date goes on the line under it
+      if (A && A.u === u) test.push({ name: prepName(A).replace(/^Unit \d+ /, ""), href: `#${c.id}-prep`, note: A.it.types ? `Test ${fmtDate(A.iso)}` : fmtDate(A.iso) });
+      if (mc && u.num >= 1 && u.num <= 3) test.push({ name: "Multiple Choice Practice", href: `#${c.id}-midterm-test-u${u.num}` });
+      test.push(...types.filter(([, it]) => !it).map(([k]) => ({ ...lk(k, null), name: PRACTICE[k].name.replace(/:.*/, "") })));   // Riley 12-10: Ranking Task + Concept Check in the Review line
       return { u, n: types.length, groups, btns, test };
     });
     const cur = A ? A.u.num : units.length ? units[units.length - 1].u.num : -1;
     const body = U => `<div class="hwhole">${U.btns.map(l => `<a class="${l.main ? "mbtn" : "hchip"}" href="${l.href}">${esc(l.name)}</a>`).join(" ")}</div>
-      ${U.test.length ? `<div class="htest"><b>Review</b><ul class="hl">${U.test.map(li).join("")}</ul></div>` : ""}
+      ${U.test.length ? `<div class="htest"><h4>Review</h4><div class="hrev">${U.test.map(l => `<a href="${l.href}">${esc(l.name)}${l.note ? `<small>${esc(l.note)}</small>` : ""}</a>`).join("")}</div></div>` : ""}
       <div class="hcols">${U.groups.map(g => `<div class="hcol"><h4>${g.href ? `<a href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}${g.mix ? ` <a class="hmix" href="${g.mix}">Mix ›</a>` : ""}</h4><ul class="hl">${g.links.map(li).join("")}</ul></div>`).join("")}</div>`;
     const dd = (sum, n, inner, open) => `<details class="hdd"${open ? " open" : ""}><summary><span>${sum}</span>${n ? `<small>${n}</small>` : ""}</summary>${inner}</details>`;
     const mid = (window.MIDTERM || {})[c.id] ? dd("Midterm", "", `<div class="hcols hmid"><ul class="hl">${[{ name: "Midterm Review", href: `#${c.id}-midterm` }, ...(mc ? [{ name: "Midterm Multiple Choice Practice Test", href: `#${c.id}-midterm-test`, note: "25 questions, new ones each time" }] : [])].map(li).join("")}</ul></div>`) : "";

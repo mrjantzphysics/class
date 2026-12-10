@@ -683,10 +683,14 @@ details.hdd > .hwhole, details.hdd > .hcols { padding-left: 16px; padding-right:
 .hcard .hsec a { color: #000; text-decoration: none; }
 .hcard .hcmix { margin: 0; }
 .hcard .hcmix a { font-weight: bold; color: #1a4fb0; text-decoration: none; }
-.htest { margin: 10px 16px 0; padding: 8px 14px; border-left: 4px solid #1a4fb0; background: #f4f7fc; display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
-.htest ul.hl { display: flex; flex-wrap: wrap; gap: 4px 22px; }
 .hmid { padding-top: 10px; }
 .warml { margin: 0 0 10px; } .warml a { font-weight: bold; color: #1a4fb0; text-decoration: none; }
 .warml a + a { margin-left: 28px; }
 .hcol h4 a.hmix { color: #1a4fb0; font-weight: normal; font-size: 14px; margin-left: 6px; white-space: nowrap; }
-.htest { flex-wrap: nowrap; } .htest ul.hl { flex: 1; } .htest > b { white-space: nowrap; }
+.htest { margin: 14px 16px 0; }
+.htest h4 { margin: 0 0 6px; font-size: 15px; }
+.hrev { display: flex; flex-wrap: wrap; gap: 10px; }
+.hrev a { display: flex; flex-direction: column; justify-content: center; min-width: 190px; padding: 8px 14px; border: 1px solid #c9d4e8; border-radius: 4px; background: #f4f7fc; color: #1a4fb0; text-decoration: none; }
+.hrev a:hover { background: #e8eef8; }
+.hrev small { color: #555; font-size: 13px; margin-top: 2px; }
+.htest + .hcols { margin-top: 8px; }
