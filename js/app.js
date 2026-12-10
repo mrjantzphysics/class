@@ -628,14 +628,14 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     document.title = `${title} · ${c.name}`;
     const intro = kind === "prep"
       ? (A ? `<p>Practice shaped like the ${esc(A.it.title.replace(/:.*/, ""))} on ${esc(longDate(A.iso))}. ${A.it.types ? "It starts with quick concept problems, then has one problem of each type on the test" : "It has one problem from each section on the quiz"}. Move between questions with the numbers or the arrows, flag any you want to come back to, and press Submit at the end to see your score, hints and solutions.</p>` : `<p>No quiz or test is on the calendar yet.</p>`)
-      : `<p>Three problems from earlier units, to keep old skills fresh for the midterm and final. Everyone gets the same kinds of problems today, with new numbers. A new set comes out every day.</p>`;
+      : `<p>Three problems from earlier units, to keep old skills fresh for the midterm and final. Everyone gets the same kinds of problems today, with new numbers. A new set comes out every day. Move between problems with the numbers or the arrows, and press Submit at the end to see your score, hints and solutions.</p>`;
     app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-online">Online Practice</a> › ${esc(title)}</p>
       <h1>${esc(title)}</h1>${intro}<div id="panel"></div>
       <p class="inav"><span></span><a href="#${c.id}-online">Back to Online Practice</a><span></span></p>`;
     const mk = () => kind === "prep" ? (A ? prepSeq(c, A) : []) : spiralSeq(c);
     const sq = mk();
     if (!sq.length) return;
-    practicePanel($("#panel"), { kind: "event", id: `${kind}-set`, title, setTitle: title, practice: [...new Set(sq)], seq: sq, reseq: mk, test: kind === "prep", href: k => hrefFor(c, k) }, c);
+    practicePanel($("#panel"), { kind: "event", id: `${kind}-set`, title, setTitle: title, practice: [...new Set(sq)], seq: sq, reseq: mk, test: true, href: k => hrefFor(c, k) }, c);
   }
   // Teacher view: paste "name, code" lines (e.g. from the Google Form's response sheet) to see who did what.
   function teacherView() {
@@ -1445,7 +1445,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       hgmc: f => window.HG_MC_VIEW(app, f.c, f.only),
       psquiz: f => window.PS_PRACTICE_VIEW(app, f.c, null, 0, { title: "Midterm Review Quiz", gen: () => window.PS_QUIZ_SET((window.PS_UNITS || []).map(u => u.n)),
         head: `<p class="crumb"><a href="#${f.c.id}-midterm">Midterm Review</a> › Review quiz</p><h2 class="first">Midterm Review Quiz</h2>
-          <p>Level 1 and Level 2 questions from Units 1-6, like the midterm. You can use your periodic table. Answer every blank, then press Check my answers to see your score for each unit. New questions gives you a fresh quiz.</p>` }) })[f.view](f);
+          <p>Level 1 and Level 2 questions from Units 1-6, like the midterm. You can use your periodic table. Move between questions with the numbers or the arrows, flag any you want to come back to, and press Submit at the end to see your score for each unit. New questions gives you a fresh quiz.</p>` }) })[f.view](f);
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);

@@ -581,3 +581,11 @@ p.tbar button.tsub { background: var(--acc, #1a4fb0); color: #fff; border: 1px s
 .fbdb + .fb.ok { padding: 5px 10px; background: #e9f6ec; color: #17612b; border-left: 4px solid #2e8b47; border-radius: 4px; font-weight: bold; }
 .fbdb.done .fbdsvg { border-width: 2px; }
 .fbdb.done .fbdlist > p.small:first-child::after { content: " ✓"; color: #2e7d32; font-weight: bold; font-size: 18px; }
+/* shared test mode (js/testmode.js) */
+.tmhide { display: none !important; }
+body:not(.tmdone) .tmpost { display: none !important; }
+body.tmdone .tmpre { display: none !important; }
+.tmres { margin: 4px 0 10px; }
+.tmres .unitscore:empty { display: none; }
+p.tmtip { margin: 8px 0; }
+.mctest .tqp { padding: 4px 0; }

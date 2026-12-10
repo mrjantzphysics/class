@@ -775,25 +775,31 @@
       const qHtml = (q, i) => `<div class="part mc" data-i="${i}"><p class="mcstem"><b>${i + 1}.</b> ${math(q.q)}</p>
         <div class="opts${q.graphs ? " graphs" : q.ch.every(o => o.length <= 14) ? " row" : ""}">${q.ch.map((o, k) => `<label class="opt"><input type="radio" name="q${i}" value="${k}"><span class="ltr">${"ABCDE"[k]}</span><span>${q.graphs ? o : math(o)}</span></label>`).join("")}</div>
         <div class="why" hidden></div></div>`;
+      // Riley 12-10: one question per page (test mode); a shared figure or lead line repeats on each of its questions
       const body = groups.map(gp => {
-        const first = n, html = gp.qs.map(q => qHtml(q, n++)).join("");
-        const range = gp.qs.length > 1 ? `questions ${first + 1}-${n}` : `question ${first + 1}`;
+        const first = n, last = n + gp.qs.length;
+        const range = gp.qs.length > 1 ? `questions ${first + 1}-${last}` : `question ${first + 1}`;
         const lead = gp.lead ? `<p class="mclead">${esc(gp.lead)} for ${range}.</p>` : gp.fig && gp.qs.length > 1 ? `<p class="mclead">Use the figure for ${range}.</p>` : "";
-        return gp.fig || gp.qs.length > 1 ? `<div class="mcgroup">${lead}<div class="mcbody"><div>${html}</div>${gp.fig ? `<div class="mcfig">${gp.fig}</div>` : ""}</div></div>` : html;
+        return gp.qs.map(q => { const html = qHtml(q, n++);
+          return `<div class="tqp">${gp.fig || gp.lead ? `<div class="mcgroup">${lead}<div class="mcbody"><div>${html}</div>${gp.fig ? `<div class="mcfig">${gp.fig}</div>` : ""}</div></div>` : html}</div>`; }).join("");
       }).join("");
       app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › ${only ? `<a href="#${c.id}-unit-${only}">Unit ${only}</a>` : `<a href="#${c.id}-midterm">Midterm Review</a>`} › Multiple Choice Practice</p>
         <h1>${title}</h1>
-        <p class="sub">${only ? `${N} quick questions on Unit ${only}: ${UNIT_NAMES[only]}, like the multiple choice on the unit test.` : `${N} questions from Units 1 to 3, like the multiple choice on the midterm.`} Use your equation sheet and a calculator. Take it again for new questions.</p>
+        <p class="sub">${only ? `${N} quick questions on Unit ${only}: ${UNIT_NAMES[only]}, like the multiple choice on the unit test.` : `${N} questions from Units 1 to 3, like the multiple choice on the midterm.`} Use your equation sheet and a calculator. Move between questions with the numbers or the arrows, flag any you want to come back to, and press Submit at the end. Take it again for new questions.</p>
         <div class="mctest prob">${body}</div>
-        <p class="btns"><button data-a="check">Check my answers</button> <button data-a="new">New test</button> <span class="score" aria-live="polite"></span></p>
-        <div class="unitscore"></div>`;
-      app.querySelector('[data-a="check"]').onclick = check;
+        <div class="tmres-src tmpost"><p class="btns"><span class="score" aria-live="polite"></span> <button data-a="new">New test</button></p>
+        <div class="unitscore"></div></div>`;
       app.querySelector('[data-a="new"]').onclick = () => { draw(); window.scrollTo(0, 0); };
+      const res = app.querySelector(".tmres-src");
+      window.TESTMODE.attach({ host: app.querySelector(".mctest"), pages: [...app.querySelectorAll(".tqp")], title, results: res,
+        answered: k => !!app.querySelector(`.part[data-i="${k}"] input:checked`), submit: check });
     };
     function check() {
       const by = {}; let ok = 0;
+      const marks = [];
       flat.forEach((q, i) => {
         const box = app.querySelector(`.part[data-i="${i}"]`), pk = box.querySelector("input:checked"), good = pk && +pk.value === q.ans;
+        marks.push(!!good);
         box.querySelectorAll(".opt").forEach((o, k) => { o.classList.toggle("right", k === q.ans); o.classList.toggle("wrong", !!pk && k === +pk.value && !good); });
         const w = box.querySelector(".why"); w.hidden = false;
         w.innerHTML = `<b class="${good ? "ok" : "no"}">${good ? "✓ Correct." : pk ? `✗ The answer is ${"ABCDE"[q.ans]}.` : `Not answered. The answer is ${"ABCDE"[q.ans]}.`}</b> ${math(q.why || "")}`;
@@ -801,6 +807,7 @@
       });
       app.querySelector(".score").textContent = `${ok} of ${flat.length} correct`;
       app.querySelector(".unitscore").innerHTML = `<table class="uscore"><tr><th>Unit</th><th>Correct</th><th></th></tr>${Object.keys(by).sort().map(u => `<tr><td>Unit ${u}: ${UNIT_NAMES[u]}</td><td>${by[u][0]} of ${by[u][1]}</td><td>${by[u][0] < by[u][1] ? `<a href="#${c.id}-midterm-u${u}">Online Practice</a>` : "✓"}</td></tr>`).join("")}</table>`;
+      return marks;
     }
     draw();
   };
