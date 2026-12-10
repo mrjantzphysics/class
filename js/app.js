@@ -1309,7 +1309,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         return;
       }
       test.done = true; p.classList.add("tdone");
-      test.qs.forEach((q, k) => { use(k); check(); });
+      test.qs.forEach((q, k) => { use(k); check();
+        q.el.querySelectorAll(".part").forEach(r => { const fb = r.querySelector(".fb"); if (fb && !fb.textContent.trim()) { fb.className = "fb no"; fb.textContent = "Not answered."; } }); });
       const right = log.reduce((a, x) => a + x.first, 0), tot = log.reduce((a, x) => a + x.n, 0);
       const miss = [...new Set(log.filter(x => x.first < x.n).map(x => x.k))];
       const sum = $("#prob", p).querySelector(".tsum");
