@@ -69,6 +69,10 @@
     // Riley 12-09 upgrades: Test Prep (a set shaped like the next quiz or test), Spiral Skills (old-unit problems), teacher code page
     const hg = CLASSES.find(c => !c.ps && c.id !== "apc" && (hash === `${c.id}-prep` || hash === `${c.id}-spiral`));
     if (hg && window.PRACTICE) return { view: "pset", c: hg, kind: hash.endsWith("-prep") ? "prep" : "spiral" };
+    // Riley 12-10: Spiral Skills became "Warm-Up" = older skills a section uses (#<cls>-<section>-warmup).
+    // Riley 12-10: every section also has its own mix (#<cls>-<section>-mix).
+    const wm = hash.match(/^(honors|general)-(.+)-(warmup|mix)$/);
+    if (wm && window.PRACTICE) { const c = CLASSES.find(x => x.id === wm[1]); for (const u of (c ? liveUnits(c) : [])) { const it = (u.items || []).find(x => x.kind === "section" && itemId(x) === wm[2]); if (it && (wm[3] === "mix" ? secTypes(it).length : warmSeq(c, it).length)) return { view: "pset", c, kind: wm[3], it }; } }
     if (hash === "teacher" && window.PCODE && SHOW_CODES) return { view: "teacher" };
     const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics|days|online)$/);
     if (m) { hash = m[1]; tab = m[2]; }
@@ -656,17 +660,41 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     while (out.length < Math.min(3, pool.length)) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; const k = pool[(h >>> 8) % pool.length]; if (!out.includes(k)) out.push(k); }
     return out;
   }
-  function psetView({ c, kind }) {
+  // Older skills each section relies on (Riley picked "Skills this section uses", 12-10). Keys = section numbers.
+  const WARM = {
+    honors: { "1.1": "solveFor", "1.2": "solveFor solveSystem outBack", "1.3": "graphFit speedUp outBack", "1.4": "speedUp solveFor",
+      "2.1": "outBack", "2.2": "trigSides trigAngle scalarVector", "2.3": "trigSides trigAngle perpWalk", "2.4": "components fromComponents nameDirection",
+      "2.5": "perpWalk addComponents trigAngle", "2.6": "components relVelPerp addComponents", "2.7–2.8": "dropped speedUp solveFor",
+      "2.9": "horizLaunch perpWalk fromComponents", "2.10–2.12": "components horizLaunch tossUp velFlight",
+      "3.1": "components scalarVector", "3.2": "speedUp components normalForce drawFBD", "3.3": "components levelPull trigSides speedUp",
+      "3.4": "levelPull rampFriction solveSystem speedUp" },
+    general: { "1.1": "solveFor", "1.2": "solveFor outBack metricConvert", "1.3": "graphFit speedUp outBack", "1.4": "speedUp solveFor",
+      "2.1": "outBack", "2.2": "trigSides trigAngle scalarVector", "2.3": "trigSides trigAngle perpWalk", "2.4": "components nameDirection perpWalk",
+      "2.5": "perpWalk trigAngle fromComponents", "2.6": "dropped speedUp solveFor", "2.7": "horizLaunch dropped solveFor",
+      "2.8": "horizLaunch perpWalk fromComponents", "2.9": "horizLaunch speedUp", "2.10": "components trigSides", "2.11": "angledSplit tossUp horizLaunch",
+      "3.1": "components scalarVector", "3.2": "speedUp normalForce drawFBD", "3.3": "components levelPull speedUp", "3.4": "levelPull speedUp rampFrictionless" }
+  };
+  const warmTypes = (c, it) => (((WARM[c.id] || {})[it.sec] || "").split(" ")).filter(k => PRACTICE[k]);
+  // three problems, one each from three of the section's older skills (all of them when there are three or fewer)
+  const warmSeq = (c, it) => { const ks = shuffle(warmTypes(c, it)); return ks.length >= 3 ? ks.slice(0, 3) : ks.length ? [...ks, ...shuffle(ks)].slice(0, Math.max(2, ks.length)) : []; };
+  const warmName = it => `Warm-Up: Skills ${it.sec} Uses`;
+  const secTypes = it => [...new Set((it.practice || []).filter(k => PRACTICE[k]))];
+  // section mix: 4 to 6 problems, every type in the section at least once when it fits
+  const secMixSeq = it => { const ks = secTypes(it), n = Math.min(6, Math.max(4, ks.length)); let out = shuffle(ks); while (out.length < n) out = out.concat(shuffle(ks)); return out.slice(0, n); };
+  function psetView({ c, kind, it: W }) {
     const A = nextAssess(c);
-    const title = kind === "prep" ? prepName(A) : `Spiral Skills · ${fmtDate(todayISO)}`;
+    const title = kind === "prep" ? prepName(A) : kind === "warmup" ? warmName(W) : kind === "mix" ? `${W.sec} Practice a Mix` : `Spiral Skills · ${fmtDate(todayISO)}`;
     document.title = `${title} · ${c.name}`;
     const intro = kind === "prep"
       ? (A ? `<p>${A.it.types ? `Two of each extended response problem type on the ${esc(A.it.title.replace(/:.*/, ""))} on ${esc(longDate(A.iso))}.` : `Practice shaped like the ${esc(A.it.title.replace(/:.*/, ""))} on ${esc(longDate(A.iso))}. It has one problem from each section on the quiz.`} Move between questions with the numbers or the arrows, flag any you want to come back to, and press Submit at the end to see your score, hints and solutions.</p>` : `<p>No quiz or test is on the calendar yet.</p>`)
+      : kind === "mix" ? `<p>A mix of the problem types in ${esc(W.sec)} ${esc(W.title)}. Press Submit at the end to see your score, hints and solutions. New set makes a new mix.</p>`
+      : kind === "warmup" ? `<p>${esc(W.sec)} ${esc(W.title)} uses these skills from earlier: ${warmTypes(c, W).map(k => esc(PRACTICE[k].name)).join("; ")}. Warm up with a few of them, then press Submit at the end to see your score, hints and solutions.</p>`
       : `<p>Three problems from earlier units, to keep old skills fresh for the midterm and final. Everyone gets the same kinds of problems today, with new numbers. A new set comes out every day. Move between problems with the numbers or the arrows, and press Submit at the end to see your score, hints and solutions.</p>`;
-    app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-online">Online Practice</a> › ${esc(title)}</p>
+    const back = W ? [`#${c.id}-${itemId(W)}`, `${W.sec} ${W.title}`] : [`#${c.id}-online`, "Online Practice"];
+    app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="${back[0]}">${esc(back[1])}</a> › ${esc(title)}</p>
       <h1>${esc(title)}</h1>${intro}<div id="panel"></div>
-      <p class="inav"><span></span><a href="#${c.id}-online">Back to Online Practice</a><span></span></p>`;
-    const mk = () => kind === "prep" ? (A ? prepSeq(c, A) : []) : spiralSeq(c);
+      <p class="inav"><span></span><a href="${back[0]}">Back to ${esc(back[1])}</a><span></span></p>`;
+    const mk = () => kind === "prep" ? (A ? prepSeq(c, A) : []) : kind === "warmup" ? warmSeq(c, W) : kind === "mix" ? secMixSeq(W) : spiralSeq(c);
     const sq = mk();
     if (!sq.length) return;
     practicePanel($("#panel"), { kind: "event", id: `${kind}-set`, title, setTitle: title, practice: [...new Set(sq)], seq: sq, reseq: mk, test: true, href: k => hrefFor(c, k) }, c);
@@ -693,20 +721,21 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const secs = (u.items || []).filter(it => it.kind === "section" && (it.practice || []).some(k => PRACTICE[k]));
       const listed = new Set(secs.flatMap(it => it.practice));
       const lk = (k, it) => ({ name: PRACTICE[k].name, href: `#${it ? `${c.id}-${itemId(it)}` : `${c.id}-unit-${u.num}`}-practice.${k}` });
-      const groups = secs.map(it => ({ title: `${it.sec} ${it.title}`, href: `#${c.id}-${itemId(it)}`, links: it.practice.filter(k => PRACTICE[k]).map(k => lk(k, it)) }));
+      const groups = secs.map(it => ({ title: `${it.sec} ${it.title}`, href: `#${c.id}-${itemId(it)}`, mix: secTypes(it).length > 1 ? `#${c.id}-${itemId(it)}-mix` : "", links: it.practice.filter(k => PRACTICE[k]).map(k => lk(k, it)) }));
       const rest = types.filter(([k, it]) => it && !listed.has(k));
       if (rest.length) groups.push({ title: "More", links: rest.map(([k, it]) => lk(k, it)) });
       if (u.num === 0 && window.SPLIT) groups.push({ title: "Splitting into Components", href: `#${c.id}-split`, links: [{ name: "Splitting: Forces and Velocities", href: `#${c.id}-split` }] });
-      const btns = [{ name: "Practice a Mix", href: `#${c.id}-unit-${u.num}-practice`, main: true }, ...types.filter(([, it]) => !it).map(([k]) => lk(k, null))];
+      const btns = [{ name: "Practice a Mix", href: `#${c.id}-unit-${u.num}-practice`, main: true }];
       const test = [];
       if (A && A.u === u) test.push({ name: prepName(A), href: `#${c.id}-prep`, note: A.it.types ? `test ${fmtDate(A.iso)}` : fmtDate(A.iso) });
       if (mc && u.num >= 1 && u.num <= 3) test.push({ name: `Unit ${u.num} Multiple Choice Practice`, href: `#${c.id}-midterm-test-u${u.num}` });
+      test.push(...types.filter(([, it]) => !it).map(([k]) => lk(k, null)));   // Riley 12-10: Ranking Task + Concept Check in the Review line
       return { u, n: types.length, groups, btns, test };
     });
     const cur = A ? A.u.num : units.length ? units[units.length - 1].u.num : -1;
     const body = U => `<div class="hwhole">${U.btns.map(l => `<a class="${l.main ? "mbtn" : "hchip"}" href="${l.href}">${esc(l.name)}</a>`).join(" ")}</div>
-      ${U.test.length ? `<div class="htest"><b>Test Prep</b><ul class="hl">${U.test.map(li).join("")}</ul></div>` : ""}
-      <div class="hcols">${U.groups.map(g => `<div class="hcol"><h4>${g.href ? `<a href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}</h4><ul class="hl">${g.links.map(li).join("")}</ul></div>`).join("")}</div>`;
+      ${U.test.length ? `<div class="htest"><b>Review</b><ul class="hl">${U.test.map(li).join("")}</ul></div>` : ""}
+      <div class="hcols">${U.groups.map(g => `<div class="hcol"><h4>${g.href ? `<a href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}${g.mix ? ` <a class="hmix" href="${g.mix}">Mix ›</a>` : ""}</h4><ul class="hl">${g.links.map(li).join("")}</ul></div>`).join("")}</div>`;
     const dd = (sum, n, inner, open) => `<details class="hdd"${open ? " open" : ""}><summary><span>${sum}</span>${n ? `<small>${n}</small>` : ""}</summary>${inner}</details>`;
     const mid = (window.MIDTERM || {})[c.id] ? dd("Midterm", "", `<div class="hcols hmid"><ul class="hl">${[{ name: "Midterm Review", href: `#${c.id}-midterm` }, ...(mc ? [{ name: "Midterm Multiple Choice Practice Test", href: `#${c.id}-midterm-test`, note: "25 questions, new ones each time" }] : [])].map(li).join("")}</ul></div>`) : "";
     app.innerHTML = `<h1>${esc(c.name)} · Online Practice</h1>
@@ -913,7 +942,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       ${card("Practice", list([...P1.out, ...N1.left, ...(it.online || [])]))}
       ${card("Worked Examples", exs.map(([name, ex]) => `<p class="extype">${esc(name)}</p><ul>${ex.map(([d, pg, nm]) => `<li><a ${ext(deckHref(d) + "#page=" + pg)}>${esc(nm)}</a> <span class="small">(${esc(deckSec(c, d))} slide ${pg})</span></li>`).join("")}</ul>`).join(""))}
       ${card("Need Help?", splitHelp(c, it.practice || []) ? `<ul><li><a href="#${c.id}-split">Splitting into Components</a></li></ul>` : "")}
-      ${card("Online Practice", online.length ? `<ul>${online.map(l => `<li><a href="${l.url}">${esc(l.title)}</a></li>`).join("")}</ul>` : "")}
+      ${card("Online Practice", online.length ? `<ul>${online.map(l => `<li><a href="${l.url}">${esc(l.title)}</a></li>`).join("")}${it.kind === "section" && secTypes(it).length > 1 ? `<li><a href="#${c.id}-${itemId(it)}-mix">${esc(it.sec)} Practice a Mix</a></li>` : ""}${it.kind === "section" && warmTypes(c, it).length ? `<li><a href="#${c.id}-${itemId(it)}-warmup">${esc(warmName(it))}</a></li>` : ""}</ul>` : "")}
       ${card("Simulation", sims.length ? `<ul>${sims.map(x => `<li><a ${ext(x.file)}>${esc(x.title)}</a></li>`).join("")}</ul>` : "")}
       ${card("In Class", days.length ? `<ul>${days.map(r => `<li><b>${esc(fmtDate(r[0]))}</b> ${esc(r[1])}</li>`).join("")}</ul>` : "")}
     </div>`;
@@ -955,7 +984,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <h1>${label ? esc(label) + ": " : ""}${esc(it.title)}${onPractice ? " · Online Practice" : ""}</h1>
       ${!onPractice && it.summary ? `<p class="sub">${esc(it.summary)}</p>` : ""}
       ${!onPractice && it.format ? `<div class="box fmt">${it.review ? `<b class="t">Test Review</b><ul>${it.review.map(x => `<li>${x}</li>`).join("")}</ul><b class="t t2">Test Format</b>` : `<b class="t">Test format</b>`}<ul>${it.format.map(x => x[0] === "~" ? `<li class="ind">${x.slice(1)}</li>` : `<li>${x}</li>`).join("")}</ul>${it.study && window.STUDY ? `<p class="fsub"><b>Study</b></p><ul>${STUDY(it.study).map(x => `<li>${x}</li>`).join("")}</ul>` : ""}</div>` : ""}
-      ${onPractice ? `<div id="panel"></div>` : hubCards(c, u, it)}
+      ${onPractice ? `${it.kind === "section" ? `<p class="warml">${secTypes(it).length > 1 ? `<a href="#${base}-mix">${esc(it.sec)} Practice a Mix ›</a>` : ""}${warmTypes(c, it).length ? `<a href="#${base}-warmup">${esc(warmName(it))} ›</a>` : ""}</p>` : ""}<div id="panel"></div>` : hubCards(c, u, it)}
       <p class="inav">${onPractice ? `<span></span><a href="#${base}">Back to ${esc(label || it.title)}</a><span></span>` :
         `${prev ? `<a href="#${c.id}-${itemId(prev)}">‹ ${nm(prev)}</a>` : "<span></span>"}<a href="#${c.id}-unit-${u.num}">Back to Unit ${u.num}</a>${next ? `<a href="#${c.id}-${itemId(next)}">${nm(next)} ›</a>` : "<span></span>"}`}</p>`;
     if (onPractice) practicePanel($("#panel"), it, c);
