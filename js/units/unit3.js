@@ -263,7 +263,7 @@ function build(U, cls, P, d, hasBoard, has34) {
     if (r[0] === "break") return;
     // Riley 12-08: In class is plain text; activity handouts and sims go in Materials.
     r[5] = [...(MAT[r[3]] || []), ...((r[3] === "3-3" || r[3] === "unit3-review") && /third law/i.test(r[1]) ? MAT["3-4"] : []), ...(r[3] !== "carts-lab" && /Connected Carts Lab/.test(r[1]) ? MAT["carts-lab"] : []), ...(hasBoard && /3\.4 More examples/.test(r[1]) ? [F("3.4 Board examples", "honors/unit3/3.4_Board_Examples.pdf"), F("Full Solutions", "honors/unit3/3.4_Board_Examples_Key.pdf")] : []), ...(/Hover Pucks/i.test(r[1]) ? [F("Hover Pucks handout", P.Pucks.file)] : []), ...(/FBD Lab|free-body diagram lab/i.test(r[1]) ? [{ title: "FBD Lab sim", url: "sims/fbd-lab.html" }] : [])];
-    if (r[0] === "2026-12-10") r[5].push(F("Ramp worked examples", d + "Ramp_Worked_Examples.pdf"), F("Full Solutions", d + "Ramp_Worked_Examples_Key.pdf"));
+    // Riley 12-10: the ramp worked examples stay on the 3.3 section page, not on the 12/10 day
     // Riley 12-10: review days also link the review guide's Full Solutions; the day before the test links Test Prep
     if (r[3] === "unit3-review") r[5].splice(1, 0, F("Full Solutions", P.Review.key));
     if (r[0] === "2026-12-10") r[5].push({ title: "Unit 3 Extended Response (online)", url: `#${cls}-prep` });
