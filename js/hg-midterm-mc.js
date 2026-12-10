@@ -711,6 +711,25 @@
     why: "The forward part of the tension is $F_T\\cos\\theta$, which is biggest when $\\theta = 0°$ (horizontal)." }] }));
 
   const BY_ID = Object.fromEntries(BANK.map(b => [b.id, b]));
+  // Riley 12-10: results by CONCEPT (not just unit), each with a link to the matching online practice.
+  // [concept, link suffix (#<cls>-<suffix>), template ids]
+  const CONCEPTS = [
+    ["Motion graphs", "midterm-u1", "a-graph pick-vt pick-xt rest-on-graph slope-area two-cars-vt two-lines-xt two-xt vt-read vt-turn xt-read xt-segs"],
+    ["Free fall", "midterm-u1", "drop-speed drop-time freefall-def max-height top"],
+    ["Velocity and acceleration", "midterm-u1", "acc-meaning accel-calc avg-vel disp-vs-dist double-speed from-rest signs skid vector"],
+    ["Vectors and relative velocity", "midterm-u2", "1d-add angle-name comp current-faster plane-wind resultant river river-time walk signs"],
+    ["Horizontal launches", "midterm-u2", "horiz-time plane-drop same-height shared-t"],
+    ["Angled launches", "midterm-u2", "double-launch range-angle time-to-top top-of-flight vertical-shot three-knowns land-speed"],
+    ["First law and inertia", "3-1-practice", "first-law inertia no-force net-zero-moving const-speed balanced net-const rolling-slows"],
+    ["Mass, weight and free-body diagrams", "3-1-practice", "weight-calc weight-moon mass-weight-units fbd-count fbd-flight"],
+    ["Second law and net force", "3-2-practice", "newton2 double-force net-dir mass-ratio both-change fa-graph xnet-eq xnet-angled pull-angle top-ball top-net same-fall terminal"],
+    ["Normal force and elevators", "3-2-practice", "fn-angle fn-scale elevator elevator-calc elevator-force normal-rest spring-scale"],
+    ["Friction", "3-2-practice", "friction-dir kinetic-calc mass-friction static-friction static-kinetic"],
+    ["Ramps", "3-3-practice", "ramp-a ramp-fn ramp-gx ramp-mass"],
+    ["Third law", "3-4-practice", "third-law mosquito runner earth-pair propel"],
+    ["Connected objects", "3-4-practice", "atwood-max hang-accel hang-system internal system-a tension-ratio"],
+  ];
+  const conceptOf = (id, u) => { const k = id.replace(/^(u\d|q)-/, ""); const hit = CONCEPTS.find(([, , ids], i) => ids.split(" ").includes(k) && (CONCEPTS[i][1].includes("u" + u) || CONCEPTS[i][1].startsWith(u + "-"))); return hit || [`Unit ${u}`, `midterm-u${u}`]; };
   // per-test unit mix, close to last year's exams (honors 15/5/20 of 40, general 12/5/12 of 29)
   const QUOTA = { honors: { 1: 9, 2: 5, 3: 11 }, general: { 1: 9, 2: 6, 3: 10 } }, TOTAL = 25;   // Riley 12-08: 25 questions, like the real midterm
   const GRAPH = new Set(["u1-xt-read", "u1-vt-read", "u1-pick-xt", "u1-pick-vt", "u1-two-cars-vt", "u1-two-xt", "u1-a-graph", "u1-xt-segs", "u1-vt-turn", "u1-two-lines-xt", "u3-fa-graph"]);
@@ -770,7 +789,7 @@
       if (pool.length - seen.length < N) seen = [];   // used up the bank: start over
       groups = buildTest(c.id, seen, only);
       setSeen(c.id, [...new Set([...all.filter(id => !pool.includes(id)), ...seen, ...groups.map(gp => gp.id)])]);
-      flat = []; groups.forEach(gp => gp.qs.forEach(q => flat.push({ ...q, u: gp.u })));
+      flat = []; groups.forEach(gp => gp.qs.forEach(q => flat.push({ ...q, u: gp.u, id: gp.id })));
       let n = 0;
       const qHtml = (q, i) => `<div class="part mc" data-i="${i}"><p class="mcstem"><b>${i + 1}.</b> ${math(q.q)}</p>
         <div class="opts${q.graphs ? " graphs" : q.ch.every(o => o.length <= 14) ? " row" : ""}">${q.ch.map((o, k) => `<label class="opt"><input type="radio" name="q${i}" value="${k}"><span class="ltr">${"ABCDE"[k]}</span><span>${q.graphs ? o : math(o)}</span></label>`).join("")}</div>
@@ -801,10 +820,13 @@
         box.querySelectorAll(".opt").forEach((o, k) => { o.classList.toggle("right", k === q.ans); o.classList.toggle("wrong", !!pk && k === +pk.value && !good); });
         const w = box.querySelector(".why"); w.hidden = false;
         w.innerHTML = `<b class="${good ? "ok" : "no"}">${good ? "✓ Correct." : pk ? `✗ The answer is ${"ABCDE"[q.ans]}.` : `Not answered. The answer is ${"ABCDE"[q.ans]}.`}</b> ${math(q.why || "")}`;
-        const t = by[q.u] = by[q.u] || [0, 0]; t[1]++; if (good) { t[0]++; ok++; }
+        const [cn, cl] = conceptOf(q.id, q.u), key = `${q.u}|${cn}`;
+        const t = by[key] = by[key] || [0, 0, q.u, cn, cl]; t[1]++; if (good) { t[0]++; ok++; }
       });
       app.querySelector(".score").textContent = `${ok} of ${flat.length} correct`;
-      app.querySelector(".unitscore").innerHTML = `<table class="uscore"><tr><th>Unit</th><th>Correct</th><th></th></tr>${Object.keys(by).sort().map(u => `<tr><td>Unit ${u}: ${UNIT_NAMES[u]}</td><td>${by[u][0]} of ${by[u][1]}</td><td>${by[u][0] < by[u][1] ? `<a href="#${c.id}-midterm-u${u}">Online Practice</a>` : "✓"}</td></tr>`).join("")}</table>`;
+      const rows = Object.values(by).sort((a, b) => a[2] - b[2] || CONCEPTS.findIndex(x => x[0] === a[3]) - CONCEPTS.findIndex(x => x[0] === b[3]));
+      const multiU = new Set(rows.map(r => r[2])).size > 1;
+      app.querySelector(".unitscore").innerHTML = `<table class="uscore"><tr><th>Concept</th><th>Correct</th><th></th></tr>${rows.map(([r, n, u, cn, cl]) => `<tr><td>${multiU ? `<span class="small">Unit ${u}:</span> ` : ""}${cn}</td><td class="nowrap">${r} of ${n}</td><td>${r < n ? `<a href="#${c.id}-${cl}">Practice</a>` : "✓"}</td></tr>`).join("")}</table>`;
       return marks;
     }
     draw();
