@@ -422,6 +422,11 @@ table.seq a.topic .sec { margin-right: 2px; }
 .xwrap + .fb.ok { padding: 5px 10px; background: #e9f6ec; color: #17612b; border-left: 4px solid #2e8b47; border-radius: 4px; font-weight: bold; }
 .mixbtn { margin: 4px 0 12px; }
 .ptmix { margin: 0 0 8px; }
+/* ranking tasks (Riley 12-08) */
+.rks { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin: 6px 0; }
+.rk { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; }
+.rk .rkc { flex: 1; }
+.rk select { font: inherit; }
 /* worked-solution format (Riley 12-08): setup table, part headers, gray commentary */
 .setupt { border-collapse: collapse; width: 100%; margin: 4px 0 10px; background: #fff; }
 .setupt th { width: 7.5em; text-align: left; vertical-align: top; padding: 6px 8px; background: #eef3fb; border: 1px solid #d5deec; font-weight: bold; }
@@ -445,6 +450,8 @@ table.seq a.topic .sec { margin-right: 2px; }
 .mcstem { margin: 4px 0 !important; }
 .mctest .why { margin: 6px 0 0 22px; padding: 4px 10px; background: #f6f6f6; border-left: 3px solid #999; max-width: 640px; }
 .mctest .why .ok { color: #070; } .mctest .why .no { color: #b00; }
+.mctest .why .chain { margin: 4px 0; } .mctest .why .arr { color: #26489a; padding: 0 2px; }
+.mctest .why .miscon { margin: 6px 0 2px; } .mctest .why .miscon b { color: #b00; } .mctest .why .misline { margin: 0 0 2px; }
 table.uscore { border-collapse: collapse; margin-top: 6px; }
 table.uscore th, table.uscore td { border: 1px solid #999; padding: 4px 10px; text-align: left; }
 table.uscore th { background: #f2f2f2; }
@@ -603,3 +610,120 @@ p.tnav.tsm button { min-width: 30px; height: 28px; font-size: 14px; padding: 0 5
 .tmcheck p { margin: 6px 0; }
 .tmcheck button { font: inherit; padding: 4px 12px; cursor: pointer; }
 a.tmup { position: fixed; right: 18px; bottom: 18px; background: var(--acc, #1a4fb0); color: #fff !important; padding: 6px 12px; border-radius: 18px; text-decoration: none; font-size: 14px; box-shadow: 0 2px 6px rgba(0,0,0,.25); z-index: 20; }
+/* Riley 12-10: after Submit, results + practice links sit in the right column above Need Help; the question review keeps the main column */
+.ptest.tdone .pwrap { grid-template-columns: minmax(0, 1fr) 330px; }
+.tsumside .setsum { padding: 12px 14px; margin-bottom: 14px; }
+.tsumside h2 { margin: 0 0 4px; font-size: 20px; }
+p.tscore { margin: 0 0 8px; font-size: 17px; }
+table.tres { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.tres td { padding: 4px 4px; border-bottom: 1px solid #e3e3e3; vertical-align: top; }
+table.tres td.n { white-space: nowrap; font-weight: bold; }
+table.tres tr.ok td.n { color: #2e7d32; } table.tres tr.no td.n { color: #b23b3b; }
+table.tres td.pa { white-space: nowrap; font-size: 13px; }
+@media (max-width: 900px) { .ptest.tdone .pwrap { grid-template-columns: 1fr; } }
+table.tres tr.cur td { background: #eef3fb; } table.tres tr.cur td:first-child a { font-weight: bold; }
+/* Riley 12-10: bigger tests (MC practice, PS tests and practice) put results in a right column after Submit, like Test Prep */
+body.tmdone .tmwrap { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+body.tmdone .tmside { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
+.tmside:empty { display: none; }
+.tmside .tmbox { padding: 12px 14px; }
+.tmside .tmbox h2 { margin: 0 0 4px; font-size: 20px; }
+.tmside .tmgrid { margin: 6px 0; }
+.tmside .unitscore table, .tmside table { font-size: 14px; }
+.tmside .btns { margin: 8px 0 4px; }
+@media (max-width: 900px) { body.tmdone .tmwrap { display: block; } body.tmdone .tmside { position: static; max-height: none; } }
+.tmmain { min-width: 0; overflow-x: auto; }
+.tmside .tmres-src .score { display: none; }
+.mc .tmside .score { display: none; }
+
+/* Splitting into Components (Riley 12-10) */
+.sn { color: #0f7c7c; } .sc { color: #c05a00; } .sa { color: #555; padding: 0 6px; }
+.splitrule { display: inline-block; border: 2px solid var(--acc); border-radius: 6px; background: var(--tint); padding: 10px 22px; margin: 4px 0 10px; font-size: 22px; }
+.splitrule p { margin: 4px 0; }
+.splitsteps { margin: 6px 0 16px; padding-left: 22px; } .splitsteps li { margin: 3px 0; }
+.splitex { border: 1px solid #ccc; border-radius: 6px; padding: 12px 14px; max-width: 900px; }
+.splitcases { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.splitcases button { font: inherit; padding: 5px 12px; border: 1.5px solid var(--acc); border-radius: 4px; background: #fff; color: var(--acc); cursor: pointer; }
+.splitcases button.on { background: var(--acc); color: #fff; }
+.splitbody { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.splitside { flex: 1; min-width: 260px; }
+.splitsl { display: block; margin: 6px 0 10px; } .splitsl input { width: 100%; max-width: 320px; display: block; margin-top: 4px; }
+.spliteq p { margin: 0 0 12px; line-height: 1.6; }
+.splitph { margin-top: 26px; }
+.splitsol { margin: 4px 0 8px; }
+a.splithelp { font-size: 0.85em; white-space: nowrap; margin-left: 6px; }
+/* Online Practice hub mock-ups (12-10) */
+ul.hl { list-style: none; margin: 0; padding: 0; }
+ul.hl li { padding: 3px 0; }
+ul.hl a { color: #1a4fb0; text-decoration: none; }
+ul.hl a:hover { text-decoration: underline; }
+ul.hl small { color: #666; margin-left: 4px; }
+.htop { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 900px; margin: 12px 0 20px; }
+.hbox { border: 1px solid #bbb; border-radius: 4px; padding: 10px 16px; }
+.hbox h3, .hcard h3 { margin: 0 0 6px; font-size: 17px; }
+details.hdd { max-width: 900px; border: 1px solid #bbb; border-radius: 4px; margin: 0 0 10px; }
+details.hdd > summary { cursor: pointer; padding: 12px 16px; font-weight: bold; font-size: 17px; background: var(--light, #e8eef8); display: flex; align-items: baseline; gap: 12px; }
+details.hdd > summary small { font-weight: normal; color: #555; font-size: 14px; margin-left: auto; }
+details.hdd[open] > summary { border-bottom: 1px solid #bbb; }
+details.hdd > .hwhole, details.hdd > .hcols { padding-left: 16px; padding-right: 16px; }
+.hwhole { margin: 12px 0 4px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hchip { border: 1px solid #1a4fb0; border-radius: 4px; padding: 4px 10px; color: #1a4fb0; text-decoration: none; font-size: 15px; }
+.hcols { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 24px; padding-bottom: 12px; }
+.hcol h4 { margin: 12px 0 4px; font-size: 15px; }
+.hcol h4 a { color: #000; text-decoration: none; }
+.htabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 2px solid #1a4fb0; margin: 12px 0 0; max-width: 900px; }
+.htabs a { padding: 8px 16px; text-decoration: none; color: #1a4fb0; border: 1px solid transparent; border-bottom: 0; }
+.htabs a.on { background: #1a4fb0; color: #fff; border-radius: 4px 4px 0 0; font-weight: bold; }
+.hpane { max-width: 900px; padding: 4px 0; }
+.hpane h2 { margin: 14px 0 4px; }
+.hgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; max-width: 1100px; margin-top: 12px; align-items: start; }
+.hcard { border: 1px solid #bbb; border-radius: 4px; padding: 12px 16px; }
+.hcard.hk { background: var(--light, #e8eef8); }
+.hcard .hsec { margin: 10px 0 2px; font-weight: bold; font-size: 14px; }
+.hcard .hsec a { color: #000; text-decoration: none; }
+.hcard .hcmix { margin: 0; }
+.hcard .hcmix a { font-weight: bold; color: #1a4fb0; text-decoration: none; }
+.hmid { padding-top: 10px; }
+.hcol h4 a.hmix { color: #1a4fb0; font-weight: normal; font-size: 14px; margin-left: 6px; white-space: nowrap; }
+.htest { margin: 14px 16px 0; }
+.htest h4 { margin: 0 0 6px; font-size: 15px; }
+.hrev { display: flex; flex-wrap: wrap; gap: 10px; }
+.hrev a { display: flex; flex-direction: column; justify-content: center; min-width: 190px; padding: 8px 14px; border: 1px solid #c9d4e8; border-radius: 4px; background: #f4f7fc; color: #1a4fb0; text-decoration: none; }
+.hrev a:hover { background: #e8eef8; }
+.hrev small { color: #555; font-size: 13px; margin-top: 2px; }
+.htest + .hcols { margin-top: 8px; }
+/* Riley 12-10: practice buttons, clearer: Check (main) + Show solution on the left, new problem choices on the right */
+.pbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pbtns .pbgap { flex: 1; }
+.pbtns button { font: inherit; font-size: 15px; padding: 7px 14px; border-radius: 4px; cursor: pointer; }
+.pbtns .pb1 { background: var(--acc, #1a4fb0); color: #fff; border: 1px solid var(--acc, #1a4fb0); font-weight: bold; }
+.pbtns .pb2 { background: #fff; color: var(--acc, #1a4fb0); border: 1px solid var(--acc, #1a4fb0); }
+.pbtns .pb3 { background: #fff; color: var(--acc, #1a4fb0); border: 1px solid var(--acc, #1a4fb0); font-weight: bold; }
+.pbtns button:hover { filter: brightness(0.95); }
+.tmside .pbtns { flex-direction: column; align-items: stretch; }
+.tmside .pbtns .tmpost { display: flex; flex-direction: column; gap: 8px; }
+.tmside .pbtns .pbgap { display: none; }
+.tmside .pbtns .score { font-weight: bold; }
+/* Ranking tasks, layout B1 (Riley 12-10) */
+.rkpics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.rkpic { position: relative; border: 1px solid #ccc; border-radius: 6px; padding: 6px 8px 8px; background: #fff; text-align: center; min-width: 0; }
+.rkpic .ltr2 { position: absolute; top: 4px; left: 8px; font-weight: bold; font-size: 18px; }
+.rkimg svg { display: block; width: 100%; height: auto; max-height: 130px; }
+.rkcap { font-size: 14px; color: #333; margin-top: 4px; }
+.rkline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; font-size: 16px; }
+.rkslot { width: 46px; height: 46px; border: 2px dashed #888; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px; cursor: pointer; background: #fff; }
+.rkslot.f { border: 2px solid var(--acc, #1a4fb0); background: #e8eef8; color: var(--acc, #1a4fb0); }
+.rkeq { border: 1px solid #999; border-radius: 12px; padding: 1px 9px; font: inherit; font-size: 14px; color: #555; background: #fff; cursor: pointer; }
+.rkeq.on { background: var(--acc, #1a4fb0); color: #fff; border-color: var(--acc, #1a4fb0); }
+.rktiles { display: flex; gap: 8px; margin: 6px 0 4px; }
+.rktile { width: 42px; height: 42px; border-radius: 6px; background: var(--acc, #1a4fb0); color: #fff; font-weight: bold; font-size: 19px; display: inline-flex; align-items: center; justify-content: center; cursor: grab; user-select: none; }
+.rktile.used { opacity: .3; cursor: default; }
+.rktile.held { outline: 3px solid #f0a500; outline-offset: 2px; }
+b.misc { color: #b00020; }
+@media (max-width: 700px) { .rkpics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+b.misc { color: #b00020; } .fb .mtx { font-weight: normal; color: #222; }
+.rkline.right .rkslot { border-color: #2e7d32; background: #e8f5e9; }
+.rkline.wrong .rkslot { border-color: #b00020; background: #fdecee; }
+/* Extended Response checks as you go (Riley 12-10) */
+.ptest.pgo:not(.tdone) .tq .btns { display: flex; }
+.ptest.pgo .tq .btns [data-a="check"] { display: inline-block; }

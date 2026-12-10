@@ -131,8 +131,8 @@
   });
   add("u1-slope-area", 1, "b", () => {
     const v = pick([
-      ["the slope of a position vs. time graph", "Velocity", "Slope of position vs. time = rise over run = change in position ÷ change in time = velocity."],
-      ["the slope of a velocity vs. time graph", "Acceleration", "Slope of velocity vs. time = change in velocity ÷ change in time = acceleration."],
+      ["the slope of a position vs. time graph", "Velocity", "Slope of position vs. time = $\\dfrac{\\text{rise}}{\\text{run}} = \\dfrac{\\text{change in position}}{\\text{change in time}}$ = velocity."],
+      ["the slope of a velocity vs. time graph", "Acceleration", "Slope of velocity vs. time = $\\dfrac{\\text{change in velocity}}{\\text{change in time}}$ = acceleration."],
       ["the area under a velocity vs. time graph", "Displacement", "Area under velocity vs. time = velocity × time = displacement."],
       ["the area under an acceleration vs. time graph", "Change in velocity", "Area under acceleration vs. time = acceleration × time = change in velocity."]]);
     const others = ["Velocity", "Acceleration", "Displacement", "Change in velocity", "Position"].filter(x => x !== v[1]);
@@ -254,7 +254,7 @@
   add("u1-drop-speed", 1, "b", () => {
     const t = pick([1.5, 2, 2.5, 3, 3.5]), v = g * t;
     const r = nums(v, [g / t, 0.5 * g * t, g * t * t, 0.5 * g * t * t], "m/s");
-    return { qs: [{ ...r, q: `A rock falls from rest off a bridge and hits the water ${t} s later. Calculate the rock's speed just before it hits the water.`, why: `$v_f = at + v_i = (9.8)(${t}) + 0 = ${sf(v)}$ m/s (speed, so we drop the minus sign).` }] };
+    return { qs: [{ ...r, q: `A rock falls from rest off a bridge and hits the water ${t} s later. Calculate the rock's speed just before it hits the water.`, why: `Down is negative: $v_f = at + v_i = (-9.8)(${t}) + 0 = -${sf(v)}$ m/s. Speed is the size, so ${sf(v)} m/s.` }] };
   });
   add("u1-avg-vel", 1, "b", () => {
     const d1 = pick([40, 50, 60, 80]), d2 = pick([10, 15, 20, 30]), t = pick([20, 25, 40, 50]), who = pick(["Mr. Peck", "Mrs. Gordon", "Phoebe", "Ivy"]);
@@ -388,7 +388,7 @@
   });
   add("u2-range-angle", 2, "b", () => {
     const a = pick([15, 20, 25, 35, 40]);
-    return Math.random() < 0.5 ? { qs: [{ q: `On level ground and ignoring air resistance, a ball launched at ${a}° lands the same distance away as a ball launched with the same speed at`, ch: [`${90 - a}°`, `${2 * a}°`, `${a + 30}°`, "45°"],
+    return Math.random() < 0.5 ? { qs: [{ q: `On level ground and ignoring air resistance, a ball launched at ${a}° lands the same distance away as a ball launched with the same speed at`, ch: [`${90 - a}°`, `${2 * a}°`, `${90 - 2 * a}°`, "45°"],
       why: `Complementary angles (adding to 90°) give the same range on level ground: ${a}° + ${90 - a}° = 90°.` }] }
       : { qs: [{ q: "On level ground and ignoring air resistance, which launch angle gives the greatest range for the same launch speed?", ch: ["45°", "30°", "60°", "90°"], why: "45° splits the velocity evenly between the x-world and y-world, which gives the longest range on level ground." }] };
   });
@@ -525,15 +525,22 @@
     return { qs: [{ ...r, q: `A net force of ${F} N acts on a ${m} kg cart. Calculate the cart's acceleration.`, why: `$\\Sigma F = ma$, so $a = \\dfrac{\\Sigma F}{m} = \\dfrac{${F}}{${m}} = ${sf(a)}$ m/s².` }] };
   });
   add("u3-net-dir", 3, "b", () => {
-    const a = pick([30, 40, 50, 60, 80]), b = pick([10, 20, 25, 35]), m = pick([5, 10]);
-    return { qs: [{ q: `Two forces act on a ${m} kg box on frictionless ice: ${a} N to the right and ${b} N to the left. What is the net force?`, ch: [`${a - b} N to the right`, `${a + b} N to the right`, `${a - b} N to the left`, `${sf(Math.hypot(a, b))} N to the right`],
-      why: `Right is +: ΣF = ${a} − ${b} = ${a - b} N, so ${a - b} N to the right.` }] };
+    // Riley 12-10 bug fix: the smaller force can be listed first, and either side can be bigger.
+    let big = pick([30, 40, 50, 60, 80]), small = pick([10, 20, 25, 35]);
+    while (small >= big) small = pick([10, 20, 25]);
+    const m = pick([5, 10]), bigDir = pick(["right", "left"]), smallDir = bigDir === "right" ? "left" : "right";
+    const list = pick([true, false]) ? `${big} N to the ${bigDir} and ${small} N to the ${smallDir}` : `${small} N to the ${smallDir} and ${big} N to the ${bigDir}`;
+    const d = big - small, R = bigDir === "right" ? big : small, Lf = bigDir === "right" ? small : big;
+    return { qs: [{ q: `Two forces act on a ${m} kg box on frictionless ice: ${list}. What is the net force?`, ch: [`${d} N to the ${bigDir}`, `${big + small} N to the ${bigDir}`, `${d} N to the ${smallDir}`, `${sf(Math.hypot(big, small))} N to the ${bigDir}`],
+      why: `Right is +: $\\Sigma F = ${R} - ${Lf} = ${R - Lf}$ N, so ${d} N to the ${bigDir}.` }] };
   });
   add("u3-weight-moon", 3, "b", () => ({ qs: [{ q: "An astronaut travels from Earth to the Moon. Which is true?", ch: ["Her mass stays the same, but her weight is less.", "Her mass and weight both stay the same.", "Her mass is less, but her weight stays the same.", "Her mass and weight are both less."],
     why: "Mass is the amount of matter, so it does not change. Weight is $F_g = mg$, and $g$ is smaller on the Moon." }] }));
   add("u3-weight-calc", 3, "b", () => {
-    const m = pick([4, 6.5, 12, 25, 55, 70]), F = m * g, r = nums(F, [m, m / g, m * 10 * 2, g / m], "N");
-    return { qs: [{ ...r, q: `Calculate the force of gravity ($F_g$) on a ${m} kg ${pick(["backpack", "dog", "box of yarn", "student"])}.`, why: `$F_g = mg = (${m})(9.8) = ${sf(F)}$ N.` }] };
+    // masses that fit the object (no 70 kg backpacks or 4 kg students)
+    const [obj, m] = pick([["backpack", pick([4, 6.5, 8])], ["dog", pick([12, 25, 30])], ["box of yarn", pick([2.5, 4, 6.5])], ["student", pick([55, 62, 70])]]);
+    const F = m * g, r = nums(F, [m, m / g, m * 10 * 2, g / m], "N");
+    return { qs: [{ ...r, q: `Calculate the force of gravity ($F_g$) on a ${m} kg ${obj}.`, why: `$F_g = mg = (${m})(9.8) = ${sf(F)}$ N.` }] };
   });
   add("u3-ramp-gx", 3, "b", () => {
     const m = pick([3, 4.5, 5, 6.7, 8, 10]), th = pick([20, 25, 30, 35, 40]), F = m * g * Math.sin(rad(th));
@@ -628,7 +635,10 @@
       why: `$a = \\dfrac{\\Sigma F}{m}$. ${w === "F" ? "Doubling the top doubles a." : "Doubling the bottom halves a."}` }] };
   });
   add("u3-fn-scale", 3, "b", () => {
-    const m = pick([2, 3, 4, 5]), F = pick([10, 15, 20]), down = Math.random() < 0.5, FN = m * g + (down ? F : -F);
+    const m = pick([2, 3, 4, 5]), down = Math.random() < 0.5;
+    // a pull up has to be smaller than the weight, or the box would lift off (no negative normal force)
+    let F = pick([10, 15, 20]); if (!down && F >= m * g - 3) F = 10;
+    const FN = m * g + (down ? F : -F);
     const r = nums(FN, [m * g, m * g + (down ? -F : F), F, m * g * 2], "N");
     return { fig: DIAG() ? DIAG().normal({ m, F, dir: down ? "down" : "up" }) : "", qs: [{ ...r, q: `A ${m} kg box rests on a table. ${name()} ${down ? "pushes down" : "pulls up"} on it with a force of ${F} N, but the box stays at rest. Calculate the normal force on the box.`,
       why: `Balanced forces, up is +: $F_N ${down ? "- F_{hand}" : "+ F_{hand}"} - F_g = 0$, so $F_N = (${m})(9.8) ${down ? "+" : "-"} ${F} = ${sf(FN)}$ N.` }] };
@@ -711,6 +721,30 @@
     why: "The forward part of the tension is $F_T\\cos\\theta$, which is biggest when $\\theta = 0°$ (horizontal)." }] }));
 
   const BY_ID = Object.fromEntries(BANK.map(b => [b.id, b]));
+  // Riley 12-10: results by SECTION ("3.2 Newton's Second Law"), each with a link to that section's online practice.
+  // [honors section, general section, template ids (without the u1-/u2-/u3-/q- prefix)]
+  const SECS = [
+    ["1.1", "1.1", "acc-meaning avg-vel disp-vs-dist signs vector"], ["1.2", "1.2", "accel-calc double-speed from-rest skid"],
+    ["1.3", "1.3", "a-graph pick-vt pick-xt rest-on-graph slope-area two-cars-vt two-lines-xt two-xt vt-read vt-turn xt-read xt-segs"],
+    ["1.4", "1.4", "drop-speed drop-time freefall-def max-height top"],
+    ["2.1", "2.1", "1d-add angle-name signs"], ["2.3", "2.3", "comp"], ["2.4", "2.4", "resultant walk"],
+    ["2.5", "2.5", "river river-time current-faster"], ["2.6", "2.5", "plane-wind"],
+    ["2.7", "2.6", "horiz-time plane-drop same-height shared-t"], ["2.9", "2.8", "land-speed"],
+    ["2.10", "2.10", "double-launch range-angle time-to-top top-of-flight vertical-shot three-knowns"],
+    ["3.1", "3.1", "first-law inertia no-force net-zero-moving const-speed balanced net-const rolling-slows weight-calc weight-moon mass-weight-units fbd-count fbd-flight"],
+    ["3.2", "3.2", "newton2 double-force net-dir mass-ratio both-change fa-graph xnet-eq xnet-angled pull-angle top-ball top-net same-fall terminal fn-angle fn-scale elevator elevator-calc elevator-force normal-rest spring-scale friction-dir kinetic-calc mass-friction static-friction static-kinetic"],
+    ["3.3", "3.3", "ramp-a ramp-fn ramp-gx ramp-mass"],
+    ["3.4", "3.4", "third-law mosquito runner earth-pair propel atwood-max hang-accel hang-system internal system-a tension-ratio"],
+  ];
+  const secOf = (cls, id, u) => {
+    const k = id.replace(/^(u\d|q)-/, ""), row = SECS.find(r => r[0][0] === String(u) && r[2].split(" ").includes(k));
+    const want = row ? row[cls === "general" ? 1 : 0] : null;
+    const C = (window.CLASSES || []).find(x => x.id === cls), unit = C && (C.units || []).find(x => x.num === u);
+    const it = want && unit && unit.items.find(i => i.sec && (i.sec === want || i.sec.split("–")[0] === want));
+    if (!it) return [`Unit ${u}`, `${cls}-midterm-u${u}`, u * 100, "", `${cls}-unit-${u}`];
+    const [a, b] = it.sec.split("–")[0].split(".").map(Number), sl = `${cls}-${it.sec.replace(/[.–]/g, "-").replace(/-+/g, "-")}`;
+    return [it.title, `${sl}-practice`, a * 100 + b, it.sec, sl];
+  };
   // per-test unit mix, close to last year's exams (honors 15/5/20 of 40, general 12/5/12 of 29)
   const QUOTA = { honors: { 1: 9, 2: 5, 3: 11 }, general: { 1: 9, 2: 6, 3: 10 } }, TOTAL = 25;   // Riley 12-08: 25 questions, like the real midterm
   const GRAPH = new Set(["u1-xt-read", "u1-vt-read", "u1-pick-xt", "u1-pick-vt", "u1-two-cars-vt", "u1-two-xt", "u1-a-graph", "u1-xt-segs", "u1-vt-turn", "u1-two-lines-xt", "u3-fa-graph"]);
@@ -743,9 +777,11 @@
     const out = shuf(groups);
     // keep the order of choices sensible: shuffle unless fixed; tail choices stay last
     out.forEach(gp => gp.qs.forEach(q => {
-      if (!q.fixed) q.ch = q.ch.filter((x, i) => i === 0 || (x !== q.ch[0] && q.ch.indexOf(x) === i));   // never two identical choices
-      if (q.fixed) { q.ans = q.a || 0; return; }
-      const tail = q.tail || 0, body = q.ch.slice(0, q.ch.length - tail).map((c, i) => [c, i === 0]), sh = shuf(body);
+      let oi = q.ch.map((_, i) => i);   // original index of each choice (for the misconception lines in js/mc-chains.js)
+      if (!q.fixed) { const keep = q.ch.map((x, i) => i === 0 || (x !== q.ch[0] && q.ch.indexOf(x) === i)); oi = oi.filter(i => keep[i]); q.ch = q.ch.filter((_, i) => keep[i]); }   // never two identical choices
+      if (q.fixed) { q.ans = q.a || 0; q.oi = oi; return; }
+      const tail = q.tail || 0, body = q.ch.slice(0, q.ch.length - tail).map((c, i) => [c, i === 0, oi[i]]), sh = shuf(body);
+      q.oi = [...sh.map(x => x[2]), ...oi.slice(oi.length - tail)];
       q.ch = [...sh.map(x => x[0]), ...q.ch.slice(q.ch.length - tail)]; q.ans = sh.findIndex(x => x[1]);
     }));
     return out;
@@ -754,6 +790,17 @@
   // ---------- page ----------
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const math = html => !window.katex ? html : html.replace(/\$([^$]+?)\$/g, (_, t) => katex.renderToString(t, { throwOnError: false }));
+  // Riley 12-10: concept questions explain with a train of logic (arrows), the misconception named, and one line on the wrong pick
+  function chainHtml(q, picked) {
+    const e = (window.MC_CHAINS || {})[q.id]; if (!e) return "";
+    const steps = typeof e.chain === "function" ? e.chain(q) : e.chain; if (!steps) return "";
+    let out = `<p class="chain">${steps.map(s => math(s)).join(' <span class="arr">→</span> ')}.</p>`;
+    if (picked >= 0 && e.miss) {
+      const oi = q.oi ? q.oi[picked] : picked, m = typeof e.miss === "function" ? e.miss(oi, q.ch[picked], q) : e.miss[oi];
+      if (m) out += `<p class="miscon"><b>Misconception:</b> ${math(m[0])}</p><p class="misline">${math(m[1])}</p>`;
+    }
+    return out;
+  }
   const KEY = cls => "phys:mcseen:" + cls;
   const getSeen = cls => { try { return JSON.parse(localStorage.getItem(KEY(cls))) || []; } catch (e) { return []; } };
   const setSeen = (cls, a) => { try { localStorage.setItem(KEY(cls), JSON.stringify(a)); } catch (e) { } };
@@ -770,7 +817,7 @@
       if (pool.length - seen.length < N) seen = [];   // used up the bank: start over
       groups = buildTest(c.id, seen, only);
       setSeen(c.id, [...new Set([...all.filter(id => !pool.includes(id)), ...seen, ...groups.map(gp => gp.id)])]);
-      flat = []; groups.forEach(gp => gp.qs.forEach(q => flat.push({ ...q, u: gp.u })));
+      flat = []; groups.forEach(gp => gp.qs.forEach(q => flat.push({ ...q, u: gp.u, id: gp.id })));
       let n = 0;
       const qHtml = (q, i) => `<div class="part mc" data-i="${i}"><p class="mcstem"><b>${i + 1}.</b> ${math(q.q)}</p>
         <div class="opts${q.graphs ? " graphs" : q.ch.every(o => o.length <= 14) ? " row" : ""}">${q.ch.map((o, k) => `<label class="opt"><input type="radio" name="q${i}" value="${k}"><span class="ltr">${"ABCDE"[k]}</span><span>${q.graphs ? o : math(o)}</span></label>`).join("")}</div>
@@ -800,11 +847,14 @@
         marks.push(!!good);
         box.querySelectorAll(".opt").forEach((o, k) => { o.classList.toggle("right", k === q.ans); o.classList.toggle("wrong", !!pk && k === +pk.value && !good); });
         const w = box.querySelector(".why"); w.hidden = false;
-        w.innerHTML = `<b class="${good ? "ok" : "no"}">${good ? "✓ Correct." : pk ? `✗ The answer is ${"ABCDE"[q.ans]}.` : `Not answered. The answer is ${"ABCDE"[q.ans]}.`}</b> ${math(q.why || "")}`;
-        const t = by[q.u] = by[q.u] || [0, 0]; t[1]++; if (good) { t[0]++; ok++; }
+        const head = `<b class="${good ? "ok" : "no"}">${good ? "✓ Correct." : pk ? `✗ Your answer: ${"ABCDE"[+pk.value]}. The answer is ${"ABCDE"[q.ans]}.` : `Not answered. The answer is ${"ABCDE"[q.ans]}.`}</b>`;
+        w.innerHTML = head + " " + (chainHtml(q, pk && !good ? +pk.value : -1) || math(q.why || ""));
+        const [cn, cl, ord, sec, sl] = secOf(c.id, q.id, q.u);
+        const t = by[cn] = by[cn] || [0, 0, ord, cn, cl, sec, sl]; t[1]++; if (good) { t[0]++; ok++; }
       });
       app.querySelector(".score").textContent = `${ok} of ${flat.length} correct`;
-      app.querySelector(".unitscore").innerHTML = `<table class="uscore"><tr><th>Unit</th><th>Correct</th><th></th></tr>${Object.keys(by).sort().map(u => `<tr><td>Unit ${u}: ${UNIT_NAMES[u]}</td><td>${by[u][0]} of ${by[u][1]}</td><td>${by[u][0] < by[u][1] ? `<a href="#${c.id}-midterm-u${u}">Online Practice</a>` : "✓"}</td></tr>`).join("")}</table>`;
+      const rows = Object.values(by).sort((a, b) => a[2] - b[2]);
+      app.querySelector(".unitscore").innerHTML = `<table class="uscore"><tr><th>Section</th><th>Correct</th><th></th></tr>${rows.map(([r, n, , cn, cl, sec, sl]) => `<tr><td>${sec ? `<a href="#${sl}">${sec}</a> ` : ""}${esc(cn)}</td><td class="nowrap">${r} of ${n}</td><td>${r < n ? `<a href="#${cl}">Practice</a>` : "✓"}</td></tr>`).join("")}</table>`;
       return marks;
     }
     draw();
