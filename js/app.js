@@ -685,7 +685,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const title = kind === "prep" ? prepName(A) : kind === "warmup" ? warmName(W) : kind === "mix" ? `${W.sec} Practice a Mix` : `Spiral Skills · ${fmtDate(todayISO)}`;
     document.title = `${title} · ${c.name}`;
     const intro = kind === "prep"
-      ? (A ? `<p>${A.it.types ? `Two of each extended response problem type on the ${esc(A.it.title.replace(/:.*/, ""))} on ${esc(longDate(A.iso))}.` : `Practice shaped like the ${esc(A.it.title.replace(/:.*/, ""))} on ${esc(longDate(A.iso))}. It has one problem from each section on the quiz.`} Move between questions with the numbers or the arrows, flag any you want to come back to, and press Submit at the end to see your score, hints and solutions.</p>` : `<p>No quiz or test is on the calendar yet.</p>`)
+      ? (A ? `<p>${A.it.types ? `Two of each extended response problem type on the ${esc(A.it.title.replace(/:.*/, ""))} on ${esc(longDate(A.iso))}.` : `Practice shaped like the ${esc(A.it.title.replace(/:.*/, ""))} on ${esc(longDate(A.iso))}. It has one problem from each section on the quiz.`} Check each problem as you go to see hints and the solution. Move between questions with the numbers or the arrows, then press See results at the end for your score.</p>` : `<p>No quiz or test is on the calendar yet.</p>`)
       : kind === "mix" ? ""
       : kind === "warmup" ? `<p>${esc(W.sec)} ${esc(W.title)} uses these skills from earlier: ${warmTypes(c, W).map(k => esc(PRACTICE[k].name)).join("; ")}. Warm up with a few of them, then press Submit at the end to see your score, hints and solutions.</p>`
       : `<p>Three problems from earlier units, to keep old skills fresh for the midterm and final. Everyone gets the same kinds of problems today, with new numbers. A new set comes out every day. Move between problems with the numbers or the arrows, and press Submit at the end to see your score, hints and solutions.</p>`;
@@ -697,7 +697,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (kind === "mix") { practicePanel($("#panel"), { kind: "event", id: `${itemId(W)}-mix`, title: W.title, practice: secTypes(W), mix: true }, c); return; }
     const sq = mk();
     if (!sq.length) return;
-    practicePanel($("#panel"), { kind: "event", id: `${kind}-set`, title, setTitle: title, practice: [...new Set(sq)], seq: sq, reseq: mk, test: true, href: k => hrefFor(c, k) }, c);
+    practicePanel($("#panel"), { kind: "event", id: `${kind}-set`, title, setTitle: title, practice: [...new Set(sq)], seq: sq, reseq: mk, test: true, go: kind === "prep", href: k => hrefFor(c, k) }, c);
   }
   // Teacher view: paste "name, code" lines (e.g. from the Google Form's response sheet) to see who did what.
   function teacherView() {
@@ -1313,7 +1313,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       };
     }
     function check(only, auto) {   // auto: a free-body diagram just changed; mark it only once it is right (Riley 12-10)
-      if (test && !test.done) return;   // Test Prep: nothing is marked until Submit
+      if (test && !test.done && !it.go) return;   // Test mode: nothing is marked until Submit (Extended Response checks as you go, Riley 12-10)
       const box = B();
       prob.parts.forEach((pt, j) => {
         if (typeof only === "number" && only !== j) return;
@@ -1386,8 +1386,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (row.dataset.done !== "1") { bump(ok); if (ok) row.dataset.done = "1"; }
         if (ok && stepOn && prob.stepwise) box.querySelectorAll(`[data-j="${j + 1}"], [data-sj="${j + 1}"]`).forEach(el => el.classList.remove("locked"));
         fb.className = "fb " + (ok ? "ok" : "no");
+        if (test && it.go && !test.done) { const q = test.qs[test.i]; if (q && q.el === box) q.part[j] = !!ok; }
         if (pt.type === "fbd") fb.innerHTML = ok ? okMsg : msg; else fb.innerHTML = ok ? renderMath(esc(okMsg)) : renderMath(esc(msg)).replace(/^Misconception:(.*)$/s, '<b class="misc">Misconception:</b><span class="mtx">$1</span>').replace("{{split}}", splitHelp(c, SPLIT.types) ? `<a href="#${c.id}-split">Help with splitting ›</a>` : "");
       });
+      if (test && it.go && !test.done) testHeader();
     }
     // end of a set (Test Prep, Spiral Skills): score, what to practice again, completion code
     function summary() {
@@ -1415,10 +1417,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       $(".tsumside", p).innerHTML = "";
       box.innerHTML = `<div class="tqs"></div>
         <p class="tbar"><button type="button" data-t="prev">‹ Previous</button> <button type="button" data-t="flag"></button> <button type="button" data-t="next">Next ›</button>
-          <span class="tsubw"><button type="button" data-t="submit" class="tsub">Submit</button></span></p>`;
-      p.classList.add("ptest"); p.classList.remove("tdone");
+          <span class="tsubw"><button type="button" data-t="submit" class="tsub">${it.go ? "See results" : "Submit"}</button></span></p>`;
+      p.classList.add("ptest"); p.classList.remove("tdone"); p.classList.toggle("pgo", !!it.go);
       test.qs = seq.map(k => { const pr = HINTS.auto(PRACTICE[k].gen); pr.base = pr.parts; const cu = { k, first: 0, n: 0 }; log.push(cu);
-        const el = document.createElement("div"); el.className = "tq hidden"; box.querySelector(".tqs").append(el); return { k, prob: pr, cur: cu, el, flag: false }; });
+        const el = document.createElement("div"); el.className = "tq hidden"; box.querySelector(".tqs").append(el); return { k, prob: pr, cur: cu, el, flag: false, part: {} }; });
       test.qs.forEach((q, i) => { use(i); render(); });
       if (!box._tl) { box._tl = 1; box.addEventListener("input", navMarks); box.addEventListener("change", navMarks); box.addEventListener("click", () => setTimeout(navMarks, 0)); box.addEventListener("keyup", navMarks); }
       box.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
@@ -1439,15 +1441,17 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const box = $("#prob", p), fl = box.querySelector('[data-t="flag"]');
       box.querySelector('[data-t="prev"]').disabled = i === 0;
       box.querySelector('[data-t="next"]').disabled = i === test.qs.length - 1;
-      fl.textContent = test.qs[i].flag ? "⚑ Unflag" : "⚑ Flag for later"; fl.classList.toggle("on", test.qs[i].flag); fl.hidden = test.done;
-      const sw = box.querySelector(".tsubw"); if (sw.querySelector("[data-t=sure]")) sw.innerHTML = `<button type="button" data-t="submit" class="tsub">Submit</button>`, sw.firstChild.onclick = () => submitTest(false);
+      fl.textContent = test.qs[i].flag ? "⚑ Unflag" : "⚑ Flag for later"; fl.classList.toggle("on", test.qs[i].flag); fl.hidden = test.done || !!it.go;
+      const sw = box.querySelector(".tsubw"); if (sw.querySelector("[data-t=sure]")) sw.innerHTML = `<button type="button" data-t="submit" class="tsub">${it.go ? "See results" : "Submit"}</button>`, sw.firstChild.onclick = () => submitTest(false);
       sw.hidden = test.done;
     }
+    // Extended Response (check as you go): a number turns green once every part is right, red if a checked part is wrong
+    const goMark = q => { const n = q.prob.parts.length, v = Object.values(q.part); return v.length === n && v.every(Boolean) ? "right" : v.some(x => !x) ? "wrong" : ""; };
     function navMarks() { if (!test || !test.qs.length) return; $(".ptypes", p).querySelectorAll("[data-q]").forEach(b => b.classList.toggle("ans", answered(test.qs[+b.dataset.q].el))); }
     function testHeader() {
       const n = test.qs.length, i = test.i;
       $(".ptypes", p).innerHTML = `<p class="ptmix"><b>${esc(it.setTitle)}</b> · ${test.done ? "Submitted" : `Question ${i + 1} of ${n}`}</p>
-        <p class="tnav" role="group" aria-label="Questions">${test.qs.map((q, k) => `<button type="button" data-q="${k}" class="${k === i ? "cur " : ""}${answered(q.el) ? "ans " : ""}${q.flag ? "flag " : ""}${test.done ? (q.cur.first >= q.cur.n ? "right" : "wrong") : ""}" aria-label="Question ${k + 1}${q.flag ? ", flagged" : ""}">${k + 1}${q.flag ? "<i>⚑</i>" : ""}</button>`).join("")}</p>`;
+        <p class="tnav" role="group" aria-label="Questions">${test.qs.map((q, k) => `<button type="button" data-q="${k}" class="${k === i ? "cur " : ""}${answered(q.el) ? "ans " : ""}${q.flag ? "flag " : ""}${test.done ? (q.cur.first >= q.cur.n ? "right" : "wrong") : it.go ? goMark(q) : ""}" aria-label="Question ${k + 1}${q.flag ? ", flagged" : ""}">${k + 1}${q.flag ? "<i>⚑</i>" : ""}</button>`).join("")}</p>`;
       $(".ptypes", p).querySelectorAll("[data-q]").forEach(b => b.onclick = () => go(+b.dataset.q));
       const pt0 = $("#ptools"); if (pt0) pt0.innerHTML = test.qs.length ? toolsBox(c, shown, prob && prob.title) : "";
     }
