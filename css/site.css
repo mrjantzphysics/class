@@ -538,3 +538,14 @@ table.rtk th { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; w
 table.rtk td { padding: 4px 6px 4px 0; vertical-align: top; }
 table.rtk input, table.rtk textarea { width: 100%; font: inherit; padding: 4px 6px; border: 1px solid #bbb; border-radius: 4px; background: #fafafa; resize: none; }
 .rcopy { padding: 4px 12px; cursor: pointer; }
+
+/* Riley 12-09 online practice upgrades: step-by-step mode, sets, completion codes */
+.prob .locked { display: none; }
+p.stepl { margin: 14px 0 2px; font-weight: bold; color: var(--accent, #1a4fb0); font-size: 14px; text-transform: uppercase; letter-spacing: .03em; }
+p.ptstep { margin: 6px 0 0; }
+p.ptstep label { cursor: pointer; }
+.ccard { border: 1px solid #bbb; border-radius: 4px; padding: 6px 14px; margin: 14px 0; max-width: 640px; background: #fafafa; }
+.ccard input { font: inherit; padding: 3px 6px; }
+code.cc { font-size: 15px; background: #fff; border: 1px solid #ccc; padding: 4px 8px; border-radius: 3px; }
+.setsum table { margin: 8px 0; }
+b.bad { color: #a23b16; }
