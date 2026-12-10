@@ -944,28 +944,21 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const n = pt.kind === "v" ? pt.times.length : pt.times.length - 1;
     return `<span class="fb" aria-live="polite"></span><div class="skb" data-vals="${esc(JSON.stringify(Array(n).fill(0)))}"><svg viewBox="0 0 ${SK.W} ${SK.H}" width="${SK.W}" height="${SK.H}" role="application" aria-label="${esc(pt.ask)}: drag the points"></svg></div>`;
   }
-  // Riley 12-08: derive problems = type the expression. Symbol buttons insert this problem's symbols; live typeset preview.
+  // Riley 12-08: derive problems = type the expression. Riley 12-09 picked the math box (js/mathbox.js): it typesets
+  // fractions, powers and roots as you type. Buttons = this problem's symbols, then the structures (sin/cos only with an angle).
   function exprBuilder(pt, j) {
-    const keys = [...pt.vars.map(v => [v.n, v.tex]), ["√(", "\\sqrt{\\phantom{x}}"], ["sin(", "\\sin"], ["cos(", "\\cos"], ["^2", "x^2"], ["(", "("], [")", ")"], ["/", "\\div"]];
-    return `<div class="xwrap"><span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" class="xin" autocomplete="off" autocapitalize="off" spellcheck="false" id="ans-${j}" aria-label="${esc(pt.ask)}"></span>
-      <div class="xbar">${keys.map(([ins, t]) => `<button type="button" class="xk" data-ins="${esc(ins)}">${renderMath("$" + t + "$")}</button>`).join("")}</div>
-      <p class="xhelp">Subscripts: type an underscore, like <code>F_T</code> or <code>v_i</code>. Superscripts: type <code>^</code>, like <code>v^2</code>. Greek letters: use the buttons, or type <code>theta</code> or <code>mu</code>. Square roots: <code>sqrt( )</code>. Use parentheses to group, like <code>(m_1 + m_2)</code>.</p>
-      <div class="xprev" aria-live="polite"></div></div>`;
+    const angle = pt.vars.some(v => v.n === "θ");
+    const keys = [...pt.vars.map(v => [v.n, v.tex, ""]), ["frac", "\\tfrac{\\square}{\\square}", "Fraction", "xs"], ["sqrt", "\\sqrt{\\square}", "Square root"], ["sq", "\\square^2", "Squared"], ["(", "(\\enspace)", "Parentheses"],
+      ...(angle ? [["sin", "\\sin", "sine", "xs"], ["cos", "\\cos", "cosine"]] : [])];
+    return `<div class="xwrap"><div class="xbox" id="ans-${j}"></div>
+      <div class="xbar">${keys.map(([ins, t, lbl, cls]) => `<button type="button" class="xk${cls ? " " + cls : ""}" data-ins="${esc(ins)}"${lbl ? ` aria-label="${lbl}"` : ""}>${renderMath("$" + t + "$")}</button>`).join("")}</div>
+      <details class="xhelp"><summary>Type like a calculator: <kbd>/</kbd> makes a fraction, <kbd>^</kbd> a power, <kbd>_</kbd> a subscript. <kbd>→</kbd> or <kbd>Tab</kbd> moves out. <span class="more">More tips</span></summary>
+        <ul><li>Type <code>sqrt</code> for a square root${angle ? ", <code>theta</code> for θ, <code>mu</code> for μ, and <code>sin</code> or <code>cos</code> for trig" : ""}.</li><li>Click anywhere in the box to move the cursor. <kbd>↑</kbd> and <kbd>↓</kbd> jump between the top and bottom of a fraction.</li><li>Backspace at the start of a box removes the box and keeps what was inside.</li><li>Any correct algebraic form counts.</li></ul></details></div>`;
   }
-  function wireExpr(el, pt) {
-    const inp = el.querySelector(".xin"), prev = el.querySelector(".xprev");
-    const show = () => {
-      const raw = inp.value.trim();
-      if (!raw) { prev.innerHTML = ""; return; }
-      try { prev.innerHTML = renderMath("$" + pt.sym + " = " + EXPR.tex(EXPR.parse(raw, pt.vars), pt.vars) + "$"); prev.classList.remove("bad"); }
-      catch (err) { prev.textContent = "…"; prev.classList.add("bad"); }
-    };
-    inp.addEventListener("input", show);
-    el.querySelectorAll(".xk").forEach(b => b.onclick = () => {
-      const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? a, ins = b.dataset.ins;
-      inp.value = inp.value.slice(0, a) + ins + inp.value.slice(z);
-      inp.focus(); inp.setSelectionRange(a + ins.length, a + ins.length); show();
-    });
+  function wireExpr(el, pt, onEnter) {
+    const mb = MATHBOX.create(el.querySelector(".xbox"), { prefix: pt.sym, label: pt.ask.replace(/\$/g, ""), onEnter });
+    el._mb = mb;
+    el.querySelectorAll(".xk").forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => mb.insert(b.dataset.ins); });
   }
   function wireSketch(el) {
     const pt = prob_of(el), svg = el.querySelector("svg"), [lo, hi] = pt.yr, T = pt.times[pt.times.length - 1];
@@ -1064,7 +1057,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       box.querySelectorAll("input[type=radio]").forEach(r => r.addEventListener("change", () => check(+r.closest(".part").dataset.j)));
       box.querySelectorAll(".fbdb").forEach(wireFbd);
       box.querySelectorAll(".skb").forEach(wireSketch);
-      box.querySelectorAll(".xwrap").forEach(el => wireExpr(el, prob.parts[+el.closest(".part").dataset.j]));
+      box.querySelectorAll(".xwrap").forEach(el => wireExpr(el, prob.parts[+el.closest(".part").dataset.j], () => check()));
       if (prob.anim) wireAnim(box.querySelector(".anim"), prob.anim);
       box.querySelector('[data-a="check"]').onclick = check;
       box.querySelector('[data-a="new"]').onclick = fresh;
@@ -1108,10 +1101,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
             : `Check the direction of ${fbdLbl(pt, wrong[0])}.`;
           row.querySelector(".fbdb").classList.toggle("done", ok);
         } else if (pt.type === "expr") {
-          const raw = row.querySelector(".xin").value.trim();
-          if (!raw) { fb.textContent = ""; fb.className = "fb"; return; }
-          try { const r = EXPR.check(EXPR.parse(raw, pt.vars), pt); ok = r === "ok"; msg = r === "sign" ? "Close: check your signs." : "Not quite. Check your net force equation and your algebra."; }
+          const mb = row.querySelector(".xwrap")._mb;
+          if (mb.empty()) { fb.textContent = ""; fb.className = "fb"; return; }
+          if (mb.hasHole()) { ok = false; msg = "Fill in the empty box first."; }
+          else try { const ast = EXPR.parse(mb.text(), pt.vars), r = EXPR.check(ast, pt); ok = r === "ok";
+            msg = r === "sign" ? "Close: check your signs." : EXPR.units(ast, pt) || pt.hint || "Not quite. Check your algebra."; }
           catch (err) { ok = false; msg = err.message; }
+          row.querySelector(".mbox").classList.toggle("right", !!ok);
         } else if (pt.type === "num") {
           const raw = row.querySelector("input").value.trim().replace(/[−–]/g, "-").replace(/,/g, "").replace(/\s/g, "");
           if (!raw) { fb.textContent = ""; fb.className = "fb"; return; }
@@ -1135,7 +1131,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         }
         if (row.dataset.done !== "1") { bump(ok); if (ok) row.dataset.done = "1"; }
         fb.className = "fb " + (ok ? "ok" : "no");
-        if (pt.type === "fbd") fb.innerHTML = ok ? "✓ Correct" : msg; else fb.textContent = ok ? "✓ Correct" : msg;
+        if (pt.type === "fbd") fb.innerHTML = ok ? "✓ Correct" : msg; else if (pt.type === "expr") fb.innerHTML = ok ? "✓ Correct" : renderMath(esc(msg)); else fb.textContent = ok ? "✓ Correct" : msg;
       });
     }
     fresh();

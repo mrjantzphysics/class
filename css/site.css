@@ -393,18 +393,35 @@ table.cal .cev.delay { font-style: italic; font-weight: bold; }   /* Riley 12-09
 table.cal .ct + .ct { margin-top: 3px; }
 table.seq a.topic .sec { margin-right: 2px; }
 
-/* derive-an-expression input (Riley 12-08) */
-.xwrap { display: block; margin: 6px 0 2px; }
-.prob .xwrap input.xin { width: min(420px, 90%); font-size: 1.05em; font-family: Cambria, Caladea, serif; }
-.xbar { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
-.xbar .xk { min-width: 38px; padding: 3px 8px; background: #fff; border: 1px solid #bbb; border-radius: 6px; cursor: pointer; }
+/* derive-an-expression math box (Riley 12-09 picked "types like Desmos"; js/mathbox.js) */
+.xwrap { display: block; margin: 8px 0 2px; }
+.mbox { position: relative; display: flex; align-items: center; width: min(560px, 100%); min-height: 64px; box-sizing: border-box; padding: 2px 14px;
+  background: #fff; border: 2px solid #9aa7b8; border-radius: 8px; cursor: text; overflow-x: auto; font-size: 1.12em; }
+.mbox.focus { border-color: #2b5ea7; box-shadow: 0 0 0 3px #dbe7f7; }
+.part.done .mbox, .mbox.right { border-color: #2e8b47; }
+.mbox .katex-display { margin: 6px 0; text-align: left; }
+.mbox .katex-display > .katex { text-align: left; }
+.mbx-in { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; font-size: 16px; }
+.mbx-caret { border-left: 1.6px solid #1a3f7a; margin: 0 -0.8px 0 1px; animation: mbxblink 1.05s step-end infinite; }
+@keyframes mbxblink { 50% { border-color: transparent; } }
+.mbx-slot { display: inline-block; background: #e6edf7; border: 1px dashed #9db3d3; border-radius: 2px; }
+.xbar { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 4px; }
+.xbar .xk { min-width: 42px; height: 38px; padding: 2px 9px; background: #fff; border: 1px solid #bbb; border-radius: 6px; cursor: pointer; }
 .xbar .xk:hover { background: #f1f1f1; }
-.xprev { min-height: 2.6em; padding: 4px 8px; background: #fafafa; border-left: 3px solid #ccc; font-size: 1.1em; }
-.xprev.bad { color: #999; }
+.xbar .xk.xs { margin-left: 10px; }
+.xhelp { margin: 2px 0 6px; font-size: 13px; color: #555; }
+.xhelp summary { cursor: pointer; list-style: none; }
+.xhelp summary::-webkit-details-marker { display: none; }
+.xhelp summary .more { color: #2b5ea7; text-decoration: underline; margin-left: 4px; }
+.xhelp[open] summary .more { display: none; }
+.xhelp ul { margin: 4px 0 0; padding-left: 1.3em; }
+.xhelp code { background: #f1f1f1; padding: 0 3px; border-radius: 3px; }
+.xhelp kbd { font-family: Consolas, monospace; font-size: 12px; background: #f6f6f6; border: 1px solid #ccc; border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
+.xwrap + .fb { display: block; margin: 6px 0 0; font-weight: normal; }
+.xwrap + .fb.no { padding: 5px 10px; background: #fdf1ec; color: #8a2c0c; border-left: 4px solid #c2522b; border-radius: 4px; }
+.xwrap + .fb.ok { padding: 5px 10px; background: #e9f6ec; color: #17612b; border-left: 4px solid #2e8b47; border-radius: 4px; font-weight: bold; }
 .mixbtn { margin: 4px 0 12px; }
 .ptmix { margin: 0 0 8px; }
-.xhelp { margin: 2px 0 6px; font-size: 13px; color: #555; }
-.xhelp code { background: #f1f1f1; padding: 0 3px; border-radius: 3px; }
 /* worked-solution format (Riley 12-08): setup table, part headers, gray commentary */
 .setupt { border-collapse: collapse; width: 100%; margin: 4px 0 10px; background: #fff; }
 .setupt th { width: 7.5em; text-align: left; vertical-align: top; padding: 6px 8px; background: #eef3fb; border: 1px solid #d5deec; font-weight: bold; }
