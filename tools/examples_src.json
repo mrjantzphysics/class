@@ -722,6 +722,11 @@
     "h1eqs",
     "Quick check",
     "Quick check Cars A and B start from rest"
+   ],
+   [
+    "h1eqs",
+    "Example 9",
+    "Example 9 Mr. Jantz brakes from 15.0 m/s"
    ]
   ],
   "Time to cross": [
@@ -898,6 +903,86 @@
     "h34",
     "A cart pulled by a hanging mass",
     "on a frictionless track is tied by a string over a pulley"
+   ]
+  ],
+  "Two cars meet": [
+   [
+    "h1eqs",
+    "Example 8",
+    "Example 8 Mr. Lehman’s motorcycle and Mrs. McCarthy’s car"
+   ]
+  ],
+  "Graphical addition": [
+   [
+    "h2vec",
+    "Example 10",
+    "Example 10 Mrs. Gordon’s runner makes two moves"
+   ]
+  ],
+  "Balanced forces: a stack": [
+   [
+    "h31",
+    "A stack of boxes",
+    "Example: a stack of boxes A 2.0 kg box"
+   ]
+  ],
+  "Balanced forces: what is the hand doing?": [
+   [
+    "h31",
+    "A hand on a bathroom scale",
+    "Example: a hand on a bathroom scale Margot"
+   ]
+  ],
+  "Push up a ramp at constant speed": [
+   [
+    "h33",
+    "Pushing a crate up a rough ramp",
+    "Example: pushing a crate up a rough ramp Mrs. McCarthy"
+   ]
+  ],
+  "Connected objects: ramp and hanging mass": [
+   [
+    "h34",
+    "A block pulled up a ramp",
+    "Example: a block pulled up a ramp A 2.0 kg block"
+   ]
+  ],
+  "Connected objects: rough table, static then kinetic": [
+   [
+    "h34",
+    "A pulley on a rough table",
+    "Example: a pulley on a rough"
+   ]
+  ],
+  "Connected objects: two blocks and a hanging mass": [
+   [
+    "h34",
+    "Pulling two crates",
+    "Example: pulling two crates"
+   ],
+   [
+    "h34",
+    "A pulley on a rough table",
+    "Example: a pulley on a rough"
+   ]
+  ],
+  "Connected objects: stacked blocks": [
+   [
+    "h34",
+    "Pulling stacked blocks",
+    "Example: pulling stacked blocks A 2.0 kg block"
+   ]
+  ],
+  "Connected objects: two sleds pulled up a hill": [
+   [
+    "h34",
+    "Pulling two crates",
+    "Example: pulling two crates"
+   ],
+   [
+    "h34",
+    "Pushing two boxes up a ramp",
+    "Example: pushing two boxes up a ramp"
    ]
   ]
  },
@@ -1515,6 +1600,11 @@
     "g1eqs",
     "Quick check",
     "Quick check Cars A and B start from rest"
+   ],
+   [
+    "g1eqs",
+    "Example 9",
+    "Example 9 Mr. Jantz brakes from 15.0 m/s"
    ]
   ],
   "Time to cross": [
@@ -1629,6 +1719,55 @@
     "g33",
     "Pushing a box up a ramp",
     "Mrs. Kraus pushes a 20 kg box"
+   ]
+  ],
+  "Two cars meet": [
+   [
+    "g1eqs",
+    "Example 8",
+    "Example 8 Mr. Lehman’s motorcycle and Mrs. McCarthy’s car"
+   ]
+  ],
+  "Two cars meet: the police car": [
+   [
+    "g1eqs",
+    "Example 7",
+    "Example 7 A car passes a parked police car"
+   ]
+  ],
+  "Graphical addition": [
+   [
+    "g2vec",
+    "Example 8",
+    "Example 8 Mrs. Gordon’s runner makes two moves"
+   ]
+  ],
+  "Balanced forces: a stack": [
+   [
+    "g31",
+    "A stack of boxes",
+    "Example: a stack of boxes A 2.0 kg box"
+   ]
+  ],
+  "Balanced forces: what is the hand doing?": [
+   [
+    "g31",
+    "A hand on a bathroom scale",
+    "Example: a hand on a bathroom scale Margot"
+   ]
+  ],
+  "Connected objects: cart and hanging mass": [
+   [
+    "g34",
+    "A cart pulled by a hanging mass",
+    "Example: a cart pulled by a hanging mass A 0.800 kg cart"
+   ]
+  ],
+  "Two blocks pushed together": [
+   [
+    "g34",
+    "Pushing two boxes",
+    "Example: pushing two boxes Mr. Graham"
    ]
   ]
  }
