@@ -1,7 +1,7 @@
 global.window = global;
 require('../vendor/katex/katex.min.js');
 const katex = global.katex || require('../vendor/katex/katex.min.js');
-require('../js/diagrams.js'); require('../js/practice.js'); require('../js/practice-forces.js'); require('../js/practice-1d.js');
+require('../js/diagrams.js'); require('../js/sol.js'); require('../js/practice.js'); require('../js/practice-forces.js'); require('../js/practice-34.js'); require('../js/practice-1d.js');
 let errs = 0;
 for (const [k, p] of Object.entries(PRACTICE)) {
   for (let i = 0; i < 300; i++) {

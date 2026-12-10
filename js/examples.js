@@ -63,6 +63,11 @@ window.SITE = window.SITE || {};
     "Ramps: sliding down with friction": [["h33", 4, "Sledding down a hill"], ["h33", 10, "Sliding down any ramp"]],
     "Ramps: sliding up to a stop": [["h33", 7, "Shoving a box up a rough ramp"]],
     "Connected objects: cart and hanging mass": [["h34", 13, "A cart pulled by a hanging mass"], ["h34", 30, "A pulley on a rough table"]],
+    "Connected objects: ramp and hanging mass": [["h34", 16, "A block pulled up a ramp"]],
+    "Connected objects: rough table, static then kinetic": [["h34", 30, "A pulley on a rough table"]],
+    "Connected objects: two blocks and a hanging mass": [["h34", 24, "Pulling two crates"], ["h34", 30, "A pulley on a rough table"]],
+    "Connected objects: stacked blocks": [["h34", 9, "Pushing two boxes"]],
+    "Connected objects: two sleds pulled up a hill": [["h34", 24, "Pulling two crates"], ["h34", 33, "Pushing two boxes up a ramp"]],
   });
   const G = Object.assign(U12("g"), {
     "Adding several displacements": [["g2vec", 28, "Example 3"], ["g2vec", 22, "Example 1"]],
