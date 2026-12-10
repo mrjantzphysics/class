@@ -175,8 +175,8 @@
           <p class="lvnav">${[1, 2, 3, 4].map(l => l === lv ? `<b>Level ${l}</b>` : P[l] ? `<a href="#${c.id}-unit-${u.n}-practice-L${l}">Level ${l}</a>` : `<span class="gray">Level ${l}</span>`).join(" | ")}</p>
           ${targetBox(u.n, lv)}
           ${printed(u, lv)}
-          <p class="small">${lv === 1 ? "Level 1 is the unit's vocabulary." : `These questions are set up like the Level ${lv} part of the unit assessment.`} Move between questions with the numbers or the arrows, flag any you want to come back to, and press Submit at the end. New questions gives you a fresh set.</p>`}
-          <div class="tmq">${set.map((s, n) => `<div class="tqp">${s.unit ? `<h3 class="qunit">${esc(`Unit ${s.unit}: ${((window.PS_UNITS || []).find(u => u.n === s.unit) || {}).name || ""}`)}</h3>` : ""}${sectionHTML(s, n)}</div>`).join("")}</div>
+          <p class="small">${lv === 1 ? "Level 1 is the unit's vocabulary." : `These questions are set up like the Level ${lv} part of the unit assessment.`} Flag any question you want to come back to, and press Submit at the end. New questions gives you a fresh set.</p>`}
+          <div class="tmq">${set.map((s, n) => (s.unitHead ? `<h3 class="qunit">${esc(s.unitHead)}</h3>` : "") + sectionHTML(s, n)).join("")}</div>
           <div class="tmr"><p class="btns"><span class="tmpost"><span class="score" aria-live="polite"></span> <button data-a="check">Check again</button> <button data-a="show">Show answers</button></span> <button data-a="new">New questions</button></p>
           <div class="unitscore"></div></div>
         </div>`;
@@ -184,7 +184,7 @@
       app.querySelector('[data-a="show"]').onclick = show;
       app.querySelector('[data-a="new"]').onclick = () => { draw(); window.scrollTo(0, 0); };
       // Riley 12-10: test mode (numbers, flags, Submit at the end) everywhere, Physical Science included
-      const pgs = [...app.querySelectorAll(".tqp")];
+      const pgs = [...app.querySelectorAll(".psq")];
       tm = window.TESTMODE.attach({ host: app.querySelector(".tmq"), pages: pgs, title: opt ? opt.title : `Unit ${u.n} Level ${lv}`, results: app.querySelector(".tmr"),
         answered: k => [...pgs[k].querySelectorAll("[data-b]")].some(el => valueOf(el).trim() || (el.querySelector(".st") && el.querySelector(".st").textContent !== "not checked yet")),
         submit: () => { check(); return pgs.map(pg => !pg.querySelector(".fb.no") && !!pg.querySelector(".fb.ok")); } });

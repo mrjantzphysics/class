@@ -120,15 +120,15 @@
       app.innerHTML = `<div class="ps psp mc">
         <p class="crumb"><a href="#${c.id}-midterm">Midterm Review</a> › Practice midterm</p>
         <h2 class="first">Practice Midterm (${qs.length} questions)</h2>
-        <p>Multiple choice, Level 1 and Level 2 material from Units 1-6, like the real midterm. Use your periodic table. Move between questions with the numbers or the arrows, flag any you want to come back to, and press Submit at the end to see your score for each unit. New test gives you a different set of questions.</p>
+        <p>Multiple choice, Level 1 and Level 2 material from Units 1-6, like the real midterm. Use your periodic table. Flag any question you want to come back to, and press Submit at the end to see your score for each unit. New test gives you a different set of questions.</p>
         <div class="tmq">${qs.map((q, i) => {
-          const head = `<h3 class="qunit">Unit ${q.n}: ${esc(((window.PS_UNITS || []).find(u => u.n === q.n) || {}).name || "")}</h3>`; last = q.n;
-          return `<div class="tqp">${head}<div class="mcq" data-i="${i}">${q.pre ? `<div class="intro">${q.pre}</div>` : ""}<div class="stem"><b>${i + 1}.</b> ${q.stem}</div>
-            <div class="mco${q.choices.every(o => String(o).length <= 16) ? " row" : ""}">${q.choices.map((o, k) => `<label><input type="radio" name="mc${i}" value="${k}"> ${L[k]}. ${chem(String(o))}</label>`).join("")}</div><span class="fb"></span></div></div>`;
+          const head = q.n !== last ? `<h3 class="qunit">Unit ${q.n}: ${esc(((window.PS_UNITS || []).find(u => u.n === q.n) || {}).name || "")}</h3>` : ""; last = q.n;
+          return `${head}<div class="mcq" data-i="${i}">${q.pre ? `<div class="intro">${q.pre}</div>` : ""}<div class="stem"><b>${i + 1}.</b> ${q.stem}</div>
+            <div class="mco${q.choices.every(o => String(o).length <= 16) ? " row" : ""}">${q.choices.map((o, k) => `<label><input type="radio" name="mc${i}" value="${k}"> ${L[k]}. ${chem(String(o))}</label>`).join("")}</div><span class="fb"></span></div>`;
         }).join("")}</div>
         <div class="tmpost tmr"><p class="btns"><span class="score" aria-live="polite"></span> <button data-a="show">Show answers</button> <button data-a="new">New test</button></p>
         <div class="unitscore"></div></div></div>`;
-      window.TESTMODE.attach({ host: app.querySelector(".tmq"), pages: [...app.querySelectorAll(".tqp")], title: `Practice Midterm`, results: app.querySelector(".tmr"),
+      window.TESTMODE.attach({ host: app.querySelector(".tmq"), pages: [...app.querySelectorAll(".mcq")], title: `Practice Midterm`, results: app.querySelector(".tmr"),
         answered: k => !!app.querySelector(`input[name="mc${k}"]:checked`), submit: () => { check(); return qs.map((q, i) => !!right(q, i)); } });
       app.querySelector('[data-a="show"]').onclick = show;
       app.querySelector('[data-a="new"]').onclick = () => { draw(); window.scrollTo(0, 0); };

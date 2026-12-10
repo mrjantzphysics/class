@@ -1449,7 +1449,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       hgmc: f => window.HG_MC_VIEW(app, f.c, f.only),
       psquiz: f => window.PS_PRACTICE_VIEW(app, f.c, null, 0, { title: "Midterm Review Quiz", gen: () => window.PS_QUIZ_SET((window.PS_UNITS || []).map(u => u.n)),
         head: `<p class="crumb"><a href="#${f.c.id}-midterm">Midterm Review</a> › Review quiz</p><h2 class="first">Midterm Review Quiz</h2>
-          <p>Level 1 and Level 2 questions from Units 1-6, like the midterm. You can use your periodic table. Move between questions with the numbers or the arrows, flag any you want to come back to, and press Submit at the end to see your score for each unit. New questions gives you a fresh quiz.</p>` }) })[f.view](f);
+          <p>Level 1 and Level 2 questions from Units 1-6, like the midterm. You can use your periodic table. Flag any question you want to come back to, and press Submit at the end to see your score for each unit. New questions gives you a fresh quiz.</p>` }) })[f.view](f);
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);

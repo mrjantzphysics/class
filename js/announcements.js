@@ -7,14 +7,14 @@ SITE.announcements = {
     { date: "2026-12-10", until: "2026-12-11", text: "Unit 3 test tomorrow (Friday 12/11). To study tonight:", items: [
       "[Unit 3 Test Prep](#honors-prep): extended response problems like the ones on the test.",
       "[Unit 3 Multiple Choice Practice](#honors-midterm-test-u3): multiple choice questions like the ones on the test.",
-      "Full Solutions: [Unit 3 Review Guide](files/honors/unit3/Unit3_Review_Guide_Key.pdf) · [Ramp worked examples](files/honors/unit3/Ramp_Worked_Examples_Key.pdf)",
+      "[Unit 3 Review Guide Full Solutions](files/honors/unit3/Unit3_Review_Guide_Key.pdf)",
     ] },
   ],
   general: [
     { date: "2026-12-10", until: "2026-12-11", text: "Unit 3 test tomorrow (Friday 12/11). To study tonight:", items: [
       "[Unit 3 Test Prep](#general-prep): extended response problems like the ones on the test.",
       "[Unit 3 Multiple Choice Practice](#general-midterm-test-u3): multiple choice questions like the ones on the test.",
-      "Full Solutions: [Unit 3 Review Guide](files/general/unit3/Unit3_Review_Guide_Key.pdf) · [Ramp worked examples](files/general/unit3/Ramp_Worked_Examples_Key.pdf)",
+      "[Unit 3 Review Guide Full Solutions](files/general/unit3/Unit3_Review_Guide_Key.pdf)",
     ] },
   ],
   apc: [],
