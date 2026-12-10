@@ -5,8 +5,8 @@ SITE.planDays = SITE.planDays || {};
 SITE.planDays.honors = [
   ["2027-01-04", "Unit 4 begins · 4.1 Circular Motion and Centripetal Acceleration Notes", false],
   ["2027-01-05", "4.2 Forces in Horizontal Circles (Flat and Banked Curves) Notes", false],
-  ["2027-01-06", "Practice 4.1–4.2", false],
-  ["2027-01-07", "4.3 Vertical Circles and Apparent Weight Notes", false],
+  ["2027-01-06", "4.3 Vertical Circles and Apparent Weight Notes", false],
+  ["2027-01-07", "Practice 4.1–4.3", false],
   ["2027-01-08", "Quiz 4.1 (4.1–4.3)", true],
   ["2027-01-11", "4.4 Universal Gravitation and g at Altitude Notes", false],
   ["2027-01-12", "4.5 Orbits: Satellite Speed and Period Notes", false],
