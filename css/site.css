@@ -700,3 +700,7 @@ details.hdd > .hwhole, details.hdd > .hcols { padding-left: 16px; padding-right:
 .pbtns .pb2 { background: #fff; color: var(--acc, #1a4fb0); border: 1px solid var(--acc, #1a4fb0); }
 .pbtns .pb3 { background: #fff; color: var(--acc, #1a4fb0); border: 1px solid var(--acc, #1a4fb0); font-weight: bold; }
 .pbtns button:hover { filter: brightness(0.95); }
+.tmside .pbtns { flex-direction: column; align-items: stretch; }
+.tmside .pbtns .tmpost { display: flex; flex-direction: column; gap: 8px; }
+.tmside .pbtns .pbgap { display: none; }
+.tmside .pbtns .score { font-weight: bold; }
