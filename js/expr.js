@@ -147,5 +147,5 @@
     }
     return same === tried && tried ? "ok" : neg === tried && tried ? "sign" : "no";
   }
-  window.EXPR = { parse, tex, check, norm, units };
+  window.EXPR = { parse, tex, check, norm, units, ev };
 })();

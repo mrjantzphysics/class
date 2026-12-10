@@ -45,6 +45,10 @@
     if (rtk && SITE.retakeRequest) return { view: "retake", c: rtk };   // Riley 12-09: retake request page (Gmail button + copy template)
     const ohub = CLASSES.find(c => !c.ps && c.id !== "apc" && hash === `${c.id}-online`);
     if (ohub) return { view: "onlinehub", c: ohub };
+    // Riley 12-09 upgrades: Test Prep (a set shaped like the next quiz or test), Spiral Skills (old-unit problems), teacher code page
+    const hg = CLASSES.find(c => !c.ps && c.id !== "apc" && (hash === `${c.id}-prep` || hash === `${c.id}-spiral`));
+    if (hg && window.PRACTICE) return { view: "pset", c: hg, kind: hash.endsWith("-prep") ? "prep" : "spiral" };
+    if (hash === "teacher" && window.PCODE && SHOW_CODES) return { view: "teacher" };
     const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics|days|online)$/);
     if (m) { hash = m[1]; tab = m[2]; }
     for (const c of CLASSES) {
@@ -105,6 +109,8 @@
   const todayRow = sch => (sch.days || []).filter(r => r[0] !== "break").find(r => r[0] >= todayISO);
   // Riley 12-08: "I don't know if we need the announcements for right now" -> hidden. Set SHOW_ANN = true to bring them back.
   const SHOW_ANN = false;
+  // Riley 12-10: "wait on the student tracking for now" -> completion codes (js/pcode.js) + #teacher are off. true turns them on.
+  const SHOW_CODES = false;
   const annBox = c => {
     if (!SHOW_ANN) return "";
     const ann = ((SITE.announcements || {})[c.id] || []).filter(a => !a.date || daysBetween(a.date, todayISO) <= 14);
@@ -585,10 +591,70 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
     });
   }
+  // ---------- Test Prep + Spiral Skills (Riley 12-09) ----------
+  const hrefFor = (c, k) => { for (const u of c.units) for (const it of u.items || []) if ((it.practice || []).includes(k)) return `#${c.id}-${itemId(it)}-practice.${k}`; return `#${c.id}-online`; };
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // the next quiz or test on the schedule (rows flagged true), with its unit
+  function nextAssess(c) {
+    let best = null;
+    liveUnits(c).forEach(u => ((u.schedule || {}).days || []).forEach(r => {
+      const it = r[4] === true && r[0] >= todayISO && (u.items || []).find(x => x.id === r[3]);
+      if (it && (!best || r[0] < best.iso)) best = { iso: r[0], it, u };
+    }));
+    return best;
+  }
+  const CONCEPT = ["thirdLaw", "drawFBD"];   // quick concept problems that open a test-shaped set (like the MC part)
+  function prepSeq(c, A) {
+    const ok = k => PRACTICE[k];
+    if (A.it.types) {
+      const con = CONCEPT.filter(k => ok(k) && unitTypes(c, A.u).some(([x]) => x === k));
+      return [...shuffle(con), ...A.it.types.map(t => { const ks = t.practice.map(x => x[1]).filter(ok); return ks[Math.floor(Math.random() * ks.length)]; }).filter(Boolean)];
+    }
+    return shuffle((A.it.practice || []).filter(ok));
+  }
+  // Spiral Skills: 3 problems from earlier units, the same types for everyone on a given day (new numbers each time)
+  function spiralSeq(c) {
+    const A = nextAssess(c), now = A ? A.u.num : Math.max(...liveUnits(c).map(u => u.num));
+    const pool = [...new Set(liveUnits(c).filter(u => u.num >= 1 && u.num < now).flatMap(u => unitTypes(c, u).map(([k]) => k)))].filter(k => !/^(rank|concept)U/.test(k));
+    let h = 0; for (const ch of todayISO + c.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const out = [];
+    while (out.length < Math.min(3, pool.length)) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; const k = pool[(h >>> 8) % pool.length]; if (!out.includes(k)) out.push(k); }
+    return out;
+  }
+  function psetView({ c, kind }) {
+    const A = nextAssess(c);
+    const title = kind === "prep" ? (A ? `${A.it.title.replace(/:.*/, "")} Prep` : "Test Prep") : `Spiral Skills · ${fmtDate(todayISO)}`;
+    document.title = `${title} · ${c.name}`;
+    const intro = kind === "prep"
+      ? (A ? `<p>Practice shaped like <b>${esc(A.it.title)}</b> (${fmtDate(A.iso)}): ${A.it.types ? "two quick concept problems, then one problem of each type on the test" : "one problem from each section on the quiz"}, in order. Check each part, then go on.</p>` : `<p>No quiz or test is on the calendar yet.</p>`)
+      : `<p>Three problems from earlier units, to keep old skills fresh for the midterm and final. Everyone gets the same kinds of problems today, with new numbers. A new set comes out every day.</p>`;
+    app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-online">Online Practice</a> › ${esc(title)}</p>
+      <h1>${esc(title)}</h1>${intro}<div id="panel"></div>
+      <p class="inav"><span></span><a href="#${c.id}-online">Back to Online Practice</a><span></span></p>`;
+    const mk = () => kind === "prep" ? (A ? prepSeq(c, A) : []) : spiralSeq(c);
+    const sq = mk();
+    if (!sq.length) return;
+    practicePanel($("#panel"), { kind: "event", id: `${kind}-set`, title, setTitle: title, practice: [...new Set(sq)], seq: sq, reseq: mk, href: k => hrefFor(c, k) }, c);
+  }
+  // Teacher view: paste "name, code" lines (e.g. from the Google Form's response sheet) to see who did what.
+  function teacherView() {
+    document.title = "Completion Codes";
+    app.innerHTML = `<h1>Completion Codes</h1>
+      <p>Paste names and codes, one student per line (name, then a tab or comma, then the code). Copying two columns from a Google Sheet works.</p>
+      <textarea id="tcin" rows="8" style="width:100%;max-width:860px"></textarea>
+      <p><button id="tcgo">Show table</button></p><div id="tcout"></div>`;
+    $("#tcgo").onclick = () => {
+      const rows = $("#tcin").value.split(/\n/).map(PCODE.read).filter(Boolean);
+      $("#tcout").innerHTML = rows.length ? `<table class="seq"><tr><th>Name</th><th>Class</th><th>Date</th><th>What</th><th>Score</th><th>Time</th><th>Check</th></tr>${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.cls || "")}</td><td>${esc(r.date || "")}</td><td>${esc(r.what || r.code)}</td><td>${r.tot ? `${r.right}/${r.tot} (${r.pct}%)` : ""}</td><td>${esc(r.time || "")}</td><td>${r.ok ? "✓" : `<b class="bad">doesn't match</b>`}</td></tr>`).join("")}</table>` : "<p>No codes found.</p>";
+    };
+  }
   function onlineHubView({ c }) {
     document.title = `${c.name} · Online Practice`;
     const us = liveUnits(c).map(u => [u, unitTypes(c, u)]).filter(([, t]) => t.length);
-    app.innerHTML = `<h1>${esc(c.name)} · Online Practice</h1>
+    const A = nextAssess(c), sp = spiralSeq(c);
+    const top = `<div class="mmenu">${A ? `<a class="mrow" href="#${c.id}-prep"><span>${esc(A.it.title.replace(/:.*/, ""))} Prep</span><small>${fmtDate(A.iso)} · a practice set shaped like it</small><b>›</b></a>` : ""}
+      ${sp.length ? `<a class="mrow" href="#${c.id}-spiral"><span>Spiral Skills</span><small>today's 3 problems from earlier units</small><b>›</b></a>` : ""}</div>`;
+    app.innerHTML = `<h1>${esc(c.name)} · Online Practice</h1>${A || sp.length ? top : ""}
       <p class="olnav">${us.map(([u]) => `<a href="#ol-${u.num}">Unit ${u.num}</a>`).join(" · ")}</p>
       ${us.map(([u, t]) => `<h2 id="ol-${u.num}" class="olh">Unit ${u.num}: ${esc(u.title)}</h2>${onlineList(c, u, t)}`).join("")}`;
     app.querySelectorAll(".olnav a").forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.getAttribute("href").slice(1)).scrollIntoView({ behavior: "smooth" }); });
@@ -1024,6 +1090,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const statsKey = `stats:${c.id}-${itemId(it)}`;
     let type = types.includes(pendingType) ? pendingType : types[0], prob = null;
     let mixing = !!it.mix && !types.includes(pendingType), shown = type;   // shown = the type on screen (differs from type while mixing)
+    // Riley 12-09 upgrades: step-by-step mode (prob.stepwise), fixed sets (it.seq: Test Prep, Spiral Skills) with a summary,
+    // and a completion code for Mr. Jantz (teacher view). log = this visit's problems, for the summary and the code.
+    let stepOn = !!store.get("stepmode", false), si = 0, cur = null;
+    const seq = it.seq || null, log = [], t0 = Date.now();
     p.innerHTML = `<div class="pwrap"><div class="pmain"><p class="ptypes"></p><div id="prob"></div></div><aside id="ptools"></aside></div>`;
     const header = () => {
       const s = store.get(statsKey, { right: 0, tried: 0 });
@@ -1034,18 +1104,39 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const rest = types.filter(k => !PTYPE_GROUPS.some(([, ks]) => ks.includes(k)));
       if (rest.length) groups.push(["More", rest]);
       // Riley 12-08: grouped buttons were too clunky -> plain links sorted into one column per topic.
+      const stepT = prob && prob.stepwise ? `<p class="ptstep"><label><input type="checkbox" id="stepTog"${stepOn ? " checked" : ""}> <b>Step by step</b></label> <span class="small">free-body diagram, then net force equations, then the expression, then the number</span></p>` : "";
+      if (seq) {
+        $(".ptypes", p).innerHTML = `<p class="ptmix"><b>${esc(it.setTitle)}</b> · Problem ${Math.min(si, seq.length)} of ${seq.length}</p>${stepT}`;
+        const pt0 = $("#ptools"); if (pt0) pt0.innerHTML = cur ? toolsBox(c, shown, prob && prob.title) : "";
+        wireStep(); return;
+      }
       $(".ptypes", p).innerHTML = `${it.mix ? `<p class="ptmix">${mixing ? `<b>Practicing a mix</b> · this one: ${esc(PRACTICE[shown].name)}` : `<a href="#" data-k="mix">Practice a Mix</a>`}</p>` : ""}<div class="ptcols">${(groups.length > 1 ? groups : [["Problem Type", types]]).map(([g, ks]) => `<div class="ptc"><p class="ptg">${esc(g)}</p><ul>${ks.map(k => lnk(k, groups.length > 1 ? g : "")).join("")}</ul></div>`).join("")}</div>
-        <span class="small">${s.tried ? `Score so far: ${s.right} of ${s.tried} <a href="#" id="resetStats">reset</a>` : ""}</span>`;
+        <span class="small">${s.tried ? `Score so far: ${s.right} of ${s.tried} <a href="#" id="resetStats">reset</a>` : ""}${SHOW_CODES && log.some(x => x.n) ? ` · <a href="#" id="getCode">Done? Get a completion code</a>` : ""}</span>${stepT}`;
+      wireStep();
+      const gc = $("#getCode", p); if (gc) gc.onclick = e => { e.preventDefault(); codeCard($("#prob", p), it.setTitle || it.title); };
       const pt = $("#ptools"); if (pt) pt.innerHTML = toolsBox(c, shown, prob && prob.title);
       p.querySelectorAll(".ptypes [data-k]").forEach(a => a.onclick = e => { e.preventDefault();
         if (a.dataset.k === "mix") { mixing = true; history.replaceState(null, "", location.hash.replace(/\.[^.]*$/, "")); fresh(); return; }
         mixing = false; type = a.dataset.k; history.replaceState(null, "", location.hash.replace(/\.[^.]*$|$/, "." + type)); fresh(); });
       const r = $("#resetStats", p); if (r) r.onclick = e => { e.preventDefault(); store.set(statsKey, { right: 0, tried: 0 }); header(); };
     };
+    function wireStep() {
+      const tg = $("#stepTog", p); if (!tg) return;
+      tg.onchange = () => { stepOn = tg.checked; store.set("stepmode", stepOn); cur.first = 0; render(); };
+    }
     const bump = ok => { const s = store.get(statsKey, { right: 0, tried: 0 }); s.tried++; if (ok) s.right++; store.set(statsKey, s); header(); };
     function fresh() {
-      if (mixing) { const pool = types.length > 1 ? types.filter(k => k !== shown) : types; shown = pool[Math.floor(Math.random() * pool.length)]; } else shown = type;
+      if (seq) { if (si >= seq.length) return summary(); shown = seq[si++]; }
+      else if (mixing) { const pool = types.length > 1 ? types.filter(k => k !== shown) : types; shown = pool[Math.floor(Math.random() * pool.length)]; } else shown = type;
       prob = PRACTICE[shown].gen();
+      prob.base = prob.parts;
+      cur = { k: shown, first: 0, n: 0 }; log.push(cur);
+      render();
+    }
+    function render() {
+      prob.parts = stepOn && prob.stepwise ? prob.stepwise : prob.base;
+      cur.n = prob.parts.length;
+      const steps = stepOn && prob.stepwise;
       prob_of = el => prob.parts[+el.closest(".part").dataset.j];
       header();
       const box = $("#prob", p);
@@ -1053,13 +1144,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <div class="prob">
           ${prob.diagram ? `<div class="pstem"><p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p><div class="pdiag">${prob.diagram}</div></div>` : `<p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>`}
           ${prob.anim ? animBlock(prob.anim) : ""}
-          ${prob.parts.map((pt, j) => `<div class="part${pt.type === "num" || pt.type === "expr" || pt.type === "rank" ? "" : " mc"}" data-j="${j}">(${String.fromCharCode(97 + j)}) ${/\$/.test(pt.ask) ? renderMath(esc(pt.ask)) : esc(pt.ask)}:
+          ${prob.parts.map((pt, j) => `${steps && pt.step ? `<p class="stepl${j ? " locked" : ""}" data-sj="${j}">${esc(pt.step)}</p>` : ""}<div class="part${pt.type === "num" || pt.type === "expr" || pt.type === "rank" ? "" : " mc"}${steps && j ? " locked" : ""}" data-j="${j}">(${String.fromCharCode(97 + j)}) ${/\$/.test(pt.ask) ? renderMath(esc(pt.ask)) : esc(pt.ask)}:
             ${pt.type === "rank" ? rankBuilder(pt, j) : pt.type === "expr" ? exprBuilder(pt, j) : pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
               ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}</span>`
               : pt.type === "sketch" ? sketchBuilder(pt)
               : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : pt.math ? renderMath(o) : esc(o)}</span></label>`).join("")}</div>`}
             ${pt.type !== "choice" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
-          <p class="btns"><button data-a="check">Check</button> <button data-a="sol">Show solution</button> <button data-a="new">New problem</button></p>
+          <p class="btns"><button data-a="check">Check</button> <button data-a="sol">Show solution</button> <button data-a="new">${seq ? (si >= seq.length ? "Finish" : "Next problem ›") : "New problem"}</button></p>
           <div class="sol hidden"></div>
         </div>`;
       box.querySelectorAll("input[type=text]").forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
@@ -1083,7 +1174,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       prob.parts.forEach((pt, j) => {
         if (typeof only === "number" && only !== j) return;
         const row = box.querySelector(`.part[data-j="${j}"]`), fb = row.querySelector(".fb");
-        let ok = null, msg = "";
+        let ok = null, msg = "", okMsg = "✓ Correct";
         if (pt.type === "sketch") {
           if (typeof only === "number") return;
           const el = row.querySelector(".skb"), got = JSON.parse(el.dataset.vals);
@@ -1107,7 +1198,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ok = !extra.length && !missing.length && !wrong.length;
           msg = extra.length ? `${fbdLbl(pt, extra[0])} is not acting here. Every force needs something that exerts it.`
             : missing.length ? `Something is missing. Check gravity and everything touching the object.`
-            : `Check the direction of ${fbdLbl(pt, wrong[0])}.`;
+            : wrong.length ? `Check the direction of ${fbdLbl(pt, wrong[0])}.` : "";
           row.querySelector(".fbdb").classList.toggle("done", ok);
         } else if (pt.type === "rank") {
           const got = [...row.querySelectorAll(".rk select")].map(sl => +sl.value);
@@ -1119,7 +1210,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           if (mb.empty()) { fb.textContent = ""; fb.className = "fb"; return; }
           if (mb.hasHole()) { ok = false; msg = "Fill in the empty box first."; }
           else try { const ast = EXPR.parse(mb.text(), pt.vars), r = EXPR.check(ast, pt); ok = r === "ok";
-            msg = r === "sign" ? "Close: check your signs." : EXPR.units(ast, pt) || pt.hint || "Not quite. Check your algebra."; }
+            msg = r === "sign" ? "Close: check your signs." : HINTS.expr(ast, pt) || EXPR.units(ast, pt) || pt.hint || "Not quite. Check your algebra."; }
           catch (err) { ok = false; msg = err.message; }
           row.querySelector(".mbox").classList.toggle("right", !!ok);
         } else if (pt.type === "num") {
@@ -1134,19 +1225,54 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
             const tol = Math.max(Math.abs(pt.value) * (pt.tol || 0.02), pt.abs || 0.005, 0.51 * place);
             ok = Math.abs(x - pt.value) <= tol;
             if (!ok && Math.abs(x + pt.value) <= tol && Math.abs(pt.value) > 1e-9) msg = "Right size, wrong sign.";
-            else if (!ok) msg = "Not quite. Check your setup.";
+            else if (!ok) msg = HINTS.num(pt, x, tol) || "Not quite. Check your setup.";
           }
         } else {
           const r = row.querySelector("input:checked");
           if (!r) { fb.textContent = ""; fb.className = "fb"; return; }
-          ok = +r.value === pt.answer; msg = "Not quite. Try another.";
+          ok = +r.value === pt.answer; msg = (pt.why && pt.why[+r.value]) || "Not quite. Try another.";
+          if (ok && pt.why && pt.why[pt.answer]) okMsg = "✓ Correct. " + pt.why[pt.answer];
           row.querySelectorAll(".opt").forEach(l => l.classList.remove("right", "wrong"));
           r.closest(".opt").classList.add(ok ? "right" : "wrong");
         }
+        if (!row.dataset.t) { row.dataset.t = "1"; if (ok) cur.first++; }
         if (row.dataset.done !== "1") { bump(ok); if (ok) row.dataset.done = "1"; }
+        if (ok && stepOn && prob.stepwise) box.querySelectorAll(`[data-j="${j + 1}"], [data-sj="${j + 1}"]`).forEach(el => el.classList.remove("locked"));
         fb.className = "fb " + (ok ? "ok" : "no");
-        if (pt.type === "fbd") fb.innerHTML = ok ? "✓ Correct" : msg; else if (pt.type === "expr") fb.innerHTML = ok ? "✓ Correct" : renderMath(esc(msg)); else fb.textContent = ok ? "✓ Correct" : msg;
+        if (pt.type === "fbd") fb.innerHTML = ok ? okMsg : msg; else fb.innerHTML = ok ? renderMath(esc(okMsg)) : renderMath(esc(msg));
       });
+    }
+    // end of a set (Test Prep, Spiral Skills): score, what to practice again, completion code
+    function summary() {
+      const done = log.filter(x => x.n), right = done.reduce((a, x) => a + x.first, 0), tot = done.reduce((a, x) => a + x.n, 0);
+      const miss = [...new Set(done.filter(x => x.first < x.n).map(x => x.k))];
+      $(".ptypes", p).innerHTML = `<p class="ptmix"><b>${esc(it.setTitle)}</b> · Finished</p>`;
+      const pt0 = $("#ptools"); if (pt0) pt0.innerHTML = "";
+      const box = $("#prob", p);
+      box.innerHTML = `<div class="prob setsum"><h2>Finished</h2>
+        <p>Right on the first try: <b>${right} of ${tot}</b> parts · ${mins()} min</p>
+        <table class="seq"><tr><th>Problem</th><th>First try</th></tr>${done.map(x => `<tr><td>${esc(PRACTICE[x.k].name)}</td><td>${x.first} of ${x.n}</td></tr>`).join("")}</table>
+        ${miss.length && it.href ? `<p><b>Practice these again:</b></p><ul>${miss.map(k => `<li><a href="${it.href(k)}">${esc(PRACTICE[k].name)}</a></li>`).join("")}</ul>` : ""}
+        <p class="btns"><button data-a="again">Start a new set</button></p><div class="ccard-slot"></div></div>`;
+      box.querySelector('[data-a="again"]').onclick = () => { si = 0; log.length = 0; if (it.reseq) seq.splice(0, seq.length, ...it.reseq()); fresh(); };
+      if (SHOW_CODES) codeCard(box.querySelector(".ccard-slot"), it.setTitle);
+    }
+    const mins = () => Math.max(1, Math.round((Date.now() - t0) / 60000));
+    // Teacher view (Riley 12-09, no logins): a readable code with a check value tied to the student's name.
+    function codeCard(el, what) {
+      const done = log.filter(x => x.n && x.first >= 0), right = done.reduce((a, x) => a + x.first, 0), tot = done.reduce((a, x) => a + x.n, 0);
+      el.querySelector && el.querySelector(".ccard") && el.querySelector(".ccard").remove();
+      el.insertAdjacentHTML("beforeend", `<div class="ccard"><p><b>Completion code for Mr. Jantz</b></p>
+        <p><label>Your name <input type="text" class="ccname" autocomplete="name" value="${esc(store.get("myname", ""))}"></label> <button type="button" class="ccgo">Make my code</button></p>
+        <p class="ccout"></p></div>`);
+      const card = el.querySelector(".ccard:last-child") || el.lastElementChild;
+      card.querySelector(".ccgo").onclick = () => {
+        const nm = card.querySelector(".ccname").value.trim(); if (!nm) { card.querySelector(".ccname").focus(); return; }
+        store.set("myname", nm);
+        const code = PCODE.make({ cls: c.id, what: what || "Practice", right, tot, min: mins(), n: done.length }, nm);
+        card.querySelector(".ccout").innerHTML = `<code class="cc">${esc(code)}</code> <button type="button" class="cccopy">Copy</button>${SITE.codeForm ? ` <a class="mbtn" href="${SITE.codeForm}" target="_blank" rel="noopener">Turn it in</a>` : ""}`;
+        card.querySelector(".cccopy").onclick = b => { (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).catch(() => {}); b.target.textContent = "Copied"; };
+      };
     }
     fresh();
   }
@@ -1248,7 +1374,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
     document.body.dataset.cls = f.c ? f.c.id : "";
-    ({ home, midterm: midtermView, frqpage: frqPageView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
+    ({ home, midterm: midtermView, frqpage: frqPageView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
       psmc: f => window.PS_MC_VIEW(app, f.c),
       hgmc: f => window.HG_MC_VIEW(app, f.c, f.only),
       psquiz: f => window.PS_PRACTICE_VIEW(app, f.c, null, 0, { title: "Midterm Review Quiz", gen: () => window.PS_QUIZ_SET((window.PS_UNITS || []).map(u => u.n)),
