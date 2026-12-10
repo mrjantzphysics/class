@@ -151,8 +151,9 @@
     units.forEach(n => {
       const P = window.PS_PRACTICE[n]; if (!P) return;
       const name = ((window.PS_UNITS || []).find(u => u.n === n) || {}).name || "";
-      const l1 = (P[1] ? P[1]() : []).filter(s => s.kind === "match").slice(0, 1).map(s => trim(s, 4));
-      const l2 = sample((P[2] ? P[2]() : []).filter(s => s.kind !== "sim"), 2).map(s => trim(s, s.kind === "grid" ? 2 : 3));
+      // Riley 12-10 "more questions": 6 vocabulary rows + 3 Level 2 sections of 4 rows (grids 2) per unit, about 110 blanks
+      const l1 = (P[1] ? P[1]() : []).filter(s => s.kind === "match").slice(0, 1).map(s => trim(s, 6));
+      const l2 = sample((P[2] ? P[2]() : []).filter(s => s.kind !== "sim"), 3).map(s => trim(s, s.kind === "grid" ? 2 : 4));
       l1.forEach(s => { s.lv = 1; }); l2.forEach(s => { s.lv = 2; });
       [...l1, ...l2].forEach((s, i) => { s.unit = n; if (!i) s.unitHead = `Unit ${n}: ${name}`; out.push(s); });
     });
