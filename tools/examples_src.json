@@ -1,0 +1,1635 @@
+{
+ "_readme": "Worked examples for each online practice problem. Key = problem title (each variant has its own) or generator key (propU1 etc.). Entry = [deck id, label students see, text that appears on the example's FIRST slide]. Run python3 tools/build_examples.py to rebuild js/examples.js.",
+ "honors": {
+  "Distance and displacement": [
+   [
+    "h1motion",
+    "Concept check",
+    "Concept check Phoebe chases a ball"
+   ],
+   [
+    "h1motion",
+    "Example 1",
+    "Example 1 Mrs. Gordon jogs 600"
+   ],
+   [
+    "h1motion",
+    "Example 6",
+    "Example 6 Mrs. McCarthy swims two"
+   ]
+  ],
+  "Kinematic equations: speeding up": [
+   [
+    "h1eqs",
+    "Example 1",
+    "Example 1 A jet must reach"
+   ],
+   [
+    "h1eqs",
+    "Example 4",
+    "Example 4 An airplane starts from"
+   ],
+   [
+    "h1eqs",
+    "Example 6",
+    "Example 6 Mrs. Gordon runs a"
+   ]
+  ],
+  "Kinematic equations: braking to a stop": [
+   [
+    "h1eqs",
+    "Example 2",
+    "Example 2 Mr. Jantz drives at"
+   ],
+   [
+    "h1eqs",
+    "Example 3",
+    "Example 3 Mrs. Luksic drives at"
+   ]
+  ],
+  "Kinematic equations: working back from a skid": [
+   [
+    "h1eqs",
+    "Example 2",
+    "Example 2 Mr. Jantz drives at"
+   ],
+   [
+    "h1eqs",
+    "Ranking task",
+    "Ranking task Four cars brake to"
+   ]
+  ],
+  "Kinematic equations: moving in the negative direction": [
+   [
+    "h1motion",
+    "Concept check",
+    "Concept check A car moves in"
+   ],
+   [
+    "h1motion",
+    "Example 5",
+    "Example 5 Mrs. Kraus skateboards at"
+   ]
+  ],
+  "Motion graphs: position vs. time": [
+   [
+    "h1graphs",
+    "Example 1",
+    "Example 1 Mr. Peck walks back"
+   ],
+   [
+    "h1graphs",
+    "Example 4",
+    "Example 4 Ivy walks along a"
+   ],
+   [
+    "h1graphs",
+    "Example 6",
+    "Example 6 Phoebe’s position vs. time"
+   ]
+  ],
+  "Motion graphs: velocity vs. time": [
+   [
+    "h1graphs",
+    "Example 2",
+    "Example 2 A cart rolls up"
+   ],
+   [
+    "h1graphs",
+    "Example 3",
+    "Example 3 A cyclist starts from"
+   ],
+   [
+    "h1graphs",
+    "Example 5",
+    "Example 5 A toy car’s velocity"
+   ]
+  ],
+  "Motion graphs: already moving": [
+   [
+    "h1graphs",
+    "Example 3",
+    "Example 3 A cyclist starts from"
+   ],
+   [
+    "h1graphs",
+    "Example 5",
+    "Example 5 A toy car’s velocity"
+   ]
+  ],
+  "Motion graphs: turning around": [
+   [
+    "h1graphs",
+    "Example 2",
+    "Example 2 A cart rolls up"
+   ],
+   [
+    "h1graphs",
+    "Concept check",
+    "Concept check An object’s velocity vs."
+   ]
+  ],
+  "Motion graphs: acceleration vs. time": [
+   [
+    "h1graphs",
+    "Example 5",
+    "Example 5 A toy car’s velocity"
+   ]
+  ],
+  "Reading a position-time graph": [
+   [
+    "h1graphs",
+    "Example 1",
+    "Example 1 Mr. Peck walks back"
+   ],
+   [
+    "h1graphs",
+    "Concept check",
+    "Concept check Which position vs. time"
+   ],
+   [
+    "h1graphs",
+    "Example 4",
+    "Example 4 Ivy walks along a"
+   ]
+  ],
+  "Reading a velocity-time graph": [
+   [
+    "h1graphs",
+    "Example 2",
+    "Example 2 A cart rolls up"
+   ],
+   [
+    "h1graphs",
+    "Ranking task",
+    "Ranking task Four carts have these"
+   ]
+  ],
+  "Matching motion graphs": [
+   [
+    "h1graphs",
+    "Example 6",
+    "Example 6 Phoebe’s position vs. time"
+   ],
+   [
+    "h1graphs",
+    "Example 5",
+    "Example 5 A toy car’s velocity"
+   ]
+  ],
+  "Predict the motion graphs": [
+   [
+    "h1graphs",
+    "Example 6",
+    "Example 6 Phoebe’s position vs. time"
+   ],
+   [
+    "h1graphs",
+    "Example 5",
+    "Example 5 A toy car’s velocity"
+   ],
+   [
+    "h1graphs",
+    "Example 2",
+    "Example 2 A cart rolls up"
+   ]
+  ],
+  "Free fall: dropped from rest": [
+   [
+    "h1ff",
+    "Example 1",
+    "Example 1 A stone is dropped"
+   ],
+   [
+    "h1ff",
+    "Example 4",
+    "Example 4 Mr. Lehman steps off"
+   ]
+  ],
+  "Free fall: thrown straight down": [
+   [
+    "h1ff",
+    "Example 1",
+    "Example 1 A stone is dropped"
+   ],
+   [
+    "h1ff",
+    "Example 5",
+    "Example 5 You drop a stone"
+   ]
+  ],
+  "Free fall: thrown straight up": [
+   [
+    "h1ff",
+    "Example 2",
+    "Example 2 Mr. Vincenzo jumps straight"
+   ],
+   [
+    "h1ff",
+    "Concept check",
+    "Concept check A ball is thrown"
+   ]
+  ],
+  "Free fall: thrown up, lands below": [
+   [
+    "h1ff",
+    "Example 3",
+    "Example 3 12.0 m/s Mrs. Luksic"
+   ],
+   [
+    "h1ff",
+    "Example 6",
+    "Example 6 5.0 m/s A hot-air"
+   ]
+  ],
+  "Scalar or vector?": [
+   [
+    "h2vec",
+    "Concept check",
+    "2.1 · CONCEPT CHECK Concept check"
+   ]
+  ],
+  "Two perpendicular moves": [
+   [
+    "h2vec",
+    "Example 1",
+    "Example 1 Ivy runs 200 m"
+   ],
+   [
+    "h2vec",
+    "Example 4",
+    "Example 4 Phoebe runs 48 m"
+   ]
+  ],
+  "Resolve a velocity": [
+   [
+    "h2vec",
+    "Example 5",
+    "Example 5 Mr. White kicks a"
+   ]
+  ],
+  "Resolve a displacement": [
+   [
+    "h2vec",
+    "Example 2",
+    "Example 2 Mrs. McCarthy flies a"
+   ]
+  ],
+  "Resolve a velocity aimed below the horizontal": [
+   [
+    "h2vec",
+    "Example 8",
+    "Example 8 A hockey puck slides"
+   ],
+   [
+    "h2vec",
+    "Example 5",
+    "Example 5 Mr. White kicks a"
+   ]
+  ],
+  "Put the parts back together": [
+   [
+    "h2vec",
+    "Example 4",
+    "Example 4 Phoebe runs 48 m"
+   ],
+   [
+    "h2vec",
+    "Example 8",
+    "Example 8 A hockey puck slides"
+   ]
+  ],
+  "Crossing a river": [
+   [
+    "h2rel",
+    "Example 1",
+    "Example 1 Mr. Jantz paddles a"
+   ],
+   [
+    "h2rel",
+    "Example 6",
+    "Example 6 A lifeguard swims straight"
+   ]
+  ],
+  "Plane in a crosswind": [
+   [
+    "h2rel",
+    "Example 2",
+    "Example 2 A plane points due"
+   ]
+  ],
+  "How fast is the current": [
+   [
+    "h2rel",
+    "Example 1",
+    "Example 1 Mr. Jantz paddles a"
+   ],
+   [
+    "h2rel",
+    "Example 6",
+    "Example 6 A lifeguard swims straight"
+   ]
+  ],
+  "Add two vectors with components": [
+   [
+    "h2vec",
+    "Example 3",
+    "Example 3 A drone flies 12.0"
+   ],
+   [
+    "h2vec",
+    "Example 7",
+    "Example 7 Mr. Lehman drives a"
+   ],
+   [
+    "h2vec",
+    "Example 9",
+    "Example 9 In a field-day relay,"
+   ]
+  ],
+  "Land directly across": [
+   [
+    "h2rel",
+    "Example 3",
+    "Example 3 X Ivy swims at"
+   ],
+   [
+    "h2rel",
+    "Example 8",
+    "Example 8 A boat moves at"
+   ],
+   [
+    "h2rel",
+    "Example 9",
+    "Example 9 X A boat moves"
+   ]
+  ],
+  "Fly due north in a crosswind": [
+   [
+    "h2rel",
+    "Example 4",
+    "Example 4 Mr. Jantz’s plane has"
+   ]
+  ],
+  "Horizontal launch: time and distance": [
+   [
+    "h79",
+    "Example 1",
+    "Example 1 2.5 m/s Phoebe knocks"
+   ],
+   [
+    "h79",
+    "Example 5",
+    "Example 5 2.0 m/s Mr. Jantz’s"
+   ],
+   [
+    "h79",
+    "Example 7",
+    "Example 7 drone A delivery drone"
+   ]
+  ],
+  "Horizontal launch: calculate the launch speed": [
+   [
+    "h79",
+    "Example 3",
+    "Example 3 vi = ? A"
+   ],
+   [
+    "h79",
+    "Example 6",
+    "Example 6 vi = ? Mrs."
+   ]
+  ],
+  "Horizontal launch: how high was it?": [
+   [
+    "h79",
+    "Example 8",
+    "Example 8 20 m/s Mr. Lehman"
+   ]
+  ],
+  "Velocity at impact": [
+   [
+    "h79",
+    "Example 4",
+    "Example 4 15 m/s Mr. Lehman"
+   ],
+   [
+    "h79",
+    "Example 9",
+    "Example 9 Ivy runs straight off"
+   ]
+  ],
+  "Angled launch on level ground": [
+   [
+    "h10",
+    "Example 1",
+    "Example 1 Mr. Jantz kicks a"
+   ],
+   [
+    "h10",
+    "Example 2",
+    "Example 2 Mr. White chips a"
+   ],
+   [
+    "h10",
+    "Example 6",
+    "Example 6 Margot tosses a ball"
+   ]
+  ],
+  "Angled launch from a height": [
+   [
+    "h10",
+    "Example 3",
+    "Example 3 A ball is kicked"
+   ],
+   [
+    "h10",
+    "Example 9",
+    "Example 9 Mr. Jantz tosses a"
+   ],
+   [
+    "h10",
+    "Example 10",
+    "Example 10 Mr. Vincenzo throws a"
+   ]
+  ],
+  "Work backward: launch speed for a target": [
+   [
+    "h10",
+    "Example 11",
+    "Example 11 A launcher on the"
+   ],
+   [
+    "h10",
+    "Example 5",
+    "Example 5 Mr. White punts a"
+   ]
+  ],
+  "Work backward from the top": [
+   [
+    "h10",
+    "Example 8",
+    "Example 8 Phoebe leaps from level"
+   ]
+  ],
+  "Balanced forces: the normal force": [
+   [
+    "h31",
+    "A plant on a shelf",
+    "Example: a plant on a shelf"
+   ],
+   [
+    "h31",
+    "Pushing down on a handle",
+    "Example: pushing down on a handle"
+   ],
+   [
+    "h31",
+    "A book pressed against a wall",
+    "Example: a book pressed against a"
+   ]
+  ],
+  "Newton's third law pairs": [
+   [
+    "h34",
+    "Finding force pairs",
+    "Example: finding force pairs A book"
+   ],
+   [
+    "h34",
+    "What, if anything, is wrong?",
+    "3.4 · MORE EXAMPLES · BASIC"
+   ]
+  ],
+  "Balanced forces: pulling at constant speed": [
+   [
+    "h31",
+    "A sled pulled at an angle",
+    "Example: a sled pulled at an"
+   ],
+   [
+    "h32",
+    "Dragging a bag at a steady speed",
+    "Example: dragging a bag at a"
+   ]
+  ],
+  "Second law: pulling across a level floor": [
+   [
+    "h32",
+    "Pulling a sled from rest",
+    "Example: pulling a sled from rest Mr."
+   ],
+   [
+    "h32",
+    "Pushing a box from rest",
+    "Example: pushing a box from rest"
+   ]
+  ],
+  "Second law: pulling at an angle": [
+   [
+    "h32",
+    "Pulling a sled from rest",
+    "Example: pulling a sled from rest Mr."
+   ],
+   [
+    "h32",
+    "Pulling a box at an angle",
+    "Example: pulling a box at an"
+   ]
+  ],
+  "Second law: pushing at an angle": [
+   [
+    "h31",
+    "Pushing down on a handle",
+    "Example: pushing down on a handle"
+   ],
+   [
+    "h32",
+    "Pulling a box at an angle",
+    "Example: pulling a box at an"
+   ]
+  ],
+  "Second law: the elevator scale": [
+   [
+    "h32",
+    "A crate on a crane",
+    "Example: a crate on a crane"
+   ],
+   [
+    "h32",
+    "A scale in an elevator",
+    "Example: a scale in an elevator"
+   ],
+   [
+    "h32",
+    "An elevator from a v–t graph",
+    "Example: an elevator from a v–t"
+   ]
+  ],
+  "Ramps: sliding down with no friction": [
+   [
+    "h33",
+    "Sledding down a hill",
+    "Example: sledding down a hill speeding"
+   ],
+   [
+    "h33",
+    "Sliding down any ramp",
+    "Example: sliding down any ramp An"
+   ]
+  ],
+  "Ramps: sliding down with friction": [
+   [
+    "h33",
+    "Sledding down a hill",
+    "Example: sledding down a hill speeding"
+   ],
+   [
+    "h33",
+    "Sliding down any ramp",
+    "Example: sliding down any ramp An"
+   ]
+  ],
+  "Ramps: sliding up to a stop": [
+   [
+    "h33",
+    "Shoving a box up a rough ramp",
+    "Example: shoving a box up a"
+   ]
+  ],
+  "Connected objects: cart and hanging mass": [
+   [
+    "h34",
+    "A cart pulled by a hanging mass",
+    "Example: a cart pulled by a"
+   ],
+   [
+    "h34",
+    "A pulley on a rough table",
+    "Example: a pulley on a rough"
+   ]
+  ],
+  "Solving for a variable": [
+   [
+    "h0eq",
+    "Example 1",
+    "Example 1 The velocity equation"
+   ],
+   [
+    "h0eq",
+    "Example 2",
+    "Example 2 The impulse equation"
+   ],
+   [
+    "h0eq",
+    "Example 3",
+    "Example 3 The v"
+   ]
+  ],
+  "Systems of equations": [
+   [
+    "h0eq",
+    "Example 5",
+    "Example 5 A box is pulled across a floor"
+   ],
+   [
+    "h0eq",
+    "Example 6",
+    "Example 6 A cart"
+   ]
+  ],
+  "Right-triangle trig: sides": [
+   [
+    "h0trig",
+    "Example 1",
+    "Mr. Jantz leans a 5.0 m ladder"
+   ],
+   [
+    "h0trig",
+    "Example 2",
+    "Margot flies a kite"
+   ],
+   [
+    "h0trig",
+    "Example 4",
+    "Mr. White kicks a football at 20.0 m/s"
+   ]
+  ],
+  "Right-triangle trig: angles": [
+   [
+    "h0trig",
+    "Example 3",
+    "Mrs. McCarthy designs a wheelchair ramp"
+   ],
+   [
+    "h0trig",
+    "Example 7",
+    "Example 7 Ivy runs"
+   ]
+  ],
+  "Graphs and Desmos: linear fit": [
+   [
+    "h0graph",
+    "Example 1",
+    "Mrs. Codding walks dogs"
+   ],
+   [
+    "h0graph",
+    "Example 2",
+    "Marbles are dropped one at a time"
+   ],
+   [
+    "h0graph",
+    "Example 4",
+    "Mrs. McCarthy times a cart"
+   ]
+  ],
+  "propReason": [
+   [
+    "h0graph",
+    "Example 3",
+    "A cart starts from rest and rolls down a ramp"
+   ]
+  ],
+  "Reaction distance": [
+   [
+    "h1eqs",
+    "Example 3",
+    "Example 3 Mrs. Luksic drives at"
+   ]
+  ],
+  "Two cars meet: the police car": [
+   [
+    "h1eqs",
+    "Example 7",
+    "A car passes a parked police car"
+   ]
+  ],
+  "Rock off a cliff": [
+   [
+    "h1ff",
+    "Example 3",
+    "Mrs. Luksic throws a softball straight up"
+   ]
+  ],
+  "propU1": [
+   [
+    "h1eqs",
+    "Concept check",
+    "Concept check Two identical carts start from rest"
+   ],
+   [
+    "h1eqs",
+    "Quick check",
+    "Quick check Cars A and B start from rest"
+   ]
+  ],
+  "Time to cross": [
+   [
+    "h2rel",
+    "Example 1",
+    "Mr. Jantz paddles a canoe"
+   ],
+   [
+    "h2rel",
+    "Example 6",
+    "Example 6 A lifeguard swims"
+   ]
+  ],
+  "Hit the target": [
+   [
+    "h79",
+    "Example 2",
+    "Mr. Jantz rolls a marble off a lab table"
+   ]
+  ],
+  "Derive: horizontal launch": [
+   [
+    "h79",
+    "Example 1",
+    "Phoebe knocks her ball off the edge"
+   ]
+  ],
+  "Clear the wall": [
+   [
+    "h10",
+    "Example 7",
+    "Mrs. Luksic hits a softball"
+   ]
+  ],
+  "Derive: angled launch": [
+   [
+    "h10",
+    "Example 1",
+    "Mr. Jantz kicks a kickball"
+   ],
+   [
+    "h10",
+    "Example 2",
+    "Mr. White chips a golf ball"
+   ]
+  ],
+  "Name the direction": [
+   [
+    "h2vec",
+    "Direction examples",
+    "Direction examples"
+   ]
+  ],
+  "propU2": [
+   [
+    "h79",
+    "Scale a result",
+    "Scale a result"
+   ],
+   [
+    "h79",
+    "Ranking task",
+    "Four balls roll off four tables"
+   ]
+  ],
+  "Draw the free-body diagram": [
+   [
+    "h31",
+    "A plant on a shelf",
+    "potted plant rests on a shelf"
+   ],
+   [
+    "h31",
+    "A sled pulled at an angle",
+    "drags a tackling sled across rough turf"
+   ],
+   [
+    "h31",
+    "A crate in a truck",
+    "A crate rides in the bed of a pickup"
+   ],
+   [
+    "h31",
+    "Falling at terminal speed",
+    "falls at his terminal speed"
+   ]
+  ],
+  "Balanced forces: an angled force": [
+   [
+    "h31",
+    "A sled pulled at an angle",
+    "drags a tackling sled across rough turf"
+   ],
+   [
+    "h31",
+    "Pushing down on a handle",
+    "pushes a lawn mower across the grass"
+   ]
+  ],
+  "Balanced forces: pressed against a wall": [
+   [
+    "h31",
+    "A book pressed against a wall",
+    "holds a 1.5 kg book still"
+   ]
+  ],
+  "Speed after a push": [
+   [
+    "h32",
+    "Pushing a box from rest",
+    "pushes a 30 kg box across the floor"
+   ],
+   [
+    "h32",
+    "Pulling a sled from rest",
+    "pulls a 40 kg tackling sled from rest"
+   ]
+  ],
+  "Derive: angled pull": [
+   [
+    "h32",
+    "Pulling a box at an angle",
+    "A box of mass m rests on a frictionless floor"
+   ]
+  ],
+  "Derive: lifting with a cable": [
+   [
+    "h32",
+    "A crate on a crane",
+    "cable holds a 100 kg crate"
+   ]
+  ],
+  "propU3": [
+   [
+    "h32",
+    "Double the force, halve the mass",
+    "A net force F gives a cart an acceleration"
+   ]
+  ],
+  "Static or kinetic friction": [
+   [
+    "h31",
+    "Pushing a dresser",
+    "pushes horizontally on a dresser"
+   ],
+   [
+    "h31",
+    "Static or kinetic?",
+    "A 20 kg box sits on the floor, with"
+   ]
+  ],
+  "Derive: shoved up a rough ramp": [
+   [
+    "h33",
+    "Shoving a box up a rough ramp",
+    "A shove from Mr. Jantz starts a 4.0 kg box"
+   ],
+   [
+    "h33",
+    "Sliding down any ramp",
+    "An object of mass m slides down a ramp"
+   ]
+  ],
+  "Two blocks pushed together": [
+   [
+    "h34",
+    "Pushing two boxes",
+    "Mrs. Kraus pushes box A"
+   ]
+  ],
+  "Derive: cart and hanging mass": [
+   [
+    "h34",
+    "A cart pulled by a hanging mass",
+    "on a frictionless track is tied by a string over a pulley"
+   ]
+  ]
+ },
+ "general": {
+  "Distance and displacement": [
+   [
+    "g1motion",
+    "Concept check",
+    "Concept check Phoebe chases a ball"
+   ],
+   [
+    "g1motion",
+    "Example 1",
+    "Example 1 Mrs. Gordon jogs 600"
+   ],
+   [
+    "g1motion",
+    "Example 6",
+    "Example 6 Mrs. McCarthy swims two"
+   ]
+  ],
+  "Kinematic equations: speeding up": [
+   [
+    "g1eqs",
+    "Example 1",
+    "Example 1 A jet must reach"
+   ],
+   [
+    "g1eqs",
+    "Example 4",
+    "Example 4 An airplane starts from"
+   ],
+   [
+    "g1eqs",
+    "Example 5",
+    "Example 5 Mr. Peck sprints from"
+   ]
+  ],
+  "Kinematic equations: braking to a stop": [
+   [
+    "g1eqs",
+    "Example 2",
+    "Example 2 Mr. Jantz drives at"
+   ],
+   [
+    "g1eqs",
+    "Example 3",
+    "Example 3 Mrs. Luksic drives at"
+   ]
+  ],
+  "Kinematic equations: working back from a skid": [
+   [
+    "g1eqs",
+    "Example 2",
+    "Example 2 Mr. Jantz drives at"
+   ],
+   [
+    "g1eqs",
+    "Ranking task",
+    "Ranking task Four cars brake to"
+   ]
+  ],
+  "Kinematic equations: moving in the negative direction": [
+   [
+    "g1motion",
+    "Concept check",
+    "Concept check A car moves in"
+   ],
+   [
+    "g1motion",
+    "Example 5",
+    "Example 5 Mrs. Kraus skateboards at"
+   ]
+  ],
+  "Motion graphs: position vs. time": [
+   [
+    "g1graphs",
+    "Example 1",
+    "Example 1 Mr. Peck walks back"
+   ],
+   [
+    "g1graphs",
+    "Example 4",
+    "Example 4 Ivy walks along a"
+   ],
+   [
+    "g1graphs",
+    "Example 6",
+    "Example 6 Phoebe’s position vs. time"
+   ]
+  ],
+  "Motion graphs: velocity vs. time": [
+   [
+    "g1graphs",
+    "Example 2",
+    "Example 2 A cart rolls up"
+   ],
+   [
+    "g1graphs",
+    "Example 3",
+    "Example 3 A cyclist starts from"
+   ],
+   [
+    "g1graphs",
+    "Example 5",
+    "Example 5 A toy car’s velocity"
+   ]
+  ],
+  "Motion graphs: already moving": [
+   [
+    "g1graphs",
+    "Example 3",
+    "Example 3 A cyclist starts from"
+   ],
+   [
+    "g1graphs",
+    "Example 5",
+    "Example 5 A toy car’s velocity"
+   ]
+  ],
+  "Motion graphs: turning around": [
+   [
+    "g1graphs",
+    "Example 2",
+    "Example 2 A cart rolls up"
+   ],
+   [
+    "g1graphs",
+    "Concept check",
+    "Concept check An object’s velocity vs."
+   ]
+  ],
+  "Motion graphs: acceleration vs. time": [
+   [
+    "g1graphs",
+    "Example 5",
+    "Example 5 A toy car’s velocity"
+   ]
+  ],
+  "Reading a position-time graph": [
+   [
+    "g1graphs",
+    "Example 1",
+    "Example 1 Mr. Peck walks back"
+   ],
+   [
+    "g1graphs",
+    "Concept check",
+    "Concept check Which position vs. time"
+   ],
+   [
+    "g1graphs",
+    "Example 4",
+    "Example 4 Ivy walks along a"
+   ]
+  ],
+  "Reading a velocity-time graph": [
+   [
+    "g1graphs",
+    "Example 2",
+    "Example 2 A cart rolls up"
+   ],
+   [
+    "g1graphs",
+    "Ranking task",
+    "Ranking task Four carts have these"
+   ]
+  ],
+  "Matching motion graphs": [
+   [
+    "g1graphs",
+    "Example 6",
+    "Example 6 Phoebe’s position vs. time"
+   ],
+   [
+    "g1graphs",
+    "Example 5",
+    "Example 5 A toy car’s velocity"
+   ]
+  ],
+  "Predict the motion graphs": [
+   [
+    "g1graphs",
+    "Example 6",
+    "Example 6 Phoebe’s position vs. time"
+   ],
+   [
+    "g1graphs",
+    "Example 5",
+    "Example 5 A toy car’s velocity"
+   ],
+   [
+    "g1graphs",
+    "Example 2",
+    "Example 2 A cart rolls up"
+   ]
+  ],
+  "Free fall: dropped from rest": [
+   [
+    "g1ff",
+    "Example 1",
+    "Example 1 A stone is dropped"
+   ],
+   [
+    "g1ff",
+    "Example 4",
+    "Example 4 Mr. Lehman steps off"
+   ]
+  ],
+  "Free fall: thrown straight down": [
+   [
+    "g1ff",
+    "Example 1",
+    "Example 1 A stone is dropped"
+   ],
+   [
+    "g1ff",
+    "Example 5",
+    "Example 5 You drop a stone"
+   ]
+  ],
+  "Free fall: thrown straight up": [
+   [
+    "g1ff",
+    "Example 2",
+    "Example 2 Mr. Vincenzo jumps straight"
+   ],
+   [
+    "g1ff",
+    "Concept check",
+    "Concept check A ball is thrown"
+   ]
+  ],
+  "Free fall: thrown up, lands below": [
+   [
+    "g1ff",
+    "Example 3",
+    "Example 3 12.0 m/s Mrs. Luksic"
+   ],
+   [
+    "g1ff",
+    "Example 6",
+    "Example 6 5.0 m/s A hot-air"
+   ]
+  ],
+  "Scalar or vector?": [
+   [
+    "g2vec",
+    "Concept check",
+    "2.1 · CONCEPT CHECK Concept check"
+   ]
+  ],
+  "Two perpendicular moves": [
+   [
+    "g2vec",
+    "Example 1",
+    "Example 1 Ivy runs 200 m"
+   ],
+   [
+    "g2vec",
+    "Example 4",
+    "Example 4 Phoebe runs 48 m"
+   ]
+  ],
+  "Resolve a velocity": [
+   [
+    "g2vec",
+    "Example 5",
+    "Example 5 Mr. White kicks a"
+   ]
+  ],
+  "Resolve a displacement": [
+   [
+    "g2vec",
+    "Example 2",
+    "Example 2 Mrs. McCarthy flies a"
+   ]
+  ],
+  "Resolve a velocity aimed below the horizontal": [
+   [
+    "g2vec",
+    "Example 7",
+    "Example 7 A hockey puck slides"
+   ],
+   [
+    "g2vec",
+    "Example 5",
+    "Example 5 Mr. White kicks a"
+   ]
+  ],
+  "Put the parts back together": [
+   [
+    "g2vec",
+    "Example 4",
+    "Example 4 Phoebe runs 48 m"
+   ],
+   [
+    "g2vec",
+    "Example 7",
+    "Example 7 A hockey puck slides"
+   ]
+  ],
+  "Crossing a river": [
+   [
+    "g2rel",
+    "Example 1",
+    "Example 1 Mr. Jantz paddles a"
+   ],
+   [
+    "g2rel",
+    "Example 4",
+    "Example 4 A lifeguard swims straight"
+   ]
+  ],
+  "Plane in a crosswind": [
+   [
+    "g2rel",
+    "Example 2",
+    "Example 2 A plane points due"
+   ]
+  ],
+  "How fast is the current": [
+   [
+    "g2rel",
+    "Example 1",
+    "Example 1 Mr. Jantz paddles a"
+   ],
+   [
+    "g2rel",
+    "Example 4",
+    "Example 4 A lifeguard swims straight"
+   ]
+  ],
+  "Adding several displacements": [
+   [
+    "g2vec",
+    "Example 3",
+    "Example 3 2.0 km A delivery"
+   ],
+   [
+    "g2vec",
+    "Example 1",
+    "Example 1 Ivy runs 200 m"
+   ]
+  ],
+  "Horizontal launch: time and distance": [
+   [
+    "g2hor",
+    "Example 1",
+    "Example 1 2.5 m/s Phoebe knocks"
+   ],
+   [
+    "g2hor",
+    "Example 4",
+    "Example 4 2.0 m/s Mr. Jantz’s"
+   ],
+   [
+    "g2hor",
+    "Example 6",
+    "Example 6 12 m/s drone A"
+   ]
+  ],
+  "Marble off the table: predict the landing spot": [
+   [
+    "g2hor",
+    "Example 1",
+    "Example 1 2.5 m/s Phoebe knocks"
+   ],
+   [
+    "g2hor",
+    "Example 4",
+    "Example 4 2.0 m/s Mr. Jantz’s"
+   ]
+  ],
+  "Horizontal launch: calculate the launch speed": [
+   [
+    "g2hor",
+    "Example 5",
+    "Example 5 vi = ? Mrs."
+   ]
+  ],
+  "Horizontal launch: how high was it?": [
+   [
+    "g2hor",
+    "Example 7",
+    "Example 7 20 m/s Mr. Lehman"
+   ]
+  ],
+  "Velocity at impact": [
+   [
+    "g2hor",
+    "Example 3",
+    "Example 3 15 m/s Mr. Lehman"
+   ],
+   [
+    "g2hor",
+    "Example 8",
+    "Example 8 Ivy runs straight off"
+   ]
+  ],
+  "Split and symmetry": [
+   [
+    "g2ang",
+    "Example 4",
+    "Example 4 Margot tosses a ball"
+   ],
+   [
+    "g2ang",
+    "Concept check",
+    "2.10 · CONCEPT CHECK Concept check"
+   ]
+  ],
+  "Angled launch on level ground": [
+   [
+    "g2ang",
+    "Example 1",
+    "Example 1 Mr. Jantz kicks a"
+   ],
+   [
+    "g2ang",
+    "Example 2",
+    "Example 2 Mr. White chips a"
+   ],
+   [
+    "g2ang",
+    "Example 6",
+    "Example 6 Phoebe leaps from level"
+   ]
+  ],
+  "Balanced forces: the normal force": [
+   [
+    "g31",
+    "A plant on a shelf",
+    "Example: a plant on a shelf"
+   ],
+   [
+    "g31",
+    "Pushing down on a handle",
+    "Example: pushing down on a handle"
+   ]
+  ],
+  "Newton's third law pairs": [
+   [
+    "g34",
+    "Finding force pairs",
+    "Example: finding force pairs A book"
+   ],
+   [
+    "g34",
+    "What, if anything, is wrong?",
+    "3.4 · MORE EXAMPLES · BASIC"
+   ]
+  ],
+  "Balanced forces: pulling at constant speed": [
+   [
+    "g31",
+    "A sled pulled at an angle",
+    "Example: a sled pulled at an"
+   ],
+   [
+    "g32",
+    "Dragging a bag at a steady speed",
+    "Example: dragging a bag at a"
+   ]
+  ],
+  "Second law: pulling across a level floor": [
+   [
+    "g32",
+    "Pulling a sled from rest",
+    "Example: pulling a sled from rest Mr."
+   ],
+   [
+    "g32",
+    "Pushing a box from rest",
+    "Example: pushing a box from rest"
+   ]
+  ],
+  "Second law: the elevator scale": [
+   [
+    "g32",
+    "A crate on a crane",
+    "Example: a crate on a crane"
+   ],
+   [
+    "g32",
+    "A scale in an elevator",
+    "Example: a scale in an elevator"
+   ]
+  ],
+  "Ramps: sliding down with no friction": [
+   [
+    "g33",
+    "A wagon rolls down a ramp",
+    "Example: a wagon rolls down a"
+   ],
+   [
+    "g33",
+    "Ranking ramps",
+    "3.3 · MORE EXAMPLES · BASIC"
+   ]
+  ],
+  "Unit conversions": [
+   [
+    "g0units",
+    "Example 1",
+    "Convert each measurement to the unit named"
+   ],
+   [
+    "g0units",
+    "Example 2",
+    "Example 2 Convert each one"
+   ],
+   [
+    "g0units",
+    "Example 4",
+    "A bag of rice has a mass"
+   ]
+  ],
+  "Scientific notation": [
+   [
+    "g0units",
+    "Example 1",
+    "Convert each measurement to the unit named"
+   ],
+   [
+    "g0units",
+    "Example 4",
+    "A bag of rice has a mass"
+   ]
+  ],
+  "Solving for a variable": [
+   [
+    "g0eq",
+    "Example 1",
+    "Example 1 The velocity equation"
+   ],
+   [
+    "g0eq",
+    "Example 2",
+    "Example 2 The average speed equation"
+   ],
+   [
+    "g0eq",
+    "Example 3",
+    "Example 3 The kinetic energy equation"
+   ]
+  ],
+  "Right-triangle trig: sides": [
+   [
+    "g0trig",
+    "Example 1",
+    "Mr. Jantz leans a 5.0 m ladder"
+   ],
+   [
+    "g0trig",
+    "Example 2",
+    "Margot flies a kite"
+   ],
+   [
+    "g0trig",
+    "Example 4",
+    "Mr. White kicks a football at 20.0 m/s"
+   ]
+  ],
+  "Right-triangle trig: angles": [
+   [
+    "g0trig",
+    "Example 3",
+    "Mrs. McCarthy designs a wheelchair ramp"
+   ],
+   [
+    "g0trig",
+    "Example 6",
+    "Example 6 Ivy runs"
+   ]
+  ],
+  "Graphs and Desmos: linear fit": [
+   [
+    "g0graph",
+    "Example 1",
+    "Mrs. Codding walks dogs"
+   ],
+   [
+    "g0graph",
+    "Example 2",
+    "Marbles are dropped one at a time"
+   ],
+   [
+    "g0graph",
+    "Example 3",
+    "Mr. White drops a basketball"
+   ]
+  ],
+  "Reaction distance": [
+   [
+    "g1eqs",
+    "Example 3",
+    "Example 3 Mrs. Luksic drives at"
+   ]
+  ],
+  "Rock off a cliff": [
+   [
+    "g1ff",
+    "Example 3",
+    "Mrs. Luksic throws a softball straight up"
+   ]
+  ],
+  "propU1": [
+   [
+    "g1eqs",
+    "Concept check",
+    "Concept check Two identical carts start from rest"
+   ],
+   [
+    "g1eqs",
+    "Quick check",
+    "Quick check Cars A and B start from rest"
+   ]
+  ],
+  "Time to cross": [
+   [
+    "g2rel",
+    "Example 1",
+    "Mr. Jantz paddles a canoe"
+   ],
+   [
+    "g2rel",
+    "Example 4",
+    "Example 4 A lifeguard swims"
+   ]
+  ],
+  "Hit the target": [
+   [
+    "g2hor",
+    "Example 2",
+    "Mr. Jantz rolls a marble off a lab table"
+   ]
+  ],
+  "Clear the wall": [
+   [
+    "g2ang",
+    "Example 5",
+    "Mrs. Luksic hits a softball"
+   ]
+  ],
+  "Name the direction": [
+   [
+    "g2vec",
+    "Direction examples",
+    "Direction examples"
+   ]
+  ],
+  "propU2": [
+   [
+    "g2hor",
+    "Ranking task",
+    "Four balls roll off four tables"
+   ]
+  ],
+  "Draw the free-body diagram": [
+   [
+    "g31",
+    "A plant on a shelf",
+    "potted plant rests on a shelf"
+   ],
+   [
+    "g31",
+    "A sled pulled at an angle",
+    "drags a tackling sled across rough turf"
+   ],
+   [
+    "g31",
+    "Falling at terminal speed",
+    "falls at his terminal speed"
+   ]
+  ],
+  "Balanced forces: an angled force": [
+   [
+    "g31",
+    "A sled pulled at an angle",
+    "drags a tackling sled across rough turf"
+   ],
+   [
+    "g31",
+    "Pushing down on a handle",
+    "pushes a lawn mower across the grass"
+   ]
+  ],
+  "Balanced forces: pressed against a wall": [
+   [
+    "g31",
+    "A book pressed against a wall",
+    "holds a 1.5 kg book still"
+   ]
+  ],
+  "Speed after a push": [
+   [
+    "g32",
+    "Pushing a box from rest",
+    "pushes a 30 kg box across the floor"
+   ],
+   [
+    "g32",
+    "Pulling a sled from rest",
+    "pulls a 40 kg tackling sled from rest"
+   ]
+  ],
+  "propU3": [
+   [
+    "g32",
+    "Double the force, halve the mass",
+    "A net force F gives a cart an acceleration"
+   ]
+  ],
+  "Static or kinetic friction": [
+   [
+    "g31",
+    "Pushing a dresser",
+    "pushes horizontally on a dresser"
+   ],
+   [
+    "g31",
+    "Static or kinetic?",
+    "A 20 kg box sits on the floor, with"
+   ]
+  ],
+  "Push up a ramp at constant speed": [
+   [
+    "g33",
+    "Pushing a box up a ramp",
+    "Mrs. Kraus pushes a 20 kg box"
+   ]
+  ]
+ }
+}

@@ -44,4 +44,9 @@ The site is the class hub (it replaced Canvas, 12-07). When Riley approves a stu
    after a minute; if it is false (usually a merge conflict), merge origin/main into the branch and push again.
    Leave the label off for changes Riley hasn't approved; those wait for Riley to merge.
 
+Worked examples (Riley 12-10: they live in the decks): every online practice type needs at least one example slide in its deck.
+`js/examples.js` is GENERATED. To link an example, add `[deck id, label, text from the example's first slide]` under the problem title
+(or generator key) in `tools/examples_src.json`, then run `python3 tools/build_examples.py` (finds the page in the PDF, so moved slides
+never break a link). Rerun it whenever a deck PDF changes. `node tools/audit_examples.js` lists practice types with no example.
+
 Practice diagrams: js/diagrams.js (window.DIAG) draws labeled SVGs. A generator sets `diagram:` (shown right of the statement) and can put a figure in `steps` (free-body diagrams in solutions).
