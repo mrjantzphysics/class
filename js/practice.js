@@ -57,6 +57,18 @@
 
   const num = (ask, sym, unit, value, extra = {}) => ({ type: "num", ask, sym, unit, value, ...extra });
   const choice = (ask, options, answer) => ({ type: "choice", ask, options, answer });
+  // Step-by-step mode (Riley 12-10, Units 1 and 2): stepwise parts follow the deck routine (table, three knowns, equation, number).
+  const KV = {
+    yi: { n: "y_i", tex: "y_i", u: [0, 1, 0], al: ["yi", "h"], lo: 0.5, hi: 30 },
+    ay: { n: "a_y", tex: "a_y", u: [0, 1, -2], al: ["ay", "a"], lo: -9.8, hi: -9.8 },
+    vix: { n: "v_ix", tex: "v_{ix}", u: [0, 1, -1], al: ["vix", "v_x", "vx"], lo: 1, hi: 25 },
+    viy: { n: "v_iy", tex: "v_{iy}", u: [0, 1, -1], al: ["viy", "v_y", "vy"], lo: 1, hi: 25 },
+    t: { n: "t", tex: "t", u: [0, 0, 1], lo: 0.3, hi: 5 },
+  };
+  const kx = (ask, sym, tex, vars, f, u, hint, traps = []) => ({ type: "expr", ask, sym, tex, vars, f, u, traps, hint: hint || "Not quite. Check your kinematic equation and your algebra." });
+  const SIGN = "Check your signs: $a_y = -9.8\\text{ m/s}^2$ is negative, so the top needs a minus sign too.";
+  const worldStep = (why) => ({ ...choice("Which world has three knowns?", ["The x-world", "The y-world"], 1), step: "Plan",
+    why: [`The x-world only has $x_i$, $v_{ix}$ and $a_x = 0$ known: $x_f$ and $t$ are both missing. ${why}`, why] });
 
   // ---------- 2.1 scalars and vectors ----------
   const QUANTITIES = [
@@ -81,7 +93,7 @@
     return {
       title: "Scalar or vector?",
       intro: "Decide whether each quantity is a <b>scalar</b> (size only) or a <b>vector</b> (size and direction).",
-      parts: items.map(([t, v]) => choice(t, ["Scalar", "Vector"], v ? 1 : 0)),
+      parts: items.map(([t, v, why]) => ({ ...choice(t, ["Scalar", "Vector"], v ? 1 : 0), why: v ? [`Does it tell you which way? ${why}`, why] : [why, `Does it tell you which way? ${why}`] })),
       steps: [
         "Ask one question: <i>does it tell you which way?</i> If yes, it's a vector.",
         "<ul>" + items.map(([t, v, why]) => `<li><b>${t}:</b> ${v ? "vector" : "scalar"}. ${why}</li>`).join("") + "</ul>",
@@ -108,8 +120,8 @@
       diagram: DIAG.tipTail({ aLabel: `${As} ${ctx.u} ${d1}`, bLabel: `${Bs} ${ctx.u} ${d2}`, aDir: D1, bDir: D2 }),
       intro: `${ctx.who} ${ctx.verb} ${As} ${ctx.u} ${d1}, then ${Bs} ${ctx.u} ${d2}.`,
       parts: [
-        num("Total distance traveled", "d", u, A + B),
-        num("Size of the displacement", "R", u, R),
+        num("Total distance traveled", "d", u, A + B, { traps: [[R, "That's the size of the displacement. Distance adds both moves."]] }),
+        num("Size of the displacement", "R", u, R, { traps: [[A + B, "Perpendicular vectors don't add like plain numbers. Use the Pythagorean theorem: $R = \\sqrt{A^2 + B^2}$."]] }),
         num(`Direction: angle measured from ${d1} toward ${d2}`, "\\theta", U.deg, th, { abs: 0.6 }),
       ],
       steps: [
@@ -291,7 +303,7 @@
         num("y part of the resultant (north is +)", "R_y", u, Ry),
         num("Size of the resultant", "R", u, R),
         num("Angle measured from the east-west line", "\\theta", U.deg, th, { abs: 0.6 }),
-        choice("Direction", QUADS, QUADS.indexOf(quadrant(Rx, Ry))),
+        { ...choice("Direction", QUADS, QUADS.indexOf(quadrant(Rx, Ry))), why: QUADS.map(() => `Use the signs of the parts: $R_x$ is ${Rx >= 0 ? "positive (east)" : "negative (west)"} and $R_y$ is ${Ry >= 0 ? "positive (north)" : "negative (south)"}, so it points ${Ry >= 0 ? "north" : "south"} of ${Rx >= 0 ? "east" : "west"}.`) },
       ],
       tail: [
         S.part(2, "Size of the resultant"),
@@ -372,9 +384,9 @@
         diagram: DIAG.river({ vb: g3(vb), vr: g3(vc), w: d }),
         intro: `${who} straight across a ${d} m wide river at ${g3(vb)} m/s relative to the water. The current flows downstream at ${g3(vc)} m/s. Derive an expression for each quantity first, then solve.`,
         parts: [
-          num("Speed relative to the shore", "v", U.ms, v),
+          num("Speed relative to the shore", "v", U.ms, v, { traps: [[vb + vc, "The current is perpendicular to the boat's velocity, so add them with the Pythagorean theorem, not as plain numbers."]] }),
           num("Angle downstream from straight across", "\\theta", U.deg, th, { abs: 0.6 }),
-          num("Time to cross", "t", U.s, t),
+          num("Time to cross", "t", U.s, t, { traps: [[d / v, "Only the boat's own speed carries it across. The current pushes it downstream, not across, so $t = \\dfrac{w}{v_b}$."]] }),
           num("How far downstream it lands", "x_f", U.m, x),
         ],
         steps: [
@@ -515,6 +527,13 @@
       diagram: DIAG.launch({ h, hl: hs, v: vs }),
       intro: `${c.s} at ${vs} m/s. The launch point is ${hs} m above ${c.end}. Derive an expression for each quantity first, then solve.`,
       parts: [num("Time in the air", "t", U.s, t), num("Horizontal distance from the edge to where it lands", "x_f", U.m, x)],
+      stepwise: [
+        worldStep("The y-world has $y_i$, $y_f = 0$ and $v_{iy} = 0$ (it leaves horizontally), so it gives $t$."),
+        { ...kx("Derive an expression for the time in the air in terms of $y_i$ and $a_y$", "t", "\\sqrt{\\dfrac{-2y_i}{a_y}}", [KV.yi, KV.ay], x => Math.sqrt(-2 * x.y_i / x.a_y), [0, 0, 1], SIGN), step: "Time in the air" },
+        num("Solve for the time in the air", "t", U.s, t),
+        { ...kx("Derive an expression for the horizontal distance in terms of $v_{ix}$ and $t$", "x_f", "v_{ix}t", [KV.vix, KV.t], x => x.v_ix * x.t, [0, 1, 0]), step: "Horizontal distance" },
+        num("Solve for the horizontal distance", "x_f", U.m, x),
+      ],
       steps: [
         S.setup([
           ["Set up", hSetup(c.end)],
@@ -722,6 +741,18 @@
         num("Time in the air", "t", U.s, t),
         num("Maximum height", "y_{max}", U.m, ymax),
         num("Range (horizontal distance)", "x_f", U.m, x),
+      ],
+      stepwise: [
+        { ...num("Horizontal part of the launch velocity", "v_{ix}", U.ms, vix), step: "Split" },
+        num("Vertical part of the launch velocity", "v_{iy}", U.ms, viy),
+        worldStep("The y-world has $y_i = 0$, $y_f = 0$ and $v_{iy}$, so it gives $t$."),
+        { ...kx("Derive an expression for the time in the air in terms of $v_{iy}$ and $a_y$", "t", "\\dfrac{-2v_{iy}}{a_y}", [KV.viy, KV.ay], x => -2 * x.v_iy / x.a_y, [0, 0, 1], SIGN,
+            [[x => -x.v_iy / x.a_y, "That's the time to the top. It lands when $y_f = 0$ again, which takes twice as long."]]), step: "Time in the air" },
+        num("Solve for the time in the air", "t", U.s, t),
+        { ...kx("Derive an expression for the maximum height in terms of $v_{iy}$ and $a_y$", "y_{max}", "\\dfrac{-v_{iy}^2}{2a_y}", [KV.viy, KV.ay], x => -x.v_iy * x.v_iy / (2 * x.a_y), [0, 1, 0], SIGN), step: "Maximum height" },
+        num("Solve for the maximum height", "y_{max}", U.m, ymax),
+        { ...kx("Derive an expression for the range in terms of $v_{ix}$ and $t$", "x_f", "v_{ix}t", [KV.vix, KV.t], x => x.v_ix * x.t, [0, 1, 0]), step: "Range" },
+        num("Solve for the range", "x_f", U.m, x),
       ],
       steps: [
         S.setup([

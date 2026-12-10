@@ -243,7 +243,7 @@
     if (ask === "v") { const r = nums(a * t, [0.5 * a * t, a * t * t, a / t, d], "m/s");
       return { qs: [{ ...r, q: `A car starts from rest and speeds up at ${a} m/s² for ${t} s. Calculate its final speed.`, why: `$v_f = at + v_i = (${a})(${t}) + 0 = ${sf(a * t)}$ m/s.` }] }; }
     const r = nums(d, [a * t * t, a * t, d / 2, 2 * d], "m");
-    return { qs: [{ ...r, q: `A car starts from rest and speeds up at ${a} m/s² for ${t} s. Calculate how far it travels.`, why: `$x_f - x_i = \\tfrac{1}{2}at^2 + v_i t = \\tfrac{1}{2}(${a})(${t})^2 + 0 = ${sf(d)}$ m.` }] };
+    return { qs: [{ ...r, q: `A car starts from rest and speeds up at ${a} m/s² for ${t} s. Calculate how far it travels.`, why: `$x_f = \\tfrac{1}{2}at^2 + v_i t = \\tfrac{1}{2}(${a})(${t})^2 + 0 = ${sf(d)}$ m.` }] };
   });
   add("u1-drop-time", 1, "b", () => {
     const h = pick([5, 8, 10, 12, 15, 20, 25, 30, 45]), t = Math.sqrt(2 * h / g), who = name();
@@ -275,7 +275,7 @@
   add("u1-double-speed", 1, "h", () => {
     const ask = pick(["stop", "drop"]);
     return ask === "stop" ? { qs: [{ q: "A car brakes to a stop with the same acceleration every time. If the car's starting speed is doubled, its stopping distance is multiplied by", ch: ["4", "2", "1 (it does not change)", "$\\sqrt{2}$"], fixed: true, a: 0,
-      why: "Derive it: $0 = v_i^2 + 2a(x_f - x_i)$ gives $x_f - x_i = \\dfrac{v_i^2}{2|a|}$. Distance depends on $v_i^2$, so doubling $v_i$ multiplies the distance by $2^2 = 4$." }] }
+      why: "Derive it: $0 = v_i^2 + 2ax_f$ gives $x_f = \\dfrac{-v_i^2}{2a}$. Distance depends on $v_i^2$, so doubling $v_i$ multiplies the distance by $2^2 = 4$." }] }
       : { qs: [{ q: "A ball is dropped from rest. If it is dropped from 4 times the height, the time it takes to fall is multiplied by", ch: ["2", "4", "16", "$\\dfrac{1}{2}$"], fixed: true, a: 0,
         why: "Derive it: $t = \\sqrt{\\dfrac{2h}{g}}$. Time depends on $\\sqrt{h}$, so 4 times the height gives $\\sqrt{4} = 2$ times the time." }] };
   });
@@ -283,13 +283,13 @@
     const v = pick([8, 10, 12, 14, 15, 18]), h = v * v / (2 * g), who = name();
     const r = nums(h, [v * v / g, v / g, v / (2 * g), 2 * h * 2], "m");
     return { qs: [{ ...r, q: `${who} throws a ball straight up at ${v} m/s. Calculate the maximum height above the release point.`,
-      why: `At the top $v_f = 0$: $0 = v_i^2 + 2a(y_f - y_i)$, so $y_f - y_i = \\dfrac{v_i^2}{2g} = \\dfrac{(${v})^2}{2(9.8)} = ${sf(h)}$ m.` }] };
+      why: `At the top $v_f = 0$: $0 = v_i^2 + 2ay_{max}$ with $a = -g$, so $y_{max} = \\dfrac{v_i^2}{2g} = \\dfrac{(${v})^2}{2(9.8)} = ${sf(h)}$ m.` }] };
   });
   add("u1-skid", 1, "h", () => {
     const v = pick([15, 18, 20, 24, 25]), a = pick([5, 6, 7, 8]), d = v * v / (2 * a);
     const r = nums(d, [v * v / a, v / a, v / (2 * a) * v / 2, 2 * v * v / a], "m");
     return { qs: [{ ...r, q: `${pick(["Mr. White", "Mr. Graham", "Mr. Lehman"])} is driving at ${v} m/s and brakes with an acceleration of $-${a}$ m/s² until the car stops. Calculate the stopping distance.`,
-      why: `$v_f^2 = v_i^2 + 2a(x_f - x_i)$ with $v_f = 0$: $x_f - x_i = \\dfrac{-v_i^2}{2a} = \\dfrac{-(${v})^2}{2(-${a})} = ${sf(d)}$ m.` }] };
+      why: `$v_f^2 = v_i^2 + 2ax_f$ with $v_f = 0$: $x_f = \\dfrac{-v_i^2}{2a} = \\dfrac{-(${v})^2}{2(-${a})} = ${sf(d)}$ m.` }] };
   });
   add("u1-a-graph", 1, "b", () => {
     const k = pick(["supos", "sdpos", "cpos"]);
@@ -304,7 +304,7 @@
     const c = v * Math.cos(rad(th)), s = v * Math.sin(rad(th)), ans = ax === "x" ? c : s;
     const r = nums(ans, [ax === "x" ? s : c, v, v / Math.cos(rad(th)), v * Math.tan(rad(th))], "m/s");
     return { fig: DIAG() ? DIAG().vector({ th, label: `${v} m/s` }) : "", qs: [{ ...r, q: `${who} kicks a ball at ${v} m/s at ${th}° above the horizontal. Calculate the ${ax === "x" ? "horizontal (x)" : "vertical (y)"} component of the initial velocity.`,
-      why: `Split the vector: $v_{i,${ax}} = v_i ${ax === "x" ? "\\cos" : "\\sin"}\\theta = (${v})${ax === "x" ? "\\cos" : "\\sin"}(${th}°) = ${sf(ans)}$ m/s. ${ax === "x" ? "Cosine goes with the side next to the angle." : "Sine goes with the side across from the angle."}` }] };
+      why: `Split the vector: $v_{i${ax}} = v_i ${ax === "x" ? "\\cos" : "\\sin"}\\theta = (${v})${ax === "x" ? "\\cos" : "\\sin"}(${th}°) = ${sf(ans)}$ m/s. ${ax === "x" ? "Cosine goes with the side next to the angle." : "Sine goes with the side across from the angle."}` }] };
   });
   add("u2-resultant", 2, "b", () => {
     const vx = pick([3, 3.4, 4, 5, 6, 8]), vy = pick([4.5, 5.5, 6.7, 7, 9, 12]), v = Math.hypot(vx, vy), th = deg(Math.atan(vy / vx)), th2 = 90 - th;
@@ -331,9 +331,9 @@
     const lead = drop ? "From the same table height, ball A rolls off the edge horizontally at the same instant that ball B is dropped straight down. Ignore air resistance. Use this situation"
       : "Two identical balls, A and B, are launched horizontally off the edge of a table at the same time from the same height. Ball A leaves the table faster than ball B. Ignore air resistance. Use this situation";
     return { fig: DIAG() ? DIAG().twoTables({ drop }) : "", lead, qs: [{ q: "Which ball hits the floor first?", ch: ["They land at the same time.", "Ball A", "Ball B", "Unable to determine"], tail: 1,
-      why: "Time in the air comes from the y-world only. Both balls start with $v_{i,y} = 0$, fall the same height, and have the same acceleration (9.8 m/s² down), so they land together. Horizontal speed does not change the fall time." },
+      why: "Time in the air comes from the y-world only. Both balls start with $v_{iy} = 0$, fall the same height, and have the same acceleration (9.8 m/s² down), so they land together. Horizontal speed does not change the fall time." },
     { q: "Which ball lands farther from the base of the table?", ch: ["Ball A", "Ball B", "They land the same distance away.", "Unable to determine"], tail: 1,
-      why: drop ? "Ball B has no horizontal velocity, so it lands right below the edge. Ball A keeps moving sideways the whole time it falls." : "They are in the air for the same time, and $x_f - x_i = v_x t$, so the faster ball (A) goes farther." }] };
+      why: drop ? "Ball B has no horizontal velocity, so it lands right below the edge. Ball A keeps moving sideways the whole time it falls." : "They are in the air for the same time, and $x_f = v_{ix}t$, so the faster ball (A) goes farther." }] };
   });
   add("u2-plane-drop", 2, "b", () => {
     const v = Math.random() < 0.5;
@@ -354,16 +354,16 @@
   add("u2-three-knowns", 2, "b", () => {
     const h = pick([1.2, 5, 20, 45]), v = pick([3, 6, 8, 12]);
     return { fig: DIAG() ? DIAG().launch({ h, v }) : "", qs: [{ q: `A ball rolls off a ${h} m high ${h < 2 ? "table" : "cliff"} at ${v} m/s horizontally. To calculate the time in the air, which world has three knowns?`,
-      ch: ["The y-world: $v_{i,y} = 0$, $a_y = -9.8$ m/s², $y_f - y_i = -" + h + "$ m", "The x-world: $v_x = " + v + "$ m/s, $a_x = 0$", "Both worlds have three knowns", "Neither world has three knowns"], tail: 2,
-      why: "In the x-world you only know $v_x$ and $a_x = 0$. In the y-world you know $v_{i,y} = 0$, $a_y = -9.8$ m/s², and the vertical displacement, which is enough to solve for $t$." }] };
+      ch: ["The y-world: $y_i = " + h + "$ m, $y_f = 0$, $v_{iy} = 0$", "The x-world: $v_{ix} = " + v + "$ m/s, $a_x = 0$", "Both worlds have three knowns", "Neither world has three knowns"], tail: 2,
+      why: "In the x-world you only know $v_{ix}$ and $a_x = 0$: $x_f$ and $t$ are both missing. In the y-world you know $y_i$, $y_f = 0$ and $v_{iy} = 0$ (plus $a_y = -9.8$ m/s²), which is enough to solve for $t$." }] };
   });
   add("u2-horiz-time", 2, "b", () => {
     const h = pick([0.8, 1.0, 1.2, 1.5, 2.0, 5.0, 10]), v = pick([2, 3, 4, 5, 6]), t = Math.sqrt(2 * h / g);
     const ask = pick(["t", "x"]), fig = DIAG() ? DIAG().launch({ h, v }) : "";
     if (ask === "t") { const r = nums(t, [h / v, 2 * h / g, Math.sqrt(h / g), v / g], "s");
-      return { fig, qs: [{ ...r, q: `A marble rolls off a ${h} m high table at ${v} m/s. Calculate how long it is in the air.`, why: `Use the y-world only ($v_{i,y} = 0$): $t = \\sqrt{\\dfrac{2h}{g}} = \\sqrt{\\dfrac{2(${h})}{9.8}} = ${sf(t)}$ s. The ${v} m/s is not needed for the time.` }] }; }
+      return { fig, qs: [{ ...r, q: `A marble rolls off a ${h} m high table at ${v} m/s. Calculate how long it is in the air.`, why: `Use the y-world only ($v_{iy} = 0$): $t = \\sqrt{\\dfrac{2h}{g}} = \\sqrt{\\dfrac{2(${h})}{9.8}} = ${sf(t)}$ s. The ${v} m/s is not needed for the time.` }] }; }
     const x = v * t, r = nums(x, [v * 2 * h / g, h * v, v / t, x * 2], "m");
-    return { fig, qs: [{ ...r, q: `A marble rolls off a ${h} m high table at ${v} m/s. Calculate how far from the base of the table it lands.`, why: `y-world: $t = \\sqrt{\\dfrac{2h}{g}} = ${sf(t)}$ s. x-world: $x_f - x_i = v_x t = (${v})(${sf(t)}) = ${sf(x)}$ m.` }] };
+    return { fig, qs: [{ ...r, q: `A marble rolls off a ${h} m high table at ${v} m/s. Calculate how far from the base of the table it lands.`, why: `y-world: $t = \\sqrt{\\dfrac{2h}{g}} = ${sf(t)}$ s. x-world: $x_f = v_{ix}t = (${v})(${sf(t)}) = ${sf(x)}$ m.` }] };
   });
   add("u2-river", 2, "b", () => {
     const [b, c] = pick([[3, 4], [4, 3], [6, 8], [5, 12], [8, 6], [2, 1.5]]), who = pick(["Mrs. Luksic", "Mr. Lehman", "Dr. Shafer"]);
@@ -396,7 +396,7 @@
     const v = pick([12, 15, 18, 20, 25]), th = pick([30, 40, 50, 60]), vy = v * Math.sin(rad(th)), t = vy / g;
     const r = nums(t, [v / g, v * Math.cos(rad(th)) / g, 2 * t, vy / (2 * g)], "s");
     return { fig: DIAG() ? DIAG().launch({ v, th }) : "", qs: [{ ...r, q: `A ball is launched at ${v} m/s at ${th}° above level ground. Calculate the time it takes to reach its highest point.`,
-      why: `y-world: at the top $v_{f,y} = 0$. $v_{f,y} = at + v_{i,y}$ gives $t = \\dfrac{v_i\\sin\\theta}{g} = \\dfrac{(${v})\\sin(${th}°)}{9.8} = ${sf(t)}$ s.` }] };
+      why: `y-world: at the top $v_{fy} = 0$. $v_{fy} = at + v_{iy}$ gives $t = \\dfrac{v_i\\sin\\theta}{g} = \\dfrac{(${v})\\sin(${th}°)}{9.8} = ${sf(t)}$ s.` }] };
   });
   add("u2-land-speed", 2, "h", () => ({ qs: [{ q: "A ball is launched from level ground at an angle and lands back on level ground. Ignore air resistance. Compared to its launch speed, its landing speed is", ch: ["The same", "Greater", "Less", "Unable to determine"], tail: 1,
     why: "The x-world velocity never changes, and the y-world velocity comes back down to the same size (just pointing down), so the speed is the same." }] }));
@@ -411,14 +411,14 @@
   add("u2-double-launch", 2, "b", () => {
     const w = pick(["t", "x"]);
     return { qs: [{ q: `A ball is launched horizontally off a table. If it is launched again from the same table at twice the speed, its ${w === "t" ? "time in the air" : "landing distance from the table"} is`, ch: w === "t" ? ["The same", "Doubled", "Halved", "Four times as long"] : ["Doubled", "The same", "Four times as far", "Halved"], fixed: true, a: 0,
-      why: w === "t" ? "Time in the air comes from the y-world only (same height, $v_{i,y} = 0$), so it does not change." : "Same time in the air, and $x_f - x_i = v_x t$, so twice the speed gives twice the distance." }] };
+      why: w === "t" ? "Time in the air comes from the y-world only (same height, $v_{iy} = 0$), so it does not change." : "Same time in the air, and $x_f = v_{ix}t$, so twice the speed gives twice the distance." }] };
   });
   add("u2-shared-t", 2, "b", () => ({ qs: [{ q: "For a projectile, which quantity is the same in the x-world and the y-world?", ch: ["Time", "Velocity", "Acceleration", "Displacement"],
     why: "The x-motion and y-motion happen at the same time, so $t$ is shared. That is why you solve for $t$ in one world and use it in the other." }] }));
   add("u2-angle-name", 2, "b", () => {
     const a = pick([3, 4, 5, 6, 8]), b = pick([3, 4, 5, 6, 8]), th = Math.round(deg(Math.atan(b / a)));
     return { fig: DIAG() ? DIAG().tipTail({ aLabel: `${a} m east`, bLabel: `${b} m north` }) : "", qs: [{ q: `${pick(["Phoebe", "Ivy"])} runs ${a} m east and then ${b} m north. What is the direction of the displacement?`, ch: [`${th}° north of east`, `${90 - th}° north of east`, `${th}° east of north`, `${th}° south of east`].filter((x, i, A) => A.indexOf(x) === i),
-      why: `$\theta = \tan^{-1}\left(\dfrac{${b}}{${a}}\right) = ${th}°$, measured from east toward north (north of east).` }] };
+      why: `$\\theta = \\tan^{-1}\\left(\\dfrac{${b}}{${a}}\\right) = ${th}°$, measured from east toward north (north of east).` }] };
   });
 
   // ===================== UNIT 3: FORCES =====================
@@ -540,11 +540,11 @@
     const D = DIAG(), fig = D ? D.ramp({ m, th }) : "";
     const r = nums(F, [m * g * Math.cos(rad(th)), m * g, m * Math.sin(rad(th)), m * g * Math.tan(rad(th))], "N");
     return { fig, lead: `A ${m} kg box is released from rest on a frictionless ramp tilted at ${th}°. Use this situation`,
-      qs: [{ q: "Which force makes the box accelerate down the ramp?", ch: ["$F_{g,x}$, the component of gravity along the ramp", "$F_{g,y}$, the component of gravity into the ramp", "The normal force ($F_N$)", "The force of the ramp"],
-        why: "Tilt the axes along the ramp. Only the x-component of gravity, $F_{g,x} = mg\\sin\\theta$, points along the ramp. $F_N$ and $F_{g,y}$ cancel." },
-      { ...r, q: "Calculate the size of the force acting down the ramp.", why: `$F_{g,x} = mg\\sin\\theta = (${m})(9.8)\\sin(${th}°) = ${sf(F)}$ N.` },
+      qs: [{ q: "Which force makes the box accelerate down the ramp?", ch: ["$F_{gx}$, the component of gravity along the ramp", "$F_{gy}$, the component of gravity into the ramp", "The normal force ($F_N$)", "The force of the ramp"],
+        why: "Tilt the axes along the ramp. Only the x-component of gravity, $F_{gx} = mg\\sin\\theta$, points along the ramp. $F_N$ and $F_{gy}$ cancel." },
+      { ...r, q: "Calculate the size of the force acting down the ramp.", why: `$F_{gx} = mg\\sin\\theta = (${m})(9.8)\\sin(${th}°) = ${sf(F)}$ N.` },
       { q: "If the ramp were made steeper, what would happen to the force acting down the ramp?", ch: ["It would increase.", "It would decrease.", "It would stay the same.", "Unable to determine"], tail: 1,
-        why: "$F_{g,x} = mg\\sin\\theta$, and $\\sin\\theta$ gets bigger as the angle gets bigger." }] };
+        why: "$F_{gx} = mg\\sin\\theta$, and $\\sin\\theta$ gets bigger as the angle gets bigger." }] };
   });
   add("u3-ramp-a", 3, "h", () => {
     const th = pick([15, 20, 25, 30, 35]), a = g * Math.sin(rad(th));
@@ -554,7 +554,7 @@
   add("u3-ramp-fn", 3, "h", () => {
     const steeper = Math.random() < 0.5;
     return { fig: DIAG() ? DIAG().ramp({ m: "box", th: 30, thl: "θ", nomu: true }) : "", qs: [{ q: `A box rests on a ramp. If the ramp is made ${steeper ? "steeper" : "less steep"}, what happens to the normal force on the box?`, ch: [steeper ? "It decreases." : "It increases.", steeper ? "It increases." : "It decreases.", "It stays the same.", "It becomes zero."],
-      why: `With no acceleration into the ramp, $F_N = F_{g,y} = mg\\cos\\theta$. $\\cos\\theta$ gets ${steeper ? "smaller" : "bigger"} as the angle gets ${steeper ? "bigger" : "smaller"}.` }] };
+      why: `With no acceleration into the ramp, $F_N = F_{gy} = mg\\cos\\theta$. $\\cos\\theta$ gets ${steeper ? "smaller" : "bigger"} as the angle gets ${steeper ? "bigger" : "smaller"}.` }] };
   });
   add("u3-ramp-mass", 3, "h", () => ({ fig: DIAG() ? DIAG().ramp({ m: "cart", th: 30, thl: "θ" }) : "", qs: [{ q: "Two carts, one with twice the mass of the other, roll down the same frictionless ramp. How do their accelerations compare?", ch: ["They are the same.", "The heavier cart's is twice as big.", "The lighter cart's is twice as big.", "Unable to determine"], tail: 1,
     why: "$a = g\\sin\\theta$: the mass cancels out of $mg\\sin\\theta = ma$." }] }));
@@ -783,17 +783,21 @@
       }).join("");
       app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › ${only ? `<a href="#${c.id}-unit-${only}">Unit ${only}</a>` : `<a href="#${c.id}-midterm">Midterm Review</a>`} › Multiple Choice Practice</p>
         <h1>${title}</h1>
-        <p class="sub">${only ? `${N} quick questions on Unit ${only}: ${UNIT_NAMES[only]}, like the multiple choice on the unit test.` : `${N} questions from Units 1 to 3, like the multiple choice on the midterm.`} Use your equation sheet and a calculator. Take it again for new questions.</p>
+        <p class="sub">${only ? `${N} quick questions on Unit ${only}: ${UNIT_NAMES[only]}, like the multiple choice on the unit test.` : `${N} questions from Units 1 to 3, like the multiple choice on the midterm.`} Use your equation sheet and a calculator. Flag any question you want to come back to, and press Submit at the end. Take it again for new questions.</p>
         <div class="mctest prob">${body}</div>
-        <p class="btns"><button data-a="check">Check my answers</button> <button data-a="new">New test</button> <span class="score" aria-live="polite"></span></p>
-        <div class="unitscore"></div>`;
-      app.querySelector('[data-a="check"]').onclick = check;
+        <div class="tmres-src tmpost"><p class="btns"><span class="score" aria-live="polite"></span> <button data-a="new">New test</button></p>
+        <div class="unitscore"></div></div>`;
       app.querySelector('[data-a="new"]').onclick = () => { draw(); window.scrollTo(0, 0); };
+      const res = app.querySelector(".tmres-src");
+      window.TESTMODE.attach({ host: app.querySelector(".mctest"), pages: [...app.querySelectorAll(".part[data-i]")], title, results: res,
+        answered: k => !!app.querySelector(`.part[data-i="${k}"] input:checked`), submit: check });
     };
     function check() {
       const by = {}; let ok = 0;
+      const marks = [];
       flat.forEach((q, i) => {
         const box = app.querySelector(`.part[data-i="${i}"]`), pk = box.querySelector("input:checked"), good = pk && +pk.value === q.ans;
+        marks.push(!!good);
         box.querySelectorAll(".opt").forEach((o, k) => { o.classList.toggle("right", k === q.ans); o.classList.toggle("wrong", !!pk && k === +pk.value && !good); });
         const w = box.querySelector(".why"); w.hidden = false;
         w.innerHTML = `<b class="${good ? "ok" : "no"}">${good ? "✓ Correct." : pk ? `✗ The answer is ${"ABCDE"[q.ans]}.` : `Not answered. The answer is ${"ABCDE"[q.ans]}.`}</b> ${math(q.why || "")}`;
@@ -801,6 +805,7 @@
       });
       app.querySelector(".score").textContent = `${ok} of ${flat.length} correct`;
       app.querySelector(".unitscore").innerHTML = `<table class="uscore"><tr><th>Unit</th><th>Correct</th><th></th></tr>${Object.keys(by).sort().map(u => `<tr><td>Unit ${u}: ${UNIT_NAMES[u]}</td><td>${by[u][0]} of ${by[u][1]}</td><td>${by[u][0] < by[u][1] ? `<a href="#${c.id}-midterm-u${u}">Online Practice</a>` : "✓"}</td></tr>`).join("")}</table>`;
+      return marks;
     }
     draw();
   };

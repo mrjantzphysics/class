@@ -15,6 +15,26 @@
   const D = window.DIAG, sb = D.sub, S = window.SOL;
   const fig = (...figs) => `<div class="sfig">${figs.map(([svg, cap]) => `<figure>${svg}${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`).join("")}</div>`;
   const deg = r => r * 180 / Math.PI;
+  // ---------- step-by-step mode (Riley 12-09): FBD -> net force equations -> derived expression -> number ----------
+  // A generator may return stepwise: [parts], shown one at a time; each step unlocks once the one before it is right.
+  const NU = [1, 1, -2];
+  const SV = {
+    m: { n: "m", tex: "m", u: [1, 0, 0], lo: 2, hi: 40 }, g: { n: "g", tex: "g", u: [0, 1, -2], lo: 9.8, hi: 9.8 },
+    th: { n: "θ", tex: "\\theta", u: [0, 0, 0], al: ["theta"], lo: 0.2, hi: 0.9 }, mu: { n: "μ_k", tex: "\\mu_k", u: [0, 0, 0], al: ["mu_k", "muk", "mu", "μk"], lo: 0.1, hi: 0.5 },
+    FT: { n: "F_T", tex: "F_T", u: NU, al: ["FT", "T"], lo: 50, hi: 300 }, FP: { n: "F_P", tex: "F_P", u: NU, al: ["FP"], lo: 50, hi: 300 },
+    FN: { n: "F_N", tex: "F_N", u: NU, al: ["FN", "N"], lo: 50, hi: 300 }, Fg: { n: "F_g", tex: "F_g", u: NU, al: ["Fg", "W"], lo: 50, hi: 300 },
+    Fkf: { n: "F_kf", tex: "F_{kf}", u: NU, al: ["Fkf", "F_k", "Fk", "f_k", "fk"], lo: 10, hi: 100 },
+  };
+  const sx = (ask, sym, tex, vars, f, u, traps = []) => ({ type: "expr", ask, sym, tex, vars, f, u, traps, hint: "Not quite. Check your free-body diagram and your signs." });
+  const stepFbd = (obj, forces) => ({ type: "fbd", step: "Free-body diagram", ask: `Draw the free-body diagram for ${obj}`, forces, palette: Object.keys(FLBL), labels: FLBL });
+  // Mistake-specific hints (js/hints.js): [the value a common mistake gives, what to check]
+  const T = {
+    rad: "Is your calculator in radian mode? Switch it to degrees.",
+    swap: "Your sin and cos look swapped. The component across from the angle uses $\\sin\\theta$; the one next to it uses $\\cos\\theta$.",
+    fricMg: "It looks like you used $\\mu_k mg$ for friction. Friction is $\\mu_k F_N$, and here $F_N$ is not $mg$.",
+    noFric: "It looks like friction is missing from your x equation.",
+    noSplit: "It looks like you used the whole force in the x direction. Only its horizontal component ($F\\cos\\theta$) speeds it up.",
+  };
 
   // ---------- 3.1 balanced forces: normal force (Riley 12-08: more variety) ----------
   const PUSH = [
@@ -211,19 +231,26 @@
   }
 
   // ---------- 3.1 third-law pairs (concept) ----------
+  // [force, its pair, choices, why each choice is right or wrong (Riley 12-09: concept questions explain every choice)]
+  const SAME = obj => `That force also acts on ${obj}. A third-law pair acts on two different objects.`;
   const PAIRS = [
-    ["Earth pulls down on Phoebe", "Phoebe pulls up on Earth", ["The floor pushes up on Phoebe", "Phoebe pulls up on Earth", "Phoebe pushes down on the floor", "Ivy pulls up on Phoebe"]],
-    ["Mrs. Luksic's bat pushes forward on the softball", "The softball pushes backward on the bat", ["The softball pushes backward on the bat", "Earth pulls down on the softball", "The bat pushes forward on Mrs. Luksic", "Air pushes backward on the softball"]],
-    ["The floor pushes up on Mrs. Kraus", "Mrs. Kraus pushes down on the floor", ["Earth pulls down on Mrs. Kraus", "Mrs. Kraus pulls up on Earth", "Mrs. Kraus pushes down on the floor", "The floor pushes up on Earth"]],
-    ["The rope pulls forward on Ivy's sled", "The sled pulls backward on the rope", ["Friction pushes backward on the sled", "The sled pulls backward on the rope", "Earth pulls down on the sled", "The snow pushes up on the sled"]],
-    ["Mr. White's hand pushes on the wall", "The wall pushes back on Mr. White's hand", ["Friction pushes on Mr. White's shoes", "The wall pushes back on Mr. White's hand", "Earth pulls down on the wall", "The floor pushes up on Mr. White"]],
+    ["Earth pulls down on Phoebe", "Phoebe pulls up on Earth", ["The floor pushes up on Phoebe", "Phoebe pulls up on Earth", "Phoebe pushes down on the floor", "Ivy pulls up on Phoebe"],
+      [SAME("Phoebe") + " It balances her weight, but it is not its pair.", "Swap the objects: Earth on Phoebe becomes Phoebe on Earth, same type (gravity), opposite direction.", "That is a contact force between Phoebe and the floor. The pair of a gravity force is also gravity.", SAME("Phoebe") + " Ivy isn't part of this interaction."]],
+    ["Mrs. Luksic's bat pushes forward on the softball", "The softball pushes backward on the bat", ["The softball pushes backward on the bat", "Earth pulls down on the softball", "The bat pushes forward on Mrs. Luksic", "Air pushes backward on the softball"],
+      ["Swap the objects: bat on ball becomes ball on bat, same size, opposite direction.", SAME("the softball") + " Gravity is a different type of force.", "The objects aren't just swapped: Mrs. Luksic was not one of the two objects (bat and ball).", SAME("the softball") + " Air resistance is a different interaction."]],
+    ["The floor pushes up on Mrs. Kraus", "Mrs. Kraus pushes down on the floor", ["Earth pulls down on Mrs. Kraus", "Mrs. Kraus pulls up on Earth", "Mrs. Kraus pushes down on the floor", "The floor pushes up on Earth"],
+      [SAME("Mrs. Kraus") + " It balances the normal force when she stands still, but it is not its pair.", "That is the pair of her weight (gravity), not of the floor's push.", "Swap the objects: floor on Mrs. Kraus becomes Mrs. Kraus on floor, same type (contact push), opposite direction.", "Mrs. Kraus has to be one of the two objects. This force doesn't involve her."]],
+    ["The rope pulls forward on Ivy's sled", "The sled pulls backward on the rope", ["Friction pushes backward on the sled", "The sled pulls backward on the rope", "Earth pulls down on the sled", "The snow pushes up on the sled"],
+      [SAME("the sled") + " It points the opposite way, but forces on the same object are never a pair.", "Swap the objects: rope on sled becomes sled on rope, same size, opposite direction.", SAME("the sled") + " Gravity is a different interaction.", SAME("the sled") + " That is the normal force from the snow."]],
+    ["Mr. White's hand pushes on the wall", "The wall pushes back on Mr. White's hand", ["Friction pushes on Mr. White's shoes", "The wall pushes back on Mr. White's hand", "Earth pulls down on the wall", "The floor pushes up on Mr. White"],
+      ["The floor and his shoes are a different interaction. The pair has to be between the hand and the wall.", "Swap the objects: hand on wall becomes wall on hand, same type (contact push), opposite direction.", SAME("the wall") + " Gravity is a different interaction.", "That interaction is between the floor and Mr. White, not the hand and the wall."]],
   ];
   function thirdLaw() {
     const items = [...PAIRS].sort(() => Math.random() - 0.5).slice(0, 3);
     return {
       title: "Newton's third law pairs",
       intro: "For each force, pick its third-law pair. Swap the objects: “A on B” becomes “B on A.”",
-      parts: items.map(([f, , opts]) => choice(f, opts, opts.indexOf(items.find(x => x[0] === f)[1]))),
+      parts: items.map(([f, p, opts, why]) => ({ ...choice(f, opts, opts.indexOf(p)), why })),
       steps: [
         `A third-law pair always acts on <b>two different objects</b>, is the <b>same type</b> of force, has the <b>same size</b>, and points the <b>opposite way</b>.`,
         ...items.map(([f, p]) => `<b>${f}</b> pairs with <b>${p}</b>.`),
@@ -273,8 +300,17 @@
     return {
       title: "Second law: pulling across a level floor",
       intro: `${s} (mass $m = ${m}\\text{ kg}$) across a level floor with a horizontal force $F_T = ${F}\\text{ N}$. The coefficient of kinetic friction is $\\mu_k = ${mu}$. ${DERIVE}`,
-      parts: [num("Normal force on the object", "F_N", U.N, m * G), num("Kinetic friction force", "F_{kf}", U.N, fk), num("Acceleration", "a", U.ms2, a)],
+      parts: [num("Normal force on the object", "F_N", U.N, m * G), num("Kinetic friction force", "F_{kf}", U.N, fk, { traps: [[mu * m, "Friction is $\\mu_k F_N$, and $F_N$ is in newtons: use $mg$, not $m$."]] }),
+        num("Acceleration", "a", U.ms2, a, { traps: [[F / m, T.noFric], [(F - mu * m) / m, "Friction is $\\mu_k mg$ (newtons), not $\\mu_k m$."], [F - fk, "Divide the net force by the mass: $a = \\dfrac{F_{net}}{m}$."]] })],
       diagram: D.pull({ m, F, mu }),
+      stepwise: [
+        stepFbd("the object", { FT: 0, Fkf: 180, FN: 90, Fg: 270 }),
+        { ...sx("Net force equation in the x direction (+x = direction of the pull)", "\\Sigma F_x", "F_T - F_{kf}", [SV.FT, SV.Fkf], x => x.F_T - x.F_kf, NU, [[x => x.F_T, T.noFric], [x => x.F_T + x.F_kf, "Friction points opposite the motion, so it subtracts."]]), step: "Net force equations" },
+        sx("Net force equation in the y direction (up is +)", "\\Sigma F_y", "F_N - F_g", [SV.FN, SV.Fg], x => x.F_N - x.F_g, NU),
+        { ...sx("Derive an expression for the acceleration in terms of $F_T$, $\\mu_k$, $m$, and $g$", "a", "\\dfrac{F_T - \\mu_k mg}{m}", [SV.FT, SV.mu, SV.m, SV.g], x => (x.F_T - x["μ_k"] * x.m * x.g) / x.m, [0, 1, -2],
+          [[x => (x.F_T - x["μ_k"] * x.m) / x.m, "Friction is $\\mu_k F_N$, and $F_N = mg$ here (newtons, not kilograms)."], [x => x.F_T / x.m, T.noFric]]), step: "Derive" },
+        { ...num("Solve for the acceleration", "a", U.ms2, a, { traps: [[F / m, T.noFric], [F - fk, "Divide the net force by the mass."]] }), step: "Solve" },
+      ],
       steps: [
         S.setup([
           ["Set up", fig([D.fbd([[0, 75, sb("F", "T")], [180, 45, sb("F", "kf")], [90, 60, sb("F", "N")], [270, 60, sb("F", "g")]], { note: "+x = direction of the pull, up is +" })])],
@@ -315,8 +351,26 @@
       intro: push
         ? `${s} (mass $m = ${m}\\text{ kg}$) across a level floor. The push is $F_P = ${F}\\text{ N}$, directed $\\theta = ${th}^\\circ$ below the horizontal, and $\\mu_k = ${mu}$. ${DERIVE}`
         : `${s} (mass $m = ${m}\\text{ kg}$) across a level floor with a rope at $\\theta = ${th}^\\circ$ above the horizontal. The tension in the rope is $F_T = ${F}\\text{ N}$ and $\\mu_k = ${mu}$. ${DERIVE}`,
-      parts: [num("Normal force on the object", "F_N", U.N, FN), num("Acceleration", "a", U.ms2, a)],
+      parts: [num("Normal force on the object", "F_N", U.N, FN, { traps: [[m * G, `Your $F_N$ equals $mg$. The ${push ? "push" : "rope"} has a vertical component that changes $F_N$.`],
+          [m * G - sg * F * sn, push ? "Check the direction: pushing below the horizontal presses the object into the floor, so $F_N$ goes up." : "Check the direction: pulling above the horizontal lifts some of the weight, so $F_N$ goes down."],
+          [m * G + sg * F * c, T.swap], [m * G + sg * F * Math.sin(th), T.rad]] }),
+        num("Acceleration", "a", U.ms2, a, { traps: [[(F * c - mu * m * G) / m, T.fricMg], [F * c / m, T.noFric], [(F - mu * FN) / m, T.noSplit],
+          [(F * sn - mu * (m * G + sg * F * c)) / m, T.swap], [(F * Math.cos(th) - mu * (m * G + sg * F * Math.sin(th))) / m, T.rad]] })],
       diagram: D.pull({ m, F, th, mu, push }),
+      stepwise: (() => { const FV = push ? SV.FP : SV.FT, fs = FV.n, sgn = push ? "-" : "+";
+        return [
+        stepFbd("the object", push ? { FP: 315, Fkf: 180, FN: 90, Fg: 270 } : { FT: 45, Fkf: 180, FN: 90, Fg: 270 }),
+        { ...sx("Net force equation in the x direction (+x = forward)", "\\Sigma F_x", `${FV.tex}\\cos\\theta - F_{kf}`, [FV, SV.th, SV.Fkf], x => x[fs] * Math.cos(x["θ"]) - x.F_kf, NU,
+            [[x => x[fs] - x.F_kf, T.noSplit], [x => x[fs] * Math.cos(x["θ"]), T.noFric]]), step: "Net force equations" },
+        sx("Net force equation in the y direction (up is +)", "\\Sigma F_y", `F_N ${sgn} ${FV.tex}\\sin\\theta - F_g`, [SV.FN, FV, SV.th, SV.Fg], x => x.F_N + (push ? -1 : 1) * x[fs] * Math.sin(x["θ"]) - x.F_g, NU,
+          [[x => x.F_N - x.F_g, `The ${push ? "push" : "rope"} has a vertical component, $${FV.tex}\\sin\\theta$. It belongs in the y equation.`], [x => x.F_N - (push ? -1 : 1) * x[fs] * Math.sin(x["θ"]) - x.F_g, push ? "The push points below the horizontal, so its vertical part points down (negative)." : "The rope pulls above the horizontal, so its vertical part points up (positive)."]]),
+        { ...sx("Derive an expression for the normal force in terms of $" + FV.tex + "$, $\\theta$, $m$, and $g$", "F_N", `mg ${push ? "+" : "-"} ${FV.tex}\\sin\\theta`, [FV, SV.th, SV.m, SV.g], x => x.m * x.g + (push ? 1 : -1) * x[fs] * Math.sin(x["θ"]), NU,
+            [[x => x.m * x.g, `$F_N$ is not $mg$ here: the ${push ? "push presses it into" : "rope lifts it off"} the floor.`]]), step: "Derive" },
+        sx("Derive an expression for the acceleration in terms of $" + FV.tex + "$, $\\theta$, $\\mu_k$, $m$, and $g$", "a", `\\dfrac{${FV.tex}\\cos\\theta - \\mu_k(mg ${push ? "+" : "-"} ${FV.tex}\\sin\\theta)}{m}`, [FV, SV.th, SV.mu, SV.m, SV.g],
+          x => (x[fs] * Math.cos(x["θ"]) - x["μ_k"] * (x.m * x.g + (push ? 1 : -1) * x[fs] * Math.sin(x["θ"]))) / x.m, [0, 1, -2],
+          [[x => (x[fs] * Math.cos(x["θ"]) - x["μ_k"] * x.m * x.g) / x.m, T.fricMg]]),
+        { ...num("Solve for the acceleration", "a", U.ms2, a, { traps: [[(F * c - mu * m * G) / m, T.fricMg], [F * c / m, T.noFric], [(F - mu * FN) / m, T.noSplit], [(F * Math.cos(th) - mu * (m * G + sg * F * Math.sin(th))) / m, T.rad]] }), step: "Solve" },
+      ]; })(),
       steps: [
         S.setup([
           ["Set up", fig([D.fbd([[push ? -th : th, 80, Fsub], [0, 80 * c, `${Fsub} cos θ`, true], [push ? 270 : 90, 80 * sn, `${Fsub} sin θ`, true, 7], [180, 40, sb("F", "kf")], [90, push ? 75 : 45, sb("F", "N"), false, -7], [270, 65, sb("F", "g"), false, push ? -7 : 0]], { note: `+x forward, up is +. Dashed: the components of ${Fsub}` })])],
@@ -383,7 +437,9 @@
     return {
       title: "Ramps: sliding down with no friction",
       intro: `${rampIntro(s, m, th, vi)}. Ignore friction. It travels ${d} m along the ramp. ${DERIVE}`,
-      parts: [num("Normal force", "F_N", U.N, m * G * Math.cos(th * D2R)), num("Acceleration down the ramp", "a", U.ms2, a), num("Speed after it travels the distance", "v_f", U.ms, v)],
+      parts: [num("Normal force", "F_N", U.N, m * G * Math.cos(th * D2R), { traps: [[m * G * Math.sin(th * D2R), T.swap], [m * G, "On a ramp, $F_N$ only balances the part of gravity into the ramp, $mg\\cos\\theta$."], [m * G * Math.cos(th), T.rad]] }),
+        num("Acceleration down the ramp", "a", U.ms2, a, { traps: [[G * Math.cos(th * D2R), T.swap], [G, "Only the part of gravity along the ramp, $mg\\sin\\theta$, speeds it up."], [G * Math.sin(th), T.rad]] }),
+        num("Speed after it travels the distance", "v_f", U.ms, v)],
       diagram: D.ramp({ m, th, d, vi }),
       steps: [
         S.setup([
@@ -413,11 +469,13 @@
     return {
       title: "Ramps: sliding up to a stop",
       intro: `${who} (mass $m = ${m}\\text{ kg}$) up ${where} tilted at $\\theta = ${th}^\\circ$. It leaves the hands at $v_i = ${vi}\\text{ m/s}$ and slides up until it stops. The coefficient of kinetic friction is $\\mu_k = ${mu}$. ${DERIVE}`,
-      parts: [num("Acceleration (up the ramp is +)", "a", U.ms2, a), num("Distance it slides up the ramp", "x_f", U.m, d)],
+      parts: [num("Acceleration (up the ramp is +)", "a", U.ms2, a, { traps: [[-G * (Math.sin(th * D2R) - mu * Math.cos(th * D2R)), "Going up, friction points down the slope, the same way as $mg\\sin\\theta$. Both slow it down."],
+          [-G * (Math.cos(th * D2R) + mu * Math.sin(th * D2R)), T.swap], [-G * Math.sin(th * D2R), T.noFric]] }),
+        num("Distance it slides up the ramp", "x_f", U.m, d)],
       diagram: D.ramp({ m, th, d: "d = ?", mu, vi, up: true }),
       steps: [
         S.setup([
-          ["Set up", fig([D.fbd([[90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], [180 + th, 35, sb("F", "kf"), false, 8]], { tilt: th, flipY: true, note: "Tilted axes: +x points up the slope, the way it moves" })])],
+          ["Set up", fig([D.fbd([[90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true, -9], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], [180 + th, 45, sb("F", "kf"), false, 9]], { tilt: th, flipY: true, note: "Tilted axes: +x points up the slope, the way it moves" })])],
           ["Split", `Rotate the axes along the ramp. $F_{gx} = mg\\sin\\theta$ is across from the ${th}° angle (down the slope). $F_{gy} = mg\\cos\\theta$ is next to it (into the ramp). It slides up, so $F_{kf}$ points down the slope too.`],
           ["Net force equations", S.lines([`\\Sigma F_x &= -F_{gx} - F_{kf} = ma`, `\\Sigma F_y &= F_N - F_{gy} = 0 ${S.bal("no acceleration off the ramp")}`])],
           ["Plan", `Friction depends on $F_N$, so calculate $F_N$ first (y equation). Then the x equation gives $a$. Then use kinematics for the distance.`],
@@ -444,7 +502,9 @@
     return {
       title: "Ramps: sliding down with friction",
       intro: `${rampIntro(s, m, th, vi)}, with $\\mu_k = ${mu}$. It travels ${d} m along the ramp. ${DERIVE}`,
-      parts: [num("Acceleration down the ramp", "a", U.ms2, a), num("Speed after it travels the distance", "v_f", U.ms, v)],
+      parts: [num("Acceleration down the ramp", "a", U.ms2, a, { traps: [[G * (Math.cos(th * D2R) - mu * Math.sin(th * D2R)), T.swap], [G * (Math.sin(th * D2R) - mu), "Friction is $\\mu_k F_N$ with $F_N = mg\\cos\\theta$ on a ramp, not $mg$."],
+          [G * Math.sin(th * D2R), T.noFric], [G * (Math.sin(th * D2R) + mu * Math.cos(th * D2R)), "Sliding down, friction points up the slope, so it subtracts."], [G * (Math.sin(th) - mu * Math.cos(th)), T.rad]] }),
+        num("Speed after it travels the distance", "v_f", U.ms, v)],
       diagram: D.ramp({ m, th, d, mu, vi }),
       steps: [
         S.setup([
@@ -472,7 +532,8 @@
     return {
       title: "Connected objects: cart and hanging mass",
       intro: `A cart (mass $m_1 = ${m1}\\text{ kg}$) on a level, frictionless track is tied by a string over a pulley to a hanging mass ($m_2 = ${m2}\\text{ kg}$). They start from rest. ${DERIVE}`,
-      parts: [num("Acceleration of the system", "a", U.ms2, a), num("Tension in the string", "F_T", U.N, FT), num(`Speed after the cart moves ${d} m`, "v_f", U.ms, v)],
+      parts: [num("Acceleration of the system", "a", U.ms2, a, { traps: [[m2 * G / m1, "The whole system accelerates, so divide by the system's mass, $m_1 + m_2$."], [G, "Only $m_2 g$ pulls the system, and it has to speed up both masses."]] }),
+        num("Tension in the string", "F_T", U.N, FT, { traps: [[m2 * G, "$F_T = m_2 g$ only if nothing accelerates. The hanging mass speeds up, so $F_T$ is less than its weight."]] }), num(`Speed after the cart moves ${d} m`, "v_f", U.ms, v)],
       diagram: D.cartHanger({ m1, m2 }),
       steps: [
         S.setup([

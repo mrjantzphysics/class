@@ -4,6 +4,9 @@
 (function () {
   const G = 9.8, D2R = Math.PI / 180;
   const sf = window.PRACTICE_UTIL.sf;
+  // Riley 12-10: the Set up step draws the free-body diagrams instead of describing them
+  const D = window.DIAG, sb = D.sub;
+  const fig = (...figs) => `<div class="sfig">${figs.map(([svg, cap]) => `<figure>${svg}${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`).join("")}</div>`;
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const rnd = (lo, hi, dp = 0) => { const k = Math.pow(10, dp); return Math.round((lo + Math.random() * (hi - lo)) * k) / k; };
   const U = { m: "\\text{ m}", s: "\\text{ s}", ms: "\\text{ m/s}", ms2: "\\text{ m/s}^2", N: "\\text{ N}" };
@@ -36,6 +39,9 @@
     <g font-family="Cambria, Caladea, serif" font-size="13" fill="#000">${body}</g></svg>`;
   const tx = (x, y, s, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || "middle"}"${o.c ? ` fill="${o.c}"` : ""} font-size="${o.s || 12}"${o.i ? ' font-style="italic"' : ""}>${s}</text>`;
   const ln = (x1, y1, x2, y2, o = {}) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.c || "#000"}" stroke-width="${o.w || 1.5}"${o.d ? ' stroke-dasharray="4 3"' : ""}${o.ar ? ' marker-end="url(#ahd)"' : ""}/>`;
+  // Riley 12-10: a distance is a dimension line (end bars, no arrowheads); arrows mean velocity or force
+  const dimL = (x1, y1, x2, y2) => { const L = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / L * 6, ny = (x2 - x1) / L * 6;
+    return `<g stroke="#555" stroke-width="1.2"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x1 + nx}" y2="${y1 + ny}"/><line x1="${x2 - nx}" y1="${y2 - ny}" x2="${x2 + nx}" y2="${y2 + ny}"/></g>`; };
   const boxR = (x, y, w, h, label, rot) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f2e6cf" stroke="#000" stroke-width="1.5"${rot ? ` transform="rotate(${rot} ${x + w / 2} ${y + h})"` : ""}/>${label ? tx(x + w / 2, y + h / 2 + 4, label, { i: 1 }) : ""}`;
   const B = "#1a4fb0", S = window.SOL;
 
@@ -58,7 +64,7 @@
         mass ? choice("Use your expression from (a): if the mass doubles, the acceleration becomes", ["Less than half as large", "Half as large", "More than half as large"], 0)
           : choice("Use your expression from (a): if the tension doubles, the acceleration", ["Less than doubles", "Doubles", "More than doubles"], 2)],
       steps: [S.setup([
-          ["Set up", "Forces: $F_T$ at $\\theta$ above horizontal, $F_{kf}$ backward, $F_N$ up, $F_g = mg$ down. +x forward, up is +."],
+          ["Set up", fig([D.fbd([[th, 80, sb("F", "T")], [180, 40, sb("F", "kf")], [90, 45, sb("F", "N")], [270, 65, sb("F", "g")]], { note: "+x forward, up is +" })])],
           ["Split", "$F_{Tx}$ is next to the angle: $F_{Tx} = F_T\\cos\\theta$.<br>$F_{Ty}$ is across from the angle: $F_{Ty} = F_T\\sin\\theta$ (up)."],
           ["Net force equations", S.lines([`\\Sigma F_x &= F_{Tx} - F_{kf} = ma`, `\\Sigma F_y &= F_N + F_{Ty} - mg = 0 ${S.bal("no vertical acceleration")}`])],
           ["Plan", "Friction depends on $F_N$, so solve the y equation for $F_N$ first. Then substitute into the x equation and solve for $a$."],
@@ -84,13 +90,13 @@
     return {
       title: "Derive: lifting with a cable",
       intro: `${who} (mass $m = ${m}\\text{ kg}$) straight up from rest with a cable. It rises a height $h = ${h}\\text{ m}$ in a time $t = ${t}\\text{ s}$ with constant acceleration.`,
-      diagram: svg(ln(130, 10, 130, 85, { w: 2 }) + boxR(105, 85, 50, 35, "m") + ln(175, 120, 175, 40, { c: B, ar: 1 }) + tx(195, 85, "h", { i: 1 }) + tx(130, 150, "starts from rest", { s: 11 }), 260, 160),
+      diagram: svg(ln(130, 10, 130, 85, { w: 2 }) + boxR(105, 85, 50, 35, "m") + dimL(175, 120, 175, 40) + tx(190, 85, "h", { i: 1 }) + tx(130, 150, "starts from rest", { s: 11 }), 260, 160),
       parts: [expr("Derive an expression for the tension in the cable ($F_T$) in terms of $m$, $h$, $t$, and $g$", "F_T", "m\\left(g + \\dfrac{2h}{t^2}\\right)", [V.m, V.h, V.t, V.g], x => x.m * (x.g + 2 * x.h / (x.t * x.t))),
         num("Solve for the tension in the cable", "F_T", U.N, F),
         half ? choice("Use your expression from (a): if the same lift takes half the time, the tension", ["Less than quadruples", "Quadruples", "More than quadruples"], 0)
           : choice("Use your expression from (a): if the mass doubles (same height and time), the tension", ["Less than doubles", "Doubles", "More than doubles"], 1)],
       steps: [S.setup([
-          ["Set up", "Forces: $F_T$ up (cable), $F_g = mg$ down. Up is +."],
+          ["Set up", fig([D.fbd([[90, 80, sb("F", "T")], [270, 60, sb("F", "g")]], { note: "Up is +" })])],
           ["Split", "No angled forces, so there is nothing to split."],
           ["Net force equations", S.lines([`\\Sigma F_y &= F_T - mg = ma`])],
           ["Plan", "We need $a$, and kinematics gives it from the height and time (from rest, $v_i = 0$). Then substitute $a$ into the net force equation."],
@@ -117,15 +123,15 @@
     return {
       title: "Derive: shoved up a rough ramp",
       intro: `${who} up a ramp tilted $\\theta = ${th}^\\circ$ above horizontal. It leaves the push moving at $v_i = ${v}\\text{ m/s}$ and slides up until it stops. The coefficient of kinetic friction is $\\mu_k = ${mu}$.`,
-      diagram: svg(`<polygon points="20,140 240,140 240,${140 - 220 * Math.tan(th * D2R)}" fill="#eee" stroke="#000" stroke-width="1.5"/>` + boxR(80, 140 - 60 * Math.tan(th * D2R) - 28, 36, 26, "", -th) +
-        tx(55, 135, `${th}°`, { s: 11 }) + tx(170, 160, `μ<tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}`, { i: 1 }) + ln(70, 140 - 50 * Math.tan(th * D2R) - 40, 70 + 60 * c, 140 - 50 * Math.tan(th * D2R) - 40 - 60 * s, { c: B, ar: 1 }) + tx(60, 140 - 50 * Math.tan(th * D2R) - 48, `v = ${v} m/s`, { c: B, s: 11 }), 260, 170),
+      diagram: svg(`<polygon points="20,140 240,140 240,${140 - 220 * Math.tan(th * D2R)}" fill="#eee" stroke="#000" stroke-width="1.5"/>` + boxR(142, 140 - 140 * Math.tan(th * D2R) - 26, 36, 26, "", -th) +
+        tx(20 + Math.max(50, 20 / Math.tan(th * D2R)), 136, `${th}°`, { s: 11, a: "start" }) + tx(170, 160, `μ<tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}`, { i: 1 }) + /* Riley 12-10: velocity arrow under the block, inside the ramp, so it is not read as a force */ ln(160 - 25 * c + 13 * s, (140 - 140 * Math.tan(th * D2R)) + 25 * s + 13 * c, 160 + 25 * c + 13 * s, (140 - 140 * Math.tan(th * D2R)) - 25 * s + 13 * c, { c: B, ar: 1 }) + `<text x="${160 + 27 * s}" y="${(140 - 140 * Math.tan(th * D2R)) + 27 * c}" text-anchor="middle" font-size="11" fill="${B}" transform="rotate(${-th} ${160 + 27 * s} ${(140 - 140 * Math.tan(th * D2R)) + 27 * c})">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${v} m/s</text>`, 260, 170),
       parts: [expr("Derive an expression for the distance it slides up the ramp ($d$) in terms of $v_i$, $\\theta$, $\\mu_k$, and $g$", "d", "\\dfrac{v_i^2}{2g(\\sin\\theta + \\mu_k\\cos\\theta)}", [V.v, V.th, V.mu, V.g],
         x => x["v_i"] * x["v_i"] / (2 * x.g * (Math.sin(x["θ"]) + x["μ_k"] * Math.cos(x["θ"])))),
         num("Solve for the distance", "d", U.m, d),
         mass ? choice("Use your expression from (a): if the mass doubles (same push speed), the distance", ["Is cut in half", "Stays the same", "Doubles"], 1)
-          : choice(`Use your expression from (a): if the push speed is ${k === 2 ? "doubled" : "tripled"}, the distance is multiplied by`, k === 2 ? ["2", "4", "8"] : ["3", "6", "9"], 1)],
+          : choice(`Use your expression from (a): if the push speed is ${k === 2 ? "doubled" : "tripled"}, the distance is multiplied by`, k === 2 ? ["2", "4", "8"] : ["3", "9", "27"], 1)],
       steps: [S.setup([
-          ["Set up", "Tilted axes: +x up the ramp (the way it moves). Forces: $F_N$, $F_g$, and $F_{kf}$ down the slope (it slides up)."],
+          ["Set up", fig([D.fbd([[90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 50, sb("F", "kf")]], { tilt: th, flipY: true, note: "Tilted axes: +x points up the slope, the way it moves" })])],
           ["Split", "$F_{gx} = mg\\sin\\theta$ is across from the angle (down the slope).<br>$F_{gy} = mg\\cos\\theta$ is next to it (into the ramp)."],
           ["Net force equations", S.lines([`\\Sigma F_x &= -F_{gx} - F_{kf} = ma`, `\\Sigma F_y &= F_N - F_{gy} = 0 ${S.bal("no acceleration off the ramp")}`])],
           ["Plan", "Friction depends on $F_N$: the y equation gives $F_N$. The x equation gives $a$. It stops and no time is given, so the $v^2$ equation gives the distance."],
@@ -150,10 +156,13 @@
     const m1 = pick([0.4, 0.5, 0.6, 0.7, 0.8, 1.0]), m2 = pick([0.1, 0.15, 0.2, 0.25, 0.3]), a = m2 * G / (m1 + m2), T = m1 * m2 * G / (m1 + m2);
     const ten = Math.random() < 0.35, which = Math.random() < 0.5;
     const intro = `A cart (mass $m_1 = ${m1}\\text{ kg}$) sits on a level, frictionless track. A string runs over a light pulley at the end of the track to a hanging mass ($m_2 = ${m2}\\text{ kg}$). The cart is released from rest.`;
-    const diagram = svg(ln(10, 70, 200, 70, { w: 2 }) + boxR(60, 45, 60, 25, "m₁") + ln(120, 55, 200, 55, { w: 1.2 }) + `<circle cx="205" cy="62" r="8" fill="#fff" stroke="#000" stroke-width="1.5"/>` +
-      ln(213, 62, 213, 110, { w: 1.2 }) + boxR(198, 110, 30, 28, "m₂") + ln(200, 70, 200, 160, { w: 2 }), 260, 170);
+    // Riley 12-10: a real table (top + two legs) and one unbroken string over the top of the pulley
+    const diagram = svg(`<rect x="10" y="70" width="190" height="8" fill="#ddd" stroke="#000"/>` + ln(24, 78, 24, 160, { w: 3 }) + ln(186, 78, 186, 160, { w: 3 }) +
+      boxR(60, 45, 60, 25, "m₁") + ln(200, 72, 208, 64, { w: 2.5 }) + `<path d="M120,57 L208,57 A7,7 0 0 1 215,64 L215,110" fill="none" stroke="#000" stroke-width="1.5"/>` +
+      `<circle cx="208" cy="64" r="7" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="208" cy="64" r="1.3" fill="#000"/>` + boxR(200, 110, 30, 28, "m₂"), 260, 170);
     const setup = [S.setup([
-        ["Set up", "Cart: $F_T$ toward the pulley ($F_N$ and $F_g$ balance). Hanging mass: $m_2 g$ down, $F_T$ up. Positive turns around the pulley: toward the pulley for the cart, down for the hanging mass."],
+        ["Set up", fig([D.fbd([[0, 60, sb("F", "T")], [90, 50, sb("F", "N")], [270, 50, sb("m", "1") + "g"]], { note: "Cart (+ toward the pulley)" }), ""],
+          [D.fbd([[90, 45, sb("F", "T")], [270, 70, sb("m", "2") + "g"]], { note: "Hanging mass (+ down)" }), ""]) + `<p class="small">Positive turns around the pulley: toward the pulley for the cart, down for the hanging mass.</p>`],
         ["Split", "No angled forces, so there is nothing to split."],
         ["Net force equations", S.lines([`\\Sigma F_{\\text{sys}} &= m_2 g + \\cancel{F_T} - \\cancel{F_T} = (m_1 + m_2)a`, `\\text{Cart: } \\Sigma F_x &= F_T = m_1 a`, `\\text{Hanging: } \\Sigma F_y &= m_2 g - F_T = m_2 a`])],
         ["Plan", "Acceleration: use the system (the tension pair is internal and cancels). Tension: use one object."],

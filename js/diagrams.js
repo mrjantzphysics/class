@@ -9,6 +9,9 @@
   const t = (x, y, s, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || "middle"}"${o.i ? ' font-style="italic"' : ""}${o.c ? ` fill="${o.c}"` : ""}${o.s ? ` font-size="${o.s}"` : ""}>${s}</text>`;
   const line = (x1, y1, x2, y2, o = {}) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.c || "#000"}" stroke-width="${o.w || 1.5}"${o.d ? ' stroke-dasharray="4 3"' : ""}${o.arrow ? ` marker-end="url(#${o.c ? "ahb" : "ah"})"` : ""}/>`;
   const arrow = (x1, y1, x2, y2, o = {}) => line(x1, y1, x2, y2, { ...o, arrow: true, w: o.w || 2 });
+  // Riley 12-10: a distance is a dimension line (end bars, no arrowheads); arrows mean velocity or force
+  const dim = (x1, y1, x2, y2) => { const L = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / L * 6, ny = (x2 - x1) / L * 6;
+    return `<g stroke="#555" stroke-width="1.2"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x1 + nx}" y2="${y1 + ny}"/><line x1="${x2 - nx}" y1="${y2 - ny}" x2="${x2 + nx}" y2="${y2 + ny}"/></g>`; };
   const box = (x, y, w, h, label) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/>${label ? t(x + w / 2, y + h / 2 + 4, label, { s: 12 }) : ""}`;
   const ground = (x1, x2, y) => line(x1, y, x2, y) + Array.from({ length: Math.floor((x2 - x1) / 12) }, (_, k) => line(x1 + 6 + k * 12, y, x1 + k * 12, y + 6, { w: 1 })).join("");
   const arc = (cx, cy, r, a0, a1) => {   // angles in degrees, counterclockwise from +x (screen y flipped)
@@ -54,7 +57,7 @@
   // person on a scale in an elevator; v shows which way it moves
   D.elevator = ({ m, moving, acc }) => svg(
     `<rect x="80" y="15" width="120" height="155" fill="#f7f7f7" stroke="#000" stroke-width="2"/>` + line(140, 0, 140, 15, { w: 2 }) +
-    `<rect x="110" y="152" width="60" height="10" fill="#ccc" stroke="#000"/>` + t(140, 176, "scale", { s: 11 }) +
+    `<rect x="110" y="152" width="60" height="10" fill="#ccc" stroke="#000"/>` + t(174, 161, "scale", { a: "start", s: 11 }) +
     `<circle cx="140" cy="62" r="11" fill="none" stroke="#000" stroke-width="1.5"/>` + line(140, 73, 140, 118) + line(140, 118, 128, 150) + line(140, 118, 152, 150) + line(140, 88, 122, 105) + line(140, 88, 158, 105) +
     (m != null ? t(140, 40, kg(m), { s: 12 }) : "") +
     ((acc || moving) === "up" ? arrow(235, 120, 235, 50, { c: "#1a4fb0" }) : arrow(235, 50, 235, 120, { c: "#1a4fb0" })) + t(250, 90, acc ? "a" : "v", { i: 1, c: "#1a4fb0" }) +
@@ -66,26 +69,33 @@
     const Ls = Math.min(240 / Math.cos(r), 130 / Math.sin(r));   // slope length that fits
     const xt = x0 + Ls * Math.cos(r), yt = y0 - Ls * Math.sin(r);
     // block and distance arrow are drawn on a flat line, then rotated up to the slope
-    const bpos = up ? Ls * 0.42 : Ls - 75;
+    const bpos = up ? Math.min(Math.max(Ls * 0.42, (vi ? 42 : 0) / Math.sin(r) - 17), Ls - 100) : Ls - 75;   // room under the block for the v_i arrow
+    // Riley 12-10: v_i goes under the block (inside the ramp); on very shallow or steep ramps there is no room, so it goes above the block
+    const vb = vi && th <= 50 && (bpos + 17) * Math.sin(r) >= 40, va = vi && !vb, dg = va ? 10 : 4, dy = va ? 58 : 34;
     const onSlope = `<g transform="rotate(${-th} ${x0} ${y0})">
       <rect x="${x0 + bpos}" y="${y0 - 26}" width="34" height="26" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/>
-      ${d ? (up ? arrow(x0 + bpos + 38, y0 - 34, x0 + Ls - 10, y0 - 34, { c: "#1a4fb0" }) + `<text x="${x0 + (bpos + 38 + Ls - 10) / 2}" y="${y0 - 40}" text-anchor="middle" fill="#1a4fb0" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`
-        : arrow(x0 + bpos - 4, y0 - 34, x0 + bpos - 90, y0 - 34, { c: "#1a4fb0" }) + `<text x="${x0 + bpos - 47}" y="${y0 - 40}" text-anchor="middle" fill="#1a4fb0" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`) : ""}
-      ${vi && up ? arrow(x0 + bpos - 50, y0 - 10, x0 + bpos - 6, y0 - 10) + `<text x="${x0 + bpos - 54}" y="${y0 - 6}" text-anchor="end" font-size="11">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${vi} m/s</text>` : ""}
-      ${vi && !up ? arrow(x0 + bpos - 3, y0 - 10, x0 + bpos - 40, y0 - 10) + `<text x="${x0 + bpos - 44}" y="${y0 - 6}" text-anchor="end" font-size="11">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${vi} m/s</text>` : ""}
+      ${d ? (up ? dim(x0 + bpos + 34 + dg, y0 - dy, x0 + Ls - 10, y0 - dy) + `<text x="${x0 + (bpos + 34 + dg + Ls - 10) / 2}" y="${y0 - dy - 6}" text-anchor="middle" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`
+        : dim(x0 + bpos - dg, y0 - dy, x0 + bpos - 90, y0 - dy) + `<text x="${x0 + bpos - 47}" y="${y0 - dy - 6}" text-anchor="middle" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`) : ""}
+      <!-- Riley 12-10: velocity arrow sits under the block (inside the ramp), blue, so it is not read as a force -->
+      ${vi ? (() => { const ya = vb ? y0 + 13 : y0 - 36, yl = vb ? y0 + 29 : y0 - 43;
+        const e0 = vb ? -5 : 1, e1 = vb ? 39 : 33, fs = vb ? 11 : 10;   // above the block: a shorter arrow and smaller label so it stays clear of the mass label
+        return (up ? arrow(x0 + bpos + e0, ya, x0 + bpos + e1, ya, { c: "#1a4fb0" }) : arrow(x0 + bpos + e1, ya, x0 + bpos + e0, ya, { c: "#1a4fb0" })) + `<text x="${x0 + bpos + 17}" y="${yl}" text-anchor="middle" font-size="${fs}" fill="#1a4fb0">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${vi} m/s</text>`; })() : ""}
     </g>`;
-    const mx = x0 + (bpos + 17) * Math.cos(r) - 40 * Math.sin(r), my = y0 - (bpos + 17) * Math.sin(r) - 40 * Math.cos(r);
+    const mx = x0 + (bpos + 17) * Math.cos(r) - (va ? 64 : 40) * Math.sin(r), my = y0 - (bpos + 17) * Math.sin(r) - (va ? 64 : 40) * Math.cos(r);
+    const lx = Math.max(50, 18 / Math.tan(r));   // angle label clear of the slope on shallow ramps
     return svg(`<path d="M${x0},${y0} L${xt},${y0} L${xt},${yt} z" fill="#eee" stroke="#000" stroke-width="1.5"/>` + onSlope +
-      arc(x0, y0, 36, 0, th) + t(x0 + 50, y0 - 5, thl || `${th}°`, { a: "start", s: 12 }) + t(mx, my, kg(m), { s: 12 }) +
+      arc(x0, y0, 36, 0, th) + t(x0 + lx, y0 - 5, thl || `${th}°`, { a: "start", s: 12 }) + t(mx, my, kg(m), { s: 12 }) +
       t(xt - 40, y0 + 18, nomu ? "" : mu ? `<tspan font-style="italic">μ</tspan><tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}` : "no friction", { s: 12 }), W, 180);
   };
 
   // cart on a level track, string over a pulley to a hanging mass
   D.cartHanger = ({ m1, m2 }) => svg(
-    `<rect x="20" y="80" width="200" height="10" fill="#ddd" stroke="#000"/>` + line(30, 90, 30, 175, { w: 3 }) +
-    box(60, 48, 70, 30, `m₁ = ${m1} kg`) + `<circle cx="75" cy="80" r="0"/>` +
-    line(130, 60, 222, 60) + `<circle cx="230" cy="68" r="9" fill="#fff" stroke="#000" stroke-width="1.5"/>` + line(220, 80, 230, 68, { w: 2 }) +
-    line(239, 68, 239, 118) + box(219, 118, 40, 34, "") + t(239, 170, `m₂ = ${m2} kg`, { s: 12 }) +
+    // Riley 12-10: a real table (top + two legs) and one unbroken string over the top of the pulley
+    `<rect x="20" y="80" width="200" height="9" fill="#ddd" stroke="#000"/>` + line(34, 89, 34, 175, { w: 3 }) + line(186, 89, 186, 175, { w: 3 }) +
+    box(60, 50, 70, 30, `m₁ = ${m1} kg`) +
+    line(220, 82, 229, 73, { w: 2.5 }) + `<path d="M130,65 L229,65 A8,8 0 0 1 237,73 L237,118" fill="none" stroke="#000" stroke-width="1.5"/>` +
+    `<circle cx="229" cy="73" r="8" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="229" cy="73" r="1.5" fill="#000"/>` +
+    box(217, 118, 40, 34, "") + t(268, 172, `m₂ = ${m2} kg`, { a: "end", s: 12 }) +
     arrow(70, 30, 120, 30, { c: "#1a4fb0" }) + t(95, 22, "+", { c: "#1a4fb0" }) + arrow(270, 110, 270, 150, { c: "#1a4fb0" }) + t(270, 102, "+", { c: "#1a4fb0" }) +
     t(150, 110, "frictionless", { s: 11 }));
 
@@ -270,13 +280,20 @@
       const xr = [Math.cos(r), -Math.sin(r)], yr = o.flipY ? [-Math.sin(r), -Math.cos(r)] : [Math.sin(r), Math.cos(r)];   // +y is 90° clockwise from +x
       return line(cx - xr[0] * L, cy - xr[1] * L, cx + xr[0] * L, cy + xr[1] * L, { d: 1, w: 1, c: "#1a4fb0" }) + t(cx + xr[0] * (L + 12), cy + xr[1] * (L + 12) + 4, "+x", { c: "#1a4fb0", s: 11 }) +
         line(cx - yr[0] * L, cy - yr[1] * L, cx + yr[0] * L, cy + yr[1] * L, { d: 1, w: 1, c: "#1a4fb0" }) + t(cx + yr[0] * (L + 12), cy + yr[1] * (L + 12) + 4, "+y", { c: "#1a4fb0", s: 11 }); })() : "";
-    const arrows = forces.map(([a, len, label, dash, dx = 0, po = 0]) => {   // po: shift sideways (px, perpendicular) so parallel forces don't overlap
-      const r = a * Math.PI / 180, cx = 140 + dx + po * Math.sin(r), cy0 = cy + po * Math.cos(r), x = cx + len * Math.cos(r), y = cy0 - len * Math.sin(r);
-      const lx = cx + (len + 16) * Math.cos(r) + (dx ? Math.sign(dx) * 8 : 0) + (po ? Math.sign(po) * 6 * Math.sin(r) : 0), ly = cy0 - (len + 16) * Math.sin(r) + 4 + (po ? Math.sign(po) * 6 * Math.cos(r) : 0);
-      return (dash ? line(cx, cy0, x, y, { d: 1, w: 1.3 }) + `<polygon points="${x},${y} ${x - 7 * Math.cos(r) + 3 * Math.sin(r)},${y + 7 * Math.sin(r) + 3 * Math.cos(r)} ${x - 7 * Math.cos(r) - 3 * Math.sin(r)},${y + 7 * Math.sin(r) - 3 * Math.cos(r)}" fill="#555"/>` : arrow(cx, cy0, x, y)) +
+    const arrows = forces.map(([a, len, label, dash, dx = 0]) => {
+      // dx = sideways offset for forces that share a line: shifted perpendicular to the force (to the right for a vertical force), starting inside a bigger dot
+      const r = a * Math.PI / 180; let px = Math.sin(r), py = Math.cos(r); if (px < -1e-6 || (Math.abs(px) < 1e-6 && py < 0)) { px = -px; py = -py; }
+      const sx = 140 + dx * px, sy = cy + dx * py, x = sx + len * Math.cos(r), y = sy - len * Math.sin(r);
+      const lx = sx + (len + 16) * Math.cos(r) + (dx ? Math.sign(dx) * 8 * px : 0), ly = sy - (len + 16) * Math.sin(r) + 4 + (dx ? Math.sign(dx) * 8 * py : 0);
+      return (dash ? line(sx, sy, x, y, { d: 1, w: 1.3 }) + `<polygon points="${x},${y} ${x - 7 * Math.cos(r) + 3 * Math.sin(r)},${y + 7 * Math.sin(r) + 3 * Math.cos(r)} ${x - 7 * Math.cos(r) - 3 * Math.sin(r)},${y + 7 * Math.sin(r) - 3 * Math.cos(r)}" fill="#555"/>` : arrow(sx, sy, x, y)) +
         t(lx, ly, label, { a: dx > 0 ? "start" : dx < 0 ? "end" : Math.cos(r) > 0.3 ? "start" : Math.cos(r) < -0.3 ? "end" : "middle", s: 12, c: dash ? "#555" : "#000" });
     }).join("");
-    return svg(ax + arrows + `<circle cx="${cx}" cy="${cy}" r="5" fill="#000"/>` + (o.note ? t(140, 212, o.note, { s: 11 }) : ""), 280, 220);
+    const boxBg = forces.some(f => f[4]) && D.fbdStyle === "box" ? (() => { const h = Math.max(...forces.map(f => Math.abs(f[4] || 0))) + 7; return `<rect x="${cx - h}" y="${cy - h}" width="${2 * h}" height="${2 * h}" fill="#f2e6cf" stroke="#000" stroke-width="1.5" transform="rotate(${-((o.tilt || 0) % 90)} ${cx} ${cy})"/>`; })() : "";
+    return svg(ax + boxBg + arrows + `${(() => { const off = forces.some(f => f[4]), st = D.fbdStyle || "bar";   // Riley 12-10: no big dot
+      if (off && st === "box") return "";
+      if (off && st === "bar") return forces.filter(f => f[4]).map(f => { const r = f[0] * Math.PI / 180; let px = Math.sin(r), py = Math.cos(r); if (px < -1e-6 || (Math.abs(px) < 1e-6 && py < 0)) { px = -px; py = -py; } return line(cx, cy, cx + f[4] * px, cy + f[4] * py, { w: 2 }); }).join("") + `<circle cx="${cx}" cy="${cy}" r="5" fill="#000"/>`;
+      if (off && st === "big") return `<circle cx="${cx}" cy="${cy}" r="${Math.max(...forces.map(f => Math.abs(f[4] || 0))) + 4}" fill="#000"/>`;
+      return `<circle cx="${cx}" cy="${cy}" r="5" fill="#000"/>`; })()}` + (o.note ? t(140, 212, o.note, { s: 11 }) : ""), 280, 220);
   };
   const sub = (a, b) => `${a}<tspan baseline-shift="sub" font-size="9">${b}</tspan>`;
   D.sub = sub;

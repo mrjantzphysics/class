@@ -103,8 +103,8 @@
     const who = pick(["In Mrs. McCarthy's engineering lab, a", "Mr. Jantz sets up a demo: a", "For a lab, Mrs. Codding's class places a", "A"]);
     const Fkf = fr ? " - F_{kf}" : "", Fkfs = fr ? ` - \\mu_k m_b g\\cos\\theta` : "", Fkfn = fr ? ` - (${mk})(${mb})(9.8)\\cos ${th}^\\circ` : "";
     const blockF = up
-      ? [[th, 62, sb("F", "T")], [90 + th, 55, sb("F", "N")], [270, 70, sb("m", "b") + "g"], [180 + th, 70 * sn, sb("F", "gx"), true], [270 + th, 70 * cs, sb("F", "gy"), true], ...(fr ? [[180 + th, 32, sb("F", "kf"), false, 0, -12]] : [])]
-      : [[th, 50, sb("F", "T")], ...(fr ? [[th, 30, sb("F", "kf"), false, 0, 12]] : []), [90 + th, 55, sb("F", "N")], [270, 70, sb("m", "b") + "g"], [180 + th, 70 * sn, sb("F", "gx"), true], [270 + th, 70 * cs, sb("F", "gy"), true]];
+      ? [[th, 62, sb("F", "T")], [90 + th, 55, sb("F", "N")], [270, 70, sb("m", "b") + "g"], [180 + th, 70 * sn, sb("F", "gx"), true], [270 + th, 70 * cs, sb("F", "gy"), true], ...(fr ? [[180 + th, 32, sb("F", "kf"), false, -12]] : [])]
+      : [[th, 50, sb("F", "T")], ...(fr ? [[th, 30, sb("F", "kf"), false, 12]] : []), [90 + th, 55, sb("F", "N")], [270, 70, sb("m", "b") + "g"], [180 + th, 70 * sn, sb("F", "gx"), true], [270 + th, 70 * cs, sb("F", "gy"), true]];
     const sys = up ? `m_h g - F_{gx}${Fkf} + \\cancel{F_T} - \\cancel{F_T}` : `F_{gx}${Fkf} - m_h g + \\cancel{F_T} - \\cancel{F_T}`;
     return {
       title: "Connected objects: ramp and hanging mass",
@@ -214,7 +214,7 @@
         S.setup([
           ["Set up", fig(
             [D.fbd([[0, 55, sb("F", "TA")], ...(fr ? [[180, 35, sb("F", "kf1")]] : []), [90, 45, sb("F", "N1")], [270, 45, sb("m", "1") + "g"]], { note: "Block 1 (+ toward the pulley)" }), ""],
-            [D.fbd([[0, 65, sb("F", "TB")], [180, 45, sb("F", "TA")], ...(fr ? [[180, 30, sb("F", "kf2"), false, 0, 12]] : []), [90, 45, sb("F", "N2")], [270, 45, sb("m", "2") + "g"]], { note: "Block 2" }), ""],
+            [D.fbd([[0, 65, sb("F", "TB")], [180, 45, sb("F", "TA")], ...(fr ? [[180, 30, sb("F", "kf2"), false, 12]] : []), [90, 45, sb("F", "N2")], [270, 45, sb("m", "2") + "g"]], { note: "Block 2" }), ""],
             [D.fbd([[90, 50, sb("F", "TB")], [270, 65, sb("m", "3") + "g"]], { note: "Hanging mass (+ down)" }), ""]) +
             `<p class="small">Positive turns around the pulley: toward the pulley on the table, down for the hanging mass.</p>`],
           ["Split", S.noSplit],
@@ -261,7 +261,7 @@
     const topFBD = top ? [[0, 65, "F"], [180, 40, sb("F", "sf")], [90, 45, sb("F", "N,t")], [270, 45, sb("m", "t") + "g"]]
       : [[0, 45, sb("F", "sf")], [90, 45, sb("F", "N,t")], [270, 45, sb("m", "t") + "g"]];
     const botFBD = top ? [[0, 40, sb("F", "sf")], [90, 60, sb("F", "N,floor")], [270, 40, sb("F", "N,t"), false, 12], [270, 60, sb("m", "b") + "g"]]
-      : [[0, 65, "F"], [180, 45, sb("F", "sf")], ...(fl ? [[180, 30, sb("F", "kf"), false, 0, 14]] : []), [90, 60, sb("F", "N,floor")], [270, 40, sb("F", "N,t"), false, 12], [270, 60, sb("m", "b") + "g"]];
+      : [[0, 65, "F"], [180, 45, sb("F", "sf")], ...(fl ? [[180, 30, sb("F", "kf"), false, 14]] : []), [90, 60, sb("F", "N,floor")], [270, 40, sb("F", "N,t"), false, 12], [270, 60, sb("m", "b") + "g"]];
     const setup = S.setup([
       ["Set up", fig([D.fbd(topFBD, { note: "Top block (+ = direction of the pull)" }), ""], [D.fbd(botFBD, { note: "Bottom block" }), ""]) +
         `<p class="small">Static friction is a third-law pair: the bottom block pushes the top block ${top ? "backward" : "forward"}, and the top block pushes the bottom block ${top ? "forward" : "backward"}. While they don't slip, both blocks have the same $a$.</p>`],
@@ -321,8 +321,8 @@
       diagram: sledsDiagram({ m1, m2, th, muk: mk }),
       steps: [
         S.setup([
-          ["Set up", fig([D.fbd([[th, 70, "F"], [180 + th, 35, sb("F", "T"), false, 0, -12], [180 + th, 28, sb("F", "kf1"), false, 0, 12], [90 + th, 50, sb("F", "N1")], [270, 60, sb("m", "1") + "g"]], { tilt: th, flipY: true, note: "Front sled (+x up the slope)" }), ""],
-            [D.fbd([[th, 50, sb("F", "T")], [180 + th, 30, sb("F", "kf2"), false, 0, 12], [90 + th, 45, sb("F", "N2")], [270, 55, sb("m", "2") + "g"]], { tilt: th, flipY: true, note: "Back sled (+x up the slope)" }), ""])],
+          ["Set up", fig([D.fbd([[th, 70, "F"], [180 + th, 35, sb("F", "T"), false, -12], [180 + th, 28, sb("F", "kf1"), false, 12], [90 + th, 50, sb("F", "N1")], [270, 60, sb("m", "1") + "g"]], { tilt: th, flipY: true, note: "Front sled (+x up the slope)" }), ""],
+            [D.fbd([[th, 50, sb("F", "T")], [180 + th, 30, sb("F", "kf2"), false, 12], [90 + th, 45, sb("F", "N2")], [270, 55, sb("m", "2") + "g"]], { tilt: th, flipY: true, note: "Back sled (+x up the slope)" }), ""])],
           ["Split", `Tilt the axes along the slope. Each sled's weight splits into $mg\\sin\\theta$ (down the slope) and $mg\\cos\\theta$ (into the slope). The sleds move up, so friction points down the slope.`],
           ["Net force equations", S.lines([`\\Sigma F_{\\text{sys}} &= F - (m_1 + m_2)g\\sin\\theta - F_{kf1} - F_{kf2} + \\cancel{F_T} - \\cancel{F_T}`, `\\qquad = (m_1 + m_2)a`,
             `\\text{Back sled, }x\\text{: } \\Sigma F_x &= F_T - m_2 g\\sin\\theta - F_{kf2} = m_2 a`, ...bal0(`\\text{Each sled, }y\\text{: } \\Sigma F_y &= F_N - mg\\cos\\theta = 0`, "no acceleration off the slope")])],
