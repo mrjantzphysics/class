@@ -704,3 +704,21 @@ details.hdd > .hwhole, details.hdd > .hcols { padding-left: 16px; padding-right:
 .tmside .pbtns .tmpost { display: flex; flex-direction: column; gap: 8px; }
 .tmside .pbtns .pbgap { display: none; }
 .tmside .pbtns .score { font-weight: bold; }
+/* Ranking tasks, layout B1 (Riley 12-10) */
+.rkpics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.rkpic { position: relative; border: 1px solid #ccc; border-radius: 6px; padding: 6px 8px 8px; background: #fff; text-align: center; min-width: 0; }
+.rkpic .ltr2 { position: absolute; top: 4px; left: 8px; font-weight: bold; font-size: 18px; }
+.rkimg svg { display: block; width: 100%; height: auto; max-height: 130px; }
+.rkcap { font-size: 14px; color: #333; margin-top: 4px; }
+.rkline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; font-size: 16px; }
+.rkslot { width: 46px; height: 46px; border: 2px dashed #888; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px; cursor: pointer; background: #fff; }
+.rkslot.f { border: 2px solid var(--acc, #1a4fb0); background: #e8eef8; color: var(--acc, #1a4fb0); }
+.rkeq { border: 1px solid #999; border-radius: 12px; padding: 1px 9px; font: inherit; font-size: 14px; color: #555; background: #fff; cursor: pointer; }
+.rkeq.on { background: var(--acc, #1a4fb0); color: #fff; border-color: var(--acc, #1a4fb0); }
+.rktiles { display: flex; gap: 8px; margin: 6px 0 4px; }
+.rktile { width: 42px; height: 42px; border-radius: 6px; background: var(--acc, #1a4fb0); color: #fff; font-weight: bold; font-size: 19px; display: inline-flex; align-items: center; justify-content: center; cursor: grab; user-select: none; }
+.rktile.used { opacity: .3; cursor: default; }
+.rktile.held { outline: 3px solid #f0a500; outline-offset: 2px; }
+b.misc { color: #b00020; }
+@media (max-width: 700px) { .rkpics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+b.misc { color: #b00020; } .fb .mtx { font-weight: normal; color: #222; }
