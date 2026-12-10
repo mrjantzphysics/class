@@ -208,5 +208,155 @@
       ["Tension is balanced by friction.", "The tension cancels because it pulls both blocks equally in opposite directions."],
       ["Only a hanging block has tension.", "A tight string pulls on both things it is tied to."]] };
 
+
+  // ===================== UNITS 1-2 (Riley 12-10 "publish") =====================
+  const xw = "Horizontal speed is in the x-world. It does not change the y-world.";
+  C["u1-signs"] = {
+    chain: q => { const v = /velocity is (\w+)/.exec(q.q)[1], a = /acceleration is (\w+)/.exec(q.q)[1], same = v === a;
+      return [`Velocity ${v}`, `moving in the ${v} direction`, same ? "acceleration has the same sign" : "acceleration has the opposite sign", same ? "speeds up" : "slows down"]; },
+    miss: (oi, t, q) => /constant speed/.test(t) ? ["An acceleration can leave the speed the same.", "Any acceleration along the motion changes the speed."]
+      : (/Speeds up/.test(t) ? /acceleration is positive/.test(q.q) : /acceleration is negative/.test(q.q)) && !/Moves/.test(t)
+        ? [/acceleration is positive/.test(q.q) ? "Positive acceleration always means speeding up." : "Negative acceleration always means slowing down.", "Speeding up or slowing down depends on whether velocity and acceleration have the same sign, not on the sign of the acceleration alone."]
+      : /Speeds up|Slows down/.test(t) && /(positive|negative) direction/.exec(t)[1] !== /velocity is (\w+)/.exec(q.q)[1] ? ["The acceleration shows the direction of motion.", "The sign of the velocity gives the direction of motion."]
+      : ["Speeding up and slowing down are switched.", "Same sign speeds up. Opposite signs slow down."] };
+  C["u1-top"] = {
+    chain: q => /velocity\?/.test(q.q) ? ["Going up, the ball slows down", "at the top it stops for an instant", "$v$ = 0 m/s"]
+      : ["Gravity pulls the whole time", "$a$ = 9.8 m/s² down", "even at the top, where $v$ = 0 for an instant"],
+    miss: (oi, t, q) => /velocity\?/.test(q.q) ? (/9\.8/.test(t) ? ["Velocity and acceleration are the same thing.", "9.8 is the acceleration. At the top the velocity is zero for an instant."]
+        : ["The ball keeps its launch speed.", "Gravity slows the ball the whole way up until it stops."])
+      : /^0/.test(t) ? ["Zero velocity means zero acceleration.", "The velocity is zero for only an instant and is still changing, so the acceleration is not zero."]
+      : /upward/.test(t) ? ["The acceleration points the way it was thrown.", "Gravity always pulls down."]
+      : ["The acceleration flips at the top.", "Gravity pulls down the whole flight, so the acceleration never changes."] };
+  C["u1-freefall-def"] = {
+    chain: ["Free fall", "only gravity acts", "$a$ = 9.8 m/s² down", "it can be moving up, down, or sideways"],
+    miss: [null, ["Free fall has to start from rest.", "A thrown ball is in free fall as soon as it leaves the hand."],
+      ["Free fall means falling down.", "A ball tossed upward is in free fall on the way up too."],
+      ["Air resistance is part of free fall.", "Free fall means gravity is the only force, so no air resistance."]] };
+  C["u1-disp-vs-dist"] = {
+    chain: ["Distance counts the whole path", "400 m", "displacement compares start and end", "same spot, so 0 m"],
+    miss: [null, ["Distance and displacement are switched.", "Distance is the whole path. Displacement only compares start and end."],
+      ["Displacement is how far you traveled.", "Displacement only compares where you started and where you ended."],
+      ["Ending where you started means you didn't go anywhere.", "Distance still counts every meter of the lap."]] };
+  C["u1-acc-meaning"] = {
+    chain: ["m/s² means (m/s) per second", "the velocity changes by that much every second"],
+    miss: [null, ["Acceleration is how far it goes each second.", "How far it goes each second is velocity (m/s). Acceleration is how much the velocity changes each second."],
+      ["Acceleration is the velocity.", "The velocity keeps changing. The acceleration is how fast it changes."],
+      ["Acceleration is about distance.", "Acceleration is about velocity: (m/s) per second."]] };
+  C["u1-vector"] = {
+    chain: q => /vector\?/.test(q.q) ? ["A vector has a size and a direction", "find the one with a direction"] : ["A scalar has a size only", "find the one with no direction"],
+    miss: (oi, t, q) => /vector\?/.test(q.q) ? ["Any measurement with units is a vector.", "This one has a size but no direction, so it is a scalar."]
+      : ["Directions don't count.", "This one has a direction, so it is a vector."] };
+  C["u1-slope-area"] = {
+    chain: q => { const s = q.q; return /slope of a position/.test(s) ? ["Slope = rise over run", "change in position over change in time", "velocity"]
+      : /slope of a velocity/.test(s) ? ["Slope = rise over run", "change in velocity over change in time", "acceleration"]
+      : /under a velocity/.test(s) ? ["Area = height × width", "velocity × time", "displacement"] : ["Area = height × width", "acceleration × time", "change in velocity"]; },
+    miss: (oi, t, q) => /slope/.test(q.q) ? ["Slope and area tell you the same thing.", "Slope is rise over run: divide the vertical axis by time."]
+      : ["Slope and area tell you the same thing.", "Area is height × width: multiply the vertical axis by time."] };
+  C["u1-rest-on-graph"] = {
+    chain: q => /position vs/.test(q.q) ? ["On a position vs. time graph, velocity is the slope", "at rest means $v$ = 0", "look for a slope of zero (flat)"]
+      : ["On a velocity vs. time graph, read velocity off the vertical axis", "at rest means $v$ = 0", "look for where it touches the time axis"],
+    miss: (oi, t, q) => /position vs/.test(q.q) ? (/time axis/.test(t) ? ["Every graph shows rest on the time axis.", "On a position graph, the time axis only means x = 0. The velocity is the slope."]
+        : ["The value on the graph is the velocity.", "On a position graph, the velocity is the slope, not the value."])
+      : /slope of zero/.test(t) ? ["Every graph shows rest where it is flat.", "On a velocity graph, flat means constant velocity (zero acceleration), not at rest."]
+      : ["The value on the graph is not the velocity.", "On a velocity graph, you read the velocity right off the vertical axis."] };
+  C["u1-two-cars-vt"] = {
+    chain: q => /reverses/.test(q.q) ? ["Reversing means the velocity changes sign", "look for the line that crosses the time axis"]
+      : ["On a velocity vs. time graph, the lines show velocity", "where they cross, the velocities are equal"],
+    miss: (oi, t, q) => /reverses/.test(q.q) ? ["Slowing down means reversing.", "A car reverses only when its velocity changes sign (crosses the time axis)."]
+      : /position/.test(t) ? ["Every graph shows position.", "This is a velocity graph, so crossing lines mean the same velocity, not the same place."]
+      : /acceleration/.test(t) ? ["Crossing lines have the same slope.", "The lines have different slopes, so different accelerations."]
+      : ["Crossing lines means stopped.", "Stopped means $v$ = 0, on the time axis. These lines cross above it."] };
+  C["u1-vt-turn"] = {
+    chain: q => /change direction/.test(q.q) ? ["Changing direction means the velocity changes sign", "find where the line crosses the time axis"]
+      : /slowing down/.test(q.ch[q.ans]) ? ["Above the time axis", "moving in the positive direction", "getting closer to zero", "slowing down"]
+      : ["Below the time axis", "moving in the negative direction", "getting farther from zero", "speeding up"],
+    miss: (oi, t, q) => /change direction/.test(q.q) ? ["It can change direction anywhere on the line.", "It changes direction only where the velocity changes sign, at the time axis."]
+      : /At rest/.test(t) ? ["Moving toward the axis means at rest.", "At rest is only where the line touches the time axis."]
+      : oi === 1 ? (/speeding up/.test(t) ? ["Positive velocity means speeding up.", "Getting closer to zero means slowing down."] : ["A line sloping down always means slowing down.", "Getting farther from zero, even below the axis, means speeding up."])
+      : ["The direction comes from the slope.", "The direction comes from the sign of the velocity: above or below the time axis."] };
+  C["u1-two-lines-xt"] = {
+    chain: ["On a position vs. time graph, speed is the steepness of the slope", "ignore where it starts", "the steeper line is faster"],
+    miss: (oi, t) => /same speed/.test(t) ? ["Lines that cross move at the same speed.", "Compare the steepness of the slopes, not where the lines are."]
+      : /Unable/.test(t) ? ["You need more information.", "The slopes on the graph give each speed."]
+      : ["Higher on the graph means faster.", "Starting higher only means a different position. Speed is the steepness."] };
+  C["u1-a-graph"] = {
+    chain: ["Acceleration is the slope of a velocity vs. time graph", "read the slope's sign"],
+    miss: (oi, t, q) => /Zero/.test(t) ? ["A positive velocity means zero acceleration.", "Look at the slope, not the value. A sloped line has an acceleration."]
+      : /changes sign/.test(t) ? ["A curve flips the acceleration.", "The slope keeps the same sign here."]
+      : ["The sign of the velocity is the sign of the acceleration.", "Use the slope: speeding up while positive is positive, slowing down while positive is negative."] };
+  C["u1-double-speed"] = {
+    chain: q => /stopping distance/.test(q.q) ? ["Derive it: $x_f = \\dfrac{-v_i^2}{2a}$", "distance depends on $v_i^2$", "double $v_i$, 4 times the distance"]
+      : ["Derive it: $t = \\sqrt{\\dfrac{2h}{g}}$", "time depends on $\\sqrt{h}$", "4 times the height, 2 times the time"],
+    miss: (oi, t, q) => /stopping distance/.test(q.q) ? (oi === 1 ? ["Double the speed, double the distance.", "Distance depends on $v_i^2$, so it goes up by $2^2 = 4$."] : ["Speed doesn't change the stopping distance.", "Distance depends on $v_i^2$."])
+      : oi === 1 ? ["Time goes up as much as the height.", "Time depends on $\\sqrt{h}$, so 4 times the height gives $\\sqrt{4} = 2$ times the time."]
+      : ["The change gets squared.", "Time depends on $\\sqrt{h}$, not $h^2$."] };
+  C["u2-1d-add"] = {
+    chain: ["The two walks point in opposite directions along one line", "subtract", "the bigger one sets the direction"],
+    miss: [null, ["Distances always add.", "Opposite directions cancel part of each other, so subtract."],
+      ["The last direction walked is the direction.", "The bigger walk wins, so the displacement points that way."],
+      ["Every two vectors make a right triangle.", "These are along one line, so they just subtract."]] };
+  C["u2-signs"] = {
+    chain: q => { const d = /points (\w+)/.exec(q.q)[1]; return ["East/west is x, north/south is y", `${d}: ${q.ch[q.ans]}`]; },
+    miss: () => ["The signs are mixed up.", "East/west goes with x, and north/south goes with y. East and north are positive."] };
+  C["u2-same-height"] = {
+    chain: q => /hits the floor first/.test(q.q) ? ["Fall time comes from the y-world", "both have $v_{iy}$ = 0, the same height, and the same $a_y$", "same time in the air"]
+      : ["Same time in the air", "$x_f = v_{ix}t$", "more $v_{ix}$, farther"],
+    miss: (oi, t, q) => /hits the floor first/.test(q.q) ? (/Unable/.test(t) ? ["You need the speeds.", xw] : ["Moving faster sideways changes how fast it falls.", xw + " Both fall the same height from $v_{iy}$ = 0."])
+      : /same distance/.test(t) ? ["Same time means same distance.", "Distance also depends on $v_{ix}$: $x_f = v_{ix}t$."]
+      : /Unable/.test(t) ? ["You need the time.", "Both are in the air for the same time, so compare $v_{ix}$."]
+      : ["The slower ball goes farther.", "$x_f = v_{ix}t$, so the faster ball goes farther."] };
+  C["u2-plane-drop"] = {
+    chain: q => /When should/.test(q.q) ? ["The box keeps the plane's $v_x$", "$a_x$ = 0", "it moves forward while it falls", "release it before the island"]
+      : ["The package keeps the plane's $v_x$", "$a_x$ = 0", "it stays directly below the plane"],
+    miss: (oi, t, q) => /mass/.test(t) ? ["Heavier things fall differently.", "Without air resistance, mass does not change the fall."]
+      : /When should/.test(q.q) ? (oi === 1 ? ["A dropped object falls straight down.", "The box keeps moving forward at the plane's speed while it falls."] : ["A dropped object gets left behind.", "The box keeps moving forward, so it lands ahead of where it was released."])
+      : /depends/.test(t) ? ["A faster plane leaves the package behind.", "The package always has the plane's $v_x$, at any speed."]
+      : oi === 1 ? ["A dropped object gets left behind.", "Without air resistance, nothing slows the package's horizontal velocity."]
+      : ["The package speeds up forward.", "$a_x$ = 0, so its horizontal velocity stays the plane's."] };
+  C["u2-top-of-flight"] = {
+    chain: q => /stays the same/.test(q.q) ? ["In the x-world, $a_x$ = 0", "$v_x$ never changes", "in the y-world, $v_y$ changes by 9.8 m/s every second"]
+      : /velocity\?/.test(q.q) ? ["At the top, $v_y$ = 0", "$v_x$ never changes ($a_x$ = 0)", "the velocity is horizontal only"]
+      : ["Gravity acts the whole flight", "$a$ = 9.8 m/s² down", "even at the top"],
+    miss: (oi, t, q) => /stays the same/.test(q.q) ? (/speed/.test(t) ? ["The speed stays the same.", "The speed changes because $v_y$ changes."] : ["The vertical motion stays the same.", "Gravity changes $v_y$ and the height the whole flight."])
+      : /velocity\?/.test(q.q) ? (/^Zero/.test(t) ? ["At the top, the ball stops.", "Only the vertical velocity is zero. The ball is still moving sideways at $v_x$."]
+        : /Vertical only/.test(t) ? ["At the top, only vertical motion is left.", "$v_x$ never changes, and $v_y$ is the part that is zero."] : ["The ball keeps its launch velocity.", "$v_y$ changes the whole flight; only $v_x$ stays the same."])
+      : /^Zero/.test(t) ? ["Zero velocity means zero acceleration.", "Gravity is still pulling, so $a$ = 9.8 m/s² down."]
+      : /upward/.test(t) ? ["The acceleration points the way it moves.", "Gravity always pulls down."] : ["The acceleration points the way it moves.", "Gravity pulls down the whole flight."] };
+  C["u2-three-knowns"] = {
+    chain: ["The x-world has only $v_{ix}$ and $a_x$ = 0", "the y-world has $y_i$, $y_f$ = 0, $v_{iy}$ = 0 (and $a_y$)", "solve for $t$ in the y-world"],
+    miss: [null, ["The speed you're given is enough to find the time.", "In the x-world, $x_f$ and $t$ are both missing."],
+      ["Both worlds always have three knowns.", "The x-world is missing $x_f$ and $t$."], ["You can't solve this without more numbers.", "The y-world has three knowns: $y_i$, $y_f$, and $v_{iy}$."]] };
+  C["u2-current-faster"] = {
+    chain: ["The current points downstream", "it is perpendicular to the boat's across velocity", "the across velocity does not change", "same crossing time"],
+    miss: [null, ["A faster current slows the crossing.", "The current only carries the boat downstream. It lands farther down the river, not later."],
+      ["A faster current speeds up the crossing.", "The current is perpendicular to the across velocity, so it doesn't help it."],
+      ["You need the speeds.", "The across velocity alone sets the time, and it doesn't change."]] };
+  C["u2-range-angle"] = {
+    chain: q => /same distance/.test(q.q) ? ["Angles that add to 90° split the velocity the same two ways (switched)", "same range on level ground"]
+      : ["45° splits the velocity evenly between the x-world and y-world", "longest range on level ground"],
+    miss: (oi, t, q) => /same distance/.test(q.q) ? (/45/.test(t) ? ["45° always matches.", "45° is the longest range. Angles that add to 90° match each other."] : ["Doubling or adding to the angle keeps the range.", "Angles that add to 90° give the same range."])
+      : /90/.test(t) ? ["Straight up goes farthest.", "Straight up has $v_x$ = 0, so it lands where it started."] : ["A lower (or higher) angle goes farthest.", "Too low: short time in the air. Too high: little $v_x$. 45° balances them."] };
+  C["u2-land-speed"] = {
+    chain: ["$v_x$ never changes", "$v_y$ comes back down to the same size, pointing down", "same speed"],
+    miss: [null, ["Falling makes it faster than it started.", "It falls only as far as it rose, so $v_y$ is back to its starting size."],
+      ["Gravity slows it overall.", "Gravity takes away $v_y$ going up and gives the same amount back coming down."],
+      ["You need the angle.", "On level ground, it lands at the same speed for any angle."]] };
+  C["u2-vertical-shot"] = {
+    chain: ["The ball keeps the cart's $v_x$", "$a_x$ = 0", "it moves forward with the cart", "it lands back in the cart"],
+    miss: [null, ["A ball shot straight up gets left behind.", "It keeps the cart's horizontal velocity the whole time it is in the air."],
+      ["The ball moves ahead of the cart.", "It has the same $v_x$ as the cart, no more."],
+      ["A faster cart leaves the ball behind.", "The ball always has the cart's $v_x$, at any speed."]] };
+  C["u2-double-launch"] = {
+    chain: q => /time in the air/.test(q.q) ? ["Time in the air comes from the y-world", "same height, $v_{iy}$ = 0", "same time"]
+      : ["Same time in the air", "$x_f = v_{ix}t$", "twice $v_{ix}$, twice the distance"],
+    miss: (oi, t, q) => /time in the air/.test(q.q) ? (/Halved/.test(t) ? ["Faster means it lands sooner.", xw] : ["Faster means longer in the air.", xw])
+      : /same/.test(t) ? ["Speed doesn't change the landing spot.", "Same time, but more $v_{ix}$, so it goes farther."]
+      : /Four/.test(t) ? ["The change gets squared.", "$x_f = v_{ix}t$ has no squares, so twice the speed gives twice the distance."]
+      : ["Faster means less time, so less distance.", "The time stays the same. " + xw] };
+  C["u2-shared-t"] = {
+    chain: ["The x-motion and y-motion happen at the same time", "$t$ is shared", "solve for $t$ in one world and use it in the other"],
+    miss: [null, ["The velocity is the same in both directions.", "$v_x$ stays constant while $v_y$ changes, so they are different."],
+      ["Both worlds have the same acceleration.", "$a_x$ = 0, but $a_y$ = 9.8 m/s² down."], ["Both worlds have the same displacement.", "How far it goes sideways and how far it falls are usually different."]] };
+
   window.MC_CHAINS = C;
 })();
