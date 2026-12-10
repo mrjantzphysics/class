@@ -652,3 +652,34 @@ body.tmdone .tmside { position: sticky; top: 10px; max-height: calc(100vh - 20px
 .splitph { margin-top: 26px; }
 .splitsol { margin: 4px 0 8px; }
 a.splithelp { font-size: 0.85em; white-space: nowrap; margin-left: 6px; }
+/* Online Practice hub mock-ups (12-10) */
+ul.hl { list-style: none; margin: 0; padding: 0; }
+ul.hl li { padding: 3px 0; }
+ul.hl a { color: #1a4fb0; text-decoration: none; }
+ul.hl a:hover { text-decoration: underline; }
+ul.hl small { color: #666; margin-left: 4px; }
+.htop { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 900px; margin: 12px 0 20px; }
+.hbox { border: 1px solid #bbb; border-radius: 4px; padding: 10px 16px; }
+.hbox h3, .hcard h3 { margin: 0 0 6px; font-size: 17px; }
+details.hdd { max-width: 900px; border: 1px solid #bbb; border-radius: 4px; margin: 0 0 10px; }
+details.hdd > summary { cursor: pointer; padding: 12px 16px; font-weight: bold; font-size: 17px; background: var(--light, #e8eef8); display: flex; align-items: baseline; gap: 12px; }
+details.hdd > summary small { font-weight: normal; color: #555; font-size: 14px; margin-left: auto; }
+details.hdd[open] > summary { border-bottom: 1px solid #bbb; }
+details.hdd > .hwhole, details.hdd > .hcols { padding-left: 16px; padding-right: 16px; }
+.hwhole { margin: 12px 0 4px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hchip { border: 1px solid #1a4fb0; border-radius: 4px; padding: 4px 10px; color: #1a4fb0; text-decoration: none; font-size: 15px; }
+.hcols { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 24px; padding-bottom: 12px; }
+.hcol h4 { margin: 12px 0 4px; font-size: 15px; }
+.hcol h4 a { color: #000; text-decoration: none; }
+.htabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 2px solid #1a4fb0; margin: 12px 0 0; max-width: 900px; }
+.htabs a { padding: 8px 16px; text-decoration: none; color: #1a4fb0; border: 1px solid transparent; border-bottom: 0; }
+.htabs a.on { background: #1a4fb0; color: #fff; border-radius: 4px 4px 0 0; font-weight: bold; }
+.hpane { max-width: 900px; padding: 4px 0; }
+.hpane h2 { margin: 14px 0 4px; }
+.hgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; max-width: 1100px; margin-top: 12px; align-items: start; }
+.hcard { border: 1px solid #bbb; border-radius: 4px; padding: 12px 16px; }
+.hcard.hk { background: var(--light, #e8eef8); }
+.hcard .hsec { margin: 10px 0 2px; font-weight: bold; font-size: 14px; }
+.hcard .hsec a { color: #000; text-decoration: none; }
+.hcard .hcmix { margin: 0; }
+.hcard .hcmix a { font-weight: bold; color: #1a4fb0; text-decoration: none; }
