@@ -1,4 +1,4 @@
-global.window = global;
+global.window = global; global.location = global.location || { hash: "" };
 require('../vendor/katex/katex.min.js');
 const katex = global.katex || require('../vendor/katex/katex.min.js');
 require('../js/diagrams.js'); require('../js/sol.js'); require('../js/practice.js'); require('../js/practice-forces.js'); require('../js/practice-34.js'); require('../js/practice-1d.js');
