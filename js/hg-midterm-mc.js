@@ -711,25 +711,30 @@
     why: "The forward part of the tension is $F_T\\cos\\theta$, which is biggest when $\\theta = 0°$ (horizontal)." }] }));
 
   const BY_ID = Object.fromEntries(BANK.map(b => [b.id, b]));
-  // Riley 12-10: results by CONCEPT (not just unit), each with a link to the matching online practice.
-  // [concept, link suffix (#<cls>-<suffix>), template ids]
-  const CONCEPTS = [
-    ["Motion graphs", "midterm-u1", "a-graph pick-vt pick-xt rest-on-graph slope-area two-cars-vt two-lines-xt two-xt vt-read vt-turn xt-read xt-segs"],
-    ["Free fall", "midterm-u1", "drop-speed drop-time freefall-def max-height top"],
-    ["Velocity and acceleration", "midterm-u1", "acc-meaning accel-calc avg-vel disp-vs-dist double-speed from-rest signs skid vector"],
-    ["Vectors and relative velocity", "midterm-u2", "1d-add angle-name comp current-faster plane-wind resultant river river-time walk signs"],
-    ["Horizontal launches", "midterm-u2", "horiz-time plane-drop same-height shared-t"],
-    ["Angled launches", "midterm-u2", "double-launch range-angle time-to-top top-of-flight vertical-shot three-knowns land-speed"],
-    ["First law and inertia", "3-1-practice", "first-law inertia no-force net-zero-moving const-speed balanced net-const rolling-slows"],
-    ["Mass, weight and free-body diagrams", "3-1-practice", "weight-calc weight-moon mass-weight-units fbd-count fbd-flight"],
-    ["Second law and net force", "3-2-practice", "newton2 double-force net-dir mass-ratio both-change fa-graph xnet-eq xnet-angled pull-angle top-ball top-net same-fall terminal"],
-    ["Normal force and elevators", "3-2-practice", "fn-angle fn-scale elevator elevator-calc elevator-force normal-rest spring-scale"],
-    ["Friction", "3-2-practice", "friction-dir kinetic-calc mass-friction static-friction static-kinetic"],
-    ["Ramps", "3-3-practice", "ramp-a ramp-fn ramp-gx ramp-mass"],
-    ["Third law", "3-4-practice", "third-law mosquito runner earth-pair propel"],
-    ["Connected objects", "3-4-practice", "atwood-max hang-accel hang-system internal system-a tension-ratio"],
+  // Riley 12-10: results by SECTION ("3.2 Newton's Second Law"), each with a link to that section's online practice.
+  // [honors section, general section, template ids (without the u1-/u2-/u3-/q- prefix)]
+  const SECS = [
+    ["1.1", "1.1", "acc-meaning avg-vel disp-vs-dist signs vector"], ["1.2", "1.2", "accel-calc double-speed from-rest skid"],
+    ["1.3", "1.3", "a-graph pick-vt pick-xt rest-on-graph slope-area two-cars-vt two-lines-xt two-xt vt-read vt-turn xt-read xt-segs"],
+    ["1.4", "1.4", "drop-speed drop-time freefall-def max-height top"],
+    ["2.1", "2.1", "1d-add angle-name signs"], ["2.3", "2.3", "comp"], ["2.4", "2.4", "resultant walk"],
+    ["2.5", "2.5", "river river-time current-faster"], ["2.6", "2.5", "plane-wind"],
+    ["2.7", "2.6", "horiz-time plane-drop same-height shared-t"], ["2.9", "2.8", "land-speed"],
+    ["2.10", "2.10", "double-launch range-angle time-to-top top-of-flight vertical-shot three-knowns"],
+    ["3.1", "3.1", "first-law inertia no-force net-zero-moving const-speed balanced net-const rolling-slows weight-calc weight-moon mass-weight-units fbd-count fbd-flight"],
+    ["3.2", "3.2", "newton2 double-force net-dir mass-ratio both-change fa-graph xnet-eq xnet-angled pull-angle top-ball top-net same-fall terminal fn-angle fn-scale elevator elevator-calc elevator-force normal-rest spring-scale friction-dir kinetic-calc mass-friction static-friction static-kinetic"],
+    ["3.3", "3.3", "ramp-a ramp-fn ramp-gx ramp-mass"],
+    ["3.4", "3.4", "third-law mosquito runner earth-pair propel atwood-max hang-accel hang-system internal system-a tension-ratio"],
   ];
-  const conceptOf = (id, u) => { const k = id.replace(/^(u\d|q)-/, ""); const hit = CONCEPTS.find(([, , ids], i) => ids.split(" ").includes(k) && (CONCEPTS[i][1].includes("u" + u) || CONCEPTS[i][1].startsWith(u + "-"))); return hit || [`Unit ${u}`, `midterm-u${u}`]; };
+  const secOf = (cls, id, u) => {
+    const k = id.replace(/^(u\d|q)-/, ""), row = SECS.find(r => r[0][0] === String(u) && r[2].split(" ").includes(k));
+    const want = row ? row[cls === "general" ? 1 : 0] : null;
+    const C = (window.CLASSES || []).find(x => x.id === cls), unit = C && (C.units || []).find(x => x.num === u);
+    const it = want && unit && unit.items.find(i => i.sec && (i.sec === want || i.sec.split("–")[0] === want));
+    if (!it) return [`Unit ${u}`, `${cls}-midterm-u${u}`, u * 100];
+    const [a, b] = it.sec.split("–")[0].split(".").map(Number);
+    return [`${it.sec} ${it.title}`, `${cls}-${it.sec.replace(/[.–]/g, "-").replace(/-+/g, "-")}-practice`, a * 100 + b];
+  };
   // per-test unit mix, close to last year's exams (honors 15/5/20 of 40, general 12/5/12 of 29)
   const QUOTA = { honors: { 1: 9, 2: 5, 3: 11 }, general: { 1: 9, 2: 6, 3: 10 } }, TOTAL = 25;   // Riley 12-08: 25 questions, like the real midterm
   const GRAPH = new Set(["u1-xt-read", "u1-vt-read", "u1-pick-xt", "u1-pick-vt", "u1-two-cars-vt", "u1-two-xt", "u1-a-graph", "u1-xt-segs", "u1-vt-turn", "u1-two-lines-xt", "u3-fa-graph"]);
@@ -820,13 +825,12 @@
         box.querySelectorAll(".opt").forEach((o, k) => { o.classList.toggle("right", k === q.ans); o.classList.toggle("wrong", !!pk && k === +pk.value && !good); });
         const w = box.querySelector(".why"); w.hidden = false;
         w.innerHTML = `<b class="${good ? "ok" : "no"}">${good ? "✓ Correct." : pk ? `✗ The answer is ${"ABCDE"[q.ans]}.` : `Not answered. The answer is ${"ABCDE"[q.ans]}.`}</b> ${math(q.why || "")}`;
-        const [cn, cl] = conceptOf(q.id, q.u), key = `${q.u}|${cn}`;
-        const t = by[key] = by[key] || [0, 0, q.u, cn, cl]; t[1]++; if (good) { t[0]++; ok++; }
+        const [cn, cl, ord] = secOf(c.id, q.id, q.u);
+        const t = by[cn] = by[cn] || [0, 0, ord, cn, cl]; t[1]++; if (good) { t[0]++; ok++; }
       });
       app.querySelector(".score").textContent = `${ok} of ${flat.length} correct`;
-      const rows = Object.values(by).sort((a, b) => a[2] - b[2] || CONCEPTS.findIndex(x => x[0] === a[3]) - CONCEPTS.findIndex(x => x[0] === b[3]));
-      const multiU = new Set(rows.map(r => r[2])).size > 1;
-      app.querySelector(".unitscore").innerHTML = `<table class="uscore"><tr><th>Concept</th><th>Correct</th><th></th></tr>${rows.map(([r, n, u, cn, cl]) => `<tr><td>${multiU ? `<span class="small">Unit ${u}:</span> ` : ""}${cn}</td><td class="nowrap">${r} of ${n}</td><td>${r < n ? `<a href="#${c.id}-${cl}">Practice</a>` : "✓"}</td></tr>`).join("")}</table>`;
+      const rows = Object.values(by).sort((a, b) => a[2] - b[2]);
+      app.querySelector(".unitscore").innerHTML = `<table class="uscore"><tr><th>Section</th><th>Correct</th><th></th></tr>${rows.map(([r, n, , cn, cl]) => `<tr><td>${esc(cn)}</td><td class="nowrap">${r} of ${n}</td><td>${r < n ? `<a href="#${cl}">Practice</a>` : "✓"}</td></tr>`).join("")}</table>`;
       return marks;
     }
     draw();
