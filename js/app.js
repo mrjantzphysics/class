@@ -288,10 +288,12 @@
     if (tab === "practice" && mixTypes.length) {
       document.title = `Unit ${u.num} Online Practice · ${c.name}`;
       app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-unit-${u.num}">Unit ${u.num}</a> › <a href="#${c.id}-online">Online Practice</a> › Unit ${u.num} Mix</p>
-        <h1>Unit ${u.num}: ${esc(u.title)} · Online Practice</h1>
+        <h1>Unit ${u.num}: ${esc(u.title)} · Practice a Mix</h1>
         <div id="panel"></div>
         <p class="inav"><span></span><a href="#${c.id}-online">Back to Online Practice</a><span></span></p>`;
-      practicePanel($("#panel"), { kind: "event", id: `unit-${u.num}-mix`, title: `Unit ${u.num}`, practice: mixTypes, mix: true }, c);
+      // Riley 12-10: the mix uses the Test Prep structure (numbered questions, flags, Submit at the end): 8 different types from the unit.
+      const pool = mixTypes.filter(k => !/^(rank|concept)U/.test(k)), mk = () => shuffle(pool.length ? pool : mixTypes).slice(0, 8), sq = mk();
+      practicePanel($("#panel"), { kind: "event", id: `unit-${u.num}-mix`, title: `Unit ${u.num}`, setTitle: `Unit ${u.num} Mix`, practice: mixTypes, seq: sq, reseq: mk, test: true, href: k => hrefFor(c, k) }, c);
       return;
     }
     document.title = `${c.name} · Unit ${u.num}`;
