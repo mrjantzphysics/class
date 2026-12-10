@@ -108,13 +108,14 @@
   // the schedule row for today, or the next class day
   const todayRow = sch => (sch.days || []).filter(r => r[0] !== "break").find(r => r[0] >= todayISO);
   // Riley 12-08: "I don't know if we need the announcements for right now" -> hidden. Set SHOW_ANN = true to bring them back.
-  const SHOW_ANN = false;
+  // Riley 12-10: "put an announcement on the physical science site for what their plan is for today" -> on for PS only.
+  const SHOW_ANN = { ps: true };
   // Riley 12-10: "wait on the student tracking for now" -> completion codes (js/pcode.js) + #teacher are off. true turns them on.
   const SHOW_CODES = false;
   const annBox = c => {
-    if (!SHOW_ANN) return "";
+    if (!SHOW_ANN[c.id]) return "";
     const ann = ((SITE.announcements || {})[c.id] || []).filter(a => !a.date || daysBetween(a.date, todayISO) <= 14);
-    return ann.length ? `<div class="ann"><b>Announcements</b>${ann.map(a => `<p>${a.date && daysBetween(a.date, todayISO) <= 3 ? '<span class="new">NEW</span> ' : ""}${a.date ? `<span class="small">${fmtDate(a.date)}:</span> ` : ""}${esc(a.text)}</p>`).join("")}</div>` : "";
+    return ann.length ? `<div class="ann"><b>Announcements</b>${ann.map(a => `<p>${a.date && daysBetween(a.date, todayISO) <= 3 ? '<span class="new">NEW</span> ' : ""}${a.date ? `<span class="small">${fmtDate(a.date)}:</span> ` : ""}${esc(a.text)}${(a.links || []).map(([t, h]) => ` <a href="${esc(h)}"${h[0] === "#" ? "" : ' target="_blank" rel="noopener"'}>${esc(t)}</a>`).join(" ·")}</p>`).join("")}</div>` : "";
   };
   // Right-side boxes on practice pages (Riley 12-07): the notes for this problem type, then the equation sheet + Desmos.
   const notesFor = (c, k) => liveUnits(c).flatMap(u => u.items)
