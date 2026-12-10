@@ -254,7 +254,7 @@
   add("u1-drop-speed", 1, "b", () => {
     const t = pick([1.5, 2, 2.5, 3, 3.5]), v = g * t;
     const r = nums(v, [g / t, 0.5 * g * t, g * t * t, 0.5 * g * t * t], "m/s");
-    return { qs: [{ ...r, q: `A rock falls from rest off a bridge and hits the water ${t} s later. Calculate the rock's speed just before it hits the water.`, why: `$v_f = at + v_i = (9.8)(${t}) + 0 = ${sf(v)}$ m/s (speed, so we drop the minus sign).` }] };
+    return { qs: [{ ...r, q: `A rock falls from rest off a bridge and hits the water ${t} s later. Calculate the rock's speed just before it hits the water.`, why: `Down is negative: $v_f = at + v_i = (-9.8)(${t}) + 0 = -${sf(v)}$ m/s. Speed is the size, so ${sf(v)} m/s.` }] };
   });
   add("u1-avg-vel", 1, "b", () => {
     const d1 = pick([40, 50, 60, 80]), d2 = pick([10, 15, 20, 30]), t = pick([20, 25, 40, 50]), who = pick(["Mr. Peck", "Mrs. Gordon", "Phoebe", "Ivy"]);
@@ -388,7 +388,7 @@
   });
   add("u2-range-angle", 2, "b", () => {
     const a = pick([15, 20, 25, 35, 40]);
-    return Math.random() < 0.5 ? { qs: [{ q: `On level ground and ignoring air resistance, a ball launched at ${a}° lands the same distance away as a ball launched with the same speed at`, ch: [`${90 - a}°`, `${2 * a}°`, `${a + 30}°`, "45°"],
+    return Math.random() < 0.5 ? { qs: [{ q: `On level ground and ignoring air resistance, a ball launched at ${a}° lands the same distance away as a ball launched with the same speed at`, ch: [`${90 - a}°`, `${2 * a}°`, `${90 - 2 * a}°`, "45°"],
       why: `Complementary angles (adding to 90°) give the same range on level ground: ${a}° + ${90 - a}° = 90°.` }] }
       : { qs: [{ q: "On level ground and ignoring air resistance, which launch angle gives the greatest range for the same launch speed?", ch: ["45°", "30°", "60°", "90°"], why: "45° splits the velocity evenly between the x-world and y-world, which gives the longest range on level ground." }] };
   });
@@ -537,8 +537,10 @@
   add("u3-weight-moon", 3, "b", () => ({ qs: [{ q: "An astronaut travels from Earth to the Moon. Which is true?", ch: ["Her mass stays the same, but her weight is less.", "Her mass and weight both stay the same.", "Her mass is less, but her weight stays the same.", "Her mass and weight are both less."],
     why: "Mass is the amount of matter, so it does not change. Weight is $F_g = mg$, and $g$ is smaller on the Moon." }] }));
   add("u3-weight-calc", 3, "b", () => {
-    const m = pick([4, 6.5, 12, 25, 55, 70]), F = m * g, r = nums(F, [m, m / g, m * 10 * 2, g / m], "N");
-    return { qs: [{ ...r, q: `Calculate the force of gravity ($F_g$) on a ${m} kg ${pick(["backpack", "dog", "box of yarn", "student"])}.`, why: `$F_g = mg = (${m})(9.8) = ${sf(F)}$ N.` }] };
+    // masses that fit the object (no 70 kg backpacks or 4 kg students)
+    const [obj, m] = pick([["backpack", pick([4, 6.5, 8])], ["dog", pick([12, 25, 30])], ["box of yarn", pick([2.5, 4, 6.5])], ["student", pick([55, 62, 70])]]);
+    const F = m * g, r = nums(F, [m, m / g, m * 10 * 2, g / m], "N");
+    return { qs: [{ ...r, q: `Calculate the force of gravity ($F_g$) on a ${m} kg ${obj}.`, why: `$F_g = mg = (${m})(9.8) = ${sf(F)}$ N.` }] };
   });
   add("u3-ramp-gx", 3, "b", () => {
     const m = pick([3, 4.5, 5, 6.7, 8, 10]), th = pick([20, 25, 30, 35, 40]), F = m * g * Math.sin(rad(th));
@@ -633,7 +635,10 @@
       why: `$a = \\dfrac{\\Sigma F}{m}$. ${w === "F" ? "Doubling the top doubles a." : "Doubling the bottom halves a."}` }] };
   });
   add("u3-fn-scale", 3, "b", () => {
-    const m = pick([2, 3, 4, 5]), F = pick([10, 15, 20]), down = Math.random() < 0.5, FN = m * g + (down ? F : -F);
+    const m = pick([2, 3, 4, 5]), down = Math.random() < 0.5;
+    // a pull up has to be smaller than the weight, or the box would lift off (no negative normal force)
+    let F = pick([10, 15, 20]); if (!down && F >= m * g - 3) F = 10;
+    const FN = m * g + (down ? F : -F);
     const r = nums(FN, [m * g, m * g + (down ? -F : F), F, m * g * 2], "N");
     return { fig: DIAG() ? DIAG().normal({ m, F, dir: down ? "down" : "up" }) : "", qs: [{ ...r, q: `A ${m} kg box rests on a table. ${name()} ${down ? "pushes down" : "pulls up"} on it with a force of ${F} N, but the box stays at rest. Calculate the normal force on the box.`,
       why: `Balanced forces, up is +: $F_N ${down ? "- F_{hand}" : "+ F_{hand}"} - F_g = 0$, so $F_N = (${m})(9.8) ${down ? "+" : "-"} ${F} = ${sf(FN)}$ N.` }] };

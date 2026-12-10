@@ -336,7 +336,7 @@
   C["u2-range-angle"] = {
     chain: q => /same distance/.test(q.q) ? ["Angles that add to 90° split the velocity the same two ways (switched)", "same range on level ground"]
       : ["45° splits the velocity evenly between the x-world and y-world", "longest range on level ground"],
-    miss: (oi, t, q) => /same distance/.test(q.q) ? (/45/.test(t) ? ["45° always matches.", "45° is the longest range. Angles that add to 90° match each other."] : ["Doubling or adding to the angle keeps the range.", "Angles that add to 90° give the same range."])
+    miss: (oi, t, q) => /same distance/.test(q.q) ? (/45/.test(t) ? ["45° always matches.", "45° is the longest range. Angles that add to 90° match each other."] : ["Doubling or changing the angle keeps the range.", "Only the angle that adds to 90° with this one gives the same range."])
       : /90/.test(t) ? ["Straight up goes farthest.", "Straight up has $v_x$ = 0, so it lands where it started."] : ["A lower (or higher) angle goes farthest.", "Too low: short time in the air. Too high: little $v_x$. 45° balances them."] };
   C["u2-land-speed"] = {
     chain: ["$v_x$ never changes", "$v_y$ comes back down to the same size, pointing down", "same speed"],
