@@ -68,7 +68,7 @@ const typeList = (cls, T) => "<ul>" + T.map((t, i) => `<li><a href="#${cls}-unit
 const FL = (cls) => { const f = cls + "/unit3/", x = (h, t) => `<a href="files/${h}" target="_blank" rel="noopener">${t}</a>`;
   return { rg: `${x(f + "Unit3_Review_Guide.pdf", "Unit 3 Review Guide")} (${x(f + "Unit3_Review_Guide_Key.pdf", "Full Solutions")})`,
     eq: x("Physics_Equation_Sheet.pdf", "equation sheet"), mc: `<a href="#${cls}-midterm-test-u3">Unit 3 Multiple Choice Practice</a>`,
-    mix: `<a href="#${cls}-unit-3-practice">Online Practice: Practice a Mix</a>`,
+    er: `<a href="#${cls}-prep">Unit 3 Extended Response</a> (two of each problem type)`,   // Riley 12-10
     desmos: `<a href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Desmos</a>` }; };
 const sub = xs => `<ul>${xs.map(x => `<li>${x}</li>`).join("")}</ul>`;
 const typeLinks = (cls, T) => T.map((t, i) => `<a href="#${cls}-unit3-test-t${i + 1}">${t.name} ›</a>`);
@@ -102,8 +102,9 @@ H.items = [
       `~Calculator or ${FL("honors").desmos}`,
       "<b>Part 1:</b> 10 multiple choice on Newton's laws" + sub([FL("honors").mc]),
       "<b>Part 2:</b> 4 problems: (a) derive, then solve; (b) use your expression to decide how a quantity changes" +
-        sub(typeLinks("honors", H_TYPES)),
-    ], review: [FL("honors").rg, FL("honors").mix], types: H_TYPES },
+        sub([FL("honors").er + sub(typeLinks("honors", H_TYPES))]),
+    ], review: [FL("honors").rg], types: H_TYPES,
+    online: [{ title: "Unit 3 Multiple Choice Practice (online)", url: "#honors-midterm-test-u3" }, { title: "Unit 3 Extended Response (online)", url: "#honors-prep" }] },
 ];
 H.printables = [P.hP31, P.hP32, P.hP313, P.hReview];
 
@@ -133,8 +134,9 @@ Gn.items = [
       `~Calculator or ${FL("general").desmos}`,
       "<b>Part 1:</b> 8 multiple choice on Newton's laws (one on connected objects)" + sub([FL("general").mc]),
       "<b>Part 2:</b> 3 problems: (a) draw the free-body diagram; (b) calculate; (c) a follow-up question" +
-        sub(typeLinks("general", G_TYPES)),
-    ], review: [FL("general").rg, FL("general").mix], types: G_TYPES },
+        sub([FL("general").er + sub(typeLinks("general", G_TYPES))]),
+    ], review: [FL("general").rg], types: G_TYPES,
+    online: [{ title: "Unit 3 Multiple Choice Practice (online)", url: "#general-midterm-test-u3" }, { title: "Unit 3 Extended Response (online)", url: "#general-prep" }] },
 ];
 Gn.printables = [P.gP31, P.gP32, P.gP313, P.gReview];
 
@@ -147,7 +149,7 @@ window.STUDY = (cls) => {
   return [
     `${x(f + "Unit3_Review_Guide.pdf", "Unit 3 Review Guide")} (${x(f + "Unit3_Review_Guide_Key.pdf", "Full Solutions")})`,
     `${a(`#${cls}-midterm-test-u3`, "Unit 3 Multiple Choice Practice")}`,
-    `${a(`#${cls}-unit-3-practice`, "Online Practice: Practice a Mix")}`,
+    `${a(`#${cls}-prep`, "Unit 3 Extended Response")}`,
     `${x("Physics_Equation_Sheet.pdf", "Equation Sheet")}`,
   ];
 };
@@ -266,7 +268,7 @@ function build(U, cls, P, d, hasBoard, has34) {
     // Riley 12-10: the ramp worked examples stay on the 3.3 section page, not on the 12/10 day
     // Riley 12-10: review days also link the review guide's Full Solutions; the day before the test links Test Prep
     if (r[3] === "unit3-review") r[5].splice(1, 0, F("Full Solutions", P.Review.key));
-    if (r[0] === "2026-12-10") r[5].push({ title: "Unit 3 Extended Response (online)", url: `#${cls}-prep` });
+    if (r[0] === "2026-12-10") r[5].push({ title: "Unit 3 Extended Response (online)", url: `#${cls}-prep` }, { title: "Unit 3 Multiple Choice Practice (online)", url: `#${cls}-midterm-test-u3` });
     r[6] = HW.filter(([re, l]) => l && re.test(r[2] || "")).map(([, l]) => l).filter((l, i, a) => a.findIndex(x => x.url === l.url) === i);
   });
 }
