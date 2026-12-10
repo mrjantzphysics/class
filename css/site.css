@@ -549,3 +549,12 @@ p.ptstep label { cursor: pointer; }
 code.cc { font-size: 15px; background: #fff; border: 1px solid #ccc; padding: 4px 8px; border-radius: 3px; }
 .setsum table { margin: 8px 0; }
 b.bad { color: #a23b16; }
+/* midterm quiz results (js/ps-results.js) */
+.psp table.rtab td.rok { color: #070; }
+.psp table.rtab td.rno { color: #b00; font-weight: bold; }
+.psp .rsend { max-width: 640px; margin: 14px 0; border-left: 4px solid #6b3fa0; }
+.psp .rsend a.btn { display: inline-block; padding: 6px 14px; background: #6b3fa0; color: #fff; border-radius: 4px; text-decoration: none; font-weight: bold; }
+.psp .rplan { border: 1px solid #ccc; border-radius: 4px; padding: 6px 12px; margin: 8px 0; max-width: 760px; }
+.psp .rplan p { margin: 2px 0; }
+.psp .rplan .rmiss { color: #444; }
+.psp .rplan ol.rsteps { margin: 4px 0 2px; padding-left: 22px; }

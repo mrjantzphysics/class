@@ -11,8 +11,13 @@ window.PS_MIDTERM = {
   date: "Thursday 12/17",
   about: "The midterm is Thursday, December 17. It has 100 multiple-choice questions on the Level 1 and Level 2 targets from Units 1-6. You will have a full periodic table during the test.",
   guide: [L("Midterm Study Guide (PDF)","f","1N3tm2_gb_GsWhFw0xiFjKBKvqeJ7KLRF")],
-  key: [L("Full Solutions (PDF)","f","1PZmXuZKCNLhQGJ__oaWxGRP3Zy4GOWOz")]
+  key: [L("Full Solutions (PDF)","f","1PZmXuZKCNLhQGJ__oaWxGRP3Zy4GOWOz")],
+  // first page of each unit in the study guide PDF (7 = answers), for "Study guide: pages 4-5" in quiz results
+  pages: {1: 2, 2: 4, 3: 6, 4: 8, 5: 11, 6: 13, 7: 15}
 };
+// Riley 12-10: midterm quiz results go to Mr. Jantz through a Google Form (pre-filled link; entry = the Results question).
+// null = no "Send my results" box.
+window.PS_RESULTS_FORM = null;
 // Riley 12-09: "get the other units added to the website as coming soon" (names from the PS.# shared-drive folders). Gray, not linked.
 window.PS_SOON = [{n:7,name:"States of Matter"},{n:8,name:"Reactions of Matter"},{n:9,name:"Data Analysis and Graphing"},{n:10,name:"Motion"},
   {n:11,name:"Forces"},{n:12,name:"Energy"},{n:13,name:"Waves, Sound and Light"},{n:14,name:"Electricity"}];
