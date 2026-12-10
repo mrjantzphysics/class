@@ -355,7 +355,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <p>${esc(M.about)}</p>
         ${window.PS_QUIZ_SET ? `<div class="box"><b class="t">Practice online</b>
           ${window.PS_MC_VIEW ? `<a href="#${c.id}-midterm-test"><b>Practice Midterm</b></a> (100 multiple-choice questions like the real midterm, a new test each time)<br>` : ""}
-          <a href="#${c.id}-midterm-quiz"><b>Midterm Review Quiz</b></a> (shorter, type-in answers, Level 1 and 2 questions from every unit)<br>
+          <a href="#${c.id}-midterm-quiz"><b>Midterm Review Quiz</b></a> (type-in answers, Level 1 and 2 questions from every unit)<br>
           <span class="small">Both show your score for each unit so you know what to study.</span></div>` : ""}
         <h3>How to study</h3>
         <ol><li>Work through the study guide one unit at a time.</li>
