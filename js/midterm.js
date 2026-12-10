@@ -54,6 +54,7 @@
   window.midtermDecks = deckLinks;
   // one-line descriptions for the problem-type menu on each unit's practice page
   window.PRACTICE_BLURB = {
+    splitComp: "Split a pull, a push, a launch velocity, gravity on a ramp, or a rope measured from the vertical.",
     derivePull: "A rope pulls at an angle on a rough floor: type the expression for the acceleration.",
     deriveLift: "A cable lifts a load from rest a height in a time: type the expression for the tension.",
     deriveRamp: "A box is shoved up a rough ramp: type the expression for how far it slides.",
