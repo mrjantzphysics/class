@@ -69,13 +69,13 @@
     const Ls = Math.min(240 / Math.cos(r), 130 / Math.sin(r));   // slope length that fits
     const xt = x0 + Ls * Math.cos(r), yt = y0 - Ls * Math.sin(r);
     // block and distance arrow are drawn on a flat line, then rotated up to the slope
-    const bpos = up ? Ls * 0.42 : Ls - 75;
+    const bpos = up ? Math.min(Math.max(Ls * 0.42, (vi ? 42 : 0) / Math.sin(r) - 17), Ls - 100) : Ls - 75;   // room under the block for the v_i arrow
     const onSlope = `<g transform="rotate(${-th} ${x0} ${y0})">
       <rect x="${x0 + bpos}" y="${y0 - 26}" width="34" height="26" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/>
       ${d ? (up ? dim(x0 + bpos + 38, y0 - 34, x0 + Ls - 10, y0 - 34) + `<text x="${x0 + (bpos + 38 + Ls - 10) / 2}" y="${y0 - 40}" text-anchor="middle" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`
         : dim(x0 + bpos - 4, y0 - 34, x0 + bpos - 90, y0 - 34) + `<text x="${x0 + bpos - 47}" y="${y0 - 40}" text-anchor="middle" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`) : ""}
-      ${vi && up ? arrow(x0 + bpos - 50, y0 - 10, x0 + bpos - 6, y0 - 10) + `<text x="${x0 + bpos - 54}" y="${y0 - 6}" text-anchor="end" font-size="11">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${vi} m/s</text>` : ""}
-      ${vi && !up ? arrow(x0 + bpos - 3, y0 - 10, x0 + bpos - 40, y0 - 10) + `<text x="${x0 + bpos - 44}" y="${y0 - 6}" text-anchor="end" font-size="11">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${vi} m/s</text>` : ""}
+      <!-- Riley 12-10: velocity arrow sits under the block (inside the ramp), blue, so it is not read as a force -->
+      ${vi ? (up ? arrow(x0 + bpos - 5, y0 + 13, x0 + bpos + 39, y0 + 13, { c: "#1a4fb0" }) : arrow(x0 + bpos + 39, y0 + 13, x0 + bpos - 5, y0 + 13, { c: "#1a4fb0" })) + `<text x="${x0 + bpos + 17}" y="${y0 + 29}" text-anchor="middle" font-size="11" fill="#1a4fb0">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${vi} m/s</text>` : ""}
     </g>`;
     const mx = x0 + (bpos + 17) * Math.cos(r) - 40 * Math.sin(r), my = y0 - (bpos + 17) * Math.sin(r) - 40 * Math.cos(r);
     return svg(`<path d="M${x0},${y0} L${xt},${y0} L${xt},${yt} z" fill="#eee" stroke="#000" stroke-width="1.5"/>` + onSlope +

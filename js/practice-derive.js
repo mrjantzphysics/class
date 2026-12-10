@@ -120,8 +120,8 @@
     return {
       title: "Derive: shoved up a rough ramp",
       intro: `${who} up a ramp tilted $\\theta = ${th}^\\circ$ above horizontal. It leaves the push moving at $v_i = ${v}\\text{ m/s}$ and slides up until it stops. The coefficient of kinetic friction is $\\mu_k = ${mu}$.`,
-      diagram: svg(`<polygon points="20,140 240,140 240,${140 - 220 * Math.tan(th * D2R)}" fill="#eee" stroke="#000" stroke-width="1.5"/>` + boxR(80, 140 - 60 * Math.tan(th * D2R) - 28, 36, 26, "", -th) +
-        tx(55, 135, `${th}°`, { s: 11 }) + tx(170, 160, `μ<tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}`, { i: 1 }) + ln(70, 140 - 50 * Math.tan(th * D2R) - 40, 70 + 60 * c, 140 - 50 * Math.tan(th * D2R) - 40 - 60 * s, { c: B, ar: 1 }) + tx(60, 140 - 50 * Math.tan(th * D2R) - 48, `v = ${v} m/s`, { c: B, s: 11 }), 260, 170),
+      diagram: svg(`<polygon points="20,140 240,140 240,${140 - 220 * Math.tan(th * D2R)}" fill="#eee" stroke="#000" stroke-width="1.5"/>` + boxR(142, 140 - 140 * Math.tan(th * D2R) - 26, 36, 26, "", -th) +
+        tx(72, 136, `${th}°`, { s: 11 }) + tx(170, 160, `μ<tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}`, { i: 1 }) + /* Riley 12-10: velocity arrow under the block, inside the ramp, so it is not read as a force */ ln(160 - 25 * c + 13 * s, (140 - 140 * Math.tan(th * D2R)) + 25 * s + 13 * c, 160 + 25 * c + 13 * s, (140 - 140 * Math.tan(th * D2R)) - 25 * s + 13 * c, { c: B, ar: 1 }) + `<text x="${160 + 27 * s}" y="${(140 - 140 * Math.tan(th * D2R)) + 27 * c}" text-anchor="middle" font-size="11" fill="${B}" transform="rotate(${-th} ${160 + 27 * s} ${(140 - 140 * Math.tan(th * D2R)) + 27 * c})">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${v} m/s</text>`, 260, 170),
       parts: [expr("Derive an expression for the distance it slides up the ramp ($d$) in terms of $v_i$, $\\theta$, $\\mu_k$, and $g$", "d", "\\dfrac{v_i^2}{2g(\\sin\\theta + \\mu_k\\cos\\theta)}", [V.v, V.th, V.mu, V.g],
         x => x["v_i"] * x["v_i"] / (2 * x.g * (Math.sin(x["θ"]) + x["μ_k"] * Math.cos(x["θ"])))),
         num("Solve for the distance", "d", U.m, d),
