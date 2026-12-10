@@ -131,8 +131,8 @@
   });
   add("u1-slope-area", 1, "b", () => {
     const v = pick([
-      ["the slope of a position vs. time graph", "Velocity", "Slope of position vs. time = rise over run = change in position ÷ change in time = velocity."],
-      ["the slope of a velocity vs. time graph", "Acceleration", "Slope of velocity vs. time = change in velocity ÷ change in time = acceleration."],
+      ["the slope of a position vs. time graph", "Velocity", "Slope of position vs. time = $\\dfrac{\\text{rise}}{\\text{run}} = \\dfrac{\\text{change in position}}{\\text{change in time}}$ = velocity."],
+      ["the slope of a velocity vs. time graph", "Acceleration", "Slope of velocity vs. time = $\\dfrac{\\text{change in velocity}}{\\text{change in time}}$ = acceleration."],
       ["the area under a velocity vs. time graph", "Displacement", "Area under velocity vs. time = velocity × time = displacement."],
       ["the area under an acceleration vs. time graph", "Change in velocity", "Area under acceleration vs. time = acceleration × time = change in velocity."]]);
     const others = ["Velocity", "Acceleration", "Displacement", "Change in velocity", "Position"].filter(x => x !== v[1]);
@@ -532,7 +532,7 @@
     const list = pick([true, false]) ? `${big} N to the ${bigDir} and ${small} N to the ${smallDir}` : `${small} N to the ${smallDir} and ${big} N to the ${bigDir}`;
     const d = big - small, R = bigDir === "right" ? big : small, Lf = bigDir === "right" ? small : big;
     return { qs: [{ q: `Two forces act on a ${m} kg box on frictionless ice: ${list}. What is the net force?`, ch: [`${d} N to the ${bigDir}`, `${big + small} N to the ${bigDir}`, `${d} N to the ${smallDir}`, `${sf(Math.hypot(big, small))} N to the ${bigDir}`],
-      why: `Right is +: ΣF = ${R} − ${Lf} = ${String(R - Lf).replace("-", "−")} N, so ${d} N to the ${bigDir}.` }] };
+      why: `Right is +: $\\Sigma F = ${R} - ${Lf} = ${R - Lf}$ N, so ${d} N to the ${bigDir}.` }] };
   });
   add("u3-weight-moon", 3, "b", () => ({ qs: [{ q: "An astronaut travels from Earth to the Moon. Which is true?", ch: ["Her mass stays the same, but her weight is less.", "Her mass and weight both stay the same.", "Her mass is less, but her weight stays the same.", "Her mass and weight are both less."],
     why: "Mass is the amount of matter, so it does not change. Weight is $F_g = mg$, and $g$ is smaller on the Moon." }] }));

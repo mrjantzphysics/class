@@ -892,7 +892,7 @@
           S.lines([`x_f = v_{ix}t`, `x_f = (v_i\\cos\\theta)\\left(\\dfrac{2v_i\\sin\\theta}{9.8}\\right)`, `x_f = \\dfrac{2v_i^2\\sin\\theta\\cos\\theta}{9.8}`, `v_i = \\sqrt{\\dfrac{9.8\\,x_f}{2\\sin\\theta\\cos\\theta}}`, `v_i = \\sqrt{\\dfrac{9.8(${Rs})}{2\\sin ${th}^\\circ\\cos ${th}^\\circ}}`, `v_i = ${q(v, U.ms)}`]),
           S.part(1, "Time in the air"),
           S.lines([`t = \\dfrac{2v_i\\sin\\theta}{9.8}`, `t = \\dfrac{2(${sf(v)})\\sin ${th}^\\circ}{9.8}`, `t = ${q(t, U.s)}`]),
-          S.say("<b>Check:</b> doubling the distance needs √2 times the speed, not twice."),
+          S.say("<b>Check:</b> doubling the distance needs $\\sqrt{2}$ times the speed, not twice."),
         ],
       };
     }

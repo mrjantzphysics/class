@@ -211,7 +211,7 @@
       parts: [expr("Derive an expression for the horizontal distance it travels before it lands ($x$) in terms of $v_i$, $h$, and $g$", "x", "v_i\\sqrt{\\dfrac{2h}{g}}", [V.v, V.h, V.g], x => x["v_i"] * Math.sqrt(2 * x.h / x.g)),
         num("Solve for the horizontal distance", "x", U.m, x),
         choice(`Use your expression from (a): if the ${vary === "v" ? "launch speed" : "height"} is multiplied by ${k}, the distance is multiplied by`,
-          vary === "v" ? (k === 2 ? ["2", "4", "√2"] : ["3", "9", "√3"]) : (k === 4 ? ["2", "4", "16"] : ["3", "9", "81"]), 0)],
+          vary === "v" ? (k === 2 ? ["2", "4", "$\\sqrt{2}$"] : ["3", "9", "$\\sqrt{3}$"]) : (k === 4 ? ["2", "4", "16"] : ["3", "9", "81"]), 0)],
       steps: [S.setup([
           ["Set up", "Origin on the floor below the edge, up is +. It leaves horizontally, so $v_{iy} = 0$."],
           ["Split, then fill the table", "Nothing to split. x-world: $v_{ix} = v_i$, $a_x = 0$. y-world: $y_i = h$, $y_f = 0$, $v_{iy} = 0$, $a_y = -g$."],
@@ -243,7 +243,7 @@
       parts: [time ? expr("Derive an expression for the time in the air ($t$) in terms of $v_i$, $\\theta$, and $g$", "t", "\\dfrac{2v_i\\sin\\theta}{g}", [V.v, V.th, V.g], x => 2 * x["v_i"] * Math.sin(x["θ"]) / x.g)
         : expr("Derive an expression for the horizontal range ($R$) in terms of $v_i$, $\\theta$, and $g$", "R", "\\dfrac{2v_i^2\\sin\\theta\\cos\\theta}{g}", [V.v, V.th, V.g], x => 2 * x["v_i"] * x["v_i"] * Math.sin(x["θ"]) * Math.cos(x["θ"]) / x.g),
         time ? num("Solve for the time in the air", "t", U.s, T) : num("Solve for the range", "R", U.m, R),
-        choice(`Use your expression from (a): if the launch speed is multiplied by ${k} (same angle), the ${time ? "time" : "range"} is multiplied by`, k === 2 ? ["2", "4", "√2"] : ["3", "9", "√3"], time ? 0 : 1)],
+        choice(`Use your expression from (a): if the launch speed is multiplied by ${k} (same angle), the ${time ? "time" : "range"} is multiplied by`, k === 2 ? ["2", "4", "$\\sqrt{2}$"] : ["3", "9", "$\\sqrt{3}$"], time ? 0 : 1)],
       steps: [S.setup([
           ["Set up", "Origin at the launch point, up and forward are +. It lands at the same height, so $y_i = y_f = 0$."],
           ["Split, then fill the table", S.lines([`v_{ix} = v_i\\cos\\theta`, `v_{iy} = v_i\\sin\\theta`]) + "x-world: $a_x = 0$. y-world: $y_i = y_f = 0$, $a_y = -g$."],
