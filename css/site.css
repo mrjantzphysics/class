@@ -615,3 +615,15 @@ table.tres tr.ok td.n { color: #2e7d32; } table.tres tr.no td.n { color: #b23b3b
 table.tres td.pa { white-space: nowrap; font-size: 13px; }
 @media (max-width: 900px) { .ptest.tdone .pwrap { grid-template-columns: 1fr; } }
 table.tres tr.cur td { background: #eef3fb; } table.tres tr.cur td:first-child a { font-weight: bold; }
+/* Riley 12-10: bigger tests (MC practice, PS tests and practice) put results in a right column after Submit, like Test Prep */
+body.tmdone .tmwrap { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+body.tmdone .tmside { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
+.tmside:empty { display: none; }
+.tmside .tmbox { padding: 12px 14px; }
+.tmside .tmbox h2 { margin: 0 0 4px; font-size: 20px; }
+.tmside .tmgrid { margin: 6px 0; }
+.tmside .unitscore table, .tmside table { font-size: 14px; }
+.tmside .btns { margin: 8px 0 4px; }
+@media (max-width: 900px) { body.tmdone .tmwrap { display: block; } body.tmdone .tmside { position: static; max-height: none; } }
+.tmmain { min-width: 0; overflow-x: auto; }
+.tmside .tmres-src .score { display: none; }

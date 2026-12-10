@@ -288,7 +288,12 @@
       return (dash ? line(sx, sy, x, y, { d: 1, w: 1.3 }) + `<polygon points="${x},${y} ${x - 7 * Math.cos(r) + 3 * Math.sin(r)},${y + 7 * Math.sin(r) + 3 * Math.cos(r)} ${x - 7 * Math.cos(r) - 3 * Math.sin(r)},${y + 7 * Math.sin(r) - 3 * Math.cos(r)}" fill="#555"/>` : arrow(sx, sy, x, y)) +
         t(lx, ly, label, { a: dx > 0 ? "start" : dx < 0 ? "end" : Math.cos(r) > 0.3 ? "start" : Math.cos(r) < -0.3 ? "end" : "middle", s: 12, c: dash ? "#555" : "#000" });
     }).join("");
-    return svg(ax + arrows + `<circle cx="${cx}" cy="${cy}" r="${forces.some(f => f[4]) ? Math.max(...forces.map(f => Math.abs(f[4] || 0))) + 4 : 5}" fill="#000"/>` + (o.note ? t(140, 212, o.note, { s: 11 }) : ""), 280, 220);
+    const boxBg = forces.some(f => f[4]) && D.fbdStyle === "box" ? (() => { const h = Math.max(...forces.map(f => Math.abs(f[4] || 0))) + 7; return `<rect x="${cx - h}" y="${cy - h}" width="${2 * h}" height="${2 * h}" fill="#f2e6cf" stroke="#000" stroke-width="1.5" transform="rotate(${-((o.tilt || 0) % 90)} ${cx} ${cy})"/>`; })() : "";
+    return svg(ax + boxBg + arrows + `${(() => { const off = forces.some(f => f[4]), st = D.fbdStyle || "bar";   // Riley 12-10: no big dot
+      if (off && st === "box") return "";
+      if (off && st === "bar") return forces.filter(f => f[4]).map(f => { const r = f[0] * Math.PI / 180; let px = Math.sin(r), py = Math.cos(r); if (px < -1e-6 || (Math.abs(px) < 1e-6 && py < 0)) { px = -px; py = -py; } return line(cx, cy, cx + f[4] * px, cy + f[4] * py, { w: 2 }); }).join("") + `<circle cx="${cx}" cy="${cy}" r="5" fill="#000"/>`;
+      if (off && st === "big") return `<circle cx="${cx}" cy="${cy}" r="${Math.max(...forces.map(f => Math.abs(f[4] || 0))) + 4}" fill="#000"/>`;
+      return `<circle cx="${cx}" cy="${cy}" r="5" fill="#000"/>`; })()}` + (o.note ? t(140, 212, o.note, { s: 11 }) : ""), 280, 220);
   };
   const sub = (a, b) => `${a}<tspan baseline-shift="sub" font-size="9">${b}</tspan>`;
   D.sub = sub;

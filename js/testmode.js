@@ -10,11 +10,14 @@
     attach(o) {
       const n = o.pages.length, st = { done: false, flags: o.pages.map(() => false), marks: null };
       const head = document.createElement("div"); head.className = "tmhead";
-      const slot = document.createElement("div"); slot.className = "tmres";
       const bar = document.createElement("div"); bar.className = "tmbar";
       document.querySelectorAll("a.tmup").forEach(a => a.remove());
       const up = document.createElement("a"); up.className = "tmup"; up.href = "#"; up.textContent = "↑ Question list";
-      o.host.before(head); head.after(slot); o.host.after(bar); document.body.append(up);
+      // Riley 12-10: after Submit the results sit in a right-hand column (same as Test Prep), questions on the left
+      const wrap = document.createElement("div"); wrap.className = "tmwrap";
+      const main = document.createElement("div"); main.className = "tmmain";
+      const side = document.createElement("aside"); side.className = "tmside";
+      o.host.before(wrap); main.append(head, o.host, bar); wrap.append(main, side); document.body.append(up);
       o.host.classList.add("tmpages", "tmscroll");
       up.onclick = e => { e.preventDefault(); head.scrollIntoView({ behavior: "smooth" }); };
       // a flag on every question
@@ -50,15 +53,20 @@
         st.done = true; st.marks = o.submit();
         document.body.classList.add("tmdone");
         o.pages.forEach((pg, k) => pg.classList.add(st.marks[k] ? "tmright" : "tmwrong"));
-        slot.innerHTML = ""; if (o.results) slot.append(o.results);
-        if (n > 1) slot.insertAdjacentHTML("beforeend", `<p class="tmtip">Green = right, red = missed. Click a number to jump to that question.</p>`);
+        const right = st.marks.filter(Boolean).length;
+        side.innerHTML = `<div class="prob setsum tmbox"><h2>Results</h2><p class="tscore"><b>${right} of ${n}</b> questions right</p>
+          ${n > 1 ? `<p class="tnav tsm tmgrid">${o.pages.map((_, k) => `<button type="button" data-q="${k}" class="${st.marks[k] ? "right" : "wrong"}" aria-label="Question ${k + 1}, ${st.marks[k] ? "right" : "missed"}">${k + 1}</button>`).join("")}</p>
+          <p class="small">Green = right, red = missed. Click a number to see that question.</p>` : ""}</div>`;
+        const box = side.querySelector(".tmbox");
+        if (o.results) box.append(o.results);
+        side.querySelectorAll("[data-q]").forEach(b => b.onclick = () => jump(+b.dataset.q));
         bar.innerHTML = ""; nav(); head.scrollIntoView();
       }
       const refresh = () => { if (!st.done) setTimeout(nav, 0); };
       ["input", "change", "keyup"].forEach(ev => o.host.addEventListener(ev, refresh));
       o.host.addEventListener("click", e => { if (!e.target.closest(".tmflag")) refresh(); });
       TESTMODE._msg = refresh;
-      document.body.classList.remove("tmdone");
+      document.body.classList.remove("tmdone"); side.innerHTML = "";
       window.addEventListener("hashchange", () => up.remove(), { once: true });
       subBar(); nav();
       return { state: st, refresh: nav, jump };
