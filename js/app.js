@@ -1105,7 +1105,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ok = !extra.length && !missing.length && !wrong.length;
           msg = extra.length ? `${fbdLbl(pt, extra[0])} is not acting here. Every force needs something that exerts it.`
             : missing.length ? `Something is missing. Check gravity and everything touching the object.`
-            : `Check the direction of ${fbdLbl(pt, wrong[0])}.`;
+            : wrong.length ? `Check the direction of ${fbdLbl(pt, wrong[0])}.` : "";
           row.querySelector(".fbdb").classList.toggle("done", ok);
         } else if (pt.type === "expr") {
           const raw = row.querySelector(".xin").value.trim();
