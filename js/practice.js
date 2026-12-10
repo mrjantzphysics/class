@@ -443,6 +443,7 @@
       return {
         title: "Land directly across",
         intro: `Mr. White can row at ${g3(vb)} m/s relative to the water. The river is ${d} m wide and flows at ${g3(vc)} m/s. He wants to land directly across from where he starts.`,
+        diagram: window.DIAG ? DIAG.aim({ v: g3(vb), vc: g3(vc), w: d }) : "",
         parts: [
           num("Angle to aim upstream (from straight across)", "\\theta", U.deg, th, { abs: 0.6 }),
           num("Speed across the river (relative to shore)", "v", U.ms, v),
@@ -466,6 +467,7 @@
     return {
       title: "Fly due north in a crosswind",
       intro: `A pilot flies at ${vp} km/h relative to the air. The wind blows toward the east at ${vw} km/h. The airport is ${D} km due north.`,
+      diagram: window.DIAG ? DIAG.aim({ plane: true, v: vp, vc: vw, w: D }) : "",
       parts: [
         num("Heading angle west of north", "\\theta", U.deg, th, { abs: 0.6 }),
         num("Speed relative to the ground", "v", U.kmh, v),

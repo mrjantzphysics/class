@@ -131,6 +131,12 @@ table.sched tr.past td { color: #555; }
 table.sched td.brk { text-align: center; font-style: italic; }
 .box.today { border: 2px solid #000; }
 .box.today p { margin: 4px 0; }
+.box.today .ct { margin: 3px 0; }
+.box.today .cl, .box.today .ch { margin-top: 6px; }
+.box.today ul.cell { margin: 0; padding-left: 1.2em; }
+.box.today a.full { display: inline-block; margin-top: 8px; }
+.box.today.quizday { background: #dbe9f7; }
+.box.today.testday { background: #fbefc8; }
 
 /* site menu: class tabs, then the class's units and pages */
 nav.site { max-width: 1100px; padding: 14px 28px 0; }
@@ -361,11 +367,19 @@ table.helpbox ul { margin: 0; padding-left: 18px; } table.helpbox li { margin: 4
 /* Calendar tab (Riley 12-08) */
 .calnav { display: flex; align-items: center; justify-content: space-between; margin: 8px 0; }
 .calnav h2 { margin: 0; }
+/* Riley 12-09: month bar */
+.calmonths { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 4px; }
+.calmonths button, .calmonths b { font: inherit; padding: 3px 10px; border: 1px solid var(--line, #bbb); border-radius: 4px; background: #fff; cursor: pointer; }
+.calmonths b { background: var(--tint); border-color: var(--acc); cursor: default; }
 .calnav button { font: inherit; padding: 4px 12px; border: 1px solid var(--line, #bbb); background: #fff; border-radius: 4px; cursor: pointer; }
 table.cal { width: 100%; border-collapse: collapse; table-layout: fixed; }
 table.cal th { background: var(--tint); padding: 6px; border: 1px solid #999; }
 table.cal td { vertical-align: top; border: 1px solid #999; height: 110px; padding: 4px 6px; font-size: 0.9em; }
 table.cal td.out { background: #f4f4f4; }
+/* Riley 12-09: no-school days gray, quiz/test/exam days light gold */
+table.cal td.offday { background: #e4e4e4; }
+table.cal td.testday { background: #fbefc8; }
+table.cal td.quizday { background: #dbe9f7; }
 table.cal td.now { background: var(--tint); outline: 2px solid var(--acc); outline-offset: -2px; }
 table.cal td.past { color: #444; }
 table.cal .cd { font-weight: bold; color: #555; }
@@ -375,21 +389,39 @@ table.cal .cu { font-size: 0.8em; color: #666; }
 table.cal .cl, table.cal .ch { margin-top: 3px; }
 table.cal ul.cell { margin: 0; padding-left: 1.1em; }
 table.cal .cev.off { color: #777; font-style: italic; }
+table.cal .cev.delay { font-style: italic; font-weight: bold; }   /* Riley 12-09: delay days */
 table.cal .ct + .ct { margin-top: 3px; }
 table.seq a.topic .sec { margin-right: 2px; }
 
-/* derive-an-expression input (Riley 12-08) */
-.xwrap { display: block; margin: 6px 0 2px; }
-.prob .xwrap input.xin { width: min(420px, 90%); font-size: 1.05em; font-family: Cambria, Caladea, serif; }
-.xbar { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
-.xbar .xk { min-width: 38px; padding: 3px 8px; background: #fff; border: 1px solid #bbb; border-radius: 6px; cursor: pointer; }
+/* derive-an-expression math box (Riley 12-09 picked "types like Desmos"; js/mathbox.js) */
+.xwrap { display: block; margin: 8px 0 2px; }
+.mbox { position: relative; display: flex; align-items: center; width: min(560px, 100%); min-height: 64px; box-sizing: border-box; padding: 2px 14px;
+  background: #fff; border: 2px solid #9aa7b8; border-radius: 8px; cursor: text; overflow-x: auto; font-size: 1.12em; }
+.mbox.focus { border-color: #2b5ea7; box-shadow: 0 0 0 3px #dbe7f7; }
+.part.done .mbox, .mbox.right { border-color: #2e8b47; }
+.mbox .katex-display { margin: 6px 0; text-align: left; }
+.mbox .katex-display > .katex { text-align: left; }
+.mbx-in { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; font-size: 16px; }
+.mbx-caret { border-left: 1.6px solid #1a3f7a; margin: 0 -0.8px 0 1px; animation: mbxblink 1.05s step-end infinite; }
+@keyframes mbxblink { 50% { border-color: transparent; } }
+.mbx-slot { display: inline-block; background: #e6edf7; border: 1px dashed #9db3d3; border-radius: 2px; }
+.xbar { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 4px; }
+.xbar .xk { min-width: 42px; height: 38px; padding: 2px 9px; background: #fff; border: 1px solid #bbb; border-radius: 6px; cursor: pointer; }
 .xbar .xk:hover { background: #f1f1f1; }
-.xprev { min-height: 2.6em; padding: 4px 8px; background: #fafafa; border-left: 3px solid #ccc; font-size: 1.1em; }
-.xprev.bad { color: #999; }
+.xbar .xk.xs { margin-left: 10px; }
+.xhelp { margin: 2px 0 6px; font-size: 13px; color: #555; }
+.xhelp summary { cursor: pointer; list-style: none; }
+.xhelp summary::-webkit-details-marker { display: none; }
+.xhelp summary .more { color: #2b5ea7; text-decoration: underline; margin-left: 4px; }
+.xhelp[open] summary .more { display: none; }
+.xhelp ul { margin: 4px 0 0; padding-left: 1.3em; }
+.xhelp code { background: #f1f1f1; padding: 0 3px; border-radius: 3px; }
+.xhelp kbd { font-family: Consolas, monospace; font-size: 12px; background: #f6f6f6; border: 1px solid #ccc; border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
+.xwrap + .fb { display: block; margin: 6px 0 0; font-weight: normal; }
+.xwrap + .fb.no { padding: 5px 10px; background: #fdf1ec; color: #8a2c0c; border-left: 4px solid #c2522b; border-radius: 4px; }
+.xwrap + .fb.ok { padding: 5px 10px; background: #e9f6ec; color: #17612b; border-left: 4px solid #2e8b47; border-radius: 4px; font-weight: bold; }
 .mixbtn { margin: 4px 0 12px; }
 .ptmix { margin: 0 0 8px; }
-.xhelp { margin: 2px 0 6px; font-size: 13px; color: #555; }
-.xhelp code { background: #f1f1f1; padding: 0 3px; border-radius: 3px; }
 /* ranking tasks (Riley 12-08) */
 .rks { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin: 6px 0; }
 .rk { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; }
@@ -474,3 +506,40 @@ p.examwhen { margin: 4px 0 10px; font-size: 17px; }
 .box.fmt li.ind { margin-left: 18px; list-style: circle; }
 .olnav { margin: 4px 0 6px; }
 h2.olh { margin-top: 28px; }
+table.tother { margin-top: 18px; }
+
+/* PS unit page practice table (Riley 12-08) */
+.lvtab td { vertical-align: top; line-height: 1.5; }
+.lvtab .li { margin: 0 0 6px; line-height: 1.3; }
+.gtab { margin: 6px 0 4px; } .gtab td { vertical-align: middle; }
+input.gin { font: inherit; padding: 3px 5px; border: 1px solid #aaa; border-radius: 3px; }
+.gtot { background: var(--tint); border: 1.5px solid var(--acc); border-radius: 6px; padding: 10px 14px; margin: 8px 0 12px; display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+.gtot b { font-size: 20px; color: var(--acc); margin-right: 18px; }
+.gtot #greset { margin-left: auto; }
+.gcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 4px 20px; }
+.gcols h3 { margin: 8px 0 2px; font-size: 16px; } .gp { color: #555; font-weight: normal; }
+button.gadd, button.gx { font: inherit; font-size: 13px; background: #fff; border: 1px solid #bbb; border-radius: 4px; padding: 2px 8px; cursor: pointer; }
+tr.gwhat td { background: #fff4d6; font-style: italic; }
+tr.gwhat input.gin { font-style: italic; background: #fffaf0; }
+.gwi { font-style: italic; color: #9a6400 !important; }
+h2 .gwi { font-size: 0.8em; font-weight: normal; margin-left: 8px; }
+
+/* calendar: stacked small links, click a day for its panel (Riley 12-09) */
+table.cal .cstack { margin-top: 4px; font-size: 0.85em; line-height: 1.35; border-left: 2px solid var(--tint); padding-left: 6px; }
+table.cal.clickable td[data-iso] { cursor: pointer; }
+table.cal.clickable td[data-iso]:hover { box-shadow: inset 0 0 0 2px var(--acc); }
+table.cal td.sel { box-shadow: inset 0 0 0 3px var(--acc); }
+.daypanel ul { margin: 0 0 6px 0; }
+table.cal ul.cfmt { margin: 2px 0 0 0; padding-left: 1.1em; font-size: 0.82em; line-height: 1.3; }
+table.cal ul.cfmt li { margin: 1px 0; }
+table.cal .ch ul { font-size: 0.85em; line-height: 1.35; margin: 2px 0 0 0; padding-left: 1.1em; }
+table.cal .ch ul ul { font-size: 1em; margin: 0; }
+table.cal .cstack ul { margin: 0; padding-left: 1em; }
+
+/* Retake request page (Riley 12-09) */
+.rgm { display: inline-block; padding: 8px 16px; border-radius: 6px; background: var(--accent, #1a5fb4); color: #fff !important; font-weight: 700; text-decoration: none; }
+table.rtk { border-collapse: collapse; max-width: 720px; width: 100%; }
+table.rtk th { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; width: 80px; }
+table.rtk td { padding: 4px 6px 4px 0; vertical-align: top; }
+table.rtk input, table.rtk textarea { width: 100%; font: inherit; padding: 4px 6px; border: 1px solid #bbb; border-radius: 4px; background: #fafafa; resize: none; }
+.rcopy { padding: 4px 12px; cursor: pointer; }
