@@ -731,9 +731,9 @@
     const want = row ? row[cls === "general" ? 1 : 0] : null;
     const C = (window.CLASSES || []).find(x => x.id === cls), unit = C && (C.units || []).find(x => x.num === u);
     const it = want && unit && unit.items.find(i => i.sec && (i.sec === want || i.sec.split("–")[0] === want));
-    if (!it) return [`Unit ${u}`, `${cls}-midterm-u${u}`, u * 100];
-    const [a, b] = it.sec.split("–")[0].split(".").map(Number);
-    return [`${it.sec} ${it.title}`, `${cls}-${it.sec.replace(/[.–]/g, "-").replace(/-+/g, "-")}-practice`, a * 100 + b];
+    if (!it) return [`Unit ${u}`, `${cls}-midterm-u${u}`, u * 100, "", `${cls}-unit-${u}`];
+    const [a, b] = it.sec.split("–")[0].split(".").map(Number), sl = `${cls}-${it.sec.replace(/[.–]/g, "-").replace(/-+/g, "-")}`;
+    return [it.title, `${sl}-practice`, a * 100 + b, it.sec, sl];
   };
   // per-test unit mix, close to last year's exams (honors 15/5/20 of 40, general 12/5/12 of 29)
   const QUOTA = { honors: { 1: 9, 2: 5, 3: 11 }, general: { 1: 9, 2: 6, 3: 10 } }, TOTAL = 25;   // Riley 12-08: 25 questions, like the real midterm
@@ -825,12 +825,12 @@
         box.querySelectorAll(".opt").forEach((o, k) => { o.classList.toggle("right", k === q.ans); o.classList.toggle("wrong", !!pk && k === +pk.value && !good); });
         const w = box.querySelector(".why"); w.hidden = false;
         w.innerHTML = `<b class="${good ? "ok" : "no"}">${good ? "✓ Correct." : pk ? `✗ The answer is ${"ABCDE"[q.ans]}.` : `Not answered. The answer is ${"ABCDE"[q.ans]}.`}</b> ${math(q.why || "")}`;
-        const [cn, cl, ord] = secOf(c.id, q.id, q.u);
-        const t = by[cn] = by[cn] || [0, 0, ord, cn, cl]; t[1]++; if (good) { t[0]++; ok++; }
+        const [cn, cl, ord, sec, sl] = secOf(c.id, q.id, q.u);
+        const t = by[cn] = by[cn] || [0, 0, ord, cn, cl, sec, sl]; t[1]++; if (good) { t[0]++; ok++; }
       });
       app.querySelector(".score").textContent = `${ok} of ${flat.length} correct`;
       const rows = Object.values(by).sort((a, b) => a[2] - b[2]);
-      app.querySelector(".unitscore").innerHTML = `<table class="uscore"><tr><th>Section</th><th>Correct</th><th></th></tr>${rows.map(([r, n, , cn, cl]) => `<tr><td>${esc(cn)}</td><td class="nowrap">${r} of ${n}</td><td>${r < n ? `<a href="#${cl}">Practice</a>` : "✓"}</td></tr>`).join("")}</table>`;
+      app.querySelector(".unitscore").innerHTML = `<table class="uscore"><tr><th>Section</th><th>Correct</th><th></th></tr>${rows.map(([r, n, , cn, cl, sec, sl]) => `<tr><td>${sec ? `<a href="#${sl}">${sec}</a> ` : ""}${esc(cn)}</td><td class="nowrap">${r} of ${n}</td><td>${r < n ? `<a href="#${cl}">Practice</a>` : "✓"}</td></tr>`).join("")}</table>`;
       return marks;
     }
     draw();
