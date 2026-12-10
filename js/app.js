@@ -683,9 +683,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       $("#tcout").innerHTML = rows.length ? `<table class="seq"><tr><th>Name</th><th>Class</th><th>Date</th><th>What</th><th>Score</th><th>Time</th><th>Check</th></tr>${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.cls || "")}</td><td>${esc(r.date || "")}</td><td>${esc(r.what || r.code)}</td><td>${r.tot ? `${r.right}/${r.tot} (${r.pct}%)` : ""}</td><td>${esc(r.time || "")}</td><td>${r.ok ? "✓" : `<b class="bad">doesn't match</b>`}</td></tr>`).join("")}</table>` : "<p>No codes found.</p>";
     };
   }
-  // Mock-ups for Riley (12-10): cleaner Online Practice hub layouts (?hub=a|b|c).
-  function hubData(c) {
-    const A = nextAssess(c);
+  // Riley 12-10: Online Practice hub = one drop-down per unit (plus Midterm). Each unit holds its own test prep;
+  // Splitting into Components lives in Unit 0. No descriptions (Riley: "too busy").
+  function onlineHubView({ c }) {
+    document.title = `${c.name} · Online Practice`;
+    const A = nextAssess(c), mc = window.HG_MC_VIEW && (window.MIDTERM || {})[c.id];
+    const li = l => `<li><a href="${l.href}">${esc(l.name)}</a>${l.note ? ` <small>${esc(l.note)}</small>` : ""}</li>`;
     const units = liveUnits(c).map(u => [u, unitTypes(c, u)]).filter(([, t]) => t.length).map(([u, types]) => {
       const secs = (u.items || []).filter(it => it.kind === "section" && (it.practice || []).some(k => PRACTICE[k]));
       const listed = new Set(secs.flatMap(it => it.practice));
@@ -693,61 +696,21 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const groups = secs.map(it => ({ title: `${it.sec} ${it.title}`, href: `#${c.id}-${itemId(it)}`, links: it.practice.filter(k => PRACTICE[k]).map(k => lk(k, it)) }));
       const rest = types.filter(([k, it]) => it && !listed.has(k));
       if (rest.length) groups.push({ title: "More", links: rest.map(([k, it]) => lk(k, it)) });
-      const whole = [{ name: "Practice a Mix", href: `#${c.id}-unit-${u.num}-practice` }, ...types.filter(([, it]) => !it).map(([k]) => lk(k, null))];
-      return { u, n: types.length, whole, groups };
+      if (u.num === 0 && window.SPLIT) groups.push({ title: "Splitting into Components", href: `#${c.id}-split`, links: [{ name: "Splitting: Forces and Velocities", href: `#${c.id}-split` }] });
+      const btns = [{ name: "Practice a Mix", href: `#${c.id}-unit-${u.num}-practice`, main: true }, ...types.filter(([, it]) => !it).map(([k]) => lk(k, null))];
+      const test = [];
+      if (A && A.u === u) test.push({ name: prepName(A), href: `#${c.id}-prep`, note: A.it.types ? `test ${fmtDate(A.iso)}` : fmtDate(A.iso) });
+      if (mc && u.num >= 1 && u.num <= 3) test.push({ name: `Unit ${u.num} Multiple Choice Practice`, href: `#${c.id}-midterm-test-u${u.num}` });
+      return { u, n: types.length, groups, btns, test };
     });
-    const review = [];
-    if (A) review.push({ name: prepName(A), href: `#${c.id}-prep`, note: `Test ${fmtDate(A.iso)}` });
-    if (A && A.it.types && window.HG_MC_VIEW) review.push({ name: `Unit ${A.u.num} Multiple Choice Practice`, href: `#${c.id}-midterm-test-u${A.u.num}` });
-    if (window.HG_MC_VIEW) review.push({ name: "Midterm Multiple Choice Practice Test", href: `#${c.id}-midterm-test` });
-    if ((window.MIDTERM || {})[c.id]) review.push({ name: "Midterm Review", href: `#${c.id}-midterm` });
-    const skills = [];
-    if (window.SPLIT) skills.push({ name: "Splitting into Components", href: `#${c.id}-split` });
-    if (spiralSeq(c).length) skills.push({ name: "Spiral Skills", href: `#${c.id}-spiral`, note: "New set every day" });
-    return { units, review, skills };
-  }
-  function hubMock(c, v) {
-    const { units, review, skills } = hubData(c);
-    const li = l => `<li><a href="${l.href}">${esc(l.name)}</a>${l.note ? ` <small>${esc(l.note)}</small>` : ""}</li>`;
-    const ul = ls => `<ul class="hl">${ls.map(li).join("")}</ul>`;
-    const unitBody = U => `<div class="hwhole">${U.whole.map(l => `<a class="${l.name === "Practice a Mix" ? "mbtn" : "hchip"}" href="${l.href}">${esc(l.name)}</a>`).join(" ")}</div>
-      <div class="hcols">${U.groups.map(g => `<div class="hcol"><h4>${g.href ? `<a href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}</h4>${ul(g.links)}</div>`).join("")}</div>`;
-    const ttl = `<h1>${esc(c.name)} · Online Practice</h1>`;
-    let body = "";
-    if (v === "a") {
-      const box = (t, ls) => `<div class="hbox"><h3>${t}</h3>${ul(ls)}</div>`;
-      body = `<div class="htop">${box("Reviews and Tests", review)}${box("Skills", skills)}</div>
-        ${units.map(U => `<details class="hdd"><summary><span>Unit ${U.u.num}: ${esc(U.u.title)}</span><small>${U.n} problem types</small></summary>${unitBody(U)}</details>`).join("")}`;
-    } else if (v === "b") {
-      const tabs = [["rev", "Reviews and Tests"], ["sk", "Skills"], ...units.map(U => [`u${U.u.num}`, `Unit ${U.u.num}`])];
-      const panes = { rev: `<h2>Reviews and Tests</h2>${ul(review)}`, sk: `<h2>Skills</h2>${ul(skills)}` };
-      units.forEach(U => panes[`u${U.u.num}`] = `<h2>Unit ${U.u.num}: ${esc(U.u.title)}</h2>${unitBody(U)}`);
-      const cur = new URLSearchParams(location.search).get("tab") || (units.length ? `u${units[units.length - 1].u.num}` : "rev");
-      body = `<div class="htabs">${tabs.map(([id, t]) => `<a class="${id === cur ? "on" : ""}" data-t="${id}" href="#">${t}</a>`).join("")}</div>
-        ${tabs.map(([id]) => `<div class="hpane" data-p="${id}" ${id === cur ? "" : "hidden"}>${panes[id]}</div>`).join("")}`;
-    } else {
-      const card = (t, inner, cls = "") => `<div class="hcard ${cls}"><h3>${t}</h3>${inner}</div>`;
-      body = `<div class="hgrid">${card("Reviews and Tests", ul(review), "hk")}${card("Skills", ul(skills), "hk")}
-        ${units.map(U => card(`Unit ${U.u.num}: ${esc(U.u.title)}`, `<p class="hcmix"><a href="${U.whole[0].href}">Practice a Mix ›</a></p>${U.groups.map(g => `<p class="hsec">${g.href ? `<a href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}</p>${ul(g.links)}`).join("")}${U.whole.length > 1 ? `<p class="hsec">Whole Unit</p>${ul(U.whole.slice(1))}` : ""}`)).join("")}</div>`;
-    }
-    app.innerHTML = ttl + body;
-    app.querySelectorAll(".htabs a").forEach(a => a.onclick = e => { e.preventDefault();
-      app.querySelectorAll(".htabs a").forEach(x => x.classList.toggle("on", x === a));
-      app.querySelectorAll(".hpane").forEach(p => p.hidden = p.dataset.p !== a.dataset.t); });
-  }
-  function onlineHubView({ c }) {
-    const hv = new URLSearchParams(location.search).get("hub");
-    if (hv) return hubMock(c, hv);
-    document.title = `${c.name} · Online Practice`;
-    const us = liveUnits(c).map(u => [u, unitTypes(c, u)]).filter(([, t]) => t.length);
-    const A = nextAssess(c), sp = spiralSeq(c);
-    const top = `<div class="mmenu">${A ? `<a class="mrow" href="#${c.id}-prep"><span>${esc(prepName(A))}</span><small>${A.it.types ? `Two of each extended response problem type on the test on ${esc(longDate(A.iso))}.` : `A practice set shaped like the quiz on ${esc(longDate(A.iso))}.`}</small><b>›</b></a>` : ""}
-      ${window.SPLIT ? `<a class="mrow" href="#${c.id}-split"><span>Splitting into Components</span><small>Next to the angle uses cos; across from the angle uses sin. Practice splitting forces and velocities.</small><b>›</b></a>` : ""}
-      ${sp.length ? `<a class="mrow" href="#${c.id}-spiral"><span>Spiral Skills</span><small>Three problems from earlier units. A new set comes out every day.</small><b>›</b></a>` : ""}</div>`;
-    app.innerHTML = `<h1>${esc(c.name)} · Online Practice</h1>${A || sp.length ? top : ""}
-      <p class="olnav">${us.map(([u]) => `<a href="#ol-${u.num}">Unit ${u.num}</a>`).join(" · ")}</p>
-      ${us.map(([u, t]) => `<h2 id="ol-${u.num}" class="olh">Unit ${u.num}: ${esc(u.title)}</h2>${onlineList(c, u, t)}`).join("")}`;
-    app.querySelectorAll(".olnav a").forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.getAttribute("href").slice(1)).scrollIntoView({ behavior: "smooth" }); });
+    const cur = A ? A.u.num : units.length ? units[units.length - 1].u.num : -1;
+    const body = U => `<div class="hwhole">${U.btns.map(l => `<a class="${l.main ? "mbtn" : "hchip"}" href="${l.href}">${esc(l.name)}</a>`).join(" ")}</div>
+      ${U.test.length ? `<div class="htest"><b>Test Prep</b><ul class="hl">${U.test.map(li).join("")}</ul></div>` : ""}
+      <div class="hcols">${U.groups.map(g => `<div class="hcol"><h4>${g.href ? `<a href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}</h4><ul class="hl">${g.links.map(li).join("")}</ul></div>`).join("")}</div>`;
+    const dd = (sum, n, inner, open) => `<details class="hdd"${open ? " open" : ""}><summary><span>${sum}</span>${n ? `<small>${n}</small>` : ""}</summary>${inner}</details>`;
+    const mid = (window.MIDTERM || {})[c.id] ? dd("Midterm", "", `<div class="hcols hmid"><ul class="hl">${[{ name: "Midterm Review", href: `#${c.id}-midterm` }, ...(mc ? [{ name: "Midterm Multiple Choice Practice Test", href: `#${c.id}-midterm-test`, note: "25 questions, new ones each time" }] : [])].map(li).join("")}</ul></div>`) : "";
+    app.innerHTML = `<h1>${esc(c.name)} · Online Practice</h1>
+      ${units.map(U => dd(`Unit ${U.u.num}: ${esc(U.u.title)}`, `${U.n} problem types`, body(U), U.u.num === cur)).join("")}${mid}`;
   }
   // Riley 12-10: one page for the step many students find hardest. The rule, a picture to play with, then practice.
   function splitView({ c }) {
