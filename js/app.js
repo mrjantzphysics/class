@@ -1115,7 +1115,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const test = it.test && seq ? { qs: [], i: 0, done: false } : null;
     let pbox = null;
     const B = () => pbox || $("#prob", p);
-    p.innerHTML = `<div class="pwrap"><div class="pmain"><p class="ptypes"></p><div id="prob"></div></div><aside id="ptools"></aside></div>`;
+    p.innerHTML = `<div class="pwrap"><div class="pmain"><p class="ptypes"></p><div id="prob"></div></div><aside class="pside"><div class="tsumside"></div><div id="ptools"></div></aside></div>`;
     const header = () => {
       const s = store.get(statsKey, { right: 0, tried: 0 });
       // Riley 12-08: the type list was clunky when long -> grouped buttons, one labeled row per topic.
@@ -1286,7 +1286,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     function startTest() {
       log.length = 0; Object.assign(test, { i: 0, done: false, qs: [] });
       const box = $("#prob", p); pbox = null;
-      box.innerHTML = `<div class="tsum"></div><div class="tqs"></div>
+      $(".tsumside", p).innerHTML = "";
+      box.innerHTML = `<div class="tqs"></div>
         <p class="tbar"><button type="button" data-t="prev">‹ Previous</button> <button type="button" data-t="flag"></button> <button type="button" data-t="next">Next ›</button>
           <span class="tsubw"><button type="button" data-t="submit" class="tsub">Submit</button></span></p>`;
       p.classList.add("ptest"); p.classList.remove("tdone");
@@ -1308,6 +1309,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       test.i = i; use(i);
       test.qs.forEach((q, k) => q.el.classList.toggle("hidden", k !== i));
       testHeader();
+      $(".tsumside", p).querySelectorAll("table.tres tr").forEach((r, k) => r.classList.toggle("cur", k === i));
       const box = $("#prob", p), fl = box.querySelector('[data-t="flag"]');
       box.querySelector('[data-t="prev"]').disabled = i === 0;
       box.querySelector('[data-t="next"]').disabled = i === test.qs.length - 1;
@@ -1336,11 +1338,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         q.el.querySelectorAll(".part").forEach(r => { const fb = r.querySelector(".fb"); if (fb && !fb.textContent.trim()) { fb.className = "fb no"; fb.textContent = "Not answered."; } }); });
       const right = log.reduce((a, x) => a + x.first, 0), tot = log.reduce((a, x) => a + x.n, 0);
       const miss = [...new Set(log.filter(x => x.first < x.n).map(x => x.k))];
-      const sum = $("#prob", p).querySelector(".tsum");
-      sum.innerHTML = `<div class="prob setsum"><h2>Results</h2><p>Parts right: <b>${right} of ${tot}</b> · ${mins()} min</p>
-        <table class="seq"><tr><th>Question</th><th>Parts right</th></tr>${test.qs.map((q, k) => `<tr><td><a href="#" data-g="${k}">${k + 1}. ${esc(PRACTICE[q.k].name)}</a></td><td>${q.cur.first} of ${q.cur.n}</td></tr>`).join("")}</table>
-        ${miss.length && it.href ? `<p><b>Practice these again:</b></p><ul>${miss.map(k => `<li><a href="${it.href(k)}">${esc(PRACTICE[k].name)}</a></li>`).join("")}</ul>` : ""}
-        <p>Click a question number to see what you missed, the hints and the solution.</p>
+      const sum = $(".tsumside", p);
+      // Riley 12-10: results sit in a narrow column on the right (sticky), the questions stay on the left; one row per question with its practice link
+      const short = k => esc(/^Derive an Expression:/.test(PRACTICE[k].name) ? PRACTICE[k].name.replace(/^Derive an Expression:\s*/, "Derive: ") : PRACTICE[k].name.replace(/^[^:]+:\s*/, ""));
+      sum.innerHTML = `<div class="prob setsum"><h2>Results</h2><p class="tscore"><b>${right} of ${tot}</b> parts right · ${mins()} min</p>
+        <table class="tres">${test.qs.map((q, k) => { const ok = q.cur.first >= q.cur.n; return `<tr class="${ok ? "ok" : "no"}"><td><a href="#" data-g="${k}">${k + 1}. ${short(q.k)}</a></td><td class="n">${q.cur.first}/${q.cur.n}</td><td class="pa">${!ok && it.href ? `<a href="${it.href(q.k)}" title="More practice: ${esc(PRACTICE[q.k].name)}">Practice ›</a>` : ""}</td></tr>`; }).join("")}</table>
+        <p class="small">Click a question to see what you missed and the solution.</p>
         <p class="btns"><button data-a="again">Start a new set</button></p></div>`;
       sum.querySelectorAll("[data-g]").forEach(a => a.onclick = e => { e.preventDefault(); go(+a.dataset.g); });
       sum.querySelector('[data-a="again"]').onclick = () => { if (it.reseq) seq.splice(0, seq.length, ...it.reseq()); startTest(); };
