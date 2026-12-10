@@ -45,15 +45,16 @@
   }
 
   // one practice set -> raw questions (stem, answer, a pool key for wrong choices)
-  function fromSet(n, set) {
+  function fromSet(n, set, lv) {
     const qs = [];
     set.forEach(s => {
       const how = thisify(s.how || ""), key = n + "|" + s.target + "|" + s.kind;
       if (s.kind === "type") { s.kind = "table"; s.rows = s.rows.map(r => ({ q: r.q, qh: r.qh, cells: [{ a: r.a, alt: r.alt }] })); s.head = s.head || ["", "Answer"]; }
       if (s.kind === "sim") return;
+      const T = { lv, target: s.target };
       const pre = (s.intro || "") + (s.ref ? `<table class="pfx ref"><tr>${s.ref.map(r => `<td>${chem(r[0])}</td>`).join("")}</tr><tr>${s.ref.map(r => `<td>${esc(r[1])}</td>`).join("")}</tr></table>` : "");
-      if (s.kind === "match") s.rows.forEach(r => qs.push({ n, key, stem: `Which term matches this definition? <i>${esc(r.q)}</i>`, a: r.a, opts: s.bank }));
-      else if (s.kind === "pick") s.items.forEach(r => qs.push({ n, key: key + r.q, stem: `${esc(how)}<div class="mcfig">${r.qh != null ? r.qh : `<b>${chem(r.q)}</b>`}</div>`, a: r.a, opts: s.options }));
+      if (s.kind === "match") s.rows.forEach(r => qs.push({ ...T, term: r.a, n, key, stem: `Which term matches this definition? <i>${esc(r.q)}</i>`, a: r.a, opts: s.bank }));
+      else if (s.kind === "pick") s.items.forEach(r => qs.push({ ...T, n, key: key + r.q, stem: `${esc(how)}<div class="mcfig">${r.qh != null ? r.qh : `<b>${chem(r.q)}</b>`}</div>`, a: r.a, opts: s.options }));
       else s.rows.forEach(r => r.cells.forEach((c, k) => {
         if (!c) return;
         const col = s.kind === "grid" ? s.head[k] : s.head[k + 1] || "Answer";
@@ -62,7 +63,7 @@
         if (s.kind === "grid") label = r.q.map((v, j) => r.cells[j] ? null : `${esc(s.head[j] || "")}: ${cell(v, r.qh)}`).filter(x => x && !/: —$/.test(x)).join(" · ");
         else label = r.qh != null ? r.qh : `<b>${chem(r.q)}</b>`;
         const stem = `${esc(how)}<div class="mcfig">${label}</div><p class="ask">${esc(askFor(col, c.unit))}</p>`;
-        const q = { n, key: key + "|" + col, row: key + "|" + JSON.stringify(r.q), capOpt: /^element$/i.test(col), stem, pre: s.intro || s.ref ? pre : "" };
+        const q = { ...T, n, key: key + "|" + col, row: key + "|" + JSON.stringify(r.q), capOpt: /^element$/i.test(col), stem, pre: s.intro || s.ref ? pre : "" };
         if (c.opts) Object.assign(q, { a: c.a, opts: c.opts });
         else if (c.charge != null) Object.assign(q, chargeChoices(c.charge), { fixed: 1 });
         else if (c.num != null) Object.assign(q, numChoices(c), { fixed: 1 });
@@ -81,7 +82,7 @@
       // first pass: one question per table row; second pass (only if the unit is still short): rows may repeat
       for (let tries = 0; tries < 60 && got.length < QUOTA[n]; tries++) {
         const oneRow = tries < 40;
-        const raw = shuffle([...(P[1] ? fromSet(n, P[1]()) : []), ...(P[2] ? fromSet(n, P[2]()) : [])]);
+        const raw = shuffle([...(P[1] ? fromSet(n, P[1](), 1) : []), ...(P[2] ? fromSet(n, P[2](), 2) : [])]);
         raw.forEach(q => { if (q.pool) (pools[q.key] = pools[q.key] || new Set()).add(q.a); });
         raw.forEach(q => {
           const sig = q.stem + "|" + q.a, k = q.key.split("|").slice(0, 2).join("|");
@@ -112,22 +113,23 @@
   const L = "ABCD";
   window.PS_MC_VIEW = function (app, c) {
     document.title = `Practice Midterm · ${c.name}`;
-    let qs = [];
+    let qs = [], first = null, shownAns = false;
     const draw = () => {
-      qs = window.PS_MC_TEST();
+      qs = window.PS_MC_TEST(); first = null; shownAns = false;
       let last = 0;
       app.innerHTML = `<div class="ps psp mc">
         <p class="crumb"><a href="#${c.id}-midterm">Midterm Review</a> › Practice midterm</p>
         <h2 class="first">Practice Midterm (${qs.length} questions)</h2>
-        <p>Multiple choice, Level 1 and Level 2 material from Units 1-6, like the real midterm. Use your periodic table. Pick one answer for each question, then press Check my answers to see your score for each unit. New test gives you a different set of questions.</p>
-        ${qs.map((q, i) => {
+        <p>Multiple choice, Level 1 and Level 2 material from Units 1-6, like the real midterm. Use your periodic table. Flag any question you want to come back to, and press Submit at the end to see your score for each unit. New test gives you a different set of questions.</p>
+        <div class="tmq">${qs.map((q, i) => {
           const head = q.n !== last ? `<h3 class="qunit">Unit ${q.n}: ${esc(((window.PS_UNITS || []).find(u => u.n === q.n) || {}).name || "")}</h3>` : ""; last = q.n;
           return `${head}<div class="mcq" data-i="${i}">${q.pre ? `<div class="intro">${q.pre}</div>` : ""}<div class="stem"><b>${i + 1}.</b> ${q.stem}</div>
             <div class="mco${q.choices.every(o => String(o).length <= 16) ? " row" : ""}">${q.choices.map((o, k) => `<label><input type="radio" name="mc${i}" value="${k}"> ${L[k]}. ${chem(String(o))}</label>`).join("")}</div><span class="fb"></span></div>`;
-        }).join("")}
-        <p class="btns"><button data-a="check">Check my answers</button> <button data-a="show">Show answers</button> <button data-a="new">New test</button> <span class="score" aria-live="polite"></span></p>
-        <div class="unitscore"></div></div>`;
-      app.querySelector('[data-a="check"]').onclick = check;
+        }).join("")}</div>
+        <div class="tmpost tmr"><p class="btns"><span class="score" aria-live="polite"></span> <button data-a="show">Show answers</button> <button data-a="new">New test</button></p>
+        <div class="unitscore"></div></div></div>`;
+      window.TESTMODE.attach({ host: app.querySelector(".tmq"), pages: [...app.querySelectorAll(".mcq")], title: `Practice Midterm`, results: app.querySelector(".tmr"),
+        answered: k => !!app.querySelector(`input[name="mc${k}"]:checked`), submit: () => { check(); return qs.map((q, i) => !!right(q, i)); } });
       app.querySelector('[data-a="show"]').onclick = show;
       app.querySelector('[data-a="new"]').onclick = () => { draw(); window.scrollTo(0, 0); };
     };
@@ -140,9 +142,12 @@
         const t = by[q.n] = by[q.n] || [0, 0]; t[1]++; if (good) { t[0]++; ok++; }
       });
       app.querySelector(".score").textContent = `${ok} of ${qs.length} correct`;
-      app.querySelector(".unitscore").innerHTML = `<p><b>Your score by unit</b></p><table class="uscore"><tr><th>Unit</th><th>Correct</th><th>Practice more</th></tr>${Object.keys(by).map(n => `<tr><td>Unit ${n}</td><td>${by[n][0]} of ${by[n][1]}</td><td>${by[n][0] < by[n][1] ? `<a href="#${c.id}-unit-${n}-practice-L1">Level 1</a> · <a href="#${c.id}-unit-${n}-practice-L2">Level 2</a>` : "✓"}</td></tr>`).join("")}</table>`;
+      const rs = qs.map((q, i) => ({ unit: q.n, lv: q.lv, target: q.target, term: q.term || "", ok: right(q, i) }));
+      if (!first && !shownAns) first = rs;
+      app.querySelector(".unitscore").innerHTML = window.PS_RESULTS_HTML(c, rs, first, { what: "Practice Midterm", shown: shownAns, again: "New test" });
     }
     function show() {
+      shownAns = true;
       qs.forEach((q, i) => { const k = q.choices.indexOf(q.a); app.querySelectorAll(`input[name="mc${i}"]`).forEach(r => r.checked = +r.value === k);
         const el = app.querySelector(`.mcq[data-i="${i}"] .fb`); el.className = "fb"; el.textContent = ""; });
       app.querySelector(".score").textContent = "Answers filled in. Press New test for a different set.";
