@@ -77,7 +77,10 @@ SITE.periods = [["1st", "AP Physics C", "apc"], ["2nd", "Physical Science", "ps"
 SITE.syllabus = { apc: "syllabus/AP_Physics_C_Syllabus_26-27.pdf", honors: "syllabus/Honors_Physics_Syllabus_26-27.pdf",
   general: "syllabus/Physics_Syllabus_26-27.pdf", ps: "syllabus/Physical_Science_Syllabus_26-27.pdf" };
 // Riley 12-09: quiz corrections + test retake policy (one shared PDF), linked under the syllabus.
-SITE.retakes = { honors: "syllabus/Quiz_Corrections_and_Test_Retakes.pdf", general: "syllabus/Quiz_Corrections_and_Test_Retakes.pdf" };
+SITE.retakes = { honors: "syllabus/Quiz_Corrections_and_Test_Retakes.pdf", general: "syllabus/Quiz_Corrections_and_Test_Retakes.pdf", apc: "syllabus/AP_Quiz_Corrections.pdf" };
+// Riley 12-10: AP gets the quiz corrections PDF only (no test retakes, no Retake Email). Link label per class:
+SITE.retakeLabel = { apc: "Quiz corrections" };
+SITE.retakeEmailClasses = ["honors", "general"];
 // Riley 12-09: "Retake Request" page (#<cls>-retake) under the retake policy link: Open in Gmail button + copy-and-paste template.
 SITE.retakeRequest = { to: "jantzri@delawarecityschools.net", subject: "Retake request",
   body: "Name:\nClass: {class}\nPeriod:\nQuiz or Test I'm Retaking:\nDate I got it back:\nTest retakes only, sections I am retaking (multiple choice, extended response, or whole test):\nDay and class period I can retake:" };
