@@ -108,14 +108,16 @@
   const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
   // the schedule row for today, or the next class day
   const todayRow = sch => (sch.days || []).filter(r => r[0] !== "break").find(r => r[0] >= todayISO);
-  // Riley 12-08: "I don't know if we need the announcements for right now" -> hidden. Set SHOW_ANN = true to bring them back.
-  const SHOW_ANN = false;
+  // Riley 12-08: announcements hidden; Riley 12-10 asked for one again -> on.
+  const SHOW_ANN = true;
   // Riley 12-10: "wait on the student tracking for now" -> completion codes (js/pcode.js) + #teacher are off. true turns them on.
   const SHOW_CODES = false;
+  // [label](#hash or files/...) in announcement text becomes a link; files open in a new tab
+  const annText = t => esc(t).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, l, u) => `<a href="${u}"${/^#/.test(u) ? "" : ' target="_blank" rel="noopener"'}>${l}</a>`);
   const annBox = c => {
     if (!SHOW_ANN) return "";
-    const ann = ((SITE.announcements || {})[c.id] || []).filter(a => !a.date || daysBetween(a.date, todayISO) <= 14);
-    return ann.length ? `<div class="ann"><b>Announcements</b>${ann.map(a => `<p>${a.date && daysBetween(a.date, todayISO) <= 3 ? '<span class="new">NEW</span> ' : ""}${a.date ? `<span class="small">${fmtDate(a.date)}:</span> ` : ""}${esc(a.text)}</p>`).join("")}</div>` : "";
+    const ann = ((SITE.announcements || {})[c.id] || []).filter(a => (!a.date || daysBetween(a.date, todayISO) <= 14) && (!a.until || todayISO <= a.until));
+    return ann.length ? `<div class="ann"><b>Announcements</b>${ann.map(a => `<p>${a.date && daysBetween(a.date, todayISO) <= 3 ? '<span class="new">NEW</span> ' : ""}${a.date ? `<span class="small">${fmtDate(a.date)}:</span> ` : ""}${annText(a.text)}</p>${a.items ? `<ul>${a.items.map(x => `<li>${annText(x)}</li>`).join("")}</ul>` : ""}`).join("")}</div>` : "";
   };
   // Right-side boxes on practice pages (Riley 12-07): the notes for this problem type, then the equation sheet + Desmos.
   const notesFor = (c, k) => liveUnits(c).flatMap(u => u.items)
