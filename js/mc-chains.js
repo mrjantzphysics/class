@@ -112,11 +112,13 @@
       if (t.toLowerCase() === m) return ["The net force points " + MOVES + ".", "A net force " + MOVES + " would speed it up."];
       if (t.toLowerCase() === opp) return ["The net force points against the motion.", "A net force against the motion would slow it down."];
       return ["The net force can point any way.", "To speed up or slow down, the net force must point along the motion: with it or against it."]; } };
+  // direction of the bigger force in "a N to the right and b N to the left" (either order)
+  const bigWay = q => { const f = [...q.q.matchAll(/(\d+) N to the (left|right)/g)].map(m => [+m[1], m[2]]); return f[0][0] > f[1][0] ? f[0][1] : f[1][1]; };
   C["u3-net-dir"] = {
-    chain: ["The right force is bigger than the left force", "net force = the difference", "it points right"],
-    miss: [null, ["Opposite forces add up.", "Opposite forces subtract: the bigger one wins by the difference."],
-      ["The net force points the way of the smaller force.", "The bigger force wins, so the net force points right."],
-      ["Opposite forces combine like a right triangle.", "These forces are along the same line, so they just subtract."]] };
+    chain: q => { const d = bigWay(q); return [`The ${d} force is bigger than the ${d === "right" ? "left" : "right"} force`, "net force = the difference", `it points ${d}`]; },
+    miss: (oi, text, q) => [null, ["Opposite forces add up.", "Opposite forces subtract: the bigger one wins by the difference."],
+      ["The net force points the way of the smaller force.", `The bigger force wins, so the net force points ${bigWay(q)}.`],
+      ["Opposite forces combine like a right triangle.", "These forces are along the same line, so they just subtract."]][oi] };
   C["u3-double-force"] = {
     chain: q => /doubled while its mass/.test(q.q) ? ["Double the net force, same mass", "$a = \\dfrac{\\Sigma F}{m}$", "double the acceleration"] : ["Same net force, double the mass", "$a = \\dfrac{\\Sigma F}{m}$", "half the acceleration"],
     miss: (oi, t, q) => /Unchanged/.test(t) ? (/doubled while/.test(q.q) ? ["Same mass means same acceleration.", "More net force on the same mass gives more acceleration."] : ["Same force means same acceleration.", "The same net force on more mass gives less acceleration."])

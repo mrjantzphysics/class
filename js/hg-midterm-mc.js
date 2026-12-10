@@ -525,9 +525,14 @@
     return { qs: [{ ...r, q: `A net force of ${F} N acts on a ${m} kg cart. Calculate the cart's acceleration.`, why: `$\\Sigma F = ma$, so $a = \\dfrac{\\Sigma F}{m} = \\dfrac{${F}}{${m}} = ${sf(a)}$ m/s².` }] };
   });
   add("u3-net-dir", 3, "b", () => {
-    const a = pick([30, 40, 50, 60, 80]), b = pick([10, 20, 25, 35]), m = pick([5, 10]);
-    return { qs: [{ q: `Two forces act on a ${m} kg box on frictionless ice: ${a} N to the right and ${b} N to the left. What is the net force?`, ch: [`${a - b} N to the right`, `${a + b} N to the right`, `${a - b} N to the left`, `${sf(Math.hypot(a, b))} N to the right`],
-      why: `Right is +: ΣF = ${a} − ${b} = ${a - b} N, so ${a - b} N to the right.` }] };
+    // Riley 12-10 bug fix: the smaller force can be listed first, and either side can be bigger.
+    let big = pick([30, 40, 50, 60, 80]), small = pick([10, 20, 25, 35]);
+    while (small >= big) small = pick([10, 20, 25]);
+    const m = pick([5, 10]), bigDir = pick(["right", "left"]), smallDir = bigDir === "right" ? "left" : "right";
+    const list = pick([true, false]) ? `${big} N to the ${bigDir} and ${small} N to the ${smallDir}` : `${small} N to the ${smallDir} and ${big} N to the ${bigDir}`;
+    const d = big - small, R = bigDir === "right" ? big : small, Lf = bigDir === "right" ? small : big;
+    return { qs: [{ q: `Two forces act on a ${m} kg box on frictionless ice: ${list}. What is the net force?`, ch: [`${d} N to the ${bigDir}`, `${big + small} N to the ${bigDir}`, `${d} N to the ${smallDir}`, `${sf(Math.hypot(big, small))} N to the ${bigDir}`],
+      why: `Right is +: ΣF = ${R} − ${Lf} = ${String(R - Lf).replace("-", "−")} N, so ${d} N to the ${bigDir}.` }] };
   });
   add("u3-weight-moon", 3, "b", () => ({ qs: [{ q: "An astronaut travels from Earth to the Moon. Which is true?", ch: ["Her mass stays the same, but her weight is less.", "Her mass and weight both stay the same.", "Her mass is less, but her weight stays the same.", "Her mass and weight are both less."],
     why: "Mass is the amount of matter, so it does not change. Weight is $F_g = mg$, and $g$ is smaller on the Moon." }] }));
