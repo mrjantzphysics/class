@@ -55,8 +55,8 @@
         o.pages.forEach((pg, k) => pg.classList.add(st.marks[k] ? "tmright" : "tmwrong"));
         const right = st.marks.filter(Boolean).length;
         side.innerHTML = `<div class="prob setsum tmbox"><h2>Results</h2><p class="tscore"><b>${right} of ${n}</b> questions right</p>
-          ${n > 1 ? `<p class="tnav tsm tmgrid">${o.pages.map((_, k) => `<button type="button" data-q="${k}" class="${st.marks[k] ? "right" : "wrong"}" aria-label="Question ${k + 1}, ${st.marks[k] ? "right" : "missed"}">${k + 1}</button>`).join("")}</p>
-          <p class="small">Green = right, red = missed. Click a number to see that question.</p>` : ""}</div>`;
+          ${n > 1 && n <= 30 ? `<p class="tnav tsm tmgrid">${o.pages.map((_, k) => `<button type="button" data-q="${k}" class="${st.marks[k] ? "right" : "wrong"}" aria-label="Question ${k + 1}, ${st.marks[k] ? "right" : "missed"}">${k + 1}</button>`).join("")}</p>
+          <p class="small">Green = right, red = missed. Click a number to see that question.</p>` : n > 30 ? `<p class="small">Green = right, red = missed. Use the numbers at the top to jump to a question.</p>` : ""}</div>`;
         const box = side.querySelector(".tmbox");
         if (o.results) box.append(o.results);
         side.querySelectorAll("[data-q]").forEach(b => b.onclick = () => jump(+b.dataset.q));
