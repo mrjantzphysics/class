@@ -1283,17 +1283,18 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${prob.diagram ? `<div class="pstem"><p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p><div class="pdiag">${prob.diagram}</div></div>` : `<p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>`}
           ${prob.anim ? animBlock(prob.anim) : ""}
           ${prob.parts.map((pt, j) => `${steps && pt.step ? `<p class="stepl${j ? " locked" : ""}" data-sj="${j}">${esc(pt.step)}</p>` : ""}<div class="part${pt.type === "num" || pt.type === "expr" || pt.type === "rank" ? "" : " mc"}${steps && j ? " locked" : ""}" data-j="${j}">(${String.fromCharCode(97 + j)}) ${/\$/.test(pt.ask) ? renderMath(esc(pt.ask)) : esc(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}
-            ${pt.type === "rank" ? rankBuilder(pt, j) : pt.type === "expr" ? exprBuilder(pt, `${rid}-${j}`) : pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
+            ${pt.type === "rank" ? `<span class="fb" aria-live="polite"></span>${rankBuilder(pt, j)}` : pt.type === "expr" ? exprBuilder(pt, `${rid}-${j}`) : pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
               ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${rid}-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}</span>`
               : pt.type === "sketch" ? sketchBuilder(pt)
               : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${rid}-${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : pt.math ? renderMath(o) : esc(o)}</span></label>`).join("")}</div>`}
-            ${pt.type !== "choice" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
+            ${pt.type !== "choice" && pt.type !== "rank" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
           <p class="btns pbtns"><button class="pb1" data-a="check">Check</button> <button class="pb2" data-a="sol">Show solution</button><span class="pbgap"></span>${mixing && !seq ? `<button class="pb2" data-a="same">↻ Same type, new scenario</button> ` : ""}<button class="pb3" data-a="new">${seq ? (si >= seq.length ? "Finish" : "Next problem ›") : mixing ? "Next problem ›" : "↻ New problem"}</button></p>
           <div class="sol hidden"></div>
         </div>`;
       box.querySelectorAll("input[type=text]").forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
       box.querySelectorAll("input[type=radio]").forEach(r => r.addEventListener("change", () => check(+r.closest(".part").dataset.j)));
-      box.querySelectorAll(".part").forEach(el => { if (el.querySelector(".rkline")) wireRank(el); });
+      // Riley 12-10: the ranking gets its own ✓/✗ as soon as every box is filled (and again after any change)
+      box.querySelectorAll(".part").forEach(el => { if (el.querySelector(".rkline")) { wireRank(el); el.addEventListener("change", e => { if (e.target === el) check(+el.dataset.j); }); } });
       box.querySelectorAll(".fbdb").forEach(el => { wireFbd(el); el.addEventListener("fbdchange", () => check(+el.closest(".part").dataset.j, true)); });
       box.querySelectorAll(".skb").forEach(wireSketch);
       box.querySelectorAll(".xwrap").forEach(el => wireExpr(el, prob.parts[+el.closest(".part").dataset.j], () => check()));
@@ -1344,9 +1345,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           if (auto && !ok) { fb.textContent = ""; fb.className = "fb"; return; }
         } else if (pt.type === "rank") {
           const got = rankRead(row);
-          if (got.some(v => !v)) { if (typeof only === "number") return; ok = false; msg = "Put every letter in a box."; }
+          row.querySelector(".rkline").classList.remove("right", "wrong");
+          if (got.some(v => !v)) { if (typeof only === "number") { fb.textContent = ""; fb.className = "fb"; return; } ok = false; msg = "Put every letter in a box."; }
           else { ok = got.every((v, i) => v === pt.rank[i]); const tieWrong = got.some((v, i) => got.some((w, k) => k !== i && (w === v) !== (pt.rank[k] === pt.rank[i])));
-            msg = tieWrong ? "Not quite. Check which cases are equal." : "Not quite. Check your order."; }
+            msg = tieWrong ? "Not quite. Check which cases are equal." : "Not quite. Check your order.";
+            row.querySelector(".rkline").classList.add(ok ? "right" : "wrong"); }
         } else if (pt.type === "expr") {
           const mb = row.querySelector(".xwrap")._mb;
           if (mb.empty()) { fb.textContent = ""; fb.className = "fb"; return; }
