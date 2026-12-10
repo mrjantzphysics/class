@@ -600,6 +600,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   const hrefFor = (c, k) => { for (const u of c.units) for (const it of u.items || []) if ((it.practice || []).includes(k)) return `#${c.id}-${itemId(it)}-practice.${k}`; return `#${c.id}-online`; };
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // the next quiz or test on the schedule (rows flagged true), with its unit
+  const prepName = A => A ? (A.it.types ? `${A.it.title.replace(/:.*/, "").replace(/ test$/i, "")} Extended Response` : `${A.it.title.replace(/:.*/, "")} Prep`) : "Test Prep";
   function nextAssess(c) {
     let best = null;
     liveUnits(c).forEach(u => ((u.schedule || {}).days || []).forEach(r => {
@@ -608,12 +609,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     }));
     return best;
   }
-  const CONCEPT = ["thirdLaw", "drawFBD"];   // quick concept problems that open a test-shaped set (like the MC part)
   function prepSeq(c, A) {
     const ok = k => PRACTICE[k];
     if (A.it.types) {
-      const con = CONCEPT.filter(k => ok(k) && unitTypes(c, A.u).some(([x]) => x === k));
-      return [...shuffle(con), ...A.it.types.map(t => { const ks = t.practice.map(x => x[1]).filter(ok); return ks[Math.floor(Math.random() * ks.length)]; }).filter(Boolean)];
+      // Riley 12-10: "Unit 3 Extended Response" = 2 versions of each problem type on the test (no concept problems)
+      return A.it.types.flatMap(t => { const ks = shuffle(t.practice.map(x => x[1]).filter(ok)); return ks.length ? [ks[0], ks[1] || ks[0]] : []; });
     }
     return shuffle((A.it.practice || []).filter(ok));
   }
@@ -628,10 +628,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
   function psetView({ c, kind }) {
     const A = nextAssess(c);
-    const title = kind === "prep" ? (A ? `${A.it.title.replace(/:.*/, "")} Prep` : "Test Prep") : `Spiral Skills · ${fmtDate(todayISO)}`;
+    const title = kind === "prep" ? prepName(A) : `Spiral Skills · ${fmtDate(todayISO)}`;
     document.title = `${title} · ${c.name}`;
     const intro = kind === "prep"
-      ? (A ? `<p>Practice shaped like the ${esc(A.it.title.replace(/:.*/, ""))} on ${esc(longDate(A.iso))}. ${A.it.types ? "It starts with quick concept problems, then has one problem of each type on the test" : "It has one problem from each section on the quiz"}. Move between questions with the numbers or the arrows, flag any you want to come back to, and press Submit at the end to see your score, hints and solutions.</p>` : `<p>No quiz or test is on the calendar yet.</p>`)
+      ? (A ? `<p>${A.it.types ? `Two of each extended response problem type on the ${esc(A.it.title.replace(/:.*/, ""))} on ${esc(longDate(A.iso))}.` : `Practice shaped like the ${esc(A.it.title.replace(/:.*/, ""))} on ${esc(longDate(A.iso))}. It has one problem from each section on the quiz.`} Move between questions with the numbers or the arrows, flag any you want to come back to, and press Submit at the end to see your score, hints and solutions.</p>` : `<p>No quiz or test is on the calendar yet.</p>`)
       : `<p>Three problems from earlier units, to keep old skills fresh for the midterm and final. Everyone gets the same kinds of problems today, with new numbers. A new set comes out every day. Move between problems with the numbers or the arrows, and press Submit at the end to see your score, hints and solutions.</p>`;
     app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-online">Online Practice</a> › ${esc(title)}</p>
       <h1>${esc(title)}</h1>${intro}<div id="panel"></div>
@@ -657,7 +657,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     document.title = `${c.name} · Online Practice`;
     const us = liveUnits(c).map(u => [u, unitTypes(c, u)]).filter(([, t]) => t.length);
     const A = nextAssess(c), sp = spiralSeq(c);
-    const top = `<div class="mmenu">${A ? `<a class="mrow" href="#${c.id}-prep"><span>${esc(A.it.title.replace(/:.*/, ""))} Prep</span><small>A practice set shaped like the ${/quiz/i.test(A.it.title) ? "quiz" : "test"} on ${esc(longDate(A.iso))}.</small><b>›</b></a>` : ""}
+    const top = `<div class="mmenu">${A ? `<a class="mrow" href="#${c.id}-prep"><span>${esc(prepName(A))}</span><small>${A.it.types ? `Two of each extended response problem type on the test on ${esc(longDate(A.iso))}.` : `A practice set shaped like the quiz on ${esc(longDate(A.iso))}.`}</small><b>›</b></a>` : ""}
       ${sp.length ? `<a class="mrow" href="#${c.id}-spiral"><span>Spiral Skills</span><small>Three problems from earlier units. A new set comes out every day.</small><b>›</b></a>` : ""}</div>`;
     app.innerHTML = `<h1>${esc(c.name)} · Online Practice</h1>${A || sp.length ? top : ""}
       <p class="olnav">${us.map(([u]) => `<a href="#ol-${u.num}">Unit ${u.num}</a>`).join(" · ")}</p>

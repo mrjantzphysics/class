@@ -266,7 +266,7 @@ function build(U, cls, P, d, hasBoard, has34) {
     if (r[0] === "2026-12-10") r[5].push(F("Ramp worked examples", d + "Ramp_Worked_Examples.pdf"), F("Full Solutions", d + "Ramp_Worked_Examples_Key.pdf"));
     // Riley 12-10: review days also link the review guide's Full Solutions; the day before the test links Test Prep
     if (r[3] === "unit3-review") r[5].splice(1, 0, F("Full Solutions", P.Review.key));
-    if (r[0] === "2026-12-10") r[5].push({ title: "Unit 3 Test Prep (online)", url: `#${cls}-prep` });
+    if (r[0] === "2026-12-10") r[5].push({ title: "Unit 3 Extended Response (online)", url: `#${cls}-prep` });
     r[6] = HW.filter(([re, l]) => l && re.test(r[2] || "")).map(([, l]) => l).filter((l, i, a) => a.findIndex(x => x.url === l.url) === i);
   });
 }
