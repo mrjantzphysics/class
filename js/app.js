@@ -985,7 +985,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <h1>${label ? esc(label) + ": " : ""}${esc(it.title)}${onPractice ? " · Online Practice" : ""}</h1>
       ${!onPractice && it.summary ? `<p class="sub">${esc(it.summary)}</p>` : ""}
       ${!onPractice && it.format ? `<div class="box fmt">${it.review ? `<b class="t">Test Review</b><ul>${it.review.map(x => `<li>${x}</li>`).join("")}</ul><b class="t t2">Test Format</b>` : `<b class="t">Test format</b>`}<ul>${it.format.map(x => x[0] === "~" ? `<li class="ind">${x.slice(1)}</li>` : `<li>${x}</li>`).join("")}</ul>${it.study && window.STUDY ? `<p class="fsub"><b>Study</b></p><ul>${STUDY(it.study).map(x => `<li>${x}</li>`).join("")}</ul>` : ""}</div>` : ""}
-      ${onPractice ? `${it.kind === "section" ? `<p class="warml">${secTypes(it).length > 1 ? `<a href="#${base}-mix">${esc(it.sec)} Practice a Mix ›</a>` : ""}${warmTypes(c, it).length ? `<a href="#${base}-warmup">${esc(warmName(it))} ›</a>` : ""}</p>` : ""}<div id="panel"></div>` : hubCards(c, u, it)}
+      ${onPractice ? `<div id="panel"></div>` : hubCards(c, u, it)}
       <p class="inav">${onPractice ? `<span></span><a href="#${base}">Back to ${esc(label || it.title)}</a><span></span>` :
         `${prev ? `<a href="#${c.id}-${itemId(prev)}">‹ ${nm(prev)}</a>` : "<span></span>"}<a href="#${c.id}-unit-${u.num}">Back to Unit ${u.num}</a>${next ? `<a href="#${c.id}-${itemId(next)}">${nm(next)} ›</a>` : "<span></span>"}`}</p>`;
     if (onPractice) practicePanel($("#panel"), it, c);

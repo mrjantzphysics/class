@@ -684,8 +684,6 @@ details.hdd > .hwhole, details.hdd > .hcols { padding-left: 16px; padding-right:
 .hcard .hcmix { margin: 0; }
 .hcard .hcmix a { font-weight: bold; color: #1a4fb0; text-decoration: none; }
 .hmid { padding-top: 10px; }
-.warml { margin: 0 0 10px; } .warml a { font-weight: bold; color: #1a4fb0; text-decoration: none; }
-.warml a + a { margin-left: 28px; }
 .hcol h4 a.hmix { color: #1a4fb0; font-weight: normal; font-size: 14px; margin-left: 6px; white-space: nowrap; }
 .htest { margin: 14px 16px 0; }
 .htest h4 { margin: 0 0 6px; font-size: 15px; }
