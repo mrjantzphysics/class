@@ -724,3 +724,6 @@ b.misc { color: #b00020; }
 b.misc { color: #b00020; } .fb .mtx { font-weight: normal; color: #222; }
 .rkline.right .rkslot { border-color: #2e7d32; background: #e8f5e9; }
 .rkline.wrong .rkslot { border-color: #b00020; background: #fdecee; }
+/* Extended Response checks as you go (Riley 12-10) */
+.ptest.pgo:not(.tdone) .tq .btns { display: flex; }
+.ptest.pgo .tq .btns [data-a="check"] { display: inline-block; }
