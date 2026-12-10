@@ -123,7 +123,7 @@
         x => x["v_i"] * x["v_i"] / (2 * x.g * (Math.sin(x["θ"]) + x["μ_k"] * Math.cos(x["θ"])))),
         num("Solve for the distance", "d", U.m, d),
         mass ? choice("Use your expression from (a): if the mass doubles (same push speed), the distance", ["Is cut in half", "Stays the same", "Doubles"], 1)
-          : choice(`Use your expression from (a): if the push speed is ${k === 2 ? "doubled" : "tripled"}, the distance is multiplied by`, k === 2 ? ["2", "4", "8"] : ["3", "6", "9"], 1)],
+          : choice(`Use your expression from (a): if the push speed is ${k === 2 ? "doubled" : "tripled"}, the distance is multiplied by`, k === 2 ? ["2", "4", "8"] : ["3", "9", "27"], 1)],
       steps: [S.setup([
           ["Set up", "Tilted axes: +x up the ramp (the way it moves). Forces: $F_N$, $F_g$, and $F_{kf}$ down the slope (it slides up)."],
           ["Split", "$F_{gx} = mg\\sin\\theta$ is across from the angle (down the slope).<br>$F_{gy} = mg\\cos\\theta$ is next to it (into the ramp)."],

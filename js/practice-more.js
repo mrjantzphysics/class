@@ -11,7 +11,8 @@
   const num = (ask, sym, unit, value, extra = {}) => ({ type: "num", ask, sym, unit, value, ...extra });
   const choice = (ask, options, answer) => ({ type: "choice", ask, options, answer });
   const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-  const mc = (ask, opts) => { const s = shuffle(opts.map((o, k) => [o, k])); return choice(ask, s.map(x => x[0]), s.findIndex(x => x[1] === 0)); };
+  // whys (optional) = one explanation per option, same order as opts (correct first); shuffled along with them
+  const mc = (ask, opts, whys) => { const s = shuffle(opts.map((o, k) => [o, k])); return { ...choice(ask, s.map(x => x[0]), s.findIndex(x => x[1] === 0)), ...(whys ? { why: s.map(x => whys[x[1]]) } : {}) }; };
   const lines = arr => `$$\\begin{aligned}${arr.join(" \\\\[2pt] ")}\\end{aligned}$$`;
   const DERIVE = "Derive an expression for each quantity first, then solve.";
   const D = window.DIAG, sb = D.sub, S = window.SOL;
@@ -156,7 +157,11 @@
     return {
       title: "Name the direction",
       intro: `A hiker's displacement is $${mag}\\text{ m}$, drawn on the compass. The angle is measured from the ${CMP[base]} axis.`,
-      parts: [mc("Name of the direction", [right, ...wrong]),
+      parts: [mc("Name of the direction", [right, ...wrong], [
+          `Start pointing ${CMP[base]}, then turn ${th}° toward ${CMP[tow]}. The last word is where you start.`,
+          `That swaps the words: it would start on the ${CMP[tow]} axis. The arc starts on the ${CMP[base]} axis.`,
+          `${90 - th}° is the angle from the ${CMP[tow]} axis. Measured from ${CMP[base]}, the angle is ${th}°.`,
+          `It turns toward ${CMP[tow]}, not ${CMP[OPP[tow]]}. Look at which way the arc opens.`]),
         num(`Same direction measured from the ${CMP[tow]} axis: ___° ${CMP[base]} of ${CMP[tow]}`, "\\theta", U.deg, 90 - th, { abs: 0.5 })],
       diagram: D.compass({ std, ref: base, label: `${mag} m`, th }),
       steps: [
@@ -216,7 +221,8 @@
     return {
       title: "Time to cross",
       intro: `${who} straight across a river $${w}\\text{ m}$ wide, aimed directly at the far bank at $${vb}\\text{ m/s}$ relative to the water. The current flows downstream at $${vr}\\text{ m/s}$. ${DERIVE}`,
-      parts: [num("Time to cross", "t", U.s, t), num("Distance carried downstream", "d", U.m, dd), num("Speed relative to the shore", "v", U.ms, vres)],
+      parts: [num("Time to cross", "t", U.s, t, { traps: [[w / vres, "Only the boat's own speed carries it across. The current pushes it downstream, not across, so $t = \\dfrac{w}{v_b}$."], [w / vr, "Use the boat's speed to cross, not the current's."]] }),
+        num("Distance carried downstream", "d", U.m, dd), num("Speed relative to the shore", "v", U.ms, vres, { traps: [[vb + vr, "The two velocities are perpendicular, so use the Pythagorean theorem, not plain addition."]] })],
       diagram: D.river({ vb, vr, w }),
       steps: [
         S.say("Split into two worlds. Across: only the boat's own speed moves it across. Downstream: only the current carries it downstream. Both happen during the same time."),
@@ -275,7 +281,7 @@
     return {
       title: "Clear the wall",
       intro: `${c.who} launches a ${c.obj} from the ground at $${v}\\text{ m/s}$, $${th}^\\circ$ above the horizontal. ${c.bar[0].toUpperCase() + c.bar.slice(1)} is $${d}\\text{ m}$ away and $${c.H.toFixed(2)}\\text{ m}$ high. Ignore air resistance. ${DERIVE}`,
-      parts: [num("Time to reach the wall", "t", U.s, t), num(`Height of the ${c.obj} when it gets there`, "y", U.m, y), choice("Does it clear it", ["Yes, it clears", "No, it is too low"], clears ? 0 : 1)],
+      parts: [num("Time to reach the wall", "t", U.s, t), num(`Height of the ${c.obj} when it gets there`, "y", U.m, y), { ...choice("Does it clear it", ["Yes, it clears", "No, it is too low"], clears ? 0 : 1), why: [0, 1].map(() => `Compare its height at the wall, $y = ${sf(y)}\\text{ m}$, with the wall's height, $${c.H.toFixed(2)}\\text{ m}$: it is ${clears ? "higher, so it clears" : "lower, so it hits the wall"}.`) }],
       diagram: svg(floor(0, 280, 160) + `<circle cx="30" cy="160" r="5"/>` + ln(30, 160, 30 + 50 * Math.cos(th * D2R), 160 - 50 * Math.sin(th * D2R), { ar: 1, c: "#1a4fb0" }) +
         tx(36 + 55 * Math.cos(th * D2R), 152 - 50 * Math.sin(th * D2R), `${v} m/s, ${th}°`, { a: "start", c: "#1a4fb0" }) + `<rect x="226" y="95" width="6" height="65" fill="#888"/>` +
         tx(240, 128, `${c.H.toFixed(2)} m`, { a: "start" }) + ln(30, 176, 229, 176, { w: 1.2, ar: 1 }) + tx(130, 190, `${d} m`), 290, 195),
@@ -309,7 +315,7 @@
       title: "Static or kinetic friction",
       intro: `${who} pushes horizontally on a $${m}\\text{ kg}$ crate resting on a level floor ($\\mu_s = ${ms}$, $\\mu_k = ${mk}$). First the push is $${F1}\\text{ N}$, then it is increased to $${F2}\\text{ N}$. ${DERIVE}`,
       parts: [num("Maximum static friction", "F_{sf,\\max}", U.N, fsMax), num(`Friction force while pushing with ${F1} N`, "F_f", U.N, F1),
-        choice(`Does the crate move with the ${F2} N push`, ["Yes", "No"], 0), num(`Acceleration with the ${F2} N push`, "a", U.ms2, a2)],
+        { ...choice(`Does the crate move with the ${F2} N push`, ["Yes", "No"], 0), why: [`The ${F2} N push is more than the maximum static friction, ${sf(fsMax)} N, so the crate starts to slide.`, `Compare the push with the maximum static friction: ${F2} N is more than ${sf(fsMax)} N, so static friction can't hold it.`] }, num(`Acceleration with the ${F2} N push`, "a", U.ms2, a2)],
       diagram: svg(floor(10, 270, 140) + boxR(110, 90, 80, 50, `${m} kg`) + ln(40, 115, 106, 115, { ar: 1 }) + tx(72, 106, "push") + tx(150, 162, `μs = ${ms}   μk = ${mk}`), 280, 175),
       steps: [S.setup([
           ["Set up", fig([D.fbd([[0, 60, sb("F", "push")], [180, 50, sb("F", "f")], [90, 60, sb("F", "N")], [270, 60, sb("F", "g")]], { note: "+x = direction of the push, up is +" })])],
@@ -437,7 +443,7 @@
       return {
         title: "Proportional reasoning",
         intro: `${P.ctx} Use $${P.eq}$. If ${P.xw} ($${P.x}$) ${KW[k]} and everything else stays the same, how does ${P.yw} change?`,
-        parts: [choice(`${P.yw[0].toUpperCase() + P.yw.slice(1)}`, ["Increases", "Decreases", "Stays the same"], dir),
+        parts: [{ ...choice(`${P.yw[0].toUpperCase() + P.yw.slice(1)}`, ["Increases", "Decreases", "Stays the same"], dir), why: [0, 1, 2].map(() => P.p === 0 ? `$${P.x}$ isn't in $${P.eq}$, so ${P.yw} stays the same.` : `In $${P.eq}$, $${P.x}$ is ${POW(P.p)}. ${P.p > 0 ? "They change the same way" : "They change opposite ways"}, so ${P.yw} ${dir === 0 ? "increases" : "decreases"}.`) },
           num(`${P.yw[0].toUpperCase() + P.yw.slice(1)} is multiplied by`, "\\text{factor}", "", f, { tol: 0.01 })],
         steps: [`<b>Identify the power.</b> In $${P.eq}$, $${P.x}$ is ${POW(P.p)}.`,
           P.p === 0 ? `<b>${P.yw[0].toUpperCase() + P.yw.slice(1)} does not depend on ${P.xw}</b>, so the factor is 1. ${P.why || ""}` :
