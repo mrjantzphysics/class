@@ -464,9 +464,10 @@
   add("u3-inertia", 3, "b", () => {
     const w = Math.random() < 0.5;
     if (w) return { qs: [{ q: "Which quantity is a measure of an object's inertia?", ch: ["Mass", "Velocity", "Acceleration", "Weight on the Moon"], why: "Inertia is how hard it is to change an object's motion, and it depends only on mass." }] };
-    const [a, b] = shuf([["a 1200 kg car parked", 1200], ["a 60 kg student running at 6 m/s", 60], ["a 0.15 kg baseball moving at 40 m/s", 0.15], ["a 20 kg dog at rest", 20]]).slice(0, 2);
-    const big = a[1] > b[1] ? a : b;
-    return { qs: [{ q: `Which has more inertia: ${a[0]} or ${b[0]}?`, ch: [big === a ? "The first one" : "The second one", big === a ? "The second one" : "The first one", "They have the same inertia.", "The one that is moving faster"],
+    // Riley 12-10: choices name the object ("The 60 kg student"), never "the first one" / "the second one"
+    const [a, b] = shuf([["a 1200 kg car parked", 1200, "The 1200 kg car"], ["a 60 kg student running at 6 m/s", 60, "The 60 kg student"], ["a 0.15 kg baseball moving at 40 m/s", 0.15, "The 0.15 kg baseball"], ["a 20 kg dog at rest", 20, "The 20 kg dog"]]).slice(0, 2);
+    const big = a[1] > b[1] ? a : b, small = big === a ? b : a;
+    return { qs: [{ q: `Which has more inertia: ${a[0]} or ${b[0]}?`, ch: [big[2], small[2], "They have the same inertia.", "Unable to determine without their speeds"], tail: 1,
       why: `Inertia depends only on mass, not speed. ${big[0][0].toUpperCase() + big[0].slice(1)} has more mass.` }] };
   });
   add("u3-first-law", 3, "b", () => {
@@ -485,7 +486,7 @@
     return { fig: DIAG() ? DIAG().spring({ W, wall }) : "", qs: [{ q: wall ? `A spring scale is tied to a wall on one end. The other end is attached by a string over a pulley to a hanging ${W} N weight. Everything is at rest. What does the scale read?`
       : `A spring scale hangs between two strings. Each string goes over a pulley to a hanging ${W} N weight, one on each side. Everything is at rest. What does the scale read?`,
       ch: [`${W} N`, "0 N", `${2 * W} N`, `${W / 2} N`], fixed: true, a: 0,
-      why: `The scale reads the tension in the string pulling on it. Each hanging weight is at rest, so $F_T = F_g = ${W}$ N. ${wall ? "The wall" : "The second weight"} just holds the other end; it does not add to the reading.` }] };
+      why: `The scale reads the tension in the string pulling on it. Each hanging weight is at rest, so $F_T = F_g = ${W}$ N. ${wall ? "The wall" : "The weight on the other side"} just holds the other end; it does not add to the reading.` }] };
   });
   add("u3-xnet-eq", 3, "b", () => {
     const D = DIAG(); const fig = D ? D.fbd([[0, 75, sub("F", "A")], [180, 48, sub("F", "kf")], [90, 62, sub("F", "N")], [270, 62, sub("F", "g")]]) : "";
