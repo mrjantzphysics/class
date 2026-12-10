@@ -11,22 +11,24 @@
   const num = (ask, sym, unit, value) => ({ type: "num", ask, sym, unit, value });
   const choice = (ask, options, answer) => ({ type: "choice", ask, options, answer });
   const lines = arr => `$$\\begin{aligned}${arr.join(" \\\\[2pt] ")}\\end{aligned}$$`;
-  const TYPE = "Type the expression using the buttons or the keyboard. Any correct algebraic form counts.";
 
   // symbols students can use (n = name, tex = display, al = other spellings, lo/hi = test range for checking)
   const V = {
-    m: { n: "m", tex: "m", lo: 2, hi: 40 },
-    g: { n: "g", tex: "g", lo: 9.8, hi: 9.8 },
-    FT: { n: "F_T", tex: "F_T", al: ["FT", "T", "F"], lo: 50, hi: 300 },
-    th: { n: "θ", tex: "\\theta", al: ["theta"], lo: 0.2, hi: 0.9 },
-    mu: { n: "μ_k", tex: "\\mu_k", al: ["mu_k", "muk", "mu", "μk"], lo: 0.1, hi: 0.5 },
-    h: { n: "h", tex: "h", al: ["y", "d"], lo: 0.5, hi: 10 },
-    t: { n: "t", tex: "t", lo: 0.5, hi: 4 },
-    v: { n: "v_i", tex: "v_i", al: ["vi", "v_ix", "vix", "v_0", "v0", "v"], lo: 2, hi: 20 },
-    m1: { n: "m_1", tex: "m_1", al: ["m1"], lo: 0.2, hi: 2 },
-    m2: { n: "m_2", tex: "m_2", al: ["m2"], lo: 0.1, hi: 1.5 },
+    m: { n: "m", tex: "m", u: [1, 0, 0], lo: 2, hi: 40 },
+    g: { n: "g", tex: "g", u: [0, 1, -2], lo: 9.8, hi: 9.8 },
+    FT: { n: "F_T", tex: "F_T", u: [1, 1, -2], al: ["FT", "T", "F"], lo: 50, hi: 300 },
+    th: { n: "θ", tex: "\\theta", u: [0, 0, 0], al: ["theta"], lo: 0.2, hi: 0.9 },
+    mu: { n: "μ_k", tex: "\\mu_k", u: [0, 0, 0], al: ["mu_k", "muk", "mu", "μk"], lo: 0.1, hi: 0.5 },
+    h: { n: "h", tex: "h", u: [0, 1, 0], al: ["y", "d"], lo: 0.5, hi: 10 },
+    t: { n: "t", tex: "t", u: [0, 0, 1], lo: 0.5, hi: 4 },
+    v: { n: "v_i", tex: "v_i", u: [0, 1, -1], al: ["vi", "v_ix", "vix", "v_0", "v0", "v"], lo: 2, hi: 20 },
+    m1: { n: "m_1", tex: "m_1", u: [1, 0, 0], al: ["m1"], lo: 0.2, hi: 2 },
+    m2: { n: "m_2", tex: "m_2", u: [1, 0, 0], al: ["m2"], lo: 0.1, hi: 1.5 },
   };
-  const expr = (ask, sym, tex, vars, f) => ({ type: "expr", ask, sym, tex, vars, f });
+  // answer units [kg, m, s] by symbol, for the units hint; launches get a kinematics hint instead of the net-force one
+  const DIM = { a: [0, 1, -2], F_T: [1, 1, -2], d: [0, 1, 0], x: [0, 1, 0], R: [0, 1, 0], t: [0, 0, 1] };
+  const expr = (ask, sym, tex, vars, f) => ({ type: "expr", ask, sym, tex, vars, f, u: DIM[sym],
+    hint: vars.includes(V.m) || vars.includes(V.m1) || vars.includes(V.mu) ? "Not quite. Check your net force equations and your algebra." : "Not quite. Check your kinematic equations and your algebra." });
 
   // ---------- small svg helpers ----------
   const svg = (body, w = 260, h = 170) => `<svg class="pdiagram" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
@@ -47,7 +49,7 @@
     const a2 = mass ? (F * c - mu * (2 * m * G - F * s)) / (2 * m) : (2 * F * c - mu * (m * G - 2 * F * s)) / m;
     return {
       title: "Derive: angled pull",
-      intro: `${who} (mass $m = ${m}\\text{ kg}$) across a level floor with a rope that pulls with tension $F_T = ${F}\\text{ N}$ at $\\theta = ${th}^\\circ$ above the horizontal. The coefficient of kinetic friction is $\\mu_k = ${mu}$. ${TYPE}`,
+      intro: `${who} (mass $m = ${m}\\text{ kg}$) across a level floor with a rope that pulls with tension $F_T = ${F}\\text{ N}$ at $\\theta = ${th}^\\circ$ above the horizontal. The coefficient of kinetic friction is $\\mu_k = ${mu}$.`,
       diagram: svg(ln(10, 130, 250, 130, { w: 2 }) + boxR(60, 95, 60, 35, "m") + ln(120, 105, 120 + 90 * c, 105 - 90 * s, { c: B, ar: 1, w: 2 }) + tx(205, 105 - 90 * s, "F<tspan baseline-shift=\"sub\" font-size=\"9\">T</tspan>", { c: B, i: 1 }) +
         ln(120, 105, 200, 105, { d: 1, w: 1 }) + tx(150, 101, `${th}°`, { s: 11 }) + tx(90, 155, `μ<tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}`, { i: 1 })),
       parts: [expr(`Derive an expression for the acceleration of the ${obj} ($a$) in terms of $F_T$, $\\theta$, $\\mu_k$, $m$, and $g$`, "a", "\\dfrac{F_T\\cos\\theta - \\mu_k(mg - F_T\\sin\\theta)}{m}", [V.FT, V.th, V.mu, V.m, V.g],
@@ -81,7 +83,7 @@
     const half = Math.random() < 0.5, F2 = half ? m * (G + 8 * h / (t * t)) : 2 * F;
     return {
       title: "Derive: lifting with a cable",
-      intro: `${who} (mass $m = ${m}\\text{ kg}$) straight up from rest with a cable. It rises a height $h = ${h}\\text{ m}$ in a time $t = ${t}\\text{ s}$ with constant acceleration. ${TYPE}`,
+      intro: `${who} (mass $m = ${m}\\text{ kg}$) straight up from rest with a cable. It rises a height $h = ${h}\\text{ m}$ in a time $t = ${t}\\text{ s}$ with constant acceleration.`,
       diagram: svg(ln(130, 10, 130, 85, { w: 2 }) + boxR(105, 85, 50, 35, "m") + ln(175, 120, 175, 40, { c: B, ar: 1 }) + tx(195, 85, "h", { i: 1 }) + tx(130, 150, "starts from rest", { s: 11 }), 260, 160),
       parts: [expr("Derive an expression for the tension in the cable ($F_T$) in terms of $m$, $h$, $t$, and $g$", "F_T", "m\\left(g + \\dfrac{2h}{t^2}\\right)", [V.m, V.h, V.t, V.g], x => x.m * (x.g + 2 * x.h / (x.t * x.t))),
         num("Solve for the tension in the cable", "F_T", U.N, F),
@@ -114,7 +116,7 @@
     const mass = Math.random() < 0.4, k = pick([2, 3]);
     return {
       title: "Derive: shoved up a rough ramp",
-      intro: `${who} up a ramp tilted $\\theta = ${th}^\\circ$ above horizontal. It leaves the push moving at $v_i = ${v}\\text{ m/s}$ and slides up until it stops. The coefficient of kinetic friction is $\\mu_k = ${mu}$. ${TYPE}`,
+      intro: `${who} up a ramp tilted $\\theta = ${th}^\\circ$ above horizontal. It leaves the push moving at $v_i = ${v}\\text{ m/s}$ and slides up until it stops. The coefficient of kinetic friction is $\\mu_k = ${mu}$.`,
       diagram: svg(`<polygon points="20,140 240,140 240,${140 - 220 * Math.tan(th * D2R)}" fill="#eee" stroke="#000" stroke-width="1.5"/>` + boxR(80, 140 - 60 * Math.tan(th * D2R) - 28, 36, 26, "", -th) +
         tx(55, 135, `${th}°`, { s: 11 }) + tx(170, 160, `μ<tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}`, { i: 1 }) + ln(70, 140 - 50 * Math.tan(th * D2R) - 40, 70 + 60 * c, 140 - 50 * Math.tan(th * D2R) - 40 - 60 * s, { c: B, ar: 1 }) + tx(60, 140 - 50 * Math.tan(th * D2R) - 48, `v = ${v} m/s`, { c: B, s: 11 }), 260, 170),
       parts: [expr("Derive an expression for the distance it slides up the ramp ($d$) in terms of $v_i$, $\\theta$, $\\mu_k$, and $g$", "d", "\\dfrac{v_i^2}{2g(\\sin\\theta + \\mu_k\\cos\\theta)}", [V.v, V.th, V.mu, V.g],
@@ -147,7 +149,7 @@
   function deriveCart() {
     const m1 = pick([0.4, 0.5, 0.6, 0.7, 0.8, 1.0]), m2 = pick([0.1, 0.15, 0.2, 0.25, 0.3]), a = m2 * G / (m1 + m2), T = m1 * m2 * G / (m1 + m2);
     const ten = Math.random() < 0.35, which = Math.random() < 0.5;
-    const intro = `A cart (mass $m_1 = ${m1}\\text{ kg}$) sits on a level, frictionless track. A string runs over a light pulley at the end of the track to a hanging mass ($m_2 = ${m2}\\text{ kg}$). The cart is released from rest. ${TYPE}`;
+    const intro = `A cart (mass $m_1 = ${m1}\\text{ kg}$) sits on a level, frictionless track. A string runs over a light pulley at the end of the track to a hanging mass ($m_2 = ${m2}\\text{ kg}$). The cart is released from rest.`;
     const diagram = svg(ln(10, 70, 200, 70, { w: 2 }) + boxR(60, 45, 60, 25, "m₁") + ln(120, 55, 200, 55, { w: 1.2 }) + `<circle cx="205" cy="62" r="8" fill="#fff" stroke="#000" stroke-width="1.5"/>` +
       ln(213, 62, 213, 110, { w: 1.2 }) + boxR(198, 110, 30, 28, "m₂") + ln(200, 70, 200, 160, { w: 2 }), 260, 170);
     const setup = [S.setup([
@@ -194,7 +196,7 @@
     const vary = pick(["v", "h"]), k = vary === "v" ? pick([2, 3]) : pick([4, 9]);
     return {
       title: "Derive: horizontal launch",
-      intro: `${who} at $v_i = ${v}\\text{ m/s}$, a height $h = ${h}\\text{ m}$ above the floor. ${TYPE}`,
+      intro: `${who} at $v_i = ${v}\\text{ m/s}$, a height $h = ${h}\\text{ m}$ above the floor.`,
       diagram: svg(boxR(10, 50, 90, 90, "") + ln(10, 140, 250, 140, { w: 2 }) + `<circle cx="96" cy="44" r="6" fill="#888"/>` + ln(104, 36, 140, 36, { c: B, ar: 1 }) + tx(125, 28, `${v} m/s`, { c: B, s: 11 }) +
         `<path d="M100,44 Q150,44 195,138" fill="none" stroke="#888" stroke-dasharray="4 3"/>` + ln(108, 140, 108, 50, { w: 1 }) + tx(118, 100, "h", { i: 1, a: "start" }) + ln(100, 158, 195, 158, { w: 1 }) + tx(148, 170, "x = ?", { i: 1, s: 11 }), 260, 175),
       parts: [expr("Derive an expression for the horizontal distance it travels before it lands ($x$) in terms of $v_i$, $h$, and $g$", "x", "v_i\\sqrt{\\dfrac{2h}{g}}", [V.v, V.h, V.g], x => x["v_i"] * Math.sqrt(2 * x.h / x.g)),
@@ -226,7 +228,7 @@
     const who = pick(["Mr. Vincenzo tosses a basketball", "Mr. Madigan throws a baseball", "Mr. Graham chips a golf ball"]);
     return {
       title: "Derive: angled launch",
-      intro: `${who} from ground level at $v_i = ${v}\\text{ m/s}$, $\\theta = ${th}^\\circ$ above the horizontal. It lands back at the same height. ${TYPE}`,
+      intro: `${who} from ground level at $v_i = ${v}\\text{ m/s}$, $\\theta = ${th}^\\circ$ above the horizontal. It lands back at the same height.`,
       diagram: svg(ln(10, 140, 250, 140, { w: 2 }) + `<path d="M30,140 Q130,${140 - 180 * s} 230,140" fill="none" stroke="#888" stroke-dasharray="4 3"/>` + ln(30, 140, 30 + 60 * c, 140 - 60 * s, { c: B, ar: 1, w: 2 }) +
         tx(40 + 60 * c, 132 - 60 * s, `${v} m/s`, { c: B, s: 11, a: "start" }) + ln(30, 140, 90, 140, { d: 1, w: 1 }) + tx(70, 134, `${th}°`, { s: 11 }), 260, 160),
       parts: [time ? expr("Derive an expression for the time in the air ($t$) in terms of $v_i$, $\\theta$, and $g$", "t", "\\dfrac{2v_i\\sin\\theta}{g}", [V.v, V.th, V.g], x => 2 * x["v_i"] * Math.sin(x["θ"]) / x.g)
