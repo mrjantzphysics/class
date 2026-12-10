@@ -767,9 +767,11 @@
     const out = shuf(groups);
     // keep the order of choices sensible: shuffle unless fixed; tail choices stay last
     out.forEach(gp => gp.qs.forEach(q => {
-      if (!q.fixed) q.ch = q.ch.filter((x, i) => i === 0 || (x !== q.ch[0] && q.ch.indexOf(x) === i));   // never two identical choices
-      if (q.fixed) { q.ans = q.a || 0; return; }
-      const tail = q.tail || 0, body = q.ch.slice(0, q.ch.length - tail).map((c, i) => [c, i === 0]), sh = shuf(body);
+      let oi = q.ch.map((_, i) => i);   // original index of each choice (for the misconception lines in js/mc-chains.js)
+      if (!q.fixed) { const keep = q.ch.map((x, i) => i === 0 || (x !== q.ch[0] && q.ch.indexOf(x) === i)); oi = oi.filter(i => keep[i]); q.ch = q.ch.filter((_, i) => keep[i]); }   // never two identical choices
+      if (q.fixed) { q.ans = q.a || 0; q.oi = oi; return; }
+      const tail = q.tail || 0, body = q.ch.slice(0, q.ch.length - tail).map((c, i) => [c, i === 0, oi[i]]), sh = shuf(body);
+      q.oi = [...sh.map(x => x[2]), ...oi.slice(oi.length - tail)];
       q.ch = [...sh.map(x => x[0]), ...q.ch.slice(q.ch.length - tail)]; q.ans = sh.findIndex(x => x[1]);
     }));
     return out;
@@ -778,6 +780,17 @@
   // ---------- page ----------
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const math = html => !window.katex ? html : html.replace(/\$([^$]+?)\$/g, (_, t) => katex.renderToString(t, { throwOnError: false }));
+  // Riley 12-10: concept questions explain with a train of logic (arrows), the misconception named, and one line on the wrong pick
+  function chainHtml(q, picked) {
+    const e = (window.MC_CHAINS || {})[q.id]; if (!e) return "";
+    const steps = typeof e.chain === "function" ? e.chain(q) : e.chain; if (!steps) return "";
+    let out = `<p class="chain">${steps.map(s => math(s)).join(' <span class="arr">→</span> ')}.</p>`;
+    if (picked >= 0 && e.miss) {
+      const oi = q.oi ? q.oi[picked] : picked, m = typeof e.miss === "function" ? e.miss(oi, q.ch[picked], q) : e.miss[oi];
+      if (m) out += `<p class="miscon"><b>Misconception:</b> ${math(m[0])}</p><p class="misline">${math(m[1])}</p>`;
+    }
+    return out;
+  }
   const KEY = cls => "phys:mcseen:" + cls;
   const getSeen = cls => { try { return JSON.parse(localStorage.getItem(KEY(cls))) || []; } catch (e) { return []; } };
   const setSeen = (cls, a) => { try { localStorage.setItem(KEY(cls), JSON.stringify(a)); } catch (e) { } };
@@ -824,7 +837,8 @@
         marks.push(!!good);
         box.querySelectorAll(".opt").forEach((o, k) => { o.classList.toggle("right", k === q.ans); o.classList.toggle("wrong", !!pk && k === +pk.value && !good); });
         const w = box.querySelector(".why"); w.hidden = false;
-        w.innerHTML = `<b class="${good ? "ok" : "no"}">${good ? "✓ Correct." : pk ? `✗ The answer is ${"ABCDE"[q.ans]}.` : `Not answered. The answer is ${"ABCDE"[q.ans]}.`}</b> ${math(q.why || "")}`;
+        const head = `<b class="${good ? "ok" : "no"}">${good ? "✓ Correct." : pk ? `✗ Your answer: ${"ABCDE"[+pk.value]}. The answer is ${"ABCDE"[q.ans]}.` : `Not answered. The answer is ${"ABCDE"[q.ans]}.`}</b>`;
+        w.innerHTML = head + " " + (chainHtml(q, pk && !good ? +pk.value : -1) || math(q.why || ""));
         const [cn, cl, ord, sec, sl] = secOf(c.id, q.id, q.u);
         const t = by[cn] = by[cn] || [0, 0, ord, cn, cl, sec, sl]; t[1]++; if (good) { t[0]++; ok++; }
       });
