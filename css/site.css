@@ -692,3 +692,9 @@ details.hdd > .hwhole, details.hdd > .hcols { padding-left: 16px; padding-right:
 .hrev a:hover { background: #e8eef8; }
 .hrev small { color: #555; font-size: 13px; margin-top: 2px; }
 .htest + .hcols { margin-top: 8px; }
+details.ptdd { margin: 0 0 10px; }
+details.ptdd > summary { cursor: pointer; list-style: none; font-size: 16px; }
+details.ptdd > summary::-webkit-details-marker { display: none; }
+details.ptdd .ptchg { color: #1a4fb0; text-decoration: underline; font-size: 14px; margin-left: 10px; }
+details.ptdd[open] .ptchg { display: none; }
+details.ptdd[open] > summary { margin-bottom: 6px; }
