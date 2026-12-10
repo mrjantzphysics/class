@@ -57,7 +57,7 @@
   // person on a scale in an elevator; v shows which way it moves
   D.elevator = ({ m, moving, acc }) => svg(
     `<rect x="80" y="15" width="120" height="155" fill="#f7f7f7" stroke="#000" stroke-width="2"/>` + line(140, 0, 140, 15, { w: 2 }) +
-    `<rect x="110" y="152" width="60" height="10" fill="#ccc" stroke="#000"/>` + t(140, 176, "scale", { s: 11 }) +
+    `<rect x="110" y="152" width="60" height="10" fill="#ccc" stroke="#000"/>` + t(174, 161, "scale", { a: "start", s: 11 }) +
     `<circle cx="140" cy="62" r="11" fill="none" stroke="#000" stroke-width="1.5"/>` + line(140, 73, 140, 118) + line(140, 118, 128, 150) + line(140, 118, 152, 150) + line(140, 88, 122, 105) + line(140, 88, 158, 105) +
     (m != null ? t(140, 40, kg(m), { s: 12 }) : "") +
     ((acc || moving) === "up" ? arrow(235, 120, 235, 50, { c: "#1a4fb0" }) : arrow(235, 50, 235, 120, { c: "#1a4fb0" })) + t(250, 90, acc ? "a" : "v", { i: 1, c: "#1a4fb0" }) +
@@ -85,10 +85,12 @@
 
   // cart on a level track, string over a pulley to a hanging mass
   D.cartHanger = ({ m1, m2 }) => svg(
-    `<rect x="20" y="80" width="200" height="10" fill="#ddd" stroke="#000"/>` + line(30, 90, 30, 175, { w: 3 }) +
-    box(60, 48, 70, 30, `m₁ = ${m1} kg`) + `<circle cx="75" cy="80" r="0"/>` +
-    line(130, 60, 222, 60) + `<circle cx="230" cy="68" r="9" fill="#fff" stroke="#000" stroke-width="1.5"/>` + line(220, 80, 230, 68, { w: 2 }) +
-    line(239, 68, 239, 118) + box(219, 118, 40, 34, "") + t(239, 170, `m₂ = ${m2} kg`, { s: 12 }) +
+    // Riley 12-10: a real table (top + two legs) and one unbroken string over the top of the pulley
+    `<rect x="20" y="80" width="200" height="9" fill="#ddd" stroke="#000"/>` + line(34, 89, 34, 175, { w: 3 }) + line(186, 89, 186, 175, { w: 3 }) +
+    box(60, 50, 70, 30, `m₁ = ${m1} kg`) +
+    line(220, 82, 229, 73, { w: 2.5 }) + `<path d="M130,65 L229,65 A8,8 0 0 1 237,73 L237,118" fill="none" stroke="#000" stroke-width="1.5"/>` +
+    `<circle cx="229" cy="73" r="8" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="229" cy="73" r="1.5" fill="#000"/>` +
+    box(217, 118, 40, 34, "") + t(268, 172, `m₂ = ${m2} kg`, { a: "end", s: 12 }) +
     arrow(70, 30, 120, 30, { c: "#1a4fb0" }) + t(95, 22, "+", { c: "#1a4fb0" }) + arrow(270, 110, 270, 150, { c: "#1a4fb0" }) + t(270, 102, "+", { c: "#1a4fb0" }) +
     t(150, 110, "frictionless", { s: 11 }));
 

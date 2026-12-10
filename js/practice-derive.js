@@ -153,8 +153,10 @@
     const m1 = pick([0.4, 0.5, 0.6, 0.7, 0.8, 1.0]), m2 = pick([0.1, 0.15, 0.2, 0.25, 0.3]), a = m2 * G / (m1 + m2), T = m1 * m2 * G / (m1 + m2);
     const ten = Math.random() < 0.35, which = Math.random() < 0.5;
     const intro = `A cart (mass $m_1 = ${m1}\\text{ kg}$) sits on a level, frictionless track. A string runs over a light pulley at the end of the track to a hanging mass ($m_2 = ${m2}\\text{ kg}$). The cart is released from rest.`;
-    const diagram = svg(ln(10, 70, 200, 70, { w: 2 }) + boxR(60, 45, 60, 25, "m₁") + ln(120, 55, 200, 55, { w: 1.2 }) + `<circle cx="205" cy="62" r="8" fill="#fff" stroke="#000" stroke-width="1.5"/>` +
-      ln(213, 62, 213, 110, { w: 1.2 }) + boxR(198, 110, 30, 28, "m₂") + ln(200, 70, 200, 160, { w: 2 }), 260, 170);
+    // Riley 12-10: a real table (top + two legs) and one unbroken string over the top of the pulley
+    const diagram = svg(`<rect x="10" y="70" width="190" height="8" fill="#ddd" stroke="#000"/>` + ln(24, 78, 24, 160, { w: 3 }) + ln(186, 78, 186, 160, { w: 3 }) +
+      boxR(60, 45, 60, 25, "m₁") + ln(200, 72, 208, 64, { w: 2.5 }) + `<path d="M120,57 L208,57 A7,7 0 0 1 215,64 L215,110" fill="none" stroke="#000" stroke-width="1.5"/>` +
+      `<circle cx="208" cy="64" r="7" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="208" cy="64" r="1.3" fill="#000"/>` + boxR(200, 110, 30, 28, "m₂"), 260, 170);
     const setup = [S.setup([
         ["Set up", "Cart: $F_T$ toward the pulley ($F_N$ and $F_g$ balance). Hanging mass: $m_2 g$ down, $F_T$ up. Positive turns around the pulley: toward the pulley for the cart, down for the hanging mass."],
         ["Split", "No angled forces, so there is nothing to split."],
