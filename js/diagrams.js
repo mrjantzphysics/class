@@ -70,16 +70,20 @@
     const xt = x0 + Ls * Math.cos(r), yt = y0 - Ls * Math.sin(r);
     // block and distance arrow are drawn on a flat line, then rotated up to the slope
     const bpos = up ? Math.min(Math.max(Ls * 0.42, (vi ? 42 : 0) / Math.sin(r) - 17), Ls - 100) : Ls - 75;   // room under the block for the v_i arrow
+    // Riley 12-10: v_i goes under the block (inside the ramp); on very shallow or steep ramps there is no room, so it goes above the block
+    const vb = vi && th <= 50 && (bpos + 17) * Math.sin(r) >= 40, va = vi && !vb, dg = va ? 10 : 4, dy = va ? 58 : 34;
     const onSlope = `<g transform="rotate(${-th} ${x0} ${y0})">
       <rect x="${x0 + bpos}" y="${y0 - 26}" width="34" height="26" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/>
-      ${d ? (up ? dim(x0 + bpos + 38, y0 - 34, x0 + Ls - 10, y0 - 34) + `<text x="${x0 + (bpos + 38 + Ls - 10) / 2}" y="${y0 - 40}" text-anchor="middle" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`
-        : dim(x0 + bpos - 4, y0 - 34, x0 + bpos - 90, y0 - 34) + `<text x="${x0 + bpos - 47}" y="${y0 - 40}" text-anchor="middle" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`) : ""}
+      ${d ? (up ? dim(x0 + bpos + 34 + dg, y0 - dy, x0 + Ls - 10, y0 - dy) + `<text x="${x0 + (bpos + 34 + dg + Ls - 10) / 2}" y="${y0 - dy - 6}" text-anchor="middle" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`
+        : dim(x0 + bpos - dg, y0 - dy, x0 + bpos - 90, y0 - dy) + `<text x="${x0 + bpos - 47}" y="${y0 - dy - 6}" text-anchor="middle" font-size="12">${typeof d === "string" ? d : d + " m"}</text>`) : ""}
       <!-- Riley 12-10: velocity arrow sits under the block (inside the ramp), blue, so it is not read as a force -->
-      ${vi ? (up ? arrow(x0 + bpos - 5, y0 + 13, x0 + bpos + 39, y0 + 13, { c: "#1a4fb0" }) : arrow(x0 + bpos + 39, y0 + 13, x0 + bpos - 5, y0 + 13, { c: "#1a4fb0" })) + `<text x="${x0 + bpos + 17}" y="${y0 + 29}" text-anchor="middle" font-size="11" fill="#1a4fb0">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${vi} m/s</text>` : ""}
+      ${vi ? (() => { const ya = vb ? y0 + 13 : y0 - 34, yl = vb ? y0 + 29 : y0 - 40;
+        return (up ? arrow(x0 + bpos - 5, ya, x0 + bpos + 39, ya, { c: "#1a4fb0" }) : arrow(x0 + bpos + 39, ya, x0 + bpos - 5, ya, { c: "#1a4fb0" })) + `<text x="${x0 + bpos + 17}" y="${yl}" text-anchor="middle" font-size="11" fill="#1a4fb0">v<tspan baseline-shift="sub" font-size="8">i</tspan> = ${vi} m/s</text>`; })() : ""}
     </g>`;
-    const mx = x0 + (bpos + 17) * Math.cos(r) - 40 * Math.sin(r), my = y0 - (bpos + 17) * Math.sin(r) - 40 * Math.cos(r);
+    const mx = x0 + (bpos + 17) * Math.cos(r) - (va ? 60 : 40) * Math.sin(r), my = y0 - (bpos + 17) * Math.sin(r) - (va ? 60 : 40) * Math.cos(r);
+    const lx = Math.max(50, 18 / Math.tan(r));   // angle label clear of the slope on shallow ramps
     return svg(`<path d="M${x0},${y0} L${xt},${y0} L${xt},${yt} z" fill="#eee" stroke="#000" stroke-width="1.5"/>` + onSlope +
-      arc(x0, y0, 36, 0, th) + t(x0 + 50, y0 - 5, thl || `${th}°`, { a: "start", s: 12 }) + t(mx, my, kg(m), { s: 12 }) +
+      arc(x0, y0, 36, 0, th) + t(x0 + lx, y0 - 5, thl || `${th}°`, { a: "start", s: 12 }) + t(mx, my, kg(m), { s: 12 }) +
       t(xt - 40, y0 + 18, nomu ? "" : mu ? `<tspan font-style="italic">μ</tspan><tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}` : "no friction", { s: 12 }), W, 180);
   };
 
