@@ -326,9 +326,9 @@
         practicePanel($("#panel"), { kind: "event", id: `unit-${u.num}-sets`, title: `Unit ${u.num}`, practice: mixTypes.filter(k => /^(rank|concept)U/.test(k)) }, c);
         return;
       }
-      // Riley 12-10: the mix uses the Test Prep structure (numbered questions, flags, Submit at the end): 8 different types from the unit.
-      const pool = mixTypes.filter(k => !/^(rank|concept)U/.test(k)), mk = () => shuffle(pool.length ? pool : mixTypes).slice(0, 8), sq = mk();
-      practicePanel($("#panel"), { kind: "event", id: `unit-${u.num}-mix`, title: `Unit ${u.num}`, setTitle: `Unit ${u.num} Mix`, practice: mixTypes, seq: sq, reseq: mk, test: true, href: k => hrefFor(c, k) }, c);
+      // Riley 12-10 (later): a mix is practice, not a quiz: Check right away, a new version of the same problem, or the next one in the mix.
+      const pool = mixTypes.filter(k => !/^(rank|concept)U/.test(k));
+      practicePanel($("#panel"), { kind: "event", id: `unit-${u.num}-mix`, title: `Unit ${u.num}`, practice: pool.length ? pool : mixTypes, mix: true }, c);
       return;
     }
     document.title = `${c.name} · Unit ${u.num}`;
@@ -687,7 +687,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     document.title = `${title} · ${c.name}`;
     const intro = kind === "prep"
       ? (A ? `<p>${A.it.types ? `Two of each extended response problem type on the ${esc(A.it.title.replace(/:.*/, ""))} on ${esc(longDate(A.iso))}.` : `Practice shaped like the ${esc(A.it.title.replace(/:.*/, ""))} on ${esc(longDate(A.iso))}. It has one problem from each section on the quiz.`} Move between questions with the numbers or the arrows, flag any you want to come back to, and press Submit at the end to see your score, hints and solutions.</p>` : `<p>No quiz or test is on the calendar yet.</p>`)
-      : kind === "mix" ? `<p>A mix of the problem types in ${esc(W.sec)} ${esc(W.title)}. Press Submit at the end to see your score, hints and solutions. New set makes a new mix.</p>`
+      : kind === "mix" ? ""
       : kind === "warmup" ? `<p>${esc(W.sec)} ${esc(W.title)} uses these skills from earlier: ${warmTypes(c, W).map(k => esc(PRACTICE[k].name)).join("; ")}. Warm up with a few of them, then press Submit at the end to see your score, hints and solutions.</p>`
       : `<p>Three problems from earlier units, to keep old skills fresh for the midterm and final. Everyone gets the same kinds of problems today, with new numbers. A new set comes out every day. Move between problems with the numbers or the arrows, and press Submit at the end to see your score, hints and solutions.</p>`;
     const back = W ? [`#${c.id}-${itemId(W)}`, `${W.sec} ${W.title}`] : [`#${c.id}-online`, "Online Practice"];
@@ -695,6 +695,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <h1>${esc(title)}</h1>${intro}<div id="panel"></div>
       <p class="inav"><span></span><a href="${back[0]}">Back to ${esc(back[1])}</a><span></span></p>`;
     const mk = () => kind === "prep" ? (A ? prepSeq(c, A) : []) : kind === "warmup" ? warmSeq(c, W) : kind === "mix" ? secMixSeq(W) : spiralSeq(c);
+    if (kind === "mix") { practicePanel($("#panel"), { kind: "event", id: `${itemId(W)}-mix`, title: W.title, practice: secTypes(W), mix: true }, c); return; }
     const sq = mk();
     if (!sq.length) return;
     practicePanel($("#panel"), { kind: "event", id: `${kind}-set`, title, setTitle: title, practice: [...new Set(sq)], seq: sq, reseq: mk, test: true, href: k => hrefFor(c, k) }, c);
@@ -1205,6 +1206,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const rest = types.filter(k => !PTYPE_GROUPS.some(([, ks]) => ks.includes(k)));
       if (rest.length) groups.push(["More", rest]);
       // Riley 12-08: grouped buttons were too clunky -> plain links sorted into one column per topic.
+      // Riley 12-10: no problem-type menu on practice pages ("they aren't likely to click on that"); types are picked on the section page / Online Practice.
       const stepT = prob && prob.stepwise ? `<p class="ptstep"><label><input type="checkbox" id="stepTog"${stepOn ? " checked" : ""}> <b>Step by step</b></label> <span class="small">one step at a time; each step opens once the one before it is right</span></p>` : "";
       if (test) { testHeader(); return; }
       if (seq) {
@@ -1212,7 +1214,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         const pt0 = $("#ptools"); if (pt0) pt0.innerHTML = cur ? toolsBox(c, shown, prob && prob.title) : "";
         wireStep(); return;
       }
-      $(".ptypes", p).innerHTML = `${it.mix ? `<p class="ptmix">${mixing ? `<b>Practicing a mix</b> · this one: ${esc(PRACTICE[shown].name)}` : `<a href="#" data-k="mix">Practice a Mix</a>`}</p>` : ""}<div class="ptcols">${(groups.length > 1 ? groups : [["Problem Type", types]]).map(([g, ks]) => `<div class="ptc"><p class="ptg">${esc(g)}</p><ul>${ks.map(k => lnk(k, groups.length > 1 ? g : "")).join("")}</ul></div>`).join("")}</div>
+      $(".ptypes", p).innerHTML = `${it.mix && !mixing ? `<p class="ptmix"><a href="#" data-k="mix">Back to the mix</a></p>` : ""}
         <span class="small">${s.tried ? `Score so far: ${s.right} of ${s.tried} <a href="#" id="resetStats">reset</a>` : ""}${SHOW_CODES && log.some(x => x.n) ? ` · <a href="#" id="getCode">Done? Get a completion code</a>` : ""}</span>${stepT}`;
       wireStep();
       const gc = $("#getCode", p); if (gc) gc.onclick = e => { e.preventDefault(); codeCard($("#prob", p), it.setTitle || it.title); };
@@ -1227,9 +1229,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       tg.onchange = () => { stepOn = tg.checked; store.set("stepmode", stepOn); cur.first = 0; render(); };
     }
     const bump = ok => { const s = store.get(statsKey, { right: 0, tried: 0 }); s.tried++; if (ok) s.right++; store.set(statsKey, s); header(); };
-    function fresh() {
+    function fresh(same) {
       if (test) return startTest();
       if (seq) { if (si >= seq.length) return summary(); shown = seq[si++]; }
+      else if (mixing && same === true) { /* Riley 12-10: a new version of the same kind of problem */ }
       else if (mixing) { const pool = types.length > 1 ? types.filter(k => k !== shown) : types; shown = pool[Math.floor(Math.random() * pool.length)]; } else shown = type;
       prob = HINTS.auto(PRACTICE[shown].gen);
       prob.base = prob.parts;
@@ -1254,7 +1257,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
               : pt.type === "sketch" ? sketchBuilder(pt)
               : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${rid}-${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : pt.math ? renderMath(o) : esc(o)}</span></label>`).join("")}</div>`}
             ${pt.type !== "choice" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
-          <p class="btns"><button data-a="check">Check</button> <button data-a="sol">Show solution</button> <button data-a="new">${seq ? (si >= seq.length ? "Finish" : "Next problem ›") : "New problem"}</button></p>
+          <p class="btns pbtns"><button class="pb1" data-a="check">Check</button> <button class="pb2" data-a="sol">Show solution</button><span class="pbgap"></span>${mixing && !seq ? `<button class="pb2" data-a="same">↻ Same kind, new numbers</button> ` : ""}<button class="pb3" data-a="new">${seq ? (si >= seq.length ? "Finish" : "Next problem ›") : mixing ? "Next problem ›" : "↻ New problem"}</button></p>
           <div class="sol hidden"></div>
         </div>`;
       box.querySelectorAll("input[type=text]").forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
@@ -1264,7 +1267,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       box.querySelectorAll(".xwrap").forEach(el => wireExpr(el, prob.parts[+el.closest(".part").dataset.j], () => check()));
       if (prob.anim) wireAnim(box.querySelector(".anim"), prob.anim);
       box.querySelector('[data-a="check"]').onclick = check;
-      box.querySelector('[data-a="new"]').onclick = fresh;
+      box.querySelector('[data-a="new"]').onclick = () => fresh();
+      const sm = box.querySelector('[data-a="same"]'); if (sm) sm.onclick = () => fresh(true);
       box.querySelector('[data-a="sol"]').onclick = e => {
         const s = box.querySelector(".sol");
         if (s.classList.toggle("hidden")) { e.target.textContent = "Show solution"; return; }
