@@ -1111,10 +1111,42 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const n = pt.kind === "v" ? pt.times.length : pt.times.length - 1;
     return `<span class="fb" aria-live="polite"></span><div class="skb" data-vals="${esc(JSON.stringify(Array(n).fill(0)))}"><svg viewBox="0 0 ${SK.W} ${SK.H}" width="${SK.W}" height="${SK.H}" role="application" aria-label="${esc(pt.ask)}: drag the points"></svg></div>`;
   }
-  // Ranking tasks (Riley 12-08): each case gets a rank, 1 = greatest; equal cases share a rank.
+  // Ranking tasks (Riley 12-10, layout B1): a picture card for each case, then a Greatest-to-Least line.
+  // Drag a letter tile into a box (or tap a tile, then a box; tapping a tile alone fills the next empty box).
+  // Tap "=" between two boxes to make them equal. Tap a filled box to send its letter back.
   function rankBuilder(pt, j) {
-    return `<p class="small">Give 1 to the greatest. If two are equal, give them the same rank.</p><div class="rks">${pt.cases.map((cs, i) => `<label class="rk"><span class="ltr">${"ABCD"[i]}</span><span class="rkc">${renderMath(cs)}</span>
-      <select aria-label="Rank for ${"ABCD"[i]}"><option value="">Rank</option>${pt.cases.map((_, r) => `<option value="${r + 1}">${r + 1}</option>`).join("")}</select></label>`).join("")}</div>`;
+    const n = pt.cases.length, L = "ABCDEFGH";
+    return `<div class="rkpics">${pt.cases.map((cs, i) => `<div class="rkpic"><span class="ltr2">${L[i]}</span>${pt.pics ? `<div class="rkimg">${pt.pics[i]}</div>` : ""}<div class="rkcap">${renderMath(cs)}</div></div>`).join("")}</div>
+      <div class="rkline" data-n="${n}"><b>Greatest</b>${Array.from({ length: n }, (_, k) => `${k ? `<button type="button" class="rkeq" data-e="${k - 1}" aria-pressed="false" title="Tap if the boxes on each side are equal">=</button>` : ""}<span class="rkslot" data-s="${k}" tabindex="0" aria-label="Place ${k + 1}"></span>`).join("")}<b>Least</b></div>
+      <p class="small">Drag each letter into a box (or tap a letter, then a box). Tap "=" between two boxes if they are equal.</p>
+      <div class="rktiles">${pt.cases.map((_, i) => `<span class="rktile" draggable="true" data-l="${i}" tabindex="0">${L[i]}</span>`).join("")}</div>`;
+  }
+  function wireRank(el) {
+    let held = null;
+    const slots = [...el.querySelectorAll(".rkslot")], tiles = [...el.querySelectorAll(".rktile")];
+    const changed = () => el.dispatchEvent(new Event("change", { bubbles: true }));
+    const sync = () => { const used = new Set(slots.map(s => s.dataset.l).filter(x => x != null && x !== ""));
+      tiles.forEach(t => { t.classList.toggle("used", used.has(t.dataset.l)); t.classList.toggle("held", held === t.dataset.l); }); };
+    const place = (l, s) => { slots.forEach(x => { if (x.dataset.l === l) { x.dataset.l = ""; x.textContent = ""; x.classList.remove("f"); } });
+      s.dataset.l = l; s.textContent = "ABCDEFGH"[+l]; s.classList.add("f"); held = null; sync(); changed(); };
+    tiles.forEach(t => {
+      t.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", t.dataset.l); });
+      t.addEventListener("click", () => { if (t.classList.contains("used")) return; if (held === t.dataset.l) { const s = slots.find(x => !x.dataset.l); if (s) place(t.dataset.l, s); return; } held = t.dataset.l; sync(); });
+      t.addEventListener("dblclick", () => { const s = slots.find(x => !x.dataset.l); if (s && !t.classList.contains("used")) place(t.dataset.l, s); });
+    });
+    slots.forEach(s => {
+      s.addEventListener("dragover", e => e.preventDefault());
+      s.addEventListener("drop", e => { e.preventDefault(); const l = e.dataTransfer.getData("text/plain"); if (l !== "") place(l, s); });
+      s.addEventListener("click", () => { if (held != null) return place(held, s); if (s.dataset.l) { s.dataset.l = ""; s.textContent = ""; s.classList.remove("f"); sync(); changed(); } });
+    });
+    el.querySelectorAll(".rkeq").forEach(b => b.addEventListener("click", () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); b.classList.toggle("on", on); changed(); }));
+  }
+  // ranks from the line: [rank of A, rank of B, ...] (0 = not placed)
+  function rankRead(el) {
+    const slots = [...el.querySelectorAll(".rkslot")], eq = [...el.querySelectorAll(".rkeq")].map(b => b.classList.contains("on"));
+    const out = Array(slots.length).fill(0); let r = 0;
+    slots.forEach((s, k) => { r = k && eq[k - 1] ? r : k + 1; if (s.dataset.l) out[+s.dataset.l] = r; });
+    return out;
   }
   // Riley 12-08: derive problems = type the expression. Riley 12-09 picked the math box (js/mathbox.js): it typesets
   // fractions, powers and roots as you type. Buttons = this problem's symbols, then the structures (sin/cos only with an angle).
@@ -1261,6 +1293,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         </div>`;
       box.querySelectorAll("input[type=text]").forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
       box.querySelectorAll("input[type=radio]").forEach(r => r.addEventListener("change", () => check(+r.closest(".part").dataset.j)));
+      box.querySelectorAll(".part").forEach(el => { if (el.querySelector(".rkline")) wireRank(el); });
       box.querySelectorAll(".fbdb").forEach(el => { wireFbd(el); el.addEventListener("fbdchange", () => check(+el.closest(".part").dataset.j, true)); });
       box.querySelectorAll(".skb").forEach(wireSketch);
       box.querySelectorAll(".xwrap").forEach(el => wireExpr(el, prob.parts[+el.closest(".part").dataset.j], () => check()));
@@ -1273,7 +1306,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (s.classList.toggle("hidden")) { e.target.textContent = "Show solution"; return; }
         e.target.textContent = "Hide solution";
         s.innerHTML = prob.steps.map(st => `<div class="step">${renderMath(st)}</div>`).join("") +
-          `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "rank" ? `${esc(pt.ask)}: ${pt.order}` : pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}: ${esc(pt.options[pt.answer])}`).join("; ")}</p>`;
+          `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "rank" ? `${esc(pt.ask)}: ${pt.order}` : pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}${/\?$/.test(pt.ask) ? "" : ":"} ${esc(pt.options[pt.answer])}`).join("; ")}</p>`;
       };
     }
     function check(only, auto) {   // auto: a free-body diagram just changed; mark it only once it is right (Riley 12-10)
@@ -1310,8 +1343,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           row.querySelector(".fbdb").classList.toggle("done", ok);
           if (auto && !ok) { fb.textContent = ""; fb.className = "fb"; return; }
         } else if (pt.type === "rank") {
-          const got = [...row.querySelectorAll(".rk select")].map(sl => +sl.value);
-          if (got.some(v => !v)) { if (typeof only === "number") return; ok = false; msg = "Give every case a rank."; }
+          const got = rankRead(row);
+          if (got.some(v => !v)) { if (typeof only === "number") return; ok = false; msg = "Put every letter in a box."; }
           else { ok = got.every((v, i) => v === pt.rank[i]); const tieWrong = got.some((v, i) => got.some((w, k) => k !== i && (w === v) !== (pt.rank[k] === pt.rank[i])));
             msg = tieWrong ? "Not quite. Check which cases are equal." : "Not quite. Check your order."; }
         } else if (pt.type === "expr") {
@@ -1348,7 +1381,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (row.dataset.done !== "1") { bump(ok); if (ok) row.dataset.done = "1"; }
         if (ok && stepOn && prob.stepwise) box.querySelectorAll(`[data-j="${j + 1}"], [data-sj="${j + 1}"]`).forEach(el => el.classList.remove("locked"));
         fb.className = "fb " + (ok ? "ok" : "no");
-        if (pt.type === "fbd") fb.innerHTML = ok ? okMsg : msg; else fb.innerHTML = ok ? renderMath(esc(okMsg)) : renderMath(esc(msg)).replace("{{split}}", splitHelp(c, SPLIT.types) ? `<a href="#${c.id}-split">Help with splitting ›</a>` : "");
+        if (pt.type === "fbd") fb.innerHTML = ok ? okMsg : msg; else fb.innerHTML = ok ? renderMath(esc(okMsg)) : renderMath(esc(msg)).replace(/^Misconception:(.*)$/s, '<b class="misc">Misconception:</b><span class="mtx">$1</span>').replace("{{split}}", splitHelp(c, SPLIT.types) ? `<a href="#${c.id}-split">Help with splitting ›</a>` : "");
       });
     }
     // end of a set (Test Prep, Spiral Skills): score, what to practice again, completion code
