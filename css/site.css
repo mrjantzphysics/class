@@ -445,6 +445,8 @@ table.seq a.topic .sec { margin-right: 2px; }
 .mcstem { margin: 4px 0 !important; }
 .mctest .why { margin: 6px 0 0 22px; padding: 4px 10px; background: #f6f6f6; border-left: 3px solid #999; max-width: 640px; }
 .mctest .why .ok { color: #070; } .mctest .why .no { color: #b00; }
+.mctest .why .chain { margin: 4px 0; } .mctest .why .arr { color: #26489a; padding: 0 2px; }
+.mctest .why .miscon { margin: 6px 0 2px; } .mctest .why .miscon b { color: #b00; } .mctest .why .misline { margin: 0 0 2px; }
 table.uscore { border-collapse: collapse; margin-top: 6px; }
 table.uscore th, table.uscore td { border: 1px solid #999; padding: 4px 10px; text-align: left; }
 table.uscore th { background: #f2f2f2; }
