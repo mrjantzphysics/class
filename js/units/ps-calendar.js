@@ -202,9 +202,9 @@ const S1 = [   // Riley 12-09: Semester 1 filled in after the fact (plan doc 'Se
 const P = [
   // Midterm review days (Riley 12-10)
   ["2026-12-10", "Midterm review: Find your weak spots · Take the Midterm Review Quiz and copy your results onto your study plan sheet · Work on your weakest units in the study guide"],
-  ["2026-12-11", "Midterm review: Quiz-Quiz-Trade (terms from all 6 units)"],
+  ["2026-12-11", "Midterm review: Midterm Showdown team game (all 6 units)"],
   ["2026-12-14", "Midterm review: Unit stations"],
-  ["2026-12-15", "Midterm review: Midterm Showdown team game"],
+  ["2026-12-15", "Midterm review: Practice Midterm (online, 100 questions)"],
   ["2026-12-17", "*Semester 1 midterm assessment"],
   // Unit 7 States of Matter (1/4 - 1/20)
   ["2027-01-04", "Unit 7 starts · Welcome back · Level 1 vocab notes"],
