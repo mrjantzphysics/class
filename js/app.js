@@ -1098,7 +1098,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     ["Second Law", ["levelPull", "speedAfterPush", "angledPull", "elevator"]],
     ["Friction", ["staticKinetic"]],
     ["Ramps", ["rampFrictionless", "rampFriction", "rampPushConst"]],
-    ["Connected Objects", ["cartHanger", "twoBlocks"]],
+    ["Connected Objects", ["cartHanger", "twoBlocks", "roughTable", "tableTrain", "rampHanger", "sledsRamp", "stackedBlocks"]],
     ["Ranking Task", ["rankU1", "rankU2", "rankU3"]],
     ["Concept Check", ["conceptU1", "conceptU2", "conceptU3"]],
     ["Derive an Expression", ["deriveHoriz", "deriveAngled", "derivePull", "deriveLift", "deriveRamp", "deriveCart"]],
