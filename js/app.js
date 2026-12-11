@@ -1314,6 +1314,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     }
     function check(only, auto) {   // auto: a free-body diagram just changed; mark it only once it is right (Riley 12-10)
       if (test && !test.done && !it.go) return;   // Test mode: nothing is marked until Submit (Extended Response checks as you go, Riley 12-10)
+      if (!prob.counted) { prob.counted = true; window.countUse && window.countUse("Checked"); }   // anonymous count, once per problem
       const box = B();
       prob.parts.forEach((pt, j) => {
         if (typeof only === "number" && only !== j) return;
