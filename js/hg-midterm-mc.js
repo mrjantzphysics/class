@@ -720,6 +720,84 @@
   add("q-pull-angle", 3, "b", () => ({ qs: [{ q: `${pick(["Mr. White", "Mrs. Codding"])} pulls a wagon with a rope. Which rope direction gives the biggest forward (horizontal) force for the same tension?`, ch: ["Horizontal", "30° above the horizontal", "60° above the horizontal", "Straight up"],
     why: "The forward part of the tension is $F_T\\cos\\theta$, which is biggest when $\\theta = 0°$ (horizontal)." }] }));
 
+  // ----- Riley 12-11: gaps from the Unit 3 test MC map (skills the online practice did not cover). New situations, never the test's own items. -----
+  add("q-drag-trip", 3, "h", () => {
+    const obj = pick(["Mr. Vincenzo tosses a beach ball", "Mrs. Luksic tosses a badminton shuttlecock", "Margot throws a foam ball", "Mr. Madigan tosses a wiffle ball"]);
+    const w = pick(["Frise", "aFall", "time", "aRise"]);
+    const lead = `${obj} straight up. Air resistance cannot be ignored.`;
+    if (w === "Frise") return { qs: [{ q: `${lead} While it rises, how does the net force on it compare with its weight ($F_g$)?`,
+      ch: ["It points down and is greater than $F_g$.", "It points down and equals $F_g$.", "It points down and is less than $F_g$.", "It points up and is less than $F_g$."], fixed: true, a: 0,
+      why: "Rising: gravity points down and air resistance opposes the motion, so it also points down. Both add, so the net force is bigger than $F_g$." }] };
+    if (w === "aRise") return { qs: [{ q: `${lead} While it rises, how does the size of its acceleration compare with $g$?`,
+      ch: ["It is greater than $g$.", "It equals $g$.", "It is less than $g$.", "It is zero."], fixed: true, a: 0,
+      why: "Rising: gravity and air resistance both point down, so the net force is more than $mg$ and $a = \\dfrac{\\Sigma F}{m}$ is more than $g$." }] };
+    if (w === "aFall") return { qs: [{ q: `${lead} After the highest point, it falls back down and has not reached a constant speed yet. How does the size of its acceleration compare with $g$?`,
+      ch: ["It is less than $g$.", "It equals $g$.", "It is greater than $g$.", "It is zero."], fixed: true, a: 0,
+      why: "Falling: gravity points down but air resistance opposes the motion, so it points up. The net force is less than $mg$, so $a$ is less than $g$." }] };
+    return { qs: [{ q: `${lead} How does the time it takes to rise to the highest point compare with the time it takes to fall back to the same height?`,
+      ch: ["Falling takes longer.", "Rising takes longer.", "The times are equal.", "It depends on the mass."], fixed: true, a: 0,
+      why: "Air resistance adds to gravity on the way up (bigger acceleration, quick stop) and subtracts on the way down (smaller acceleration), and it covers the same height both ways. The smaller acceleration on the way down takes longer." }] };
+  });
+  add("q-push-apart", 3, "b", () => {
+    const [a, b, k] = pick([["Mr. Jantz (90 kg)", "Margot (30 kg)", 3], ["Mr. Graham (100 kg)", "Mrs. Gordon (50 kg)", 2], ["A 200 kg canoe", "a 50 kg canoe", 4], ["Mr. White (120 kg)", "Mr. Peck (40 kg)", 3]]);
+    const where = /canoe/.test(a) ? "sit at rest side by side on a still lake. The paddlers shove the canoes apart." : "stand at rest on ice skates and push off each other.";
+    const small = b.replace(/ \(.*\)/, "").replace(/^a /, "the "), big = a.replace(/ \(.*\)/, "").replace(/^A /, "the ");
+    const times = { 2: "twice", 3: "3 times", 4: "4 times" }[k];
+    if (Math.random() < 0.5) return { qs: [{ q: `${a} and ${b} ${where} While they push, how does the size of ${small}'s acceleration compare with ${big}'s?`,
+      ch: [`It is ${times} as large.`, "It is the same.", `It is ${{ 2: "half", 3: "one-third", 4: "one-fourth" }[k]} as large.`, `It is ${k * k} times as large.`],
+      why: `Third law: the pushes are equal in size. Second law: $a = \\dfrac{F}{m}$, so ${times} less mass gives ${times} the acceleration.` }] };
+    return { qs: [{ q: `${a} and ${b} ${where} Which statement is true while they push?`,
+      ch: [`The pushes are equal in size, and ${small} has the larger acceleration.`, `The pushes are equal in size, and the accelerations are equal.`, `${big[0].toUpperCase() + big.slice(1)} pushes harder, and the accelerations are equal.`, "The lighter one pushes harder, because it has less mass."],
+      why: "Third law: the two pushes are an interaction pair, so they are equal in size. Second law: the same force on less mass gives a larger acceleration." }] };
+  });
+  add("q-rough-ramp-mass", 3, "h", () => {
+    const s = pick([
+      ["Mr. Jantz rides a sled down a snowy hill (coefficient of kinetic friction $\\mu_k$). Margot climbs on behind him, so the sled carries more mass.", "the sled's acceleration down the hill"],
+      ["Mrs. Codding lets a box of yarn slide down a rough ramp. She repeats it with the same box holding 3 times as much yarn (3 times the mass).", "the box's acceleration down the ramp"],
+      ["Mr. Madigan shoves a box of baseballs up a rough ramp, and it slides to a stop. He repeats it at the same speed after adding baseballs (twice the mass).", "the distance the box slides up the ramp"]]);
+    const up = /distance/.test(s[1]);
+    return { fig: DIAG() ? DIAG().ramp({ m: "m", th: 25, thl: "θ", nomu: true }) : "", qs: [{ q: `${s[0]} Nothing else changes. What happens to ${s[1]}?`,
+      ch: ["It stays the same.", up ? "It increases, because there is more mass to stop." : "It increases, because a larger weight pulls it down the ramp.", "It decreases, because the friction force is larger.", "It decreases, because there is more mass to speed up."], fixed: true, a: 0,
+      why: up ? "Up the ramp: $a = g(\\sin\\theta + \\mu_k\\cos\\theta)$, with no $m$ in it. Gravity and friction both grow with mass, and so does the inertia, so the mass cancels and the distance is the same."
+        : "Down the ramp: $a = g\\sin\\theta - \\mu_k g\\cos\\theta$, with no $m$ in it. More mass means more gravity along the ramp AND more friction AND more inertia, so the mass cancels." }] };
+  });
+  add("q-flight-row", 3, "b", () => {
+    const obj = pick(["Mr. Graham hits a golf ball at an angle above the horizontal", "Mr. Vincenzo shoots a basketball at an angle toward the hoop", "Mrs. Luksic throws a softball at an angle to first base"]);
+    const R = (a, b, c) => `Rising: ${a} · Top: ${b} · Falling: ${c}`;
+    return { qs: [{ q: `${obj}. Ignore air resistance. Which describes the net force on the ball while it rises, at its highest point, and while it falls?`,
+      ch: [R("$mg$, down", "$mg$, down", "$mg$, down"), R("$mg$, down", "zero", "$mg$, down"), R("forward and up", "forward", "$mg$, down"), R("up", "zero", "down")], fixed: true, a: 0,
+      why: "After it leaves the hand or club, nothing touches it, so the only force is gravity: $mg$ down the whole flight. At the top it still moves forward and still accelerates down." }] };
+  });
+  add("q-riding-friction", 3, "b", () => {
+    const [who, what, under] = pick([["Mr. Peck", "a bag of dog food", "the bed of his pickup truck"], ["Mrs. McCarthy", "a model bridge", "a rolling cart"], ["Mr. White", "a bin of footballs", "a flatbed cart"], ["Mrs. Codding", "a box of glassware", "a wagon"]]);
+    const slow = Math.random() < 0.4;
+    const moving = /truck/.test(under) ? (slow ? "brakes and slows down" : "speeds up from a stop") : (slow ? "is rolling forward and slows down" : "starts rolling forward and speeds up");
+    const who2 = /truck/.test(under) ? `${who}'s truck` : `${who}'s ${under.replace(/^an? /, "")}`;
+    return { qs: [{ q: `${what[0].toUpperCase() + what.slice(1)} sits in ${under}. ${who2[0].toUpperCase() + who2.slice(1)} ${moving}, and ${what.replace(/^an? /, "the ")} does not slide. Which force changes the speed of ${what.replace(/^an? /, "the ")}?`,
+      ch: [`Static friction from ${under.replace(/^(an?|the) /, "the ")}, pointing ${slow ? "backward" : "forward"}`, `Static friction from ${under.replace(/^(an?|the) /, "the ")}, pointing ${slow ? "forward" : "backward"}`, `No force; it ${slow ? "slows" : "speeds up"} because of inertia`, `Kinetic friction from ${under.replace(/^(an?|the) /, "the ")}, pointing ${slow ? "backward" : "forward"}`], fixed: true, a: 0,
+      why: `Only ${under.replace(/^(an?|the) /, "the ")} touches it, and the only sideways force it can exert is friction. It does not slide, so the friction is static. It ${slow ? "slows down" : "speeds up"}, so the net force (static friction) points ${slow ? "backward" : "forward"}.` }] };
+  });
+  add("q-tension-compare", 3, "h", () => {
+    const w = pick(["three", "push", "hanger"]);
+    if (w === "three") return { qs: [{ q: "Mr. Peck pulls three sleds tied in a line (A in front, then B, then C) across frictionless ice with a force $F$ on sled A. They speed up together. How does the tension in the rope between A and B compare with the tension in the rope between B and C?",
+        ch: ["The rope between A and B pulls harder.", "The tensions are equal.", "The rope between B and C pulls harder.", "Both tensions equal $F$."], fixed: true, a: 0,
+        why: "Use one object at a time: the A–B rope speeds up sleds B and C, but the B–C rope only speeds up sled C. More mass to speed up takes a bigger force." }] };
+    if (w === "push") return { qs: [{ q: `${pick(["Mrs. Kraus", "Mr. Graham", "Dr. Shafer"])} pushes block 1 with a horizontal force $F$, and block 1 pushes block 2 ahead of it across a frictionless floor. How does the force block 1 exerts on block 2 compare with $F$?`,
+      ch: ["It is less than $F$.", "It equals $F$.", "It is greater than $F$.", "It is zero, because block 2 is in front."], fixed: true, a: 0,
+      why: "System: $a = \\dfrac{F}{m_1 + m_2}$. One object (block 2, only block 1 pushes it): $F_{12} = m_2 a$, which is only block 2's share of $F$." }] };
+    return { fig: DIAG() ? DIAG().cartHanger({ m1: "M", m2: "m" }).replace(/m₁ = M kg/, "M").replace(/m₂ = m kg/, "m") : "",
+      qs: [{ q: "A cart on a frictionless track is pulled by a string over a pulley to a hanging mass. The hanging mass speeds up as it falls. How does the tension in the string compare with the hanging mass's weight ($mg$)?",
+        ch: ["It is less than $mg$.", "It equals $mg$.", "It is greater than $mg$.", "It is zero."], fixed: true, a: 0,
+        why: "One object (the hanging mass): it accelerates down, so the net force on it is down. Gravity must be bigger than the tension: $F_T < mg$." }] };
+  });
+  add("q-const-v-hang", 3, "b", () => {
+    const s = pick([["A crane lowers a steel beam at a constant speed.", "the tension in the cable", "the beam's"], ["A hot-air balloon sinks at a steady 1.0 m/s.", "the upward lift force", "the balloon's"], ["A helicopter lifts a crate straight up at a constant 3.0 m/s.", "the tension in the cable", "the crate's"], ["Mr. Lehman's parachute brings him down at a constant 5.0 m/s.", "the air resistance on him", "his"]]);
+    const down = /lowers|sinks|down/.test(s[0]);
+    return { qs: [{ q: `${s[0]} How does ${s[1]} compare with ${s[2]} weight ($F_g$)?`,
+      ch: ["It equals $F_g$.", down ? `It is less than $F_g$, because it moves down.` : `It is greater than $F_g$, because it moves up.`, down ? "It is greater than $F_g$." : "It is less than $F_g$.", "It is zero."], fixed: true, a: 0,
+      why: "Constant velocity means no acceleration, so the forces balance: the upward force equals $F_g$, whichever way it moves." }] };
+  });
+
   const BY_ID = Object.fromEntries(BANK.map(b => [b.id, b]));
   // Riley 12-10: results by SECTION ("3.2 Newton's Second Law"), each with a link to that section's online practice.
   // [honors section, general section, template ids (without the u1-/u2-/u3-/q- prefix)]
@@ -731,10 +809,10 @@
     ["2.5", "2.5", "river river-time current-faster"], ["2.6", "2.5", "plane-wind"],
     ["2.7", "2.6", "horiz-time plane-drop same-height shared-t"], ["2.9", "2.8", "land-speed"],
     ["2.10", "2.10", "double-launch range-angle time-to-top top-of-flight vertical-shot three-knowns"],
-    ["3.1", "3.1", "first-law inertia no-force net-zero-moving const-speed balanced net-const rolling-slows weight-calc weight-moon mass-weight-units fbd-count fbd-flight"],
-    ["3.2", "3.2", "newton2 double-force net-dir mass-ratio both-change fa-graph xnet-eq xnet-angled pull-angle top-ball top-net same-fall terminal fn-angle fn-scale elevator elevator-calc elevator-force normal-rest spring-scale friction-dir kinetic-calc mass-friction static-friction static-kinetic"],
-    ["3.3", "3.3", "ramp-a ramp-fn ramp-gx ramp-mass"],
-    ["3.4", "3.4", "third-law mosquito runner earth-pair propel atwood-max hang-accel hang-system internal system-a tension-ratio"],
+    ["3.1", "3.1", "first-law inertia no-force net-zero-moving const-speed balanced net-const rolling-slows weight-calc weight-moon mass-weight-units fbd-count fbd-flight const-v-hang"],
+    ["3.2", "3.2", "newton2 double-force net-dir mass-ratio both-change fa-graph xnet-eq xnet-angled pull-angle top-ball top-net same-fall terminal fn-angle fn-scale elevator elevator-calc elevator-force normal-rest spring-scale friction-dir kinetic-calc mass-friction static-friction static-kinetic drag-trip flight-row"],
+    ["3.3", "3.3", "ramp-a ramp-fn ramp-gx ramp-mass rough-ramp-mass"],
+    ["3.4", "3.4", "third-law mosquito runner earth-pair propel atwood-max hang-accel hang-system internal system-a tension-ratio push-apart riding-friction tension-compare"],
   ];
   const secOf = (cls, id, u) => {
     const k = id.replace(/^(u\d|q)-/, ""), row = SECS.find(r => r[0][0] === String(u) && r[2].split(" ").includes(k));
