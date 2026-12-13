@@ -97,8 +97,10 @@
       // equations in red, guiding words in blue, the derived expression boxed, then "Substitute:" and the answer in bold.
       const symb = r => !/\d(?![a-zA-Z\\\d.])/.test(r.replace(/\\[td]?frac\{1\}\{2\}|_\{[^}]*\}|_\w|\^\{[^}]*\}|\^\w/g, ""));
       const blueWhy = l => l.replace(/\\quad\{\\small\\text\{(\(.*?\))\}\}/, (_, w) => `\\quad\\textcolor{#1f4e9c}{\\text{${w}}}`);
-      const bold = l => `\\boldsymbol{${l.replace(/\\text\{\s*([^}]*)\}(\^\{?(-?\d)\}?)?/g, (_, u, e, d) => `\\ \\mathbf{${u}}${d ? `^{\\mathbf{${d}}}` : ""}`)}}`;
-      const kline = t => `<div class="kl">$\\displaystyle ${t}$</div>`;
+      const bold = l => `\\boldsymbol{${l.replace(/\\text\{\s*([^}]*)\}(\^\{?(-?\d)\}?)?/g, (_, u, e, d) => `\\ ${/\s/.test(u.trim()) ? `\\textbf{${u.trim()}}` : `\\mathbf{${u}}`}${d ? `^{\\mathbf{${d}}}` : ""}`)}}`;
+      // a "(balanced forces, ...)" reason is text after the equation, so it can wrap in a narrow column
+      const kline = t => { const r = t.match(/^(.*?)\\quad\{\\small\\text\{(\(.*?\))\}\}\s*$/);
+        return r ? `<div class="kl">$\\displaystyle ${r[1]}$ <span class="kwhyi">${r[2]}</span></div>` : `<div class="kl">$\\displaystyle ${t}$</div>`; };
       // Riley 12-13: "Back to the x equation" is not enough: write the net force equation again (from setup step 3) before substituting
       const net = {};
       items.forEach(x => {
@@ -117,7 +119,16 @@
         const k = ck ? ck.toLowerCase() : /system equation/.test(w) ? "system" : (w.match(/([A-Za-z]+(?: \d)?)'s equation/) || [])[1] ? w.match(/([A-Za-z]+(?: \d)?)'s equation/)[1].toLowerCase() : /\bx equation/.test(w) ? "x" : /\by equation/.test(w) ? "y" : /net force equation/.test(w) ? "only" : null;
         return k && net[k]; };
       const sf3 = v => { if (Math.abs(v) < 1e-12) return "0"; const t = v.toPrecision(3); return t.includes("e") ? String(Number(t)) : t; };
-      const out = [];
+      const out = [], partOut = [];
+      // Riley 12-13 "two columns everywhere": which world/equation a part works in (x, y, both or neither)
+      const dirOf = seg => {
+        if (seg.j < 0) return "-";
+        const head = seg.head ? seg.head.h.replace(/<[^>]+>/g, "") : "";
+        const t = head + " " + seg.it.map(x => x.k === "S" ? x.h : x.k === "E" ? x.lines.join(" ") : "").join(" ");
+        if (seg.it.some(x => x.k === "O" && /^<!--col:/.test(x.h))) return "B";
+        const X = /\bx[- ](equation|world)\b|\\Sigma F_x|x_f =|v_\{ix\}|[Hh]orizontal/.test(t), Y = /\by[- ](equation|world)\b|\\Sigma F_y|y_f =|v_\{[if]?y\}|[Vv]ertical/.test(t);
+        return X && !Y ? "x" : Y && !X ? "y" : X && Y ? "B" : "-";
+      };
       segs.forEach(seg => {
         const it = seg.it;
         // Riley 11-20 key rule: a part with two or more stages gets plain "Step 1:", "Step 2:" lead-ins (blue), counted within the part
@@ -144,14 +155,13 @@
             x.lines.forEach((l, n) => {
               const r = lines.find(z => z.x === x && z.n === n);
               if (r.subst) html.push(`<p class="kc">Substitute:</p>`);
-              const t = blueWhy(l);
-              html.push(`<div class="kl">$\\displaystyle ${r.ans ? `\\boxed{${bold(t)}}` : r.sym || (x.box && x.box.has(n)) ? `\\boxed{${t}}` : t}$</div>`);
+              const t = l;
+              html.push(r.ans || r.sym || (x.box && x.box.has(n)) ? `<div class="kl">$\\displaystyle ${r.ans ? `\\boxed{${bold(t)}}` : `\\boxed{${t}}`}$</div>` : kline(t));
             });
           } else if (x.k === "S") {
             const i = it.indexOf(x), nx = it[i + 1], ne = netFor(md(x.h));
             const seen = it.slice(0, i).some(y => y.k === "E" && y.lines.some(l => flat(l) === flat(nx && nx.lines ? nx.lines[0] : "")));
-            const wm = ne && col && ne.match(/^(.*?)\\quad\{\\small\\text\{(\(.*?\))\}\}\s*$/);   // in a column, the reason goes on its own line
-            const rew = ne && nx && nx.k === "E" && !seen && !/^\\Sigma|^\\text\{/.test(nx.lines[0]) ? (wm ? `${kline(wm[1])}<p class="kc kwhy">${wm[2]}</p>` : kline(blueWhy(ne))) : "";
+            const rew = ne && nx && nx.k === "E" && !seen && !/^\\Sigma|^\\text\{/.test(nx.lines[0]) ? kline(ne) : "";
             html.push(window.SOL.kc(`${intro[i] && nSt >= 2 ? `Step ${++st}: ` : ""}${md(x.h)}`, kline, rew));
           }
           else html.push(/class="setupt"/.test(x.h) ? window.SOL.tableLines(x.h) : x.h);
@@ -169,10 +179,37 @@
           while (b < blocks.length && blocks[b].col) { if (blocks[b].col === "x") L += blocks[b].h; else R += blocks[b].h; b++; }
           work += `<div class="kcols"><div class="kcol"><div class="kcolh">x equation</div>${L}</div><div class="kcol"><div class="kcolh">y equation</div>${R}</div></div>`;
         }
-        if (seg.j < 0 && !noParts) { out.push(...it.map(x => x.k === "E" ? x.lines.map(l => kline(blueWhy(l))).join("") : /class="setupt"/.test(x.h) ? window.SOL.tableLines(x.h) : x.h)); return; }
+        if (seg.j < 0 && !noParts) { out.push(...it.map(x => x.k === "E" ? x.lines.map(l => kline(l)).join("") : /class="setupt"/.test(x.h) ? window.SOL.tableLines(x.h) : x.h)); return; }
         out.push(`${seg.head ? seg.head.h : ""}${work ? `<div class="kbox${/kcols/.test(work) ? " kwide" : ""}">${work}</div>` : ""}`);
+        partOut.push({ j: seg.j, html: out[out.length - 1], dir: dirOf(seg) });
       });
-      return out;
+      // parts that work in one direction go side by side: x on the left, y on the right, like Riley's board.
+      // A part with no direction between two directional parts joins the column of the next one (friction goes with x).
+      // Phones get the parts in their original order instead.
+      const runs = [];
+      for (let a = 0; a < partOut.length; a++) {
+        if (!"xy".includes(partOut[a].dir)) continue;
+        let b = a, last = a;
+        while (b + 1 < partOut.length && "xy-".includes(partOut[b + 1].dir)) { b++; if (partOut[b].dir !== "-") last = b; }
+        const run = partOut.slice(a, last + 1);
+        if (run.some(p => p.dir === "x") && run.some(p => p.dir === "y")) runs.push([a, last]);
+        a = last;
+      }
+      if (!runs.length) return out;
+      const all = items.map(x => x.k === "S" ? x.h : "").join(" ") + prob.steps.join(" ");
+      const lab = /world/.test(all) ? ["x-world", "y-world"] : /x equation|y equation|\\Sigma F/.test(all) ? ["x equation", "y equation"] : ["x direction", "y direction"];
+      const first = out.length - partOut.length, res = out.slice(0, first);
+      let k = 0;
+      runs.forEach(([a, b]) => {
+        for (; k < a; k++) res.push(partOut[k].html);
+        const run = partOut.slice(a, b + 1);
+        run.forEach((p, i) => { if (p.dir === "-") p.col = (run.slice(i).find(q => q.dir !== "-") || {}).dir; else p.col = p.dir; });
+        const col = c => run.filter(p => p.col === c).map(p => p.html).join("");
+        res.push(`<div class="pcols"><div class="pcol"><div class="kcolh">${lab[0]}</div>${col("x")}</div><div class="pcol"><div class="kcolh">${lab[1]}</div>${col("y")}</div></div><div class="pseq">${run.map(p => p.html).join("")}</div>`);
+        k = b + 1;
+      });
+      for (; k < partOut.length; k++) res.push(partOut[k].html);
+      return res;
     },
   };
 })();
