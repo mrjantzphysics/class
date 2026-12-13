@@ -14,3 +14,18 @@ for (let r = 0; r < 400; r++) for (const cls of ["honors", "general"]) for (cons
   }));
 }
 console.log("bank", BANK.length, "h", BANK.filter(b=>b.u).length, "general", BANK.filter(b => b.lv === "b").length, "questions checked", n, "bad", bad);
+// Riley 12-12: every practice test mixes in challenge questions (harder than the real exam)
+{ const { STRETCH } = { STRETCH: { honors: 6, general: 4 } }; let off = 0, seenIds = {};
+  for (let r = 0; r < 300; r++) for (const cls of ["honors", "general"]) {
+    const qs = buildTest(cls, []).flatMap(g => g.qs.map(q => ({ ...q, id: g.id })));
+    const c = qs.filter(q => q.chal); if (c.length !== STRETCH[cls]) off++;
+    if (c.some(q => !q.id.startsWith(cls === "honors" ? "hs-" : "gs-"))) off++;
+    c.forEach(q => { seenIds[q.id] = 1; });
+  }
+  console.log("challenge count/level problems", off, "challenge templates used", Object.keys(seenIds).length, "of", BANK.filter(b => /s$/.test(b.lv)).length);
+}
+// Riley 12-12: step-by-step answers render with no broken values
+{ let badSol = 0, withSol = 0;
+  for (let r = 0; r < 300; r++) for (const cls of ["honors", "general"]) buildTest(cls, []).forEach(g => g.qs.forEach(q => { if (!q.sol) return; withSol++;
+    const s = q.sol.join(" "); if (/NaN|undefined|Infinity|null|\[object/.test(s) || !q.sol.some(l => l[0] === "!")) { if (badSol++ < 5) console.log("BAD SOL", g.id, s.slice(0, 200)); } }));
+  console.log("step answers checked", withSol, "bad", badSol); }

@@ -1,6 +1,6 @@
 // Labs page (#<class>-labs, Riley 12-12): each class's labs for the year, by unit.
 // SITE.labs[classId] = { intro, units: [{ num, labs: [{ title, id?, days: [iso...], note? }] }] }.
-// A lab with a Drive id links its handout PDF; one without shows "Coming soon". Never link teacher guides.
+// A lab with a Drive id links its handout PDF; one without is grayed out (Riley 12-13: no "coming soon" text). Never link teacher guides.
 // Load this before a class's plan file, so the plan can link the same handouts (SITE.labLink).
 SITE.labs = SITE.labs || {};
 SITE.labLink = (cls, title) => {
