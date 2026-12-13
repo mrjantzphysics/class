@@ -423,12 +423,18 @@
     const h = rnd(0.780, 1.050, 3), d = 1.00, vx0 = rnd(0.75, 1.10, 2), tf = Math.sqrt(2 * h / G);
     const ts = trials(d / vx0, 2, 0.012), lands = ts.map(tt => +(d / tt * tf * (1 + (Math.random() - 0.5) * 0.008)).toFixed(3));
     const p = { title: "Calculate the height of the table",
-      intro: `A marble is released from the same spot on a small ramp, rolls along a table at a steady speed, and goes off the edge. ${rollIntro(d)} For each trial, also read where it landed off the meter stick (to the millimeter), measured from the spot on the floor right below the table edge. Calculate the table's height, then check it with a meter stick. The target: within 5%.` };
+      intro: "A marble rolls down a small ramp, across the table at a steady speed, and off the edge. For 3 trials, time it between the two tape marks and read where it lands on the meter stick. Calculate the table's height, then check it with a meter stick.",
+      vars: [["d", "distance between the two tape marks on the tabletop", `$${F(d, 2)}\\text{ m}$`],
+        ["t_d", "average time to roll from the start mark to the $d$ mark", "you measure (3 trials)"],
+        ["\\Delta x", "average landing distance, along the floor from the spot right below the table edge", "you measure (3 trials)"],
+        ["g", "acceleration due to gravity", "$9.8\\text{ m/s}^2$"],
+        ["h", "height of the table", "you calculate"]],
+      target: "within 5%" };
     const build = rows => {
       const A = avg(rows[0], 2), Dx = avg(rows[1], 3), vx = d / A.v, tt = Dx.v / vx, hc = 0.5 * G * tt * tt;
       const chk = checkRun({ j0: 2, pred: hc, actual: h, dpA: 3, kind: "pct", limit: 5 });
       return {
-        parts: [tg(expr("Derive an expression for the table's height ($h$) in terms of $d$, the average time ($t_d$), the average landing distance ($\\Delta x$), and $g$ only", "h", "\\dfrac{g\\,\\Delta x^2 t_d^2}{2d^2}", [X.d, { ...X.t, n: "t_d", tex: "t_d", al: ["td"] }, X.dx, X.g], x => x.g * x["Δx"] * x["Δx"] * x["t_d"] * x["t_d"] / (2 * x.d * x.d), [0, 1, 0]),
+        parts: [tg(expr("Derive an expression for $h$ in terms of $d$, $t_d$, $\\Delta x$, and $g$ only", "h", "\\dfrac{g\\,\\Delta x^2 t_d^2}{2d^2}", [X.d, { ...X.t, n: "t_d", tex: "t_d", al: ["td"] }, X.dx, X.g], x => x.g * x["Δx"] * x["Δx"] * x["t_d"] * x["t_d"] / (2 * x.d * x.d), [0, 1, 0]),
             [[x => x.g * x["t_d"] * x["t_d"] / 2, "That uses the tabletop time as the fall time. Get the fall time from the landing distance: $t = \\dfrac{\\Delta x}{v_x}$."], [x => x.g * x.d * x.d * x["t_d"] * x["t_d"] / (2 * x["Δx"] * x["Δx"]), "Check the fall time: $t = \\dfrac{\\Delta x}{v_x}$ and $v_x = \\dfrac{d}{t_d}$, so $t = \\dfrac{\\Delta x\\,t_d}{d}$."], [x => x.g * x["Δx"] * x["t_d"] / (2 * x.d), "Square the fall time: $h = \\tfrac{1}{2}gt^2$."]],
             ["Not quite. Work backward: the launch speed from the tabletop, then the fall time from the x-world, then the height from the y-world.", "$v_x = \\dfrac{d}{t_d}$, then $t = \\dfrac{\\Delta x}{v_x}$, then $h = \\tfrac{1}{2}gt^2$."]),
           tg(num("Solve for the table's height", "h", U.m, hc), [[0.5 * G * A.v * A.v, "That uses the tabletop time as the fall time. Use your expression from (a)."]], solveG("a")), ...chk.parts],
@@ -439,7 +445,7 @@
           S.lines([`h = \\dfrac{(9.8)(${Dx.s})^2(${A.s})^2}{2(${F(d, 2)})^2}`, `h = ${q(hc, U.m)}`]), ...chk.steps],
       };
     };
-    return withLab(p, build, { kind: "table", roll: d, meas: "stopwatch", stick: true, stickRow: 1, hideH: true, runBtn: "Release the marble", h, hmax: h, xmax: vx0 * tf * 1.15 + 0.08,
+    return withLab(p, build, { kind: "table", roll: d, meas: "stopwatch", stick: true, stickRow: 1, hideH: true, labels: { dx: vx0 * tf }, runBtn: "Release the marble", h, hmax: h, xmax: vx0 * tf * 1.15 + 0.08,
       trials: { rows: [{ label: "Time between the marks (s)", vals: ts }, { label: "Landing distance Δ<i>x</i> (m)", vals: lands, manual: true }] },
       check: { mode: "height", actual: h, ask: "Your calculated height:", input: true, unit: "m", btn: "Measure the table", max: 3 } }, H);
   }

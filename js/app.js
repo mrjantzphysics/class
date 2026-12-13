@@ -1568,6 +1568,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       box.innerHTML = `
         <div class="prob">
           ${prob.diagram ? `<div class="pstem"><p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p><div class="pdiag">${prob.diagram}</div></div>` : `<p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>`}
+          ${varsTable(prob.vars)}${prob.target ? `<p class="ltarget"><b>Target:</b> ${esc(prob.target)}</p>` : ""}
           ${prob.anim ? animBlock(prob.anim) : ""}
           ${prob.lab && window.LABSIM ? LABSIM.demoHtml(prob.lab) : ""}
           ${prob.parts.map((pt, j) => `${pt.labData && window.LABSIM ? LABSIM.html(prob.lab) : ""}${pt.labCheck && window.LABSIM ? LABSIM.checkHtml(prob.lab) : ""}${pt.sec ? `<p class="lsec">${esc(pt.sec)}</p>` : ""}${steps && pt.step ? `<p class="stepl${j ? " locked" : ""}" data-sj="${j}">${esc(pt.step)}</p>` : ""}<div class="part${pt.type === "num" || pt.type === "expr" || pt.type === "rank" ? "" : " mc"}${steps && j ? " locked" : ""}" data-j="${j}">(${String.fromCharCode(97 + j)}) ${/\$/.test(pt.ask) ? renderMath(esc(pt.ask)) : esc(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}
@@ -1907,6 +1908,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
 
 
+  // Riley 12-13: "much more clearly define what each variable is": [symbol, what it is, value] rows under the setup
+  const varsTable = vs => vs && vs.length ? `<table class="lvars"><tr><th>Symbol</th><th>What it is</th><th>Value</th></tr>${vs.map(([sym, what, val]) =>
+    `<tr><td class="vsym">${renderMath("$" + sym + "$")}</td><td>${/\$/.test(what) ? renderMath(esc(what)) : esc(what)}</td><td class="vval">${/\$/.test(val) ? renderMath(esc(val)) : `<i>${esc(val)}</i>`}</td></tr>`).join("")}</table>` : "";
   // ---------- lab practical practice: a worked example of one problem type (Riley 12-13) ----------
   // The problem in the practice's order (demo, derive, sample data, solve, check run), each part followed by its worked steps.
   function labExample(box, prob) {
@@ -1928,6 +1932,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const chk = () => LS ? LS.checkHtml(lab) : "";
     box.innerHTML = `<div class="prob wex">
       <p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>
+      ${varsTable(prob.vars)}${prob.target ? `<p class="ltarget"><b>Target:</b> ${esc(prob.target)}</p>` : ""}
       ${LS ? LS.demoHtml(lab) : ""}
       ${solBox(setup)}
       ${prob.parts.map((pt, j) => `${pt.labData ? data() : ""}${pt.labCheck ? chk() : ""}${pt.sec ? `<p class="lsec">${esc(pt.sec)}</p>` : ""}

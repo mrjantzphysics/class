@@ -13,6 +13,14 @@
   const tx = (x, y, s, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || "middle"}" font-size="${o.s || 12}"${o.c ? ` fill="${o.c}"` : ""}${o.b ? ' font-weight="bold"' : ""}${o.i ? ' font-style="italic"' : ""}>${s}</text>`;
   const ln = (x1, y1, x2, y2, o = {}) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.c || "#000"}" stroke-width="${o.w || 1.5}"${o.d ? ' stroke-dasharray="4 3"' : ""}/>`;
   const sub = (b, s) => `${b}<tspan baseline-shift="sub" font-size="9">${s}</tspan>`;
+  // Riley 12-13: label each variable on the drawing. A dimension line with arrowheads and an italic symbol.
+  const ah = (x, y, dir, c) => `<path d="M${x},${y} l${-7 * dir},-3.5 l0,7 Z" fill="${c}"/>`;
+  const dimH = (x1, x2, y, lab, o = {}) => { const c = o.c || "#1a4fb0";
+    return ln(x1, y, x2, y, { c, w: 1.3 }) + ah(x2, y, 1, c) + (o.open ? "" : ah(x1, y, -1, c)) + (o.ends ? ln(x1, y - 6, x1, y + 6, { c, w: 1 }) + (o.open ? "" : ln(x2, y - 6, x2, y + 6, { c, w: 1 })) : "") +
+      tx((x1 + x2) / 2, y - 6, lab, { s: 13, c, i: 1 }); };
+  const av = (x, y, dir, c) => `<path d="M${x},${y} l-3.5,${-7 * dir} l7,0 Z" fill="${c}"/>`;
+  const dimV = (x, y1, y2, lab, c = "#1a4fb0") => ln(x, y1, x, y2, { c, w: 1.3 }) + av(x, y1, -1, c) + av(x, y2, 1, c) + ln(x - 6, y1, x + 6, y1, { c, w: 1 }) + ln(x - 6, y2, x + 6, y2, { c, w: 1 }) +
+    tx(x - 7, (y1 + y2) / 2 + 5, lab, { s: 14, c, i: 1, a: "end" });
   const km = h => window.katex ? h.replace(/\$([^$]+?)\$/g, (_, t) => katex.renderToString(t, { throwOnError: false })) : h;
   // a digital readout like the PASCO displays
   const lcd = (x, y, label, val, w = 140) => `<g><rect x="${x}" y="${y}" width="${w}" height="40" rx="5" fill="#1d2b22"/>${tx(x + w / 2, y + 13, label, { s: 10, c: "#a9e8b0" })}<g class="lval">${tx(x + w / 2, y + 33, val, { s: 17, c: "#d9ffd9", b: 1 })}</g></g>`;
@@ -126,11 +134,13 @@
     const rampAt = h => { const x1 = lab.roll ? TX(x0) + 2 : 42; return `<path d="M4,${Y(h)} L${x1},${Y(h)} L4,${Y(h) - 18} Z" fill="#e9dcc0" stroke="#000" stroke-width="1"/>`; };
     const tableAt = h => `<rect x="20" y="${Y(h)}" width="${ex - 20}" height="7" fill="#ddd" stroke="#000"/>${rampAt(h)}${ln(32, Y(h) + 7, 32, fy, { w: 3 })}${ln(ex - 12, Y(h) + 7, ex - 12, fy, { w: 3 })}` +
       (lab.roll ? [[A0, "start"], [A0 + lab.roll, "d"]].map(([m, lb]) => ln(TX(m), Y(h) - 12, TX(m), Y(h), { c: PUR, w: 2 }) + tx(TX(m), Y(h) - 15, lb, { s: 10, c: PUR })).join("") : "") +
-      `<g stroke="#555" stroke-width="1.1"><line x1="${ex + 26}" y1="${Y(h)}" x2="${ex + 26}" y2="${fy}"/><line x1="${ex + 21}" y1="${Y(h)}" x2="${ex + 31}" y2="${Y(h)}"/><line x1="${ex + 21}" y1="${fy}" x2="${ex + 31}" y2="${fy}"/></g>` +
-      (lab.hideH ? tx(ex + 34, (Y(h) + fy) / 2, "h = ?", { s: 10, a: "start", c: "#555" }) : tx(ex + 34, (Y(h) + fy) / 2, `h = ${F(h, 3)} m`, { s: 10, a: "start", c: "#555" }));
+      (lab.labels ? dimV(ex - 40, Y(h) + 7, fy, "h") : `<g stroke="#555" stroke-width="1.1"><line x1="${ex + 26}" y1="${Y(h)}" x2="${ex + 26}" y2="${fy}"/><line x1="${ex + 21}" y1="${Y(h)}" x2="${ex + 31}" y2="${Y(h)}"/><line x1="${ex + 21}" y1="${fy}" x2="${ex + 31}" y2="${fy}"/></g>`) +
+      (lab.labels ? "" + (lab.roll ? dimH(TX(A0), TX(A0 + lab.roll), Y(h) - 30, "d", { ends: 1 }) : "")
+        : lab.hideH ? tx(ex + 34, (Y(h) + fy) / 2, "h = ?", { s: 10, a: "start", c: "#555" }) : tx(ex + 34, (Y(h) + fy) / 2, `h = ${F(h, 3)} m`, { s: 10, a: "start", c: "#555" }));
     let base = ln(0, fy, W, fy, { w: 2 }) + `<rect x="${ex}" y="${fy}" width="${X(lab.xmax) - ex}" height="9" fill="#f6e7a8" stroke="#a08a3a" stroke-width="0.8"/>`;
     for (let k = 0; k <= Math.round(lab.xmax * 20); k++) base += ln(X(k / 20), fy, X(k / 20), fy + (k % 2 ? 4 : 7), { w: 1, c: "#6b5a1e" }) + (k % 4 ? "" : tx(X(k / 20), fy + 19, F(k / 20, 1), { s: 9, c: "#555" }));
     base += tx(X(lab.xmax) + 8, fy + 19, "m", { s: 9, c: "#555" });
+    if (lab.labels) base += dimH(X(0), X(lab.labels.dx || lab.xmax * 0.45), fy - 16, "Δx", { ends: 1, open: !lab.labels.dx });
     const ball = (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="${RED}" stroke="#000"/>`;
     const start = h => ball(lab.roll ? TX(x0) : 40, Y(h) - 5);
     const cupAt = (m, hc) => `<path d="M${X(m - 0.045)},${Y(hc)} L${X(m - 0.035)},${fy} L${X(m + 0.035)},${fy} L${X(m + 0.045)},${Y(hc)}" fill="#fff" stroke="#000" stroke-width="1.5"/>`;

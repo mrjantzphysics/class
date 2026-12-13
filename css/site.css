@@ -833,3 +833,11 @@ details.frqpick[open] summary { border-bottom: 1px solid #ccc; margin-bottom: 4p
 .mmenu .lrow a.lexl { flex: 0 0 auto; align-self: stretch; display: flex; align-items: center; padding: 0 14px; border-left: 1px solid #e2e2e2; font-size: 14px; font-weight: bold; color: #1a4fb0; text-decoration: none; white-space: nowrap; }
 .mmenu .lrow a.lexl:hover { background: #f1f5fc; text-decoration: underline; }
 @media (max-width: 700px) { .mmenu .lrow { flex-wrap: wrap; } .mmenu .lrow a.lexl { padding: 0 14px 10px; border-left: 0; } }
+/* Riley 12-13: each lab practice problem defines every symbol */
+table.lvars { border-collapse: collapse; margin: 8px 0 6px; font-size: 15px; }
+table.lvars th, table.lvars td { border: 1px solid #c8c8c8; padding: 4px 10px; text-align: left; vertical-align: middle; }
+table.lvars th { background: #f0f3f9; font-weight: bold; font-size: 14px; }
+table.lvars td.vsym { text-align: center; color: #1a4fb0; font-size: 16px; white-space: nowrap; }
+table.lvars td.vval { white-space: nowrap; }
+table.lvars td.vval i { color: #555; }
+.prob p.ltarget { margin: 4px 0 8px; }
