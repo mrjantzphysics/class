@@ -773,3 +773,9 @@ table.frqidx tr.thead td { font-weight: bold; color: var(--acc); }
 .sres .sline { margin: 2px 0 0 14px; }
 .sres.gray, .sres.gray .shead { color: #888; }
 @media (max-width: 760px) { .nav1 form.srch { margin-left: 0; width: 100%; } .nav1 form.srch input { width: 100%; box-sizing: border-box; } }
+/* Random FRQ picker on #apc-frq */
+.frqpick { max-width: 46em; }
+.frqunits { display: grid; grid-template-columns: repeat(auto-fill, minmax(19em, 1fr)); gap: 2px 16px; }
+.frqpick button { font: inherit; padding: 3px 12px; }
+.frqcard { border-left: 4px solid var(--acc); background: var(--tint); padding: 6px 12px; margin-top: 8px; }
+.frqunits label { display: flex; gap: 6px; align-items: baseline; }
