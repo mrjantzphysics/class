@@ -145,7 +145,7 @@
               const r = lines.find(z => z.x === x && z.n === n);
               if (r.subst) html.push(`<p class="kc">Substitute:</p>`);
               const t = blueWhy(l);
-              html.push(`<div class="kl">$\\displaystyle ${r.ans ? bold(t) : r.sym || (x.box && x.box.has(n)) ? `\\boxed{${t}}` : t}$</div>`);
+              html.push(`<div class="kl">$\\displaystyle ${r.ans ? `\\boxed{${bold(t)}}` : r.sym || (x.box && x.box.has(n)) ? `\\boxed{${t}}` : t}$</div>`);
             });
           } else if (x.k === "S") {
             const i = it.indexOf(x), nx = it[i + 1], ne = netFor(md(x.h));
@@ -159,7 +159,7 @@
         // an answer that only appears in a sentence gets its own bold line at the end of the box
         (noParts ? parts.map((_, j) => j) : seg.j >= 0 ? [seg.j] : []).forEach(j => {
           const pt = parts[j];
-          if (pt && pt.type === "num" && !boxed.has(j) && pt.sym && isFinite(pt.value)) html.push(`<div class="kl">$\\displaystyle ${bold(`${pt.sym} = ${sf3(pt.value)}${pt.unit || ""}`)}$</div>`);
+          if (pt && pt.type === "num" && !boxed.has(j) && pt.sym && isFinite(pt.value)) html.push(`<div class="kl">$\\displaystyle \\boxed{${bold(`${pt.sym} = ${sf3(pt.value)}${pt.unit || ""}`)}}$</div>`);
         });
         // consecutive x/y blocks become one two-column grid: x on the left, y on the right (how Riley writes it on the board)
         let work = "";
