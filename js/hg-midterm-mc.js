@@ -1,6 +1,6 @@
 // Midterm Multiple Choice Practice Test (#honors-midterm-test, #general-midterm-test). Units 1-3.
 // Riley 12-08: modeled on the midterm's multiple choice (last year's semester exams: mostly concepts and graph reading,
-// a few one- and two-step calculations). Each test = 20 questions drawn from a large bank; taking it again gives
+// a few one- and two-step calculations). Each test = 25 questions drawn from a large bank; taking it again gives
 // questions the student has not seen yet (remembered in localStorage) and new numbers where the question has numbers.
 // Bank entry: { id, u: unit, lv: "b" (both classes) | "h" (honors only), make() -> { fig, lead, qs: [q] } }.
 // q = { q: stem (HTML, $math$ ok), ch: [choices, CORRECT FIRST], why: explanation, tail: n last choices stay last,
@@ -823,34 +823,276 @@
     const [a, b] = it.sec.split("–")[0].split(".").map(Number), sl = `${cls}-${it.sec.replace(/[.–]/g, "-").replace(/-+/g, "-")}`;
     return [it.title, `${sl}-practice`, a * 100 + b, it.sec, sl];
   };
+  // ===================== CHALLENGE QUESTIONS (Riley 12-12) =====================
+  // Riley: "mix in some harder ones ... that won't appear on the exam, just so they are practicing harder questions and then the exam
+  // seems a bit easier." Rule for EVERY practice exam. lv "hs" = honors challenge, "gs" = general challenge (honors harder than general).
+  // Each test swaps STRETCH[cls][unit] regular questions for challenge ones; they are not tagged (Riley 12-12); one line at the top says a few are harder.
+  // None of these repeat a Unit 3 test MC (hot-air balloon, cart + box, 2m/m ramp, slowing elevator, x3/x2, punt, softball drag, chair, skaters, cart train).
+
+  // ---------- honors, Unit 1 ----------
+  add("hs-u1-catchup", 1, "hs", () => {
+    const v = pick([12, 14, 15, 16, 18, 20]), a = pick([2, 2.5, 3, 4]), t = 2 * v / a, who = pick(["Mr. Lehman", "Mrs. Gordon", "Mr. Graham"]);
+    const r = nums(t, [v / a, v / (2 * a), Math.sqrt(2 * v / a), 4 * v / a], "s");
+    return { qs: [{ ...r, q: `${who}'s car is stopped at a light. Just as the light turns green, a truck passes at a constant ${v} m/s. At that same instant, ${who} accelerates from rest at ${a} m/s². Calculate how long it takes ${who} to catch up to the truck.`,
+      why: `Same start point and same time. Car: $x_f = \\tfrac{1}{2}at^2$. Truck: $x_f = vt$. Set them equal: $\\tfrac{1}{2}at^2 = vt$, so $t = \\dfrac{2v}{a} = \\dfrac{2(${v})}{${a}} = ${sf(t)}$ s. (The answer is not $\\dfrac{v}{a}$: that is when the car matches the truck's speed, while it is still behind.)` }] };
+  });
+  add("hs-u1-vt-return", 1, "hs", () => {   // graph: v crosses zero; when is the object back at the start?
+    const v0 = pick([4, 6, 8]), a = pick([2, 4].filter(x => v0 % x === 0 && 2 * v0 / x <= 8)), tz = v0 / a, tb = 2 * tz, T1 = Math.max(tb + 2, 8);
+    const fig = graph({ series: [{ pts: [[0, v0], [T1, v0 - a * T1]] }], yl: "v (m/s)", xt: Array.from({ length: T1 / 2 + 1 }, (_, k) => 2 * k).concat(tz % 2 ? [tz] : []).sort((p, q) => p - q), yt: [v0, -v0] });
+    const r = nums(tb, [tz, tb + 2, tz / 2], "s", { n: 4 }); r.ch.push("It never returns to its starting position."); 
+    return { fig, qs: [{ ...r, q: "The graph shows the velocity of an object that starts at $x = 0$. At what time is the object back at its starting position?",
+      why: `Displacement is the area under the velocity graph. From 0 to ${tz} s the area is positive (moving forward); after ${tz} s it is negative (moving back). The two triangles cancel when they are the same size, at $t = ${tb}$ s. At ${tz} s the object has only stopped and turned around, at its farthest point.` }] };
+  });
+  add("hs-u1-xt-race", 1, "hs", () => {   // graph: parabola vs line, compare velocities where they cross
+    const vB = pick([2, 3, 4]), tm = 4, a = 2 * vB / tm;
+    const fig = graph({ series: [{ pts: curve(t => 0.5 * a * t * t, 5), label: "A", dy: -6 }, { pts: [[0, 0], [5, vB * 5]], label: "B", dy: 14 }], yl: "x (m)", xt: [2, 4], yt: [vB * tm] });
+    return { fig, qs: [{ q: `The graph shows the positions of runners A and B. Runner A starts from rest and speeds up at a constant rate; runner B runs at a constant velocity. How do their velocities compare at $t = ${tm}$ s, where the lines cross?`,
+      ch: ["A's velocity is twice B's.", "Their velocities are equal.", "A's velocity is half of B's.", "B's velocity is twice A's."], fixed: true, a: 0,
+      why: `Same position at the same time means equal <i>average</i> velocities from 0 to ${tm} s. B's velocity is always ${vB} m/s, so A's average is ${vB} m/s. A speeds up steadily from 0, so its average is half its final velocity: $v_A = 2(${vB}) = ${2 * vB}$ m/s. On the graph, A's curve is steeper than B's line where they cross.` }] };
+  });
+  add("hs-u1-meet", 1, "hs", () => {
+    const h = pick([20, 24, 30, 36, 40]), v = pick([15, 16, 20, 24]), t = h / v;
+    if (0.5 * g * t * t >= h) return null;
+    const r = nums(t, [Math.sqrt(2 * h / g), v / g, h / (2 * v), 2 * h / v], "s");
+    return { qs: [{ ...r, q: `Mr. Jantz drops a water balloon from rest from a ${h} m high roof. At the same instant, Mr. Vincenzo, directly below, throws a ball straight up at ${v} m/s. Calculate when the balloon and the ball meet.`,
+      why: `Up is positive, ground is $y = 0$, $a = -g$ for both. Balloon: $y = h - \\tfrac{1}{2}gt^2$. Ball: $y = vt - \\tfrac{1}{2}gt^2$. Set them equal: the $\\tfrac{1}{2}gt^2$ terms cancel, so $h = vt$ and $t = \\dfrac{h}{v} = \\dfrac{${h}}{${v}} = ${sf(t)}$ s.` }] };
+  });
+  add("hs-u1-drop-ratio", 1, "hs", () => {
+    const [k, s] = pick([[4, "2"], [9, "3"], [16, "4"]]);
+    return { qs: [{ q: `A rock dropped from rest from a bridge takes a time $t$ to hit the water. From what height would it take $${s}t$ to fall?`, ch: [`${k} times the height of the bridge`, `${s} times the height of the bridge`, `${2 * k} times the height of the bridge`, `${+s + k} times the height of the bridge`],
+      why: `From rest, $h = \\tfrac{1}{2}gt^2$, so the height grows with the time <i>squared</i>. ${s} times the time takes $${s}^2 = ${k}$ times the height.` }] };
+  });
+  add("hs-u1-avg-speed", 1, "hs", () => {
+    const [v1, v2] = pick([[20, 30], [10, 30], [15, 30], [12, 24], [20, 60]]), avg = 2 * v1 * v2 / (v1 + v2), who = pick(["Mrs. Codding", "Mr. Madigan", "Mrs. McCarthy"]);
+    const r = nums(avg, [(v1 + v2) / 2, Math.sqrt(v1 * v2) * 1.04, v2 - v1, (v1 + v2) / 2 + v1 / 2, v1 + v2], "m/s");
+    return { qs: [{ ...r, q: `${who} drives the first half of the distance to school at ${v1} m/s and the second half at ${v2} m/s. Calculate the average speed for the whole trip.`,
+      why: `It is NOT the average of the two speeds: more time is spent at the slower speed. Call each half $d$. Times: $\\dfrac{d}{${v1}}$ and $\\dfrac{d}{${v2}}$. Average speed $= \\dfrac{2d}{\\dfrac{d}{${v1}} + \\dfrac{d}{${v2}}} = ${sf(avg)}$ m/s (the $d$ cancels).` }] };
+  });
+
+  // ---------- honors, Unit 2 ----------
+  add("hs-u2-same-height", 2, "hs", () => ({ qs: [{ q: "Ball A and ball B are launched from level ground and reach the same maximum height, but ball B lands twice as far away. Ignore air resistance. Which statement is true?",
+    ch: ["They are in the air for the same time, and B was launched faster.", "B is in the air longer, and B was launched faster.", "They are in the air for the same time, and they were launched at the same speed.", "A is in the air longer, and A was launched faster."],
+    why: "Time in the air depends only on the y-world: same maximum height means the same $v_{iy}$, so the same time. Same time but twice the range means B has twice the $v_{ix}$. Same $v_{iy}$ and bigger $v_{ix}$ means B's launch speed $\\sqrt{v_{ix}^2 + v_{iy}^2}$ is bigger." }] }));
+  add("hs-u2-impact-angle", 2, "hs", () => {
+    const h = pick([5, 10, 15, 20, 30]), v = pick([5, 8, 10, 12, 15]), vy = Math.sqrt(2 * g * h), th = deg(Math.atan(vy / v)), who = name();
+    const r = nums(th, [deg(Math.atan(v / vy)), deg(Math.atan(h / v)), deg(Math.atan(Math.sqrt(2 * h / g) / v)) + 3], "", { fmt: x => sf(x, 3) + "°" });
+    return { fig: DIAG() ? DIAG().launch({ h, v }) : "", qs: [{ ...r, q: `${who} throws a ball horizontally at ${v} m/s off a ${h} m high cliff. Calculate the angle of the ball's velocity below the horizontal just before it lands.`,
+      why: `x-world: $v_x = ${v}$ m/s the whole time. y-world from rest: $v_y = \\sqrt{2gh} = \\sqrt{2(9.8)(${h})} = ${sf(vy)}$ m/s. Angle: $\\theta = \\tan^{-1}\\left(\\dfrac{v_y}{v_x}\\right) = \\tan^{-1}\\left(\\dfrac{${sf(vy)}}{${v}}\\right) = ${sf(th)}°$.` }] };
+  });
+  add("hs-u2-wall", 2, "hs", () => {
+    let v, th, d, t, y, tries = 0;
+    do { v = pick([15, 18, 20, 22, 25]); th = pick([30, 35, 40, 45, 50]); d = pick([10, 12, 15, 18, 20]); t = d / (v * Math.cos(rad(th))); y = v * Math.sin(rad(th)) * t - 0.5 * g * t * t; } while ((y < 1.5 || y > 12) && ++tries < 50);
+    if (y < 1.5) return null;
+    const r = nums(y, [v * Math.sin(rad(th)) * t, d * Math.tan(rad(th)), y + 0.5 * g * t * t / 2, Math.abs(v * Math.cos(rad(th)) * t - 0.5 * g * t * t)], "m");
+    return { qs: [{ ...r, q: `Mr. Madigan hits a baseball from ground level at ${v} m/s, ${th}° above the horizontal, toward a wall ${d} m away. Calculate how high up the wall the ball hits.`,
+      why: `x-world gives the time: $t = \\dfrac{x_f}{v_i\\cos\\theta} = \\dfrac{${d}}{${v}\\cos(${th}°)} = ${sf(t)}$ s. y-world: $y_f = -\\tfrac{1}{2}gt^2 + v_i\\sin\\theta\\, t = -\\tfrac{1}{2}(9.8)(${sf(t)})^2 + ${v}\\sin(${th}°)(${sf(t)}) = ${sf(y)}$ m.` }] };
+  });
+  add("hs-u2-river-across", 2, "hs", () => {
+    const [b, c] = pick([[5, 3], [2.5, 1.5], [5, 4], [3, 1.8], [4, 2.4]]), w = pick([40, 60, 80, 100, 120]), va = Math.sqrt(b * b - c * c), t = w / va, th = deg(Math.asin(c / b));
+    const r = nums(t, [w / b, w / Math.hypot(b, c), w / (b - c), w / c], "s");
+    return { fig: DIAG() ? DIAG().river({ vb: b, vr: c, w }) : "", qs: [{ ...r, q: `A boat moves at ${b} m/s relative to the water. It aims upstream at an angle so it lands directly across a ${w} m wide river with a ${c} m/s current. Calculate the time to cross.`,
+      why: `To land straight across, the upstream part of the boat's velocity cancels the current, ${c} m/s. The rest gets it across: $v_{\\text{across}} = \\sqrt{${b}^2 - ${c}^2} = ${sf(va)}$ m/s (aimed $\\sin^{-1}\\left(\\dfrac{${c}}{${b}}\\right) = ${sf(th)}°$ upstream). $t = \\dfrac{${w}}{${sf(va)}} = ${sf(t)}$ s. Slower than aiming straight across, which takes $\\dfrac{${w}}{${b}} = ${sf(w / b)}$ s.` }] };
+  });
+  add("hs-u2-release", 2, "hs", () => {
+    const h = pick([80, 125, 180, 245, 320]), v = pick([40, 50, 60, 70]), t = Math.sqrt(2 * h / g), x = v * t;
+    const r = nums(x, [h, v * t / 2, v * Math.sqrt(h / g), v * 2 * h / g], "m");
+    return { fig: DIAG() ? DIAG().plane({ island: true }) : "", qs: [{ ...r, q: `A plane flying horizontally at ${v} m/s, ${h} m above the water, drops a box of supplies to an island. Ignore air resistance. Calculate how far before the island (horizontally) the pilot must release the box.`,
+      why: `y-world (from rest vertically): $t = \\sqrt{\\dfrac{2h}{g}} = \\sqrt{\\dfrac{2(${h})}{9.8}} = ${sf(t)}$ s. x-world: the box keeps the plane's ${v} m/s, so $x_f = v_x t = (${v})(${sf(t)}) = ${sf(x)}$ m.` }] };
+  });
+  add("hs-u2-compare-angles", 2, "hs", () => {
+    const a = pick([20, 25, 30, 35]), b = 90 - a;
+    return { qs: [{ q: `Two balls are launched from level ground with the same speed, one at ${a}° and one at ${b}°. Ignore air resistance. Which statement is true?`,
+      ch: [`They land at the same spot, and the ${b}° ball is in the air longer.`, "They land at the same spot and are in the air for the same time.", `The ${b}° ball lands farther away and is in the air longer.`, `The ${a}° ball lands farther away, and they are in the air for the same time.`],
+      why: `Complementary angles (${a}° + ${b}° = 90°) give the same range. Time in the air depends on $v_{iy} = v_i\\sin\\theta$, which is bigger at ${b}°, so that ball goes higher and stays up longer. It makes up for its smaller $v_{ix}$.` }] };
+  });
+
+  // ---------- honors, Unit 3 ----------
+  add("hs-u3-push-blocks", 3, "hs", () => {
+    const m1 = pick([2, 3, 4, 5]), m2 = pick([1, 2, 3]), F = pick([18, 24, 30, 36]), mu = pick([0.1, 0.2, 0.25]), a = F / (m1 + m2) - mu * g;
+    if (a <= 0.3) return null;
+    const P = m2 * F / (m1 + m2);
+    const r = nums(P, [F, m1 * F / (m1 + m2), m2 * a, F - mu * m1 * g], "N");
+    const fig = `<svg class="mcg" viewBox="0 0 280 120" width="280" height="120" xmlns="http://www.w3.org/2000/svg"><g font-family="Cambria, Caladea, serif" font-size="12">
+      <line x1="10" y1="95" x2="270" y2="95" stroke="#000" stroke-width="1.5"/><rect x="100" y="45" width="70" height="50" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/><text x="135" y="74" text-anchor="middle">${m1} kg</text>
+      <rect x="170" y="60" width="50" height="35" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/><text x="195" y="82" text-anchor="middle">${m2} kg</text>
+      <line x1="40" y1="70" x2="96" y2="70" stroke="#000" stroke-width="2"/><polygon points="99,70 90,65 90,75"/><text x="62" y="62" text-anchor="middle">${F} N</text>
+      <text x="160" y="112" text-anchor="middle"><tspan font-style="italic">μ</tspan><tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu} under both blocks</text></g></svg>`;
+    return { fig, qs: [{ ...r, q: `Dr. Shafer pushes horizontally with ${F} N on a ${m1} kg block, which pushes a ${m2} kg block in front of it. Both slide on a floor with $\\mu_k = ${mu}$. Calculate the force the ${m1} kg block exerts on the ${m2} kg block.`,
+      why: `System (contact pair cancels): $F - \\mu_k(m_1 + m_2)g = (m_1 + m_2)a$, so $a = \\dfrac{F}{m_1 + m_2} - \\mu_k g = ${sf(a)}$ m/s². One object, the ${m2} kg block: $F_P - \\mu_k m_2 g = m_2 a$, so $F_P = m_2(a + \\mu_k g) = \\dfrac{m_2 F}{m_1 + m_2} = ${sf(P)}$ N. Friction drops out of the answer!` }] };
+  });
+  add("hs-u3-angled-pull", 3, "hs", () => {
+    const m = pick([10, 12, 15, 20]), F = pick([60, 70, 80, 100]), th = pick([25, 30, 35, 40]), mu = pick([0.2, 0.25, 0.3]);
+    const FN = m * g - F * Math.sin(rad(th)), a = (F * Math.cos(rad(th)) - mu * FN) / m;
+    if (FN <= 0 || a <= 0.2) return null;
+    const r = nums(a, [(F * Math.cos(rad(th)) - mu * m * g) / m, (F - mu * m * g) / m, (F * Math.cos(rad(th)) - mu * (m * g + F * Math.sin(rad(th)))) / m, F * Math.cos(rad(th)) / m], "m/s²");
+    return { fig: DIAG() ? DIAG().pull({ m, F, th, mu }) : "", qs: [{ ...r, q: `Mrs. Luksic pulls a ${m} kg equipment bag with a rope at ${th}° above the horizontal. The tension is ${F} N and $\\mu_k = ${mu}$. Calculate the bag's acceleration.`,
+      why: `y (no vertical acceleration): $F_N + F_T\\sin\\theta - mg = 0$, so $F_N = mg - F_T\\sin\\theta = ${sf(FN)}$ N (less than $mg$: the rope lifts a little). x: $F_T\\cos\\theta - \\mu_k F_N = ma$, so $a = \\dfrac{F_T\\cos\\theta - \\mu_k(mg - F_T\\sin\\theta)}{m} = ${sf(a)}$ m/s².` }] };
+  });
+  add("hs-u3-rough-slide", 3, "hs", () => {
+    const th = pick([30, 35, 40]), mu = pick([0.2, 0.25, 0.3]), d = pick([2, 3, 4, 5]), a = g * (Math.sin(rad(th)) - mu * Math.cos(rad(th))), v = Math.sqrt(2 * a * d);
+    const r = nums(v, [Math.sqrt(2 * g * Math.sin(rad(th)) * d), Math.sqrt(2 * g * (Math.sin(rad(th)) + mu * Math.cos(rad(th))) * d), a * d, Math.sqrt(2 * g * (Math.sin(rad(th)) - mu) * d)], "m/s");
+    return { fig: DIAG() ? DIAG().ramp({ m: "box", th, mu, d }) : "", qs: [{ ...r, q: `A box starts from rest and slides ${d} m down a ${th}° ramp with $\\mu_k = ${mu}$. Calculate its speed at the bottom.`,
+      why: `y: $F_N = mg\\cos\\theta$. x (down the ramp +): $mg\\sin\\theta - \\mu_k mg\\cos\\theta = ma$, so $a = g(\\sin\\theta - \\mu_k\\cos\\theta) = ${sf(a)}$ m/s². Kinematics (no time given): $v_f^2 = v_i^2 + 2a(x_f - x_i)$, so $v_f = \\sqrt{2(${sf(a)})(${d})} = ${sf(v)}$ m/s.` }] };
+  });
+  add("hs-u3-atwood-T", 3, "hs", () => {
+    const m1 = pick([2, 3, 4, 5]), m2 = m1 + pick([1, 2, 3]), a = (m2 - m1) * g / (m1 + m2), T = 2 * m1 * m2 * g / (m1 + m2);
+    const r = nums(T, [m1 * g, m2 * g, (m2 - m1) * g, (m1 + m2) * g / 2], "N");
+    const fig = `<svg class="mcg" viewBox="0 0 200 175" width="200" height="175" xmlns="http://www.w3.org/2000/svg"><g font-family="Cambria, Caladea, serif" font-size="12">
+      <line x1="40" y1="8" x2="160" y2="8" stroke="#000" stroke-width="3"/><line x1="100" y1="8" x2="100" y2="22" stroke="#000" stroke-width="1.5"/>
+      <circle cx="100" cy="44" r="22" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="100" cy="44" r="1.5"/>
+      <line x1="78" y1="44" x2="78" y2="110" stroke="#000" stroke-width="1.5"/><line x1="122" y1="44" x2="122" y2="85" stroke="#000" stroke-width="1.5"/>
+      <rect x="58" y="110" width="40" height="34" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/><text x="78" y="131" text-anchor="middle">${m1} kg</text>
+      <rect x="102" y="85" width="40" height="40" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/><text x="122" y="109" text-anchor="middle">${m2} kg</text>
+      <text x="100" y="166" text-anchor="middle" font-size="11">released from rest</text></g></svg>`;
+    return { fig, qs: [{ ...r, q: `A ${m1} kg mass and a ${m2} kg mass hang from a light string over a frictionless pulley and are released from rest. Calculate the tension in the string.`,
+      why: `System (the ${m2} kg side goes down, +): $m_2 g - m_1 g = (m_1 + m_2)a$, so $a = \\dfrac{(m_2 - m_1)g}{m_1 + m_2} = ${sf(a)}$ m/s². One object, the ${m1} kg mass (accelerates up): $F_T - m_1 g = m_1 a$, so $F_T = m_1(g + a) = ${sf(T)}$ N. Check with the ${m2} kg mass: $m_2(g - a) = ${sf(m2 * (g - a))}$ N. Tension is between the two weights.` }] };
+  });
+  add("hs-u3-scale-accel", 3, "hs", () => {
+    const W = pick([588, 637, 686, 735]), m = W / g, a = pick([1.2, 1.5, 2, 2.5]), up = Math.random() < 0.5, R = Math.round(m * (g + (up ? a : -a)));
+    const aa = Math.abs(R - W) / m, dir = R > W ? "upward" : "downward", opp = R > W ? "downward" : "upward";
+    const ch = [`${sf(aa)} m/s² ${dir}`, `${sf(aa)} m/s² ${opp}`, `${sf(R / m)} m/s² ${dir}`, `${sf(Math.abs(R - W) / g)} m/s² ${dir}`];
+    return { qs: [{ q: `Dr. Shafer's bathroom scale reads ${W} N when the elevator is at rest. While the elevator is moving, it reads ${R} N. Calculate the elevator's acceleration.`, ch,
+      why: `At rest the scale reads $mg$, so $m = \\dfrac{${W}}{9.8} = ${sf(m)}$ kg. Moving: $F_N - mg = ma$, so $a = \\dfrac{F_N - mg}{m} = \\dfrac{${R} - ${W}}{${sf(m)}} = ${R > W ? "" : "-"}${sf(aa)}$ m/s², ${dir}. (The elevator could be moving either way; the scale only tells the acceleration.)` }] };
+  });
+  add("hs-u3-hanger-friction", 3, "hs", () => {
+    const m1 = pick([3, 4, 5, 6]), m2 = pick([2, 3, 4]), mu = pick([0.2, 0.25, 0.3]), a = (m2 - mu * m1) * g / (m1 + m2);
+    if (a <= 0.3) return null;
+    const r = nums(a, [m2 * g / (m1 + m2), (m2 - mu * m1) * g / m1, (m2 - mu * m1) * g / m2, (m2 + mu * m1) * g / (m1 + m2)], "m/s²");
+    const fig = DIAG() ? DIAG().cartHanger({ m1, m2 }).replace(">frictionless<", `><tspan font-style="italic">μ</tspan><tspan baseline-shift="sub" font-size="9">k</tspan> = ${mu}<`) : "";
+    return { fig, qs: [{ ...r, q: `A ${m1} kg block on a rough table ($\\mu_k = ${mu}$) is tied by a string over a pulley to a hanging ${m2} kg mass. Calculate the acceleration of the blocks.`,
+      why: `System (tension pair cancels, + toward the pulley and down): $m_2 g - \\mu_k m_1 g = (m_1 + m_2)a$, so $a = \\dfrac{(m_2 - \\mu_k m_1)g}{m_1 + m_2} = \\dfrac{(${m2} - ${mu}(${m1}))(9.8)}{${m1 + m2}} = ${sf(a)}$ m/s². Friction only acts on the block on the table.` }] };
+  });
+
+  // ---------- general, Unit 1 ----------
+  add("gs-u1-two-stage", 1, "gs", () => {
+    const a = pick([2, 2.5, 3, 4]), t1 = pick([3, 4, 5, 6]), t2 = pick([5, 8, 10]), v = a * t1, d = 0.5 * a * t1 * t1 + v * t2, who = name();
+    const r = nums(d, [0.5 * a * (t1 + t2) ** 2, v * (t1 + t2), 0.5 * a * t1 * t1, v * t2], "m");
+    return { qs: [{ ...r, q: `${who} starts from rest and speeds up at ${a} m/s² for ${t1} s, then rides at a constant speed for ${t2} more seconds. Calculate the total distance traveled.`,
+      why: `Part 1 (speeding up): $x_f = \\tfrac{1}{2}at^2 = \\tfrac{1}{2}(${a})(${t1})^2 = ${sf(0.5 * a * t1 * t1)}$ m, and $v_f = at = ${v}$ m/s. Part 2 (constant speed): $x = vt = (${v})(${t2}) = ${v * t2}$ m. Total: ${sf(d)} m.` }] };
+  });
+  add("gs-u1-vt-total", 1, "gs", () => {   // graph: trapezoid, total displacement
+    const v = pick([4, 6, 8]), t1 = pick([2, 4]), t2 = t1 + pick([2, 4]), t3 = t2 + pick([2, 4]), d = 0.5 * v * t1 + v * (t2 - t1) + 0.5 * v * (t3 - t2);
+    const fig = graph({ series: [{ pts: [[0, 0], [t1, v], [t2, v], [t3, 0]] }], yl: "v (m/s)", xt: [t1, t2, t3], yt: [v] });
+    const r = nums(d, [v * t3, v * (t2 - t1), v / t3, v * t2], "m");
+    return { fig, qs: [{ ...r, q: `The graph shows a cart's velocity. Calculate the total distance the cart travels from 0 to ${t3} s.`,
+      why: `Displacement is the area under a velocity vs. time graph. Triangle: $\\tfrac{1}{2}(${t1})(${v}) = ${sf(0.5 * v * t1)}$ m. Rectangle: $(${t2 - t1})(${v}) = ${v * (t2 - t1)}$ m. Triangle: $\\tfrac{1}{2}(${t3 - t2})(${v}) = ${sf(0.5 * v * (t3 - t2))}$ m. Total: ${sf(d)} m.` }] };
+  });
+  add("gs-u1-round-trip", 1, "gs", () => {
+    const v = pick([6, 8, 10, 12, 15]), t = 2 * v / g, who = name();
+    const r = nums(t, [v / g, v / (2 * g), v * v / (2 * g), 4 * v / g], "s");
+    return { qs: [{ ...r, q: `${who} throws a ball straight up at ${v} m/s and catches it at the same height. Calculate how long the ball is in the air.`,
+      why: `Up is +, $a = -g$. The ball comes back to the same height, so it comes down at ${v} m/s: $v_f = -${v}$ m/s. $v_f = at + v_i$: $-${v} = -9.8t + ${v}$, so $t = \\dfrac{2v_i}{g} = ${sf(t)}$ s. (Up takes $\\dfrac{v_i}{g}$ and down takes the same.)` }] };
+  });
+  add("gs-u1-double-height", 1, "gs", () => ({ qs: [{ q: "A ball dropped from rest takes 1.0 s to fall from a shelf. If it is dropped from a shelf twice as high, the fall takes",
+    ch: ["more than 1.0 s but less than 2.0 s", "exactly 2.0 s", "more than 2.0 s", "exactly 1.0 s"],
+    why: "The ball speeds up as it falls, so the second half of the trip goes faster than the first. From rest, $h = \\tfrac{1}{2}gt^2$: twice the height takes $\\sqrt{2} \\approx 1.4$ times the time, about 1.4 s." }] }));
+
+  // ---------- general, Unit 2 ----------
+  add("gs-u2-max-height", 2, "gs", () => {
+    const v = pick([12, 15, 18, 20, 25]), th = pick([30, 40, 50, 60]), vy = v * Math.sin(rad(th)), h = vy * vy / (2 * g), who = name();
+    const r = nums(h, [v * v / (2 * g), (v * Math.cos(rad(th))) ** 2 / (2 * g), vy / g, vy * vy / g], "m");
+    return { fig: DIAG() ? DIAG().launch({ v, th }) : "", qs: [{ ...r, q: `${who} kicks a ball from the ground at ${v} m/s, ${th}° above the horizontal. Calculate the ball's maximum height.`,
+      why: `Only the y-world matters for height: $v_{iy} = v_i\\sin\\theta = ${v}\\sin(${th}°) = ${sf(vy)}$ m/s. At the top $v_{fy} = 0$: $0 = v_{iy}^2 - 2gy_{max}$, so $y_{max} = \\dfrac{v_{iy}^2}{2g} = ${sf(h)}$ m.` }] };
+  });
+  add("gs-u2-range", 2, "gs", () => {
+    const v = pick([10, 12, 15, 18, 20]), th = pick([30, 35, 40, 50, 60]), vx = v * Math.cos(rad(th)), vy = v * Math.sin(rad(th)), t = 2 * vy / g, x = vx * t, who = name();
+    const r = nums(x, [vx * vy / g, v * t, vy * t, v * v / g], "m");
+    return { fig: DIAG() ? DIAG().launch({ v, th }) : "", qs: [{ ...r, q: `${who} launches a ball from level ground at ${v} m/s, ${th}° above the horizontal. Calculate how far away it lands.`,
+      why: `Split: $v_{ix} = ${v}\\cos(${th}°) = ${sf(vx)}$ m/s, $v_{iy} = ${v}\\sin(${th}°) = ${sf(vy)}$ m/s. y-world time (up and back down): $t = \\dfrac{2v_{iy}}{g} = ${sf(t)}$ s. x-world: $x_f = v_{ix}t = ${sf(x)}$ m.` }] };
+  });
+  add("gs-u2-speed-needed", 2, "gs", () => {
+    const h = pick([0.8, 1.0, 1.2, 1.5]), x = pick([1.0, 1.2, 1.5, 2.0]), t = Math.sqrt(2 * h / g), v = x / t;
+    const r = nums(v, [x / h, x * t, x / (2 * h / g), Math.sqrt(2 * g * h)], "m/s");
+    return { fig: DIAG() ? DIAG().launch({ h, v: "?", vLabel: "v = ?", x: `${x} m` }) : "", qs: [{ ...r, q: `Mrs. Codding wants a marble to roll off a ${h} m high table and land in a cup on the floor ${x} m from the table. Calculate the speed the marble needs as it leaves the table.`,
+      why: `y-world first ($v_{iy} = 0$): $t = \\sqrt{\\dfrac{2h}{g}} = \\sqrt{\\dfrac{2(${h})}{9.8}} = ${sf(t)}$ s. x-world: $v_x = \\dfrac{x_f}{t} = \\dfrac{${x}}{${sf(t)}} = ${sf(v)}$ m/s.` }] };
+  });
+  add("gs-u2-downstream", 2, "gs", () => {
+    const b = pick([2, 3, 4, 5]), c = pick([1, 1.5, 2]), w = pick([30, 40, 60, 80]), t = w / b, x = c * t;
+    const r = nums(x, [w * b / c, w, c * w / Math.hypot(b, c), w / c], "m");
+    return { fig: DIAG() ? DIAG().river({ vb: b, vr: c, w }) : "", qs: [{ ...r, q: `A boat aims straight across a ${w} m wide river at ${b} m/s relative to the water. The current is ${c} m/s. Calculate how far downstream the boat lands.`,
+      why: `Across: $t = \\dfrac{${w}}{${b}} = ${sf(t)}$ s. Downstream, the current carries it the whole time: $x = (${c})(${sf(t)}) = ${sf(x)}$ m.` }] };
+  });
+
+  // ---------- general, Unit 3 ----------
+  add("gs-u3-push-friction", 3, "gs", () => {
+    const m = pick([10, 15, 20, 25]), mu = pick([0.2, 0.25, 0.3]), F = pick([80, 90, 100, 120]), a = (F - mu * m * g) / m, who = name();
+    if (a <= 0.3) return null;
+    const r = nums(a, [F / m, (F - mu * m) / m, mu * g, (F + mu * m * g) / m], "m/s²");
+    return { fig: DIAG() ? DIAG().pull({ m, F, push: true, mu }) : "", qs: [{ ...r, q: `${who} pushes a ${m} kg crate across the floor with a horizontal force of ${F} N. The coefficient of kinetic friction is ${mu}. Calculate the crate's acceleration.`,
+      why: `y: no vertical acceleration, so $F_N = mg = ${sf(m * g)}$ N. x: $F_P - \\mu_k F_N = ma$, so $a = \\dfrac{${F} - ${mu}(${sf(m * g)})}{${m}} = ${sf(a)}$ m/s².` }] };
+  });
+  add("gs-u3-puck-stop", 3, "gs", () => {
+    const v = pick([3, 4, 5, 6]), mu = pick([0.1, 0.15, 0.2]), a = mu * g, d = v * v / (2 * a);
+    const r = nums(d, [v * v / (2 * g), v / a, v * v / a, mu * v * v / 2], "m");
+    return { qs: [{ ...r, q: `Mr. Lehman slides a shuffleboard puck at ${v} m/s across a level court. The coefficient of kinetic friction is ${mu}. Calculate how far the puck slides before it stops.`,
+      why: `Forces first: friction is the only horizontal force, $-\\mu_k mg = ma$, so $a = -\\mu_k g = -${sf(a)}$ m/s² (mass cancels). Kinematics: $0 = v_i^2 + 2a(x_f - x_i)$, so $x_f = \\dfrac{v_i^2}{2\\mu_k g} = ${sf(d)}$ m.` }] };
+  });
+  add("gs-u3-elevator", 3, "gs", () => {
+    const m = pick([50, 55, 60, 65, 70]), a = pick([1.5, 2, 2.5]), up = Math.random() < 0.5, F = m * (g + (up ? a : -a));
+    const r = nums(F, [m * g, m * (g + (up ? -a : a)), m * a, m * g + (up ? a : -a)], "N");
+    return { fig: DIAG() ? DIAG().elevator({ m, acc: up ? "up" : "down" }) : "", qs: [{ ...r, q: `Dr. Shafer (${m} kg) stands on a scale in an elevator that is accelerating ${up ? "upward" : "downward"} at ${a} m/s². Calculate the scale reading ($F_N$).`,
+      why: `Up is +. $F_N - mg = ma$ with $a = ${up ? "" : "-"}${a}$ m/s², so $F_N = m(g ${up ? "+" : "-"} ${a}) = ${sf(F)}$ N. ${up ? "More" : "Less"} than $mg = ${sf(m * g)}$ N.` }] };
+  });
+  add("gs-u3-rough-ramp", 3, "gs", () => {
+    const th = pick([30, 35, 40]), mu = pick([0.15, 0.2, 0.25]), a = g * (Math.sin(rad(th)) - mu * Math.cos(rad(th)));
+    const r = nums(a, [g * Math.sin(rad(th)), g * (Math.sin(rad(th)) + mu * Math.cos(rad(th))), g * (Math.sin(rad(th)) - mu), g * (Math.cos(rad(th)) - mu * Math.sin(rad(th)))], "m/s²");
+    return { fig: DIAG() ? DIAG().ramp({ m: "box", th, mu }) : "", qs: [{ ...r, q: `A box slides down a ${th}° ramp. The coefficient of kinetic friction is ${mu}. Calculate the box's acceleration.`,
+      why: `y: $F_N = mg\\cos\\theta$. x (down the ramp +): $mg\\sin\\theta - \\mu_k mg\\cos\\theta = ma$. Mass cancels: $a = g(\\sin\\theta - \\mu_k\\cos\\theta) = 9.8(\\sin ${th}° - ${mu}\\cos ${th}°) = ${sf(a)}$ m/s².` }] };
+  });
+  add("gs-u3-tug", 3, "gs", () => {
+    const F1 = pick([120, 150, 180]), F2 = pick([60, 80, 100]), m = pick([20, 30, 40]), mu = pick([0.1, 0.15, 0.2]), a = (F1 - F2 - mu * m * g) / m;
+    if (a <= 0.2) return null;
+    const r = nums(a, [(F1 - F2) / m, (F1 + F2 - mu * m * g) / m, (F1 - mu * m * g) / m, (F1 - F2 + mu * m * g) / m], "m/s²");
+    return { qs: [{ ...r, q: `Mr. White pulls a ${m} kg sled to the right with ${F1} N while Mr. Vincenzo pulls it to the left with ${F2} N. The sled slides to the right, and the coefficient of kinetic friction is ${mu}. Calculate the sled's acceleration.`,
+      why: `$F_N = mg = ${sf(m * g)}$ N, so $F_{kf} = \\mu_k F_N = ${sf(mu * m * g)}$ N, pointing left (against the motion). Right +: $${F1} - ${F2} - ${sf(mu * m * g)} = ${m}a$, so $a = ${sf(a)}$ m/s².` }] };
+  });
+
   // per-test unit mix, close to last year's exams (honors 15/5/20 of 40, general 12/5/12 of 29)
   const QUOTA = { honors: { 1: 9, 2: 5, 3: 11 }, general: { 1: 9, 2: 6, 3: 10 } }, TOTAL = 25;   // Riley 12-08: 25 questions, like the real midterm
-  const GRAPH = new Set(["u1-xt-read", "u1-vt-read", "u1-pick-xt", "u1-pick-vt", "u1-two-cars-vt", "u1-two-xt", "u1-a-graph", "u1-xt-segs", "u1-vt-turn", "u1-two-lines-xt", "u3-fa-graph"]);
+  const GRAPH = new Set(["hs-u1-vt-return", "hs-u1-xt-race", "gs-u1-vt-total", "u1-xt-read", "u1-vt-read", "u1-pick-xt", "u1-pick-vt", "u1-two-cars-vt", "u1-two-xt", "u1-a-graph", "u1-xt-segs", "u1-vt-turn", "u1-two-lines-xt", "u3-fa-graph"]);
   const GMIN = { 1: 4, 3: 1 }, GMIN_ONLY = {};
   // calculation-heavy templates are left out of the one-unit (Unit 3 test) practice: Riley wants quick concept questions there
   const CALC = new Set(["u3-hang-accel", "u3-elevator-calc", "u3-newton2", "u3-weight-calc", "u3-ramp-gx", "u3-ramp-a", "u3-system-a", "u3-system-T", "u3-static-friction", "u3-kinetic-calc", "u3-fn-scale", "u3-fa-graph", "u3-xnet-eq", "u3-xnet-angled", "u3-hang-system", "u3-atwood-max"]);   // graph templates per test (most give 2 questions)
-  const ONLY_N = 10;   // one-unit mode (#<cls>-midterm-test-u3, linked from the Unit 3 test): 10 questions
+  const ONLY_N = 10;
+  // Riley 12-12 (rule for every practice exam): some questions are harder than the real exam. Challenge questions per unit in each test.
+  const STRETCH = { honors: { 1: 2, 2: 2, 3: 2 }, general: { 1: 1, 2: 1, 3: 2 } }, STRETCH_ONLY = 2;
+  // Riley 12-12: every question shows a difficulty rating (1-3), on the rulebook's three levels:
+  // 1 = Basic (recall or one step), 2 = Target (two or more steps, reading a graph, honors-only), 3 = Advanced (challenge, harder than the midterm).
+  const TARGET_B = new Set(["u1-xt-read", "u1-vt-read", "u1-two-cars-vt", "u1-xt-segs", "u1-vt-turn", "u1-two-lines-xt", "u3-fa-graph", "u1-avg-vel", "u2-resultant", "u2-river", "u2-plane-wind", "u2-horiz-time", "u2-three-knowns", "u2-shared-t", "u3-hang-accel", "u3-system-a", "u3-static-friction", "u3-elevator", "u3-spring-scale", "u3-runner", "u3-fn-scale", "q-push-apart", "q-riding-friction", "u3-ramp-gx", "u3-net-zero-moving"]);
+  const LEVEL = b => /s$/.test(b.lv) ? 3 : b.lv === "h" || TARGET_B.has(b.id) ? 2 : 1;
+  const LEVEL_NAME = ["", "Basic", "Target", "Advanced"];
+  const mark = n => `<span class="lvl" title="${LEVEL_NAME[n]}: ${["", "like the easier midterm questions", "like the harder midterm questions", "harder than the midterm"][n]}" aria-label="Difficulty ${n} of 3, ${LEVEL_NAME[n]}">${"●".repeat(n)}<span class="off">${"●".repeat(3 - n)}</span></span>`;   // Riley 12-12 picked dots
+  const SLV = cls => cls === "honors" ? "hs" : "gs";   // one-unit mode (#<cls>-midterm-test-u3, linked from the Unit 3 test): 10 questions
 
   function buildTest(cls, seen, only) {
     const quota = only ? { [only]: ONLY_N } : QUOTA[cls];
     const lv = cls === "honors" ? ["b", "h"] : ["b"];
     const groups = [];
+    const take = (list, want, u, chal) => {   // add groups from list until want questions; returns how many were added
+      let n = 0;
+      for (const b of list) {
+        if (n >= want) break;
+        let made = null; for (let k = 0; k < 6 && !made; k++) made = b.make();
+        if (!made) continue;
+        const cap = Math.min(want - n, 2);   // at most 2 questions from one figure per test, so a test covers more ideas
+        if (made.qs.length > cap) { const keep = shuf(made.qs.map((_, i) => i)).slice(0, cap).sort((x, y) => x - y); made.qs = keep.map(i => made.qs[i]); }
+        if (chal) made.qs.forEach(q => { q.chal = true; });
+        made.qs.forEach(q => { q.lvl = LEVEL(b); });
+        n += made.qs.length; groups.push({ ...made, id: b.id, u });
+      }
+      return n;
+    };
     Object.keys(quota).map(Number).forEach(u => {
+      // challenge questions first (fresh ones before ones already seen)
+      const cpool = BANK.filter(b => b.u === u && b.lv === SLV(cls));
+      const cwant = only ? STRETCH_ONLY : STRETCH[cls][u] || 0;
+      const cgot = take([...shuf(cpool.filter(b => !seen.includes(b.id))), ...shuf(cpool.filter(b => seen.includes(b.id)))], cwant, u, true);
       const pool = BANK.filter(b => b.u === u && lv.includes(b.lv) && !(only && CALC.has(b.id)));
       const fresh = shuf(pool.filter(b => !seen.includes(b.id))), old = shuf(pool.filter(b => seen.includes(b.id)));
       // Riley 12-08: every test has real graph reading. Take GMIN graph templates first, then everything else.
       const order = [...fresh, ...old], gmin = (only ? GMIN_ONLY : GMIN)[u] || 0;
       const first = order.filter(b => GRAPH.has(b.id)).slice(0, gmin), list = [...first, ...order.filter(b => !first.includes(b))];
-      let n = 0;
-      for (const b of list) {
-        if (n >= quota[u]) break;
-        let made = null; for (let k = 0; k < 6 && !made; k++) made = b.make();
-        if (!made) continue;
-        const room = quota[u] - n;
-        const cap = Math.min(room, 2);   // at most 2 questions from one figure per test, so a test covers more ideas
-        if (made.qs.length > cap) { const keep = shuf(made.qs.map((_, i) => i)).slice(0, cap).sort((x, y) => x - y); made.qs = keep.map(i => made.qs[i]); }
-        n += made.qs.length; groups.push({ ...made, id: b.id, u });
-      }
+      take(list, quota[u] - cgot, u, false);
     });
     const out = shuf(groups);
     // keep the order of choices sensible: shuffle unless fixed; tail choices stay last
@@ -889,7 +1131,7 @@
     document.title = `${title} · ${c.name}`;
     let groups = [], flat = [];
     const draw = () => {
-      const pool = BANK.filter(b => (c.id === "honors" || b.lv === "b") && (!only || (b.u === only && !CALC.has(b.id)))).map(b => b.id);
+      const pool = BANK.filter(b => (c.id === "honors" ? ["b", "h", "hs"] : ["b", "gs"]).includes(b.lv) && (!only || (b.u === only && !CALC.has(b.id)))).map(b => b.id);
       const all = getSeen(c.id);
       let seen = all.filter(id => pool.includes(id));
       if (pool.length - seen.length < N) seen = [];   // used up the bank: start over
@@ -897,7 +1139,7 @@
       setSeen(c.id, [...new Set([...all.filter(id => !pool.includes(id)), ...seen, ...groups.map(gp => gp.id)])]);
       flat = []; groups.forEach(gp => gp.qs.forEach(q => flat.push({ ...q, u: gp.u, id: gp.id })));
       let n = 0;
-      const qHtml = (q, i) => `<div class="part mc" data-i="${i}"><p class="mcstem"><b>${i + 1}.</b> ${math(q.q)}</p>
+      const qHtml = (q, i) => `<div class="part mc" data-i="${i}"><p class="mcstem"><b>${i + 1}.</b> ${mark(q.lvl)} ${math(q.q)}</p>
         <div class="opts${q.graphs ? " graphs" : q.ch.every(o => o.length <= 14) ? " row" : ""}">${q.ch.map((o, k) => `<label class="opt"><input type="radio" name="q${i}" value="${k}"><span class="ltr">${"ABCDE"[k]}</span><span>${q.graphs ? o : math(o)}</span></label>`).join("")}</div>
         <div class="why" hidden></div></div>`;
       const body = groups.map(gp => {
@@ -908,7 +1150,7 @@
       }).join("");
       app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › ${only ? `<a href="#${c.id}-unit-${only}">Unit ${only}</a>` : `<a href="#${c.id}-midterm">Midterm Review</a>`} › Multiple Choice Practice</p>
         <h1>${title}</h1>
-        <p class="sub">${only ? `${N} quick questions on Unit ${only}: ${UNIT_NAMES[only]}, like the multiple choice on the unit test.` : `${N} questions from Units 1 to 3, like the multiple choice on the midterm.`} Use your equation sheet and a calculator. Flag any question you want to come back to, and press Submit at the end. Take it again for new questions.</p>
+        <p class="sub">${only ? `${N} quick questions on Unit ${only}: ${UNIT_NAMES[only]}, like the multiple choice on the unit test.` : `${N} questions from Units 1 to 3, like the multiple choice on the midterm.`} Each question shows its difficulty: ${mark(1)} Basic, ${mark(2)} Target, ${mark(3)} Advanced. Advanced questions are harder than the real ${only ? "test" : "midterm"} on purpose, so the real one feels easier. Use your equation sheet and a calculator. Flag any question you want to come back to, and press Submit at the end. Take it again for new questions.</p>
         <div class="mctest prob">${body}</div>
         <div class="tmres-src tmpost"><p class="btns"><span class="score" aria-live="polite"></span> <button data-a="new">New test</button></p>
         <div class="unitscore"></div></div>`;
