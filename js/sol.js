@@ -31,12 +31,12 @@
     noSplit: "No angled forces, so there is nothing to split.",
     // Riley 12-13: a guiding line that ends "Substitute $A = B$ and $C = D$:" -> the words on one line, each substitution
     // on its own equation line (like the printed keys), so long lines don't wrap in the middle of an equation
-    kc: (t, eqLine) => {
+    kc: (t, eqLine, mid = "") => {
       const m = t.match(/^(.*?)\s*Substitute ((?:\$[^$]+\$(?:,? and |, )?)+)(?: and solve for \$[^$]+\$)?:\s*$/);
       const maths = m ? [...m[2].matchAll(/\$([^$]+)\$/g)].map(x => x[1]) : [];
-      if (!m) return `<p class="kc">${t}</p>`;
+      if (!m) return `<p class="kc">${t}</p>${mid}`;
       // Riley 12-13: substitutions are their own step, set apart from the main work (a shaded box beside the work)
-      return `${m[1] ? `<p class="kc">${m[1]}</p>` : ""}<div class="ksub"><span class="ksubh">Substitute:</span>${maths.map(x => `<span class="ksubeq">$${x}$</span>`).join("")}</div>`;
+      return `${m[1] ? `<p class="kc">${m[1].replace(/\.$/, mid ? ":" : ".")}</p>` : ""}${mid}<div class="ksub"><span class="ksubh">Substitute:</span>${maths.map(x => `<span class="ksubeq">$${x}$</span>`).join("")}</div>`;
     },
     // setup-table equation blocks: one line each, with the "(balanced forces, ...)" reason as normal text so it can wrap
     tableLines: h => h.replace(/\$\$\\begin\{aligned\}([\s\S]*?)\\end\{aligned\}\$\$/g, (_, body) => body.split(/ \\\\(?:\[\d+pt\])? /).map(l => {
@@ -97,6 +97,23 @@
       const blueWhy = l => l.replace(/\\quad\{\\small\\text\{(\(.*?\))\}\}/, (_, w) => `\\quad\\textcolor{#1f4e9c}{\\text{${w}}}`);
       const bold = l => `\\boldsymbol{${l.replace(/\\text\{\s*([^}]*)\}(\^\{?(-?\d)\}?)?/g, (_, u, e, d) => `\\ \\mathbf{${u}}${d ? `^{\\mathbf{${d}}}` : ""}`)}}`;
       const kline = t => `<div class="kl">$\\displaystyle ${t}$</div>`;
+      // Riley 12-13: "Back to the x equation" is not enough: write the net force equation again (from setup step 3) before substituting
+      const net = {};
+      items.forEach(x => {
+        const m = x.k === "O" && x.h.match(/<th>\d\. Net force[^<]*<\/th><td>[\s\S]*?\$\$\\begin\{aligned\}([\s\S]*?)\\end\{aligned\}\$\$/);
+        if (!m) return;
+        const ls = m[1].split(/ \\\\(?:\[\d+pt\])? /).map(l => l.replace(/&/g, "").trim());
+        ls.forEach(l => {
+          const o = l.match(/^\\text\{([^:}]+): \}/);
+          const key = o ? o[1].toLowerCase() : /^\\Sigma F_\{(\\text\{)?sys/.test(l) ? "system" : /^\\Sigma F_x/.test(l) ? "x" : /^\\Sigma F_y/.test(l) ? "y" : null;
+          if (key && !net[key]) net[key] = l;
+        });
+        if (ls.length === 1) net.only = ls[0];
+      });
+      const netFor = t => { const w = t.replace(/\$[^$]*\$/g, "");
+        const ck = (w.match(/^(?:Step \d+: )?Check with the (hanging|cart|block \d)/i) || [])[1];
+        const k = ck ? ck.toLowerCase() : /system equation/.test(w) ? "system" : (w.match(/([A-Za-z]+(?: \d)?)'s equation/) || [])[1] ? w.match(/([A-Za-z]+(?: \d)?)'s equation/)[1].toLowerCase() : /\bx equation/.test(w) ? "x" : /\by equation/.test(w) ? "y" : /net force equation/.test(w) ? "only" : null;
+        return k && net[k]; };
       const sf3 = v => { if (Math.abs(v) < 1e-12) return "0"; const t = v.toPrecision(3); return t.includes("e") ? String(Number(t)) : t; };
       const out = [];
       segs.forEach(seg => {
@@ -124,7 +141,11 @@
               const t = blueWhy(l);
               html.push(`<div class="kl">$\\displaystyle ${r.ans ? bold(t) : r.sym || (x.box && x.box.has(n)) ? `\\boxed{${t}}` : t}$</div>`);
             });
-          } else if (x.k === "S") html.push(window.SOL.kc(`${intro[it.indexOf(x)] && nSt >= 2 ? `Step ${++st}: ` : ""}${md(x.h)}`, kline));
+          } else if (x.k === "S") {
+            const i = it.indexOf(x), nx = it[i + 1], ne = netFor(md(x.h));
+            const rew = ne && nx && nx.k === "E" && !/^\\Sigma|^\\text\{/.test(nx.lines[0]) ? kline(blueWhy(ne)) : "";
+            html.push(window.SOL.kc(`${intro[i] && nSt >= 2 ? `Step ${++st}: ` : ""}${md(x.h)}`, kline, rew));
+          }
           else html.push(/class="setupt"/.test(x.h) ? window.SOL.tableLines(x.h) : x.h);
         });
         // an answer that only appears in a sentence gets its own bold line at the end of the box

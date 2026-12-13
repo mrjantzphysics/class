@@ -102,7 +102,7 @@ img.slide { width: 100%; max-width: 760px; aspect-ratio: 16 / 9; border: 1px sol
 .kbox .kc { color: #1f4e9c; margin: 5px 0 2px; }
 .kbox .kc .katex { color: #1f4e9c; }
 .kbox .fbox { border-color: #1a4fb0; border-width: 0.06em !important; }
-.kbox .ksub { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin: 4px 0 6px 22px; padding: 4px 12px; background: #eef3fb; border: 1px dashed #9fb3da; border-radius: 4px; color: #1f4e9c; font-size: 0.95em; }
+.kbox .ksub { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 6px 48px; margin: 4px 0 6px 22px; padding: 4px 12px; background: #eef3fb; border: 1px dashed #9fb3da; border-radius: 4px; color: #1f4e9c; font-size: 0.95em; }
 .kbox .ksub .ksubh { font-style: italic; } .kbox .ksub .katex { color: #1f4e9c; }
 .kbox .boxpad { padding: 0.15em 0.4em; }
 .sol .setupt .katex-display, .sol .setupt .katex-display > .katex { text-align: left; }
