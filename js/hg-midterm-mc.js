@@ -1127,14 +1127,19 @@
   // Riley 12-12 (picked layout A): calculation answers as labeled steps, one equation per line, symbols first, then numbers, boxed answer.
   // q.sol lines: "#title|why" = step heading (numbered when there are 2+), "~text" = gray comment ($math$ ok), "!tex" = boxed answer, else one equation (TeX).
   const tex = t => !window.katex ? t : katex.renderToString(t, { throwOnError: false });
+  // Riley 12-13: look like the printed keys (Unit 3 review + test keys): white box, red equations, blue guiding words,
+  // the derived expression boxed, "Substitute:", then the answer in bold.
   function solHtml(sol) {
-    const nst = sol.filter(l => l[0] === "#").length; let n = 0;
-    return `<div class="wsol">${sol.map(l => {
-      if (l[0] === "#") { const [t, w] = l.slice(1).split("|"); return `<p class="sstep">${nst > 1 ? `Step ${++n}: ` : ""}${math(t)}${w ? ` <span>(${math(w)})</span>` : ""}</p>`; }
-      if (l[0] === "~") return `<p class="scm">${math(l.slice(1))}</p>`;
-      if (l[0] === "!") return `<p class="seq"><span class="sans">${tex(l.slice(1))}</span></p>`;
-      const m = l.match(/^(.*?)\\quad\{\\small\\text\{(\(.*\))\}\}$/);   // reason on a ΣF = 0 line -> small gray text beside it
-      return m ? `<p class="seq">${tex(m[1])} <span class="sr">${m[2]}</span></p>` : `<p class="seq">${tex(l)}</p>`;
+    const lhs = l => (l.match(/^(.*?) = /) || [])[1], symb = r => !/\d(?![a-zA-Z\\\d.])/.test(r.replace(/\\[td]?frac\{1\}\{2\}|_\{[^}]*\}|_\w|\^\{[^}]*\}|\^\w/g, ""));
+    const ai = sol.findIndex(l => l[0] === "!"), boxAt = new Set();
+    if (ai > 0) { const L = lhs(sol[ai].slice(1)); for (let k = ai - 1; k >= 0; k--) { const l = sol[k]; if (/^[#~!]/.test(l)) break; if (L && lhs(l) === L && symb(l.slice(L.length + 3))) { boxAt.add(k); break; } } }
+    const bold = l => `\\boldsymbol{${l.replace(/\\text\{\s*([^}]*)\}(\^\{?(-?\d)\}?)?/g, (_, u, e, d) => `\\ \\mathbf{${u}}${d ? `^{\\mathbf{${d}}}` : ""}`)}}`;
+    const blueWhy = l => l.replace(/\\quad\{\\small\\text\{(\(.*?\))\}\}/, (_, w) => `\\quad\\textcolor{#1f4e9c}{\\text{${w}}}`);
+    return `<div class="wsol kbox">${sol.map((l, k) => {
+      if (l[0] === "#") { const [t, w] = l.slice(1).split("|"); return `<p class="kc">${math(t.charAt(0).toUpperCase() + t.slice(1))}${w ? ` (${math(w)})` : ""}:</p>`; }
+      if (l[0] === "~") return `<p class="kc">${math(l.slice(1))}</p>`;
+      if (l[0] === "!") return `<div class="kl">${tex("\\displaystyle " + bold(l.slice(1)))}</div>`;
+      return `<div class="kl">${tex("\\displaystyle " + (boxAt.has(k) ? `\\boxed{${blueWhy(l)}}` : blueWhy(l)))}</div>${boxAt.has(k) && k + 1 < ai ? `<p class="kc">Substitute:</p>` : ""}`;
     }).join("")}</div>`;
   }
   const KEY = cls => "phys:mcseen:" + cls;

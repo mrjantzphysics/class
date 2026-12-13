@@ -76,26 +76,40 @@
       const noParts = segs.length === 1;
       segs.forEach(seg => box(seg, noParts ? parts.map((_, j) => j) : []));
       const md = t => t.replace(/^<p class="say">|<\/p>$/g, "");
+      // Riley 12-13: look like the printed keys (Unit 3 review + test keys): the work for each part in a white box,
+      // equations in red, guiding words in blue, the derived expression boxed, then "Substitute:" and the answer in bold.
+      const symb = r => !/\d(?![a-zA-Z\\\d.])/.test(r.replace(/\\[td]?frac\{1\}\{2\}|_\{[^}]*\}|_\w|\^\{[^}]*\}|\^\w/g, ""));
+      const blueWhy = l => l.replace(/\\quad\{\\small\\text\{(\(.*?\))\}\}/, (_, w) => `\\quad\\textcolor{#1f4e9c}{\\text{${w}}}`);
+      const bold = l => `\\boldsymbol{${l.replace(/\\text\{\s*([^}]*)\}(\^\{?(-?\d)\}?)?/g, (_, u, e, d) => `\\ \\mathbf{${u}}${d ? `^{\\mathbf{${d}}}` : ""}`)}}`;
       const out = [];
       segs.forEach(seg => {
-        if (seg.head) out.push(seg.head.h);
-        const it = seg.it;
-        // a stage = a comment line that introduces equations; label stages "Step 1:", "Step 2:" when a part has two or more
-        const intro = it.map((x, i) => x.k === "S" && it[i + 1] && it[i + 1].k === "E" && /:\s*(<\/p>)?$/.test(x.h));
-        const nSt = seg.j >= 0 ? intro.filter(Boolean).length : 0;
-        let st = 0;
-        it.forEach((x, i) => {
-          if (x.k === "E") {
-            const ls = x.lines.map((l, n) => x.box && x.box.has(n) ? `\\boxed{${l}}` : l);
-            out.push(`<div class="seq">$$\\begin{aligned}${ls.map(l => "&" + l).join(SPLIT)}\\end{aligned}$$</div>`);
-          } else if (x.k === "S" && intro[i] && nSt >= 2) {
-            st++;
-            const t = md(x.h), m = t.match(/^(.*?[.:])\s+((?:Substitute|Solve|Put|Plug|Then|Use)\b.*)$/);
-            out.push(m ? `<p class="sstep">Step ${st}: ${m[1].replace(/\.$/, "")}</p><p class="say">${m[2]}</p>` : `<p class="sstep">Step ${st}: ${t}</p>`);
-          } else if (x.k === "S" && !intro[i] && seg.j >= 0 && it.slice(0, i).some(y => y.k === "E")) {
-            out.push(`<p class="say snote">${md(x.h)}</p>`);
-          } else out.push(x.h);
+        const it = seg.it, html = [];
+        // a numeric answer: also box the last symbolic line for the same quantity before it (the derived expression)
+        const lines = []; it.forEach((x, i) => x.k === "E" && x.lines.forEach((l, n) => lines.push({ x, n, l })));
+        lines.forEach((r, i) => {
+          if (!(r.x.box && r.x.box.has(r.n)) || !parts[seg.j] || parts[seg.j].type !== "num") return;
+          r.ans = true;
+          const sym = flat(parts[seg.j].sym);
+          for (let k = i - 1; k >= 0; k--) {
+            const e = lines[k].l.indexOf(" = "); if (e < 0) continue;
+            if (flat(lines[k].l.slice(0, e)) !== sym) continue;
+            if (symb(lines[k].l.slice(e + 3))) { lines[k].sym = true; if (k + 1 < i) lines[k + 1].subst = true; break; }
+          }
         });
+        it.forEach(x => {
+          if (x.k === "E") {
+            x.lines.forEach((l, n) => {
+              const r = lines.find(z => z.x === x && z.n === n);
+              if (r.subst) html.push(`<p class="kc">Substitute:</p>`);
+              const t = blueWhy(l);
+              html.push(`<div class="kl">$\\displaystyle ${r.ans ? bold(t) : r.sym || (x.box && x.box.has(n)) ? `\\boxed{${t}}` : t}$</div>`);
+            });
+          } else if (x.k === "S") html.push(`<p class="kc">${md(x.h)}</p>`);
+          else html.push(x.h);
+        });
+        const work = html.join("");
+        if (seg.j < 0 && !noParts) { out.push(...it.map(x => x.k === "E" ? x.lines.map(l => `<div class="kl">$\\displaystyle ${blueWhy(l)}$</div>`).join("") : x.h)); return; }
+        out.push(`${seg.head ? seg.head.h : ""}${work ? `<div class="kbox">${work}</div>` : ""}`);
       });
       return out;
     },
