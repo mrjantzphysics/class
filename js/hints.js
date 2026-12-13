@@ -6,7 +6,8 @@
 //   factor of one symbol, a factor of 2.
 (function () {
   function num(pt, x, tol) {
-    for (const [v, msg] of pt.traps || []) if (isFinite(v) && Math.abs(x - v) <= Math.max(tol, Math.abs(v) * 0.02)) return msg;
+    // a trap may carry its own tolerance (third entry), for mistakes that land close to the right answer (one trial vs. the average)
+    for (const [v, msg, tt] of pt.traps || []) if (isFinite(v) && Math.abs(x - v) <= (tt != null ? tt : Math.max(tol, Math.abs(v) * 0.02))) return msg;
     const v = pt.value;
     if (!v || !x) return "";
     const r = x / v, is = k => Math.abs(r / k - 1) <= 0.025;
@@ -76,7 +77,7 @@
       try { return gen(); } catch (e) { if (!patch) throw e; return null; } finally { Object.assign(Math, M); Math.random = R; }
     };
     const p = run();
-    if (!p || !p.parts) return p;
+    if (!p || !p.parts || p.lab) return p;   // lab practice uses sin/cos only to make its data; its traps are written by hand
     for (const [patch, msg] of AUTO) {
       const q = run(patch);
       if (!q || q.intro !== p.intro || !q.parts || q.parts.length !== p.parts.length) continue;
