@@ -1116,7 +1116,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   // Outside sites for this section (js/morehelp.js, Riley 12-13): link + site name only.
   function moreHelp(c, it) {
     const ls = ((SITE.moreHelp || {})[c.id] || {})[it.sec] || [];
-    return ls.length ? `<ul>${ls.map(l => `<li><a ${ext(l.url)}>${esc(l.title)}</a> <span class="small">(${esc(l.site)})</span></li>`).join("")}</ul>` : "";
+    const own = splitHelp(c, it.practice || []) ? [`<li><a href="#${c.id}-split">Splitting into Components</a></li>`] : [];
+    const out = ls.map(l => `<li><a ${ext(l.url)}>${esc(l.title)}</a> <span class="small">(${esc(l.site)})</span></li>`);
+    return own.length || out.length ? `<ul>${own.join("")}${out.join("")}</ul>` : "";
   }
   function hubCards(c, u, it) {
     const g = topicRow(c, u, it) || {};
@@ -1137,7 +1139,6 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       ${card("Notes", list(N1.out))}
       ${card("Practice", list([...P1.out, ...N1.left, ...(it.online || [])]))}
       ${card("Worked Examples", exs.map(([name, ex]) => `<p class="extype">${esc(name)}</p><ul>${ex.map(([d, pg, nm]) => `<li><a ${ext(deckHref(d) + "#page=" + pg)}>${esc(nm)}</a> <span class="small">(${esc(deckSec(c, d))} slide ${pg})</span></li>`).join("")}</ul>`).join(""))}
-      ${card("Need Help?", splitHelp(c, it.practice || []) ? `<ul><li><a href="#${c.id}-split">Splitting into Components</a></li></ul>` : "")}
       ${card("More Help", moreHelp(c, it))}
       ${card("Online Practice", online.length ? `<ul>${online.map(l => `<li><a href="${l.url}">${esc(l.title)}</a></li>`).join("")}${it.kind === "section" && secTypes(it).length > 1 ? `<li><a href="#${c.id}-${itemId(it)}-mix">${esc(it.sec)} Practice a Mix</a></li>` : ""}</ul>` : "")}
       ${card("Simulation", sims.length ? `<ul>${sims.map(x => `<li><a ${ext(x.file)}>${esc(x.title)}</a></li>`).join("")}</ul>` : "")}
