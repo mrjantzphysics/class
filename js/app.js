@@ -1679,7 +1679,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           r.closest(".opt").classList.add(ok ? "right" : "wrong");
         }
         if (labStep) {
-          if (ok) row.dataset.ok = "1";
+          if (ok) { row.dataset.ok = "1"; if (row.querySelector(".pstepsol.hidden")) row.querySelectorAll(".pstepb, .pstepsol").forEach(el => el.remove()); }
           else if (!again) { row.dataset.miss = nMiss + 1; row.dataset.last = sig; }
           if (!ok && +row.dataset.miss >= 2) stepHelp(row, j);
         }
