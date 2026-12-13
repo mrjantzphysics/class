@@ -34,8 +34,9 @@
     kc: (t, eqLine) => {
       const m = t.match(/^(.*?)\s*Substitute ((?:\$[^$]+\$(?:,? and |, )?)+)(?: and solve for \$[^$]+\$)?:\s*$/);
       const maths = m ? [...m[2].matchAll(/\$([^$]+)\$/g)].map(x => x[1]) : [];
-      if (!m || (t.length < 70 && maths.length < 2)) return `<p class="kc">${t}</p>`;
-      return `${m[1] ? `<p class="kc">${m[1]}</p>` : ""}<p class="kc">Substitute:</p>${maths.map(x => eqLine(x)).join("")}`;
+      if (!m) return `<p class="kc">${t}</p>`;
+      // Riley 12-13: substitutions are their own step, set apart from the main work (a shaded box beside the work)
+      return `${m[1] ? `<p class="kc">${m[1]}</p>` : ""}<div class="ksub"><span class="ksubh">Substitute:</span>${maths.map(x => `<span class="ksubeq">$${x}$</span>`).join("")}</div>`;
     },
     // setup-table equation blocks: one line each, with the "(balanced forces, ...)" reason as normal text so it can wrap
     tableLines: h => h.replace(/\$\$\\begin\{aligned\}([\s\S]*?)\\end\{aligned\}\$\$/g, (_, body) => body.split(/ \\\\(?:\[\d+pt\])? /).map(l => {
