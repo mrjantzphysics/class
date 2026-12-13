@@ -285,7 +285,7 @@
     const opts = Object.keys(U).filter(u => used.some(k => unitOf(k) === +u)).map(u => `<optgroup label="Unit ${u}: ${esc(U[u])}">
         <option value="u${u}">Unit ${u}: all topics</option>${used.filter(k => unitOf(k) === +u).map(k => `<option value="${k}">${esc(tname(k))}</option>`).join("")}</optgroup>`).join("");
     app.innerHTML = `<h2 class="first">Past AP Free-Response Questions</h2>
-      <p>Every past AP Physics C: Mechanics free-response question, sorted by the units and topics of the College Board course description (CED). Each question is listed under its main topic, with its other topics beside it. Open a question, then check your work with its scoring guidelines. Time yourself: about 20–25 minutes per question.</p>
+      <p>Every past AP Physics C: Mechanics free-response question, sorted by the units and topics of the College Board course description (CED). Each question is listed under its main topic, and the CED topics column lists every topic it uses. Open a question, then check your work with its scoring guidelines. Time yourself: about 20–25 minutes per question.</p>
       <p class="frqctl">Topic <select id="fTopic"><option value="">All units and topics</option>${opts}<option value="lab">Lab questions (any unit)</option></select>
         Sort <select id="fSort"><option value="topic">By unit and topic</option><option value="new">Newest first</option><option value="old">Oldest first</option></select>
         <input type="search" id="fQ" placeholder="Search, e.g. spring or 2010"></p>
@@ -296,7 +296,7 @@
     const row = r => `<tr>
         <td class="nowrap">${r.url ? `<a href="${r.url}" target="_blank" rel="noopener"><b>${esc(name(r))}</b></a>` : `<b>${esc(name(r))}</b>`}${r.type ? ` <span class="small">${esc(r.type)}</span>` : ""}</td>
         <td>${esc(r.about)}</td>
-        <td class="small tops">${r.codes.map(k => esc(tname(k))).join("<br>")}</td>
+        <td class="nowrap">${r.codes.map(esc).join(", ")}</td>
         <td class="nowrap">${bullets([r.key && { title: "Full Solutions", url: r.key }, r.sg && { title: "Scoring Guidelines", url: r.sg }].filter(Boolean))}</td></tr>`;
     const draw = () => {
       const q = st.q.trim().toLowerCase(), t = st.topic;
