@@ -815,3 +815,7 @@ details.frqpick[open] summary { border-bottom: 1px solid #ccc; margin-bottom: 4p
 .prob .pstepsol { margin: 8px 0 4px; padding: 6px 12px; border-left: 3px solid var(--acc, #1a4fb0); background: #f6f8fc; }
 .prob .pstepsol.hidden { display: none; }
 .pbtns .lsolw { color: #b3261e; margin-left: 10px; font-size: 0.95em; }
+.mmenu .lhd { display: flex; align-items: baseline; }
+.mmenu .lhd .lall { margin-left: auto; font-weight: bold; font-size: 14px; color: #1a4fb0; text-decoration: none; }
+.mmenu .lhd .lall:hover { text-decoration: underline; }
+.mlist.lways { margin: 6px 0 22px; }

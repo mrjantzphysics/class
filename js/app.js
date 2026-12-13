@@ -97,6 +97,9 @@
       if (mct && window.HG_MC_VIEW && (window.MIDTERM || {})[c.id]) return { view: "hgmc", c, only: mct[1] ? +mct[1] : 0 };
       // Riley 12-13: lab practical practice by station theme (js/practice-lab.js); #<cls>-midterm-lab-practice.<type> opens one
       if (hash === `${c.id}-midterm-lab` && (window.MIDTERM || {})[c.id] && (window.LAB_PRACTICE || {})[c.id]) return { view: "hgmid", c, tab: tab === "practice" ? "practice" : "lab", lab: true };
+      // Riley 12-13: ways to practice: one of each station (-run), a random problem (-random), every problem type of one station (-s<N>)
+      const lset = hash.match(new RegExp(`^${c.id}-midterm-lab-(run|random|s(\\d))$`));
+      if (lset && (window.MIDTERM || {})[c.id] && (window.LAB_PRACTICE || {})[c.id]) return { view: "hgmid", c, tab: "set", lab: true, mode: lset[1], sn: lset[2] ? +lset[2] : 0 };
       const mu = hash.match(new RegExp(`^${c.id}-midterm-u(\\d)$`));
       if (mu && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab: tab === "practice" ? "practice" : "menu", un: +mu[1] };
       if (hash === `${c.id}-midterm` && c.midterm) return { view: "midterm", c };
@@ -1879,11 +1882,24 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
 
   // ---------- midterm review (honors + general, js/midterm.js) ----------
   // Simple page (Riley 12-07): start-here buttons, then one card per unit with three links.
-  function hgMidView({ c, tab, un, lab }) {
+  function hgMidView({ c, tab, un, lab, mode, sn }) {
     const M = MIDTERM[c.id];
     if (lab) {
       const groups = LAB_PRACTICE[c.id];
-      const crumb = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › ${tab === "practice" ? `<a href="#${c.id}-midterm-lab">Lab Practical Practice</a>` : "Lab Practical Practice"}</p>`;
+      const crumb = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › ${tab === "practice" || tab === "set" ? `<a href="#${c.id}-midterm-lab">Lab Practical Practice</a>` : "Lab Practical Practice"}</p>`;
+      const all = groups.flatMap(([, ks]) => ks), href = k => `#${c.id}-midterm-lab-practice.${k}`;
+      if (tab === "set" && (mode !== "s" + sn || groups[sn - 1])) {
+        // Riley 12-13: one of each station (in the real practical's order), a random problem each time, or every problem type of one station
+        const pick = ks => ks[Math.floor(Math.random() * ks.length)];
+        const title = mode === "run" ? "One of Each Station" : mode === "random" ? "Random Problem" : `Station ${sn}: ${groups[sn - 1][0]}`;
+        document.title = `${title} · Lab Practical Practice · ${c.name}`;
+        app.innerHTML = `${crumb}<h1>${esc(title)}</h1><div id="panel"></div><p><a href="#${c.id}-midterm-lab">‹ Back to Lab Practical Practice</a></p>`;
+        if (mode === "random") { practicePanel($("#panel"), { kind: "event", id: "midterm-lab-random", title, practice: all, mix: true }, c); return; }
+        const mk = mode === "run" ? () => groups.map(([, ks]) => pick(ks)) : () => [...groups[sn - 1][1]];
+        const sq = mk();
+        practicePanel($("#panel"), { kind: "event", id: `midterm-lab-${mode}`, title, setTitle: title, practice: [...new Set(all)], seq: sq, reseq: mk, href }, c);
+        return;
+      }
       if (tab === "practice") {
         document.title = `Lab Practical Practice · ${c.name}`;
         app.innerHTML = `${crumb}<h1>Lab Practical Practice</h1><p class="sub">New sample data every time, with worked solutions.</p><div id="panel"></div>`;
@@ -1893,7 +1909,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       document.title = `Lab Practical Practice · ${c.name}`;
       app.innerHTML = `${crumb}<h1>Lab Practical Practice</h1>
         <p class="sub">Pick a problem type. Each one gives you new sample data every time, a Check button, and a worked solution.</p>
-        <div class="mmenu lmenu">${groups.map(([theme, ks], i) => `<div class="mhd">Station ${i + 1}: ${esc(theme)}</div>${ks.map(k => `<a class="mrow" href="#${c.id}-midterm-lab-practice.${k}"><span>${esc(PRACTICE[k].name.replace(/^[^:]+:\s*/, ""))}</span><small>${esc(PRACTICE[k].blurb || "")}</small><b>›</b></a>`).join("")}`).join("")}</div>
+        <div class="mlist lways">
+          <a class="mr" href="#${c.id}-midterm-lab-run"><span class="n">1</span><span class="t">One of Each Station</span><span class="d">${groups.length} problems in station order, like the real practical</span><span class="go">›</span></a>
+          <a class="mr" href="#${c.id}-midterm-lab-random"><span class="n">2</span><span class="t">Random Problem</span><span class="d">A different problem type each time</span><span class="go">›</span></a>
+        </div>
+        <h2 class="mh">By station</h2>
+        <div class="mmenu lmenu">${groups.map(([theme, ks], i) => `<div class="mhd lhd"><span>Station ${i + 1}: ${esc(theme)}</span>${ks.length > 1 ? `<a class="lall" href="#${c.id}-midterm-lab-s${i + 1}">Do all ${ks.length} ›</a>` : ""}</div>${ks.map(k => `<a class="mrow" href="#${c.id}-midterm-lab-practice.${k}"><span>${esc(PRACTICE[k].name.replace(/^[^:]+:\s*/, ""))}</span><small>${esc(PRACTICE[k].blurb || "")}</small><b>›</b></a>`).join("")}`).join("")}</div>
         <p><a href="#${c.id}-midterm">‹ Back to Midterm Review</a></p>`;
       return;
     }
