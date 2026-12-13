@@ -273,8 +273,8 @@
     const days = l => { const d = l.days || []; return d.length ? esc(fmtDate(d[0]) + (d.length > 1 ? `–${fmtDate(d[d.length - 1]).split(" ")[1]}` : "")) : ""; };
     const rows = L.units.flatMap(lu => { const u = c.units.find(x => x.num === lu.num) || { title: "" };
       return lu.labs.map((l, i) => `<tr>${i ? "" : `<td class="nowrap" rowspan="${lu.labs.length}">Unit ${lu.num}: ${esc(u.title)}</td>`}
-        <td>${esc(l.title)}</td>
-        <td class="nowrap">${days(l)}</td><td>${l.id ? `<a href="https://drive.google.com/file/d/${l.id}/view?usp=sharing" target="_blank" rel="noopener">Handout</a>` : `<span class="gray">Coming soon</span>`}</td></tr>`); });
+        <td${l.id ? "" : ' class="gray"'}>${esc(l.title)}</td>
+        <td class="nowrap${l.id ? "" : " gray"}">${days(l)}</td><td>${l.id ? `<a href="https://drive.google.com/file/d/${l.id}/view?usp=sharing" target="_blank" rel="noopener">Handout</a>` : ""}</td></tr>`); });   // Riley 12-13: unreleased = gray, no "coming soon"
     app.innerHTML = `<h2 class="first">Labs</h2>
       ${L.intro ? `<p>${esc(L.intro)}</p>` : ""}
       <table class="seq sched"><tr><th>Unit</th><th>Lab</th><th>Days</th><th>Handout</th></tr>${rows.join("")}</table>
