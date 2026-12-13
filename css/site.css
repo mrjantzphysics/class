@@ -93,15 +93,15 @@ img.slide { width: 100%; max-width: 760px; aspect-ratio: 16 / 9; border: 1px sol
 .sol { background: #f6f6f6; border: 1px dashed #999; padding: 4px 12px; margin-top: 8px; }
 .sol .step { margin: 6px 0; overflow-x: auto; }
 .sol ul { margin: 4px 0; }
-/* Riley 12-13: solutions look like the printed keys: each part's work in a white box, red equations, blue guiding words,
+/* Riley 12-13: solutions look like the printed keys: each part's work in a white box, dark equations, blue guiding words (Riley 12-13: no red online, red reads as wrong),
    derived expression boxed in red, the answer in bold */
 .sol .spart { margin-top: 12px; border-top: none; padding-top: 0; }
 .kbox { background: #fff; border: 1px solid #8a8a8a; border-radius: 5px; padding: 8px 14px 10px; margin: 4px 0 6px; max-width: 640px; overflow-x: auto; }
-.kbox .kl { color: #c00000; margin: 3px 0; line-height: 1.5; }
+.kbox .kl { color: #111; margin: 3px 0; line-height: 1.5; }
 .kbox .kl .katex { font-size: 1.08em; }
 .kbox .kc { color: #1f4e9c; margin: 5px 0 2px; }
 .kbox .kc .katex { color: #1f4e9c; }
-.kbox .fbox { border-color: #c00000; border-width: 0.06em !important; }
+.kbox .fbox { border-color: #1a4fb0; border-width: 0.06em !important; }
 .kbox .boxpad { padding: 0.15em 0.4em; }
 .sol .setupt .katex-display, .sol .setupt .katex-display > .katex { text-align: left; }
 .katex-display { margin: 4px 0; }
