@@ -134,6 +134,8 @@ table.ldata tr > th:first-child { text-align: left; }
 .prob table.ldata input.lcell { width: 4.6em; text-align: center; padding: 2px 4px; border: 1px solid #aaa; border-radius: 3px; background: #fff; }
 .prob table.ldata input.lcell.new { background: #fff3b8; transition: background 0.2s; }
 .prob .lchk input.lin { width: 5em; text-align: center; }
+.ldemo .lval { display: none; }   /* the demo run hides every reading */
+.prob p.lsec { font-weight: bold; color: var(--acc, #1a4fb0); margin: 14px 0 4px; }
 .mmenu.lmenu { max-width: 980px; }
 .mmenu.lmenu a.mrow span { flex: 0 0 380px; }
 table.xy td:nth-child(2) { border-right: 2px solid #555; }
@@ -798,3 +800,9 @@ table.frqidx tr.thead td { font-weight: bold; color: var(--acc); }
 .sres .sline { margin: 2px 0 0 14px; }
 .sres.gray, .sres.gray .shead { color: #888; }
 @media (max-width: 760px) { .nav1 form.srch { margin-left: 0; width: 100%; } .nav1 form.srch input { width: 100%; box-sizing: border-box; } }
+
+/* Riley 12-13: lab practice opens one step at a time; after two misses a step offers its part of the solution */
+.prob .lk { display: none; }
+.prob .pstepb { margin: 6px 0 0 8px; font-size: 0.9em; }
+.prob .pstepsol { margin: 8px 0 4px; padding: 6px 12px; border-left: 3px solid var(--acc, #1a4fb0); background: #f6f8fc; }
+.prob .pstepsol.hidden { display: none; }
