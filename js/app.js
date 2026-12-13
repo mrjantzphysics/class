@@ -259,7 +259,7 @@
       ${m.intro ? `<p>${esc(m.intro)}</p>` : ""}
       ${m.steps ? `<h3>How to review</h3><ol class="steps">${m.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
       ${m.blocks.map(b => `<h3>${esc(b.h)}</h3>${b.links.length > 1 ? dayCell("", b.links) : `<p>${bullets(b.links)}</p>`}`).join("")}
-      ${window.APC_FRQ && c.id === "apc" ? `<h3>Past AP free-response questions</h3><p><a href="#${c.id}-frq">Past AP FRQs</a>, sorted by unit.</p>` : ""}
+      ${window.APC_FRQ && c.id === "apc" ? `<h3>Past AP free-response questions</h3><p><a href="#${c.id}-frq">Past AP FRQs</a>: every past AP question we have, with solutions, filterable by topic.</p>` : ""}
       <h3>Practice by unit</h3>
       <table class="seq sched">
         <tr><th>Unit</th><th>Notes and problem sets</th><th>Skill Checks</th></tr>
@@ -269,13 +269,58 @@
       </table>`;
   }
 
+  // Past AP FRQs index (Riley 12-13): every Mechanics FRQ we have, one row each, sorted by CED unit and topic.
+  // Data: APC_FRQ.index in js/units/apc-frq.js. Each row lists its CED topics (main topic first) and opens the question,
+  // its Scoring Guidelines (College Board, public) and, for questions from Riley's work-energy packet, our Full Solutions.
   function frqPageView({ c }) {
     document.title = `${c.name} · Past AP FRQs`;
-    const units = liveUnits(c).filter(u => u.topics);
+    const F = window.APC_FRQ || {}, rows = F.index || [], T = F.topicNames || {}, U = F.units || {};
+    const key = k => { const [u, t] = k.split(".").map(Number); return u * 100 + t; };   // 2.10 sorts after 2.9
+    const unitOf = k => +k.split(".")[0];
+    const used = [...new Set(rows.flatMap(r => r.codes))].sort((a, b) => key(a) - key(b));
+    const st = { topic: "", sort: "topic", q: "" };
+    const name = r => `${r.year}${r.set ? ` Set ${r.set},` : ""} Q${r.q}`;
+    const tname = k => `${k} ${T[k] || ""}`;
+    const extra = (F.extra || []).map(f => `<li><a href="${f.url}" target="_blank" rel="noopener">${esc(f.title)}</a>${f.note ? ` <span class="small">(${esc(f.note)})</span>` : ""}${(f.keys || []).map(k => ` · ${linkList([k], "")}`).join("")}</li>`).join("");
+    const opts = Object.keys(U).filter(u => used.some(k => unitOf(k) === +u)).map(u => `<optgroup label="Unit ${u}: ${esc(U[u])}">
+        <option value="u${u}">Unit ${u}: all topics</option>${used.filter(k => unitOf(k) === +u).map(k => `<option value="${k}">${esc(tname(k))}</option>`).join("")}</optgroup>`).join("");
     app.innerHTML = `<h2 class="first">Past AP Free-Response Questions</h2>
-      <p>Free-response practice by unit. For past AP exam questions, only the parts listed use what we have covered so far. Time yourself: about 20–25 minutes per question.</p>
-      ${units.map(u => `<h3>Unit ${u.num}: ${esc(u.title)}</h3>${frqList(c, [u.num], true)}`).join("")}
-      ${(window.APC_FRQ || {}).page ? `<p class="small">Scoring guidelines for each year: <a href="${APC_FRQ.page.url}" target="_blank" rel="noopener">${esc(APC_FRQ.page.title)}</a></p>` : ""}`;
+      <p>Every past AP Physics C: Mechanics free-response question, sorted by the units and topics of the College Board course description (CED). Each question is listed under its main topic, and the CED topics column lists every topic it uses. Open a question, then check your work with its scoring guidelines. Time yourself: about 20–25 minutes per question.</p>
+      <p class="frqctl">Topic <select id="fTopic"><option value="">All units and topics</option>${opts}<option value="lab">Lab questions (any unit)</option></select>
+        Sort <select id="fSort"><option value="topic">By unit and topic</option><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+        <input type="search" id="fQ" placeholder="Search, e.g. spring or 2010"></p>
+      <p class="small" id="fCount"></p>
+      <table class="seq frqidx"><thead><tr><th>Question</th><th>What it's about</th><th>CED topics</th><th>Solutions</th></tr></thead><tbody id="fBody"></tbody></table>
+      ${extra ? `<h3>More FRQ practice</h3><ul>${extra}</ul>` : ""}`;
+    const body = $("#fBody");
+    const row = r => `<tr>
+        <td class="nowrap">${r.url ? `<a href="${r.url}" target="_blank" rel="noopener"><b>${esc(name(r))}</b></a>` : `<b>${esc(name(r))}</b>`}${r.type ? ` <span class="small">${esc(r.type)}</span>` : ""}</td>
+        <td>${esc(r.about)}</td>
+        <td class="nowrap">${r.codes.map(esc).join(", ")}</td>
+        <td class="nowrap">${bullets([r.key && { title: "Full Solutions", url: r.key }, r.sg && { title: "Scoring Guidelines", url: r.sg }].filter(Boolean))}</td></tr>`;
+    const draw = () => {
+      const q = st.q.trim().toLowerCase(), t = st.topic;
+      const list = rows.filter(r => (!t || (t === "lab" ? /^lab$/i.test(r.type || "") : t[0] === "u" ? r.codes.some(k => unitOf(k) === +t.slice(1)) : r.codes.includes(t)))
+        && (!q || `${name(r)} ${r.year} q${r.q} ${r.year}m${r.q} ${r.about} ${r.codes.map(tname).join(" ")} ${r.type || ""}`.toLowerCase().includes(q)));
+      const byYear = (a, b) => (b.year - a.year) || ((a.set || 0) - (b.set || 0)) || (a.q - b.q);
+      const oldFirst = (a, b) => (a.year - b.year) || ((a.set || 0) - (b.set || 0)) || (a.q - b.q);
+      list.sort(st.sort === "topic" ? (a, b) => key(a.codes[0]) - key(b.codes[0]) || byYear(a, b) : st.sort === "old" ? oldFirst : byYear);
+      $("#fCount").textContent = list.length === rows.length ? `${rows.length} questions` : `${list.length} of ${rows.length} questions`;
+      let html = "", lastU = 0, lastT = "";
+      list.forEach(r => {
+        if (st.sort === "topic") {
+          const m = r.codes[0], u = unitOf(m);
+          if (u !== lastU) { html += `<tr class="uhead"><td colspan="4">Unit ${u}: ${esc(U[u] || "")}</td></tr>`; lastU = u; }
+          if (m !== lastT) { html += `<tr class="thead"><td colspan="4">${esc(tname(m))}</td></tr>`; lastT = m; }
+        }
+        html += row(r);
+      });
+      body.innerHTML = html || `<tr><td colspan="4" class="gray">No questions match.</td></tr>`;
+    };
+    $("#fTopic").onchange = e => { st.topic = e.target.value; draw(); };
+    $("#fSort").onchange = e => { st.sort = e.target.value; draw(); };
+    $("#fQ").oninput = e => { st.q = e.target.value; draw(); };
+    draw();
   }
 
   // Labs page (#<class>-labs): one table for the year from SITE.labs (js/units/labs.js).
@@ -291,14 +336,6 @@
       ${L.intro ? `<p>${esc(L.intro)}</p>` : ""}
       <table class="seq sched"><tr><th>Unit</th><th>Lab</th><th>Days</th><th>Handout</th></tr>${rows.join("")}</table>
       ${liveUnits(c).some(u => u.schedule || u.dated) ? `<p class="small">Lab days are also on the <a href="#${c.id}-calendar">Calendar</a>.</p>` : ""}`;
-  }
-
-  // Past AP FRQs (AP C): one list per unit, each with the parts that fit Units 1–3.
-  function frqList(c, nums, bare) {
-    const F = window.APC_FRQ || {};
-    const one = n => (F[n] || []).length ? `<ul class="cell">${F[n].map(f => `<li><a href="${f.url}" target="_blank" rel="noopener">${esc(f.title)}</a>${f.note ? ` <span class="small">(${esc(f.note)})</span>` : ""}${(f.keys || []).length ? `<ul class="cell sub">${f.keys.map(k => `<li>${linkList([k])}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>` : `<p class="gray">Coming soon</p>`;
-    const body = nums.length === 1 ? one(nums[0]) : nums.map(n => `<p><b>Unit ${n}</b></p>${one(n)}`).join("");
-    return body + (!bare && F.page ? `<p class="small">Scoring guidelines for each year: <a href="${F.page.url}" target="_blank" rel="noopener">${esc(F.page.title)}</a></p>` : "");
   }
 
   // The current unit: the last live unit, except that a dated unit posted ahead of time (AP C Unit 4 went up
