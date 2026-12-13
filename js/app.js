@@ -272,11 +272,18 @@
     return body + (!bare && F.page ? `<p class="small">Scoring guidelines for each year: <a href="${F.page.url}" target="_blank" rel="noopener">${esc(F.page.title)}</a></p>` : "");
   }
 
+  // The current unit: the last live unit, except that a dated unit posted ahead of time (AP C Unit 4 went up
+  // 12-12, during the Unit 3 midterm review) only becomes current once the earlier units have no class days left.
+  function curUnit(lu) {
+    const next = u => (u.items || []).filter(x => x.kind === "day").map(x => dayISO(x.date)).find(d => d >= todayISO);
+    const dated = lu.filter(u => u.dated && next(u)).sort((a, b) => next(a) < next(b) ? -1 : 1);
+    return dated[0] || lu[lu.length - 1];
+  }
   // ---------- class landing page: pick a unit ----------
   function landingView({ c }) {
     document.title = c.name;
-    const us = unitsOf(c), live = us.filter(u => u.live), cur = live[live.length - 1];
-    const lu = c.ps ? [] : liveUnits(c), cu = lu[lu.length - 1];
+    const lu = c.ps ? [] : liveUnits(c), cu = curUnit(lu);
+    const us = unitsOf(c), live = us.filter(u => u.live), cur = (cu && live.find(u => u.ref === cu)) || live[live.length - 1];
     const every = cu ? everyFor(c, cu) : ((SITE.everyday || {})[c.id] || []);
     app.innerHTML = `
       <div class="cols">
