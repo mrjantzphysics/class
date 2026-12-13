@@ -2,13 +2,13 @@
 // Same layout and link rules as apc-unit3.js: By topic + By day, links go straight to Drive PDFs,
 // "Answers" / "Full Solutions" for keys, never quizzes, tests, their keys or teacher guides.
 // Started 12-12 from the calendar Riley approved 12-10 (the days moved here from apc-plan.js).
-// Nothing is approved yet, so every link is D.soon(...) (gray, "coming soon"). When Riley approves an item,
+// Nothing is approved yet, so every link is D.soon(...) (gray, no link). When Riley approves an item,
 // swap its D.soon for D.pdf(title, Drive id) in AP4 below; By day and By topic both read from AP4.
 (function () {
 const U = unit("apc", 4);
 const D = {
   pdf: (title, id) => ({ title, url: `https://drive.google.com/file/d/${id}/view?usp=sharing` }),
-  soon: title => ({ title: `${title} (coming soon)`, soon: true }),
+  soon: title => ({ title, soon: true }),   // shown gray, no link (Riley 12-12: no "coming soon" text)
 };
 const AP4 = {
   sl12: [D.soon("4.1–4.2 Slides")],
