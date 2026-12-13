@@ -282,6 +282,8 @@
     const unitOf = k => +k.split(".")[0];
     const used = [...new Set(rows.flatMap(r => r.codes))].sort((a, b) => key(a) - key(b));
     const st = { topic: "", sort: "topic", q: "" };
+    let pick = { units: [], only: false };
+    try { pick = { ...pick, ...JSON.parse(localStorage.getItem("apcFrqPick") || "{}") }; } catch (e) {}
     const name = r => `${r.year}${r.set ? ` Set ${r.set},` : ""} Q${r.q}`;
     const tname = k => `${k} ${T[k] || ""}`;
     const extra = (F.extra || []).map(f => `<li><a href="${f.url}" target="_blank" rel="noopener">${esc(f.title)}</a>${f.note ? ` <span class="small">(${esc(f.note)})</span>` : ""}${(f.keys || []).map(k => ` · ${linkList([k], "")}`).join("")}</li>`).join("");
@@ -289,9 +291,17 @@
         <option value="u${u}">Unit ${u}: all topics</option>${used.filter(k => unitOf(k) === +u).map(k => `<option value="${k}">${esc(tname(k))}</option>`).join("")}</optgroup>`).join("");
     app.innerHTML = `<h2 class="first">Past AP Free-Response Questions</h2>
       <p>Every past AP Physics C: Mechanics free-response question, sorted by the units and topics of the College Board course description (CED). Each question is listed under its main topic, and the CED topics column lists every topic it uses. Open a question, then check your work with its scoring guidelines. Time yourself: about 20–25 minutes per question.</p>
+      <h3>All past FRQs</h3>
       <p class="frqctl">Topic <select id="fTopic"><option value="">All units and topics</option>${opts}<option value="lab">Lab questions (any unit)</option></select>
         Sort <select id="fSort"><option value="topic">By unit and topic</option><option value="new">Newest first</option><option value="old">Oldest first</option></select>
         <input type="search" id="fQ" placeholder="Search, e.g. spring or 2010"></p>
+      <details class="box frqpick"><summary><b>Random FRQ</b> <span class="small">pick units, get a random past FRQ</span></summary>
+        <p>Pick the units you want to practice, then get a random past FRQ from them.</p>
+        <p class="frqunits">${Object.keys(U).filter(u => rows.some(r => unitOf(r.codes[0]) === +u)).map(u => `<label><input type="checkbox" value="${u}"${pick.units.includes(+u) ? " checked" : ""}> Unit ${u}: ${esc(U[u])}</label>`).join("")}</p>
+        <p><label><input type="checkbox" id="rOnly"${pick.only ? " checked" : ""}> Skip questions that also use other units</label></p>
+        <p><button type="button" id="rGo">Pick a random FRQ</button> <span class="small" id="rCount"></span></p>
+        <div id="rOut"></div>
+      </details>
       <p class="small" id="fCount"></p>
       <table class="seq frqidx"><thead><tr><th>Question</th><th>What it's about</th><th>CED topics</th><th>Solutions</th></tr></thead><tbody id="fBody"></tbody></table>
       ${extra ? `<h3>More FRQ practice</h3><ul>${extra}</ul>` : ""}`;
@@ -320,6 +330,30 @@
       });
       body.innerHTML = html || `<tr><td colspan="4" class="gray">No questions match.</td></tr>`;
     };
+    // Random FRQ (Riley 12-13): students tick units, then one random question from those units appears with its links.
+    // A question belongs to the unit of its main CED topic; "Skip questions that also use other units" keeps only
+    // questions whose every CED topic is in a picked unit. Picks are remembered in this browser.
+    const pool = () => rows.filter(r => pick.units.includes(unitOf(r.codes[0])) && (!pick.only || r.codes.every(k => pick.units.includes(unitOf(k)))));
+    const showCount = () => { const n = pool().length; $("#rGo").disabled = !n;
+      $("#rCount").textContent = !pick.units.length ? "Pick at least one unit." : n ? `${n} question${n === 1 ? "" : "s"} to choose from` : "No questions match. Pick more units."; };
+    const savePick = () => { try { localStorage.setItem("apcFrqPick", JSON.stringify(pick)); } catch (e) {} showCount(); };
+    const boxes = [...document.querySelectorAll(".frqunits input")];
+    boxes.forEach(b => b.onchange = () => { pick.units = boxes.filter(x => x.checked).map(x => +x.value); savePick(); });
+    $("#rOnly").onchange = e => { pick.only = e.target.checked; savePick(); };
+    let last = null;
+    $("#rGo").onclick = () => {
+      const p = pool(); if (!p.length) return;
+      let r = p[Math.floor(Math.random() * p.length)];
+      if (p.length > 1) while (r === last) r = p[Math.floor(Math.random() * p.length)];   // never the same one twice in a row
+      last = r;
+      const links = [r.url && { title: r.year < 1999 ? "Question" : `Question booklet (go to Question ${r.q})`, url: r.url }, r.sg && { title: "Scoring Guidelines", url: r.sg }, r.key && { title: "Full Solutions", url: r.key }].filter(Boolean);
+      $("#rOut").innerHTML = `<div class="frqcard"><p><b>${esc(name(r))}</b>${r.type ? ` <span class="small">${esc(r.type)}</span>` : ""}</p>
+        <p>${esc(r.about)}</p>
+        <p class="small">CED topics: ${r.codes.map(k => esc(tname(k))).join("; ")}</p>
+        <p>${links.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join(" · ")}</p></div>`;
+      $("#rGo").textContent = "Pick another";
+    };
+    showCount();
     $("#fTopic").onchange = e => { st.topic = e.target.value; draw(); };
     $("#fSort").onchange = e => { st.sort = e.target.value; draw(); };
     $("#fQ").oninput = e => { st.q = e.target.value; draw(); };
