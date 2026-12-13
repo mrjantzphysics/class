@@ -7,9 +7,8 @@ const SLD = (n, ...secs) => [...new Map(secs.flatMap(s => top(n, s).notes).map(l
 const isPS = l => /^Problem Set/.test(l.title);
 const PS = (n, ...secs) => secs.flatMap(s => { const t = top(n, s); return [...t.practice.filter(isPS), ...t.keys]; });
 const SC = (n, ...secs) => secs.flatMap(s => top(n, s).practice.filter(l => /^Skill Check/.test(l.title)));
-const LAB = (t, id) => ({ title: t, url: `https://drive.google.com/file/d/${id}/view?usp=sharing` });
-const VG = LAB("Verify g Lab", "1CAf5iTgJ0keZovTk_VtNHOh6m2u_FHuY"), DZ = LAB("Drop Zone Lab", "1H8vWNryYTh5M-zEIWmseSDjcPZVSrJ5A"),
-  PC = LAB("Projectile Challenge Lab", "1ovcilhHMMV8n4-5Wun-K0w8iXTyAy7CN"), DL = LAB("Drag Lab", "1HjXeqphQWxyD5GQCkMVh2NY5SnM1E5ul");
+const LAB = t => SITE.labLink("apc", t);   // handout ids live in js/units/labs.js (Labs page)
+const VG = LAB("Verify g Lab"), DZ = LAB("Drop Zone Lab"), PC = LAB("Projectile Challenge Lab"), DL = LAB("Drag Lab");
 const REV = n => { const t = top(n, "Review"); return [t.practice[0], ...t.keys, ...t.practice.slice(1)].filter(Boolean); };
 SITE.planDays = SITE.planDays || {};
 SITE.planDays.apc = [

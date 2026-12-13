@@ -100,6 +100,7 @@
       if (hash === `${c.id}-midterm` && c.midterm) return { view: "midterm", c };
       // Riley 12-08: past AP FRQs are their own page, linked in the top bar next to Midterm review.
       if (hash === `${c.id}-frq` && c.id === "apc" && window.APC_FRQ) return { view: "frqpage", c };
+      if (hash === `${c.id}-labs` && (SITE.labs || {})[c.id]) return { view: "labs", c };   // Riley 12-12: Labs page
       // Riley 12-08: the top tab is a Calendar of every unit (each unit keeps its own By day).
       if ((hash === `${c.id}-calendar` || hash === `${c.id}-schedule`)) return { view: "calendar", c };
       if (hash === c.id) return { view: "landing", c };
@@ -224,6 +225,7 @@
       else if (c.midterm) ls.push(f.view === "midterm" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       if (!c.ps && c.id !== "apc" && window.PRACTICE) ls.push(f.view === "onlinehub" ? `<b>Online Practice</b>` : `<a href="#${c.id}-online">Online Practice</a>`);
       if (c.id === "apc" && window.APC_FRQ) ls.push(f.view === "frqpage" ? `<b>Past AP FRQs</b>` : `<a href="#${c.id}-frq">Past AP FRQs</a>`);
+      if (!c.ps && (SITE.labs || {})[c.id]) ls.push(f.view === "labs" ? `<b>Labs</b>` : `<a href="#${c.id}-labs">Labs</a>`);
       row2 = `<div class="nav2">${ls.join('<span class="sep">|</span>')}</div>`;
     }
     navEl.innerHTML = `
@@ -262,6 +264,21 @@
       <p>Free-response practice by unit. For past AP exam questions, only the parts listed use what we have covered so far. Time yourself: about 20–25 minutes per question.</p>
       ${units.map(u => `<h3>Unit ${u.num}: ${esc(u.title)}</h3>${frqList(c, [u.num], true)}`).join("")}
       ${(window.APC_FRQ || {}).page ? `<p class="small">Scoring guidelines for each year: <a href="${APC_FRQ.page.url}" target="_blank" rel="noopener">${esc(APC_FRQ.page.title)}</a></p>` : ""}`;
+  }
+
+  // Labs page (#<class>-labs): one table for the year from SITE.labs (js/units/labs.js).
+  function labsView({ c }) {
+    const L = SITE.labs[c.id];
+    document.title = `${c.name} · Labs`;
+    const days = l => { const d = l.days || []; return d.length ? esc(fmtDate(d[0]) + (d.length > 1 ? `–${fmtDate(d[d.length - 1]).split(" ")[1]}` : "")) : ""; };
+    const rows = L.units.flatMap(lu => { const u = c.units.find(x => x.num === lu.num) || { title: "" };
+      return lu.labs.map((l, i) => `<tr>${i ? "" : `<td class="nowrap" rowspan="${lu.labs.length}">Unit ${lu.num}: ${esc(u.title)}</td>`}
+        <td>${esc(l.title)}</td>
+        <td class="nowrap">${days(l)}</td><td>${l.id ? `<a href="https://drive.google.com/file/d/${l.id}/view?usp=sharing" target="_blank" rel="noopener">Handout</a>` : `<span class="gray">Coming soon</span>`}</td></tr>`); });
+    app.innerHTML = `<h2 class="first">Labs</h2>
+      ${L.intro ? `<p>${esc(L.intro)}</p>` : ""}
+      <table class="seq sched"><tr><th>Unit</th><th>Lab</th><th>Days</th><th>Handout</th></tr>${rows.join("")}</table>
+      ${liveUnits(c).some(u => u.schedule || u.dated) ? `<p class="small">Lab days are also on the <a href="#${c.id}-calendar">Calendar</a>.</p>` : ""}`;
   }
 
   // Past AP FRQs (AP C): one list per unit, each with the parts that fit Units 1–3.
@@ -1596,7 +1613,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
     document.body.dataset.cls = f.c ? f.c.id : "";
-    ({ home, midterm: midtermView, frqpage: frqPageView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, split: splitView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
+    ({ home, midterm: midtermView, frqpage: frqPageView, labs: labsView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, split: splitView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
       psmc: f => window.PS_MC_VIEW(app, f.c),
       hgmc: f => window.HG_MC_VIEW(app, f.c, f.only),
       psquiz: f => window.PS_PRACTICE_VIEW(app, f.c, null, 0, { title: "Midterm Review Quiz", gen: () => window.PS_QUIZ_SET((window.PS_UNITS || []).map(u => u.n)),
