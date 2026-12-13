@@ -84,6 +84,9 @@
       const out = [];
       segs.forEach(seg => {
         const it = seg.it, html = [];
+        // Riley 11-20 key rule: a part with two or more stages gets plain "Step 1:", "Step 2:" lead-ins (blue), counted within the part
+        const intro = it.map((x, i) => x.k === "S" && it[i + 1] && it[i + 1].k === "E" && /:\s*(<\/p>)?$/.test(x.h));
+        const nSt = seg.j >= 0 ? intro.filter(Boolean).length : 0; let st = 0;
         // a numeric answer: also box the last symbolic line for the same quantity before it (the derived expression)
         const lines = []; it.forEach((x, i) => x.k === "E" && x.lines.forEach((l, n) => lines.push({ x, n, l })));
         lines.forEach((r, i) => {
@@ -104,7 +107,7 @@
               const t = blueWhy(l);
               html.push(`<div class="kl">$\\displaystyle ${r.ans ? bold(t) : r.sym || (x.box && x.box.has(n)) ? `\\boxed{${t}}` : t}$</div>`);
             });
-          } else if (x.k === "S") html.push(`<p class="kc">${md(x.h)}</p>`);
+          } else if (x.k === "S") html.push(`<p class="kc">${intro[it.indexOf(x)] && nSt >= 2 ? `Step ${++st}: ` : ""}${md(x.h)}</p>`);
           else html.push(x.h);
         });
         const work = html.join("");
