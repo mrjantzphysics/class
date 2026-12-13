@@ -9,7 +9,7 @@ SITE.labLink = (cls, title) => {
   return null;
 };
 SITE.labs.apc = {
-  intro: "The AP Physics C course asks for at least 25% of class time to be hands-on lab work. These are our labs for the year, by unit. Later units show their planned dates; the handouts go up when we get there.",
+  intro: "The AP Physics C course asks for at least 25% of class time to be hands-on lab work. These are our labs for the year, by unit.",
   units: [
     { num: 1, labs: [
       { title: "Verify g Lab", id: "1CAf5iTgJ0keZovTk_VtNHOh6m2u_FHuY", days: ["2026-08-19", "2026-08-20"] },
