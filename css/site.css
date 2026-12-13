@@ -447,11 +447,24 @@ table.seq a.topic .sec { margin-right: 2px; }
 .mcfig { flex: none; }
 .mcfig svg { max-width: 100%; height: auto; }
 @media (max-width: 760px) { .mcbody { flex-direction: column-reverse; } }
+/* Riley 12-12: after Submit, a worked step answer needs the full width, so its figure moves above the question */
+.tmdone .mctest .mcbody:has(.wsol) { flex-direction: column-reverse; gap: 6px; }
+.tmdone .mctest .mcbody:has(.wsol) > .mcfig svg { max-width: 360px; }
 .mcstem { margin: 4px 0 !important; }
 .lvl { display: inline-block; margin-right: 4px; font-size: 0.8em; letter-spacing: 1px; color: #1a4fb0; white-space: nowrap; vertical-align: 1px; }
 .lvl .off { color: #c9d3e6; }
 .mctest .why { margin: 6px 0 0 22px; padding: 4px 10px; background: #f6f6f6; border-left: 3px solid #999; max-width: 640px; }
 .mctest .why .ok { color: #070; } .mctest .why .no { color: #b00; }
+.mctest .why .morebtns { margin: 10px 0 2px !important; } .mctest .why .morebtns a { margin-left: 8px; }
+.mctest .mlt .mltq { margin: 8px 0 4px; padding: 8px 10px; background: #fff; border: 1px dashed #9fb3da; border-radius: 6px; }
+.mctest .mlt .why { margin-left: 0; background: #f6f6f6; }
+.mctest .mltfig svg { max-width: 100%; height: auto; }
+.mctest .why .wsol { margin: 6px 0 2px; }
+.mctest .why .sstep { margin: 10px 0 2px !important; font-weight: bold; } .mctest .why .sstep span { font-weight: normal; font-style: italic; color: #555; }
+.mctest .why .scm { margin: 4px 0 0 16px !important; color: #555; font-size: 0.93em; }
+.mctest .why .seq { margin: 7px 0 7px 16px !important; overflow-x: auto; overflow-y: hidden; }
+.mctest .why .seq > .katex { white-space: nowrap; } .mctest .why .sr { color: #555; font-size: 0.85em; display: inline-block; }
+.mctest .why .sans { display: inline-block; border: 1.5px solid #1a4fb0; border-radius: 3px; padding: 1px 8px; }
 .mctest .why .chain { margin: 4px 0; } .mctest .why .arr { color: #26489a; padding: 0 2px; }
 .mctest .why .miscon { margin: 6px 0 2px; } .mctest .why .miscon b { color: #b00; } .mctest .why .misline { margin: 0 0 2px; }
 table.uscore { border-collapse: collapse; margin-top: 6px; }
