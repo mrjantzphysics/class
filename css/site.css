@@ -733,12 +733,6 @@ b.misc { color: #b00020; } .fb .mtx { font-weight: normal; color: #222; }
 .nav1 form.srch input:focus { outline: 2px solid var(--acc); outline-offset: 0; }
 .search { max-width: 900px; }
 .schips { margin: 6px 0 14px; }
-.schips .sep { color: #999; margin: 0 9px; }
-h3.scls { margin: 22px 0 6px; padding-bottom: 3px; border-bottom: 2px solid #ccc; }
-h3.scls[data-c="honors"] { color: #1f4e9c; border-color: #1f4e9c; }
-h3.scls[data-c="general"] { color: #2e7d32; border-color: #2e7d32; }
-h3.scls[data-c="ps"] { color: #6a3d9a; border-color: #6a3d9a; }
-h3.scls[data-c="apc"] { color: #a23b16; border-color: #a23b16; }
 .sres { padding: 8px 0 10px; border-bottom: 1px solid #e3e3e3; }
 .sres .shead { font-size: 17px; margin-bottom: 3px; }
 .sres .shead a.topic { font-weight: bold; }

@@ -229,10 +229,11 @@
     navEl.innerHTML = `
       <div class="nav1"><a class="brand" href="#home">${esc(SITE.title)}</a>
         ${CLASSES.map(x => x === c ? `<a class="cls on" href="#${x.id}">${esc(x.name)}</a>` : `<a class="cls" href="#${x.id}">${esc(x.name)}</a>`).join("")}
-        <form class="srch" role="search"><input type="search" placeholder="Search topics" aria-label="Search topics" autocomplete="off"></form></div>
+        ${c ? `<form class="srch" role="search"><input type="search" placeholder="Search ${esc(c.id === "apc" ? "AP C" : c.name)}" aria-label="Search ${esc(c.name)} topics" autocomplete="off"></form>` : ""}</div>
       ${row2}`;
     // Topic search: typing anywhere opens the results page for this class; on the results page it updates as you type.
-    const inp = navEl.querySelector(".srch input"), cid = f.view === "search" ? f.cid : c ? c.id : "";
+    const inp = navEl.querySelector(".srch input"), cid = c ? c.id : "";
+    if (!inp) return;
     if (f.view === "search") { inp.value = f.q; if (f.focus) { inp.focus(); inp.setSelectionRange(f.q.length, f.q.length); } }
     navEl.querySelector(".srch").addEventListener("submit", e => { e.preventDefault(); const a = $("#sresults a.topic"); if (a) location.hash = a.getAttribute("href"); });
     inp.addEventListener("input", () => {
@@ -416,21 +417,16 @@
   const searchHash = (q, cid) => `#search?q=${encodeURIComponent(q)}${cid ? `&c=${cid}` : ""}`;
   function searchView(f) {
     document.title = `Search · ${SITE.title}`;
-    app.innerHTML = `<div class="search"><h2 class="first">Search topics</h2><p class="small">Type a topic, like <i>springs</i>, <i>power</i> or <i>projectile</i>, to find its notes, practice and answers.</p><div id="sresults"></div></div>`;
+    app.innerHTML = `<div class="search"><h2 class="first">Search ${esc(f.c.name)}</h2><p class="small">Type a topic, like ${({ apc: ["springs", "power", "projectile"], ps: ["atoms", "density", "bonding"] }[f.c.id] || ["friction", "vectors", "projectile"]).map(w => `<i>${w}</i>`).join(", ").replace(/, ([^,]+)$/, " or $1")}, to find its notes, practice and answers.</p><div id="sresults"></div></div>`;
     searchRender(f.q, f.cid);
   }
   function searchRender(q, cid) {
     const box = $("#sresults"); if (!box) return;
     const ws = sWords(q);
     if (!ws.length) { box.innerHTML = ""; return; }
-    const all = searchResults(q, "");
-    const counts = CLASSES.map(c => [c, all.filter(r => r.e.c === c && !r.e.soon).length]);
-    const chips = `<p class="schips">${[[null, all.filter(r => !r.e.soon).length], ...counts].map(([c, n]) => (c ? c.id : "") === (cid || "")
-      ? `<b>${c ? esc(c.name) : "All classes"} (${n})</b>` : `<a href="${searchHash(q, c ? c.id : "")}" data-c="${c ? c.id : ""}">${c ? esc(c.name) : "All classes"} (${n})</a>`).join('<span class="sep">|</span>')}</p>`;
-    const res = cid ? all.filter(r => r.e.c.id === cid) : all;
-    const groups = CLASSES.filter(c => res.some(r => r.e.c === c)).sort((a, b) => (b.id === cid) - (a.id === cid));
-    box.innerHTML = chips + (res.length ? groups.map(c => `${cid ? "" : `<h3 class="scls" data-c="${c.id}">${esc(c.name)}</h3>`}${res.filter(r => r.e.c === c).slice(0, 25).map(r => searchCard(r, ws)).join("")}`).join("")
-      : `<p>No topics match <b>${esc(q)}</b>${cid ? ` in ${esc(CLASSES.find(c => c.id === cid).name)}` : ""}. Try a shorter word, or check the spelling.</p>`);
+    const res = searchResults(q, cid), n = res.filter(r => !r.e.soon).length;
+    box.innerHTML = res.length ? `<p class="schips">${n} topic${n === 1 ? " matches" : "s match"} <b>${esc(q)}</b></p>${res.slice(0, 30).map(r => searchCard(r, ws)).join("")}`
+      : `<p>No ${esc(CLASSES.find(c => c.id === cid).name)} topics match <b>${esc(q)}</b>. Try a shorter word, or check the spelling.</p>`;
   }
 
   // ---------- home ----------
@@ -1726,6 +1722,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const raw = location.hash.slice(1);
     if (/^search(\?|$)/.test(raw)) {   // #search?q=...&c=apc (q is URI-encoded, so read it before decoding the hash)
       const p = new URLSearchParams(raw.slice(7)), cid = CLASSES.some(c => c.id === p.get("c")) ? p.get("c") : "";
+      if (!cid) { location.replace("#home"); return; }   // Riley 12-12: search within one class, not the whole site
       const f = { view: "search", q: p.get("q") || "", cid, c: CLASSES.find(c => c.id === cid), focus: searchFocus || !p.get("q") };
       searchFocus = false;
       if (keyHandler) { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
