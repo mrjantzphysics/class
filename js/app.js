@@ -95,6 +95,8 @@
       if (hash === `${c.id}-midterm` && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab };
       const mct = hash.match(new RegExp(`^${c.id}-midterm-test(?:-u(\\d))?$`));
       if (mct && window.HG_MC_VIEW && (window.MIDTERM || {})[c.id]) return { view: "hgmc", c, only: mct[1] ? +mct[1] : 0 };
+      // Riley 12-13: lab practical practice by station theme (js/practice-lab.js); #<cls>-midterm-lab-practice.<type> opens one
+      if (hash === `${c.id}-midterm-lab` && (window.MIDTERM || {})[c.id] && (window.LAB_PRACTICE || {})[c.id]) return { view: "hgmid", c, tab: tab === "practice" ? "practice" : "lab", lab: true };
       const mu = hash.match(new RegExp(`^${c.id}-midterm-u(\\d)$`));
       if (mu && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab: tab === "practice" ? "practice" : "menu", un: +mu[1] };
       if (hash === `${c.id}-midterm` && c.midterm) return { view: "midterm", c };
@@ -1779,8 +1781,24 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
 
   // ---------- midterm review (honors + general, js/midterm.js) ----------
   // Simple page (Riley 12-07): start-here buttons, then one card per unit with three links.
-  function hgMidView({ c, tab, un }) {
+  function hgMidView({ c, tab, un, lab }) {
     const M = MIDTERM[c.id];
+    if (lab) {
+      const groups = LAB_PRACTICE[c.id];
+      const crumb = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › ${tab === "practice" ? `<a href="#${c.id}-midterm-lab">Lab Practical Practice</a>` : "Lab Practical Practice"}</p>`;
+      if (tab === "practice") {
+        document.title = `Lab Practical Practice · ${c.name}`;
+        app.innerHTML = `${crumb}<h1>Lab Practical Practice</h1><p class="sub">New sample data every time, with worked solutions.</p><div id="panel"></div>`;
+        practicePanel($("#panel"), { kind: "event", id: "midterm-lab", title: "Lab Practical Practice", practice: groups.flatMap(([, ks]) => ks) }, c);
+        return;
+      }
+      document.title = `Lab Practical Practice · ${c.name}`;
+      app.innerHTML = `${crumb}<h1>Lab Practical Practice</h1>
+        <p class="sub">Pick a problem type. Each one gives you new sample data every time, a Check button, and a worked solution.</p>
+        <div class="mmenu lmenu">${groups.map(([theme, ks], i) => `<div class="mhd">Station ${i + 1}: ${esc(theme)}</div>${ks.map(k => `<a class="mrow" href="#${c.id}-midterm-lab-practice.${k}"><span>${esc(PRACTICE[k].name.replace(/^[^:]+:\s*/, ""))}</span><small>${esc(PRACTICE[k].blurb || "")}</small><b>›</b></a>`).join("")}`).join("")}</div>
+        <p><a href="#${c.id}-midterm">‹ Back to Midterm Review</a></p>`;
+      return;
+    }
     const U = un ? M.units.find(u => u.n === un) : null;
     const types = [...new Set((U ? [U] : M.units).flatMap(u => u.practice))].filter(k => PRACTICE[k]);
     if (tab === "menu" && U) {
@@ -1818,6 +1836,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <a class="mr" href="${M.files[1].url}" target="_blank" rel="noopener"><span class="n">2</span><span class="t">Midterm Practice</span><span class="d">Warm-up by unit, then mixed practice</span><span class="go">›</span></a>
           <div class="mk">Check your work: <a href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a> · <a href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></div>
           ${window.HG_MC_VIEW ? `<a class="mr" href="#${c.id}-midterm-test"><span class="n">3</span><span class="t">Multiple Choice Practice Test</span><span class="d">25 questions, new ones each time</span><span class="go">›</span></a>` : ""}
+          ${(window.LAB_PRACTICE || {})[c.id] ? `<a class="mr" href="#${c.id}-midterm-lab"><span class="n">${window.HG_MC_VIEW ? 4 : 3}</span><span class="t">Lab Practical Practice</span><span class="d">Problem types for each station, with new sample data each time</span><span class="go">›</span></a>` : ""}
         </div>
         <h2 class="mh">Extra help by unit</h2>
         <p class="small">Stuck on a unit? Reread its slides, use its review sheet, or try online practice with new numbers every time.</p>
