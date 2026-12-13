@@ -93,6 +93,17 @@ img.slide { width: 100%; max-width: 760px; aspect-ratio: 16 / 9; border: 1px sol
 .sol { background: #f6f6f6; border: 1px dashed #999; padding: 4px 12px; margin-top: 8px; }
 .sol .step { margin: 6px 0; overflow-x: auto; }
 .sol ul { margin: 4px 0; }
+/* Riley 12-12 layout A: labeled steps stacked down the page, gray comment lines, equations indented one per line, answers boxed */
+.sol .spart { margin-top: 12px; }
+.sol .sstep { font-weight: bold; margin: 10px 0 2px 8px; }
+.sol .say { color: #555; margin: 3px 0 3px 18px; }
+.sol .step:first-child .say, .sol .setupt .say { margin-left: 0; }
+.sol .snote { font-style: italic; }
+.sol .seq { margin: 2px 0 2px 18px; }
+.sol .seq .katex-display { text-align: left; margin: 4px 0; }
+.sol .seq .katex-display > .katex, .sol .setupt .katex-display > .katex { text-align: left; }
+.sol .setupt .katex-display { text-align: left; }
+.sol .seq .fbox { border-color: #1a4fb0; border-width: 0.07em !important; border-radius: 2px; }
 .katex-display { margin: 4px 0; }
 
 /* x/y table in solutions */
