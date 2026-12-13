@@ -360,5 +360,56 @@
     miss: [null, ["The velocity is the same in both directions.", "$v_x$ stays constant while $v_y$ changes, so they are different."],
       ["Both worlds have the same acceleration.", "$a_x$ = 0, but $a_y$ = 9.8 m/s² down."], ["Both worlds have the same displacement.", "How far it goes sideways and how far it falls are usually different."]] };
 
+  // ---------- Riley 12-11: gap-filling questions from the Unit 3 test map ----------
+  C["q-drag-trip"] = {
+    chain: q => /rises, how does the net/.test(q.q) ? ["Rising: gravity down", "air resistance opposes the motion, so it points down too", "they add", "net force down, bigger than $F_g$"]
+      : /rises, how does the size/.test(q.q) ? ["Rising: gravity down + air resistance down", "net force bigger than $mg$", "$a = \\dfrac{\\Sigma F}{m}$ is bigger than $g$"]
+      : /falls back down/.test(q.q) ? ["Falling: gravity down", "air resistance opposes the motion, so it points up", "net force smaller than $mg$", "$a$ is less than $g$"]
+      : ["Up: air resistance adds to gravity, bigger acceleration", "down: air resistance subtracts, smaller acceleration", "same height, smaller acceleration", "falling takes longer"],
+    miss: (oi, t, q) => /rises, how does the net/.test(q.q) ? [null, ["Air resistance doesn't count unless it is falling.", "Air resistance acts whenever it moves through air, and it opposes the motion."],
+        ["Air resistance always points up.", "Air resistance opposes the motion. On the way up, that is down."], ["A rising object has an upward net force.", "The throw ended at release. Nothing pushes it up, so it slows down."]][oi]
+      : /size of its acceleration compare/.test(q.q) && /rises/.test(q.q) ? [null, ["Every thrown object has $a = g$.", "That is only true with no air resistance."],
+        ["Air resistance always points up.", "On the way up, air resistance points down, with gravity."], ["Slowing down means no acceleration.", "It is slowing down, so its velocity is changing: it accelerates."]][oi]
+      : /falls back down/.test(q.q) ? [null, ["Every falling object has $a = g$.", "That is only true with no air resistance."],
+        ["Air resistance always points down.", "On the way down, air resistance opposes the motion, so it points up."], ["It falls at a constant speed.", "It has not reached a constant speed yet, so the forces don't balance."]][oi]
+      : [null, ["It slows down faster than it speeds up, so rising takes longer.", "It slows quickly on the way up, so rising is the short trip."],
+        ["Up and down always take the same time.", "That is only true with no air resistance."], ["Heavier objects fall faster.", "The question is about one ball. Compare its acceleration up and down."]][oi] };
+  C["q-push-apart"] = {
+    chain: q => /acceleration compare/.test(q.q) ? ["They push on each other", "interaction pair, equal size", "same force, less mass", "bigger acceleration ($a = \\dfrac{F}{m}$)"]
+      : ["They push on each other", "interaction pair, equal size", "same force, less mass", "bigger acceleration for the lighter one"],
+    miss: (oi, t, q) => /acceleration compare/.test(q.q) ? [null, ["Equal forces mean equal accelerations.", "Equal forces on different masses give different accelerations."],
+        ["The bigger object has the bigger acceleration.", "Less mass is easier to speed up, so the lighter one accelerates more."], ["The change gets squared.", "$a = \\dfrac{F}{m}$ has no squares in it."]][oi]
+      : [null, ["Equal forces mean equal accelerations.", "Equal forces on different masses give different accelerations."],
+        ["The bigger object pushes harder.", "The two pushes are an interaction pair, so they are equal."], ["The smaller object pushes harder.", "The two pushes are an interaction pair, so they are equal."]][oi] };
+  C["q-rough-ramp-mass"] = {
+    chain: ["More mass", "more gravity along the ramp AND more friction AND more inertia", "the mass cancels", "$a$ has no $m$ in it, so nothing changes"],
+    miss: (oi, t, q) => /distance/.test(q.q) ? [null, ["Heavier objects are harder to stop.", "More mass also means more gravity and more friction slowing it, so the mass cancels."],
+        ["More friction means it stops sooner.", "Friction grows with mass, but so does the inertia, so the mass cancels."],
+        ["More mass means it is harder to speed up.", "More mass also means more gravity along the ramp, so the mass cancels."]][oi]
+      : [null, ["Heavier objects slide faster.", "More weight also means more friction and more inertia, so the mass cancels."],
+        ["More friction means it slows down more.", "Friction grows with mass, but so does everything else, so the mass cancels."],
+        ["More mass means it is harder to speed up.", "More mass also means more gravity along the ramp, so the mass cancels."]][oi] };
+  C["q-flight-row"] = {
+    chain: ["Nothing touches the ball", "FBD is only gravity, the whole flight", "net force $mg$ down: rising, at the top, and falling"],
+    miss: [null, ["At the top, the forces balance.", "Only gravity acts at the top too, so nothing balances it."],
+      ["A force keeps it moving forward.", "Moving forward needs no force. The throw ended when it left the hand."],
+      ["The net force points " + MOVES + ".", "The net force decides how the velocity changes, not which way it moves. Gravity is the only force, and it points down."]] };
+  C["q-riding-friction"] = {
+    chain: q => { const slow = /slow/.test(q.q); return ["Only the surface under it touches it", "the sideways force from a surface is friction", "it does not slide, so static friction", `it ${slow ? "slows down" : "speeds up"}, so the net force points ${slow ? "backward" : "forward"}`]; },
+    miss: (oi, t, q) => [null, /slow/.test(q.q) ? ["Friction points the way it moves.", "It slows down, so the net force on it points backward."] : ["Friction always points against the motion.", "Static friction points whichever way keeps it from sliding. Here that is the way it accelerates."],
+      ["Inertia is a force.", "Inertia is why it needs a force to change speed. Something must push it, and only friction can."],
+      ["Anything moving has kinetic friction.", "It does not slide on the surface under it, so the friction is static."]][oi] };
+  C["q-tension-compare"] = {
+    chain: q => /three sleds/.test(q.q) ? ["Use one object at a time", "A–B rope speeds up B and C", "B–C rope speeds up only C", "more mass needs more force"]
+      : /block 1 pushes/.test(q.q) ? ["System: $a = \\dfrac{F}{m_1 + m_2}$", "one object: only block 1 pushes block 2", "$F_{12} = m_2 a$", "only block 2's share, so less than $F$"]
+      : ["One object: the hanging mass", "it speeds up downward", "net force down", "gravity is bigger than the tension"],
+    miss: (oi, t, q) => /three sleds/.test(q.q) ? [null, ["Every rope in a chain pulls the same.", "Each rope only speeds up the sleds behind it."], ["The back rope pulls harder.", "The back rope only speeds up sled C, the least mass."], ["The whole pull passes through every rope.", "$F$ speeds up all three sleds, so each rope only needs part of it."]][oi]
+      : /block 1 pushes/.test(q.q) ? [null, ["The whole push passes through to block 2.", "Part of $F$ is used to speed up block 1."], ["Block 1 adds its own force.", "Block 1 only passes on part of the push."], ["Only the front block needs a force.", "Block 2 speeds up, so something must push it: block 1."]][oi]
+      : [null, ["The string tension equals the hanging weight.", "That is only true when nothing accelerates."], ["The string pulls harder than gravity.", "Then the hanging mass would accelerate up."], ["A falling object has no tension on it.", "The string is tight, so it still pulls up on the hanging mass."]][oi] };
+  C["q-const-v-hang"] = {
+    chain: ["Constant velocity, so no acceleration", "forces balance", "the upward force equals $F_g$, moving up or down"],
+    miss: [null, ["The forces point " + MOVES + ".", "Moving down (or up) at a constant speed needs no net force."],
+      ["The forces point against the motion.", "Constant speed means the forces balance exactly."], ["Moving objects don't need a supporting force.", "Something must balance gravity, or it would speed up."]] };
+
   window.MC_CHAINS = C;
 })();
