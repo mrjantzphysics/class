@@ -100,6 +100,9 @@
       // Riley 12-13: ways to practice: one of each station (-run), a random problem (-random), every problem type of one station (-s<N>)
       const lset = hash.match(new RegExp(`^${c.id}-midterm-lab-(run|random|s(\\d))$`));
       if (lset && (window.MIDTERM || {})[c.id] && (window.LAB_PRACTICE || {})[c.id]) return { view: "hgmid", c, tab: "set", lab: true, mode: lset[1], sn: lset[2] ? +lset[2] : 0 };
+      // Riley 12-13: a worked example of each lab problem type (#<cls>-midterm-lab-example.<type>)
+      const lex = hash.match(new RegExp(`^${c.id}-midterm-lab-example\\.(\\w+)$`));
+      if (lex && (window.MIDTERM || {})[c.id] && (window.LAB_PRACTICE || {})[c.id]) return { view: "hgmid", c, tab: "example", lab: true, ex: lex[1] };
       const mu = hash.match(new RegExp(`^${c.id}-midterm-u(\\d)$`));
       if (mu && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab: tab === "practice" ? "practice" : "menu", un: +mu[1] };
       if (hash === `${c.id}-midterm` && c.midterm) return { view: "midterm", c };
@@ -168,9 +171,11 @@
     const notes = decks.length ? decks.map(([d, t]) => `<li><a ${ext(deckHref(d))}>${esc(t)}</a></li>`).join("")
       : M && M.files[0] ? `<li><a ${ext(M.files[0].url)}>Review guide</a></li>` : "";
     const row = (h, body) => body ? `<tr><th>${h}</th></tr><tr><td><ul>${body}</ul></td></tr>` : "";
+    // Riley 12-13: each lab practice problem links its worked example
+    const labEx = ((window.LAB_PRACTICE || {})[c.id] || []).some(([, ks]) => ks.includes(k)) ? `<li><a ${ext(`#${c.id}-midterm-lab-example.${k}`)}>Worked Example</a></li>` : "";
     return `<table class="helpbox"><caption>Need Help?</caption>
       ${row("Notes", notes)}
-      ${row("Examples", ex.map(([d, pg, name]) => `<li><a ${ext(deckHref(d) + "#page=" + pg)}>${esc(name)}</a> <span class="small">(${deckSec(c, d)} slide ${pg})</span></li>`).join(""))}
+      ${row("Examples", labEx + ex.map(([d, pg, name]) => `<li><a ${ext(deckHref(d) + "#page=" + pg)}>${esc(name)}</a> <span class="small">(${deckSec(c, d)} slide ${pg})</span></li>`).join(""))}
       ${row("Tools", every.map(f => `<li><a ${ext(fileHref(f))}>${esc(f.title)}</a></li>`).join(""))}
     </table>`;
   };
@@ -1902,14 +1907,61 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
 
 
+  // ---------- lab practical practice: a worked example of one problem type (Riley 12-13) ----------
+  // The problem in the practice's order (demo, derive, sample data, solve, check run), each part followed by its worked steps.
+  function labExample(box, prob) {
+    const lab = prob.lab, LS = window.LABSIM, all = window.SOL ? window.SOL.layout(prob) : prob.steps;
+    const setup = [], sl = prob.parts.map(() => []);
+    let at = -1;
+    all.forEach(st => { const m = st.match(/class="spart">\(([a-z])\)/); if (m) at = m[1].charCodeAt(0) - 97; else (at < 0 || !sl[at] ? setup : sl[at]).push(st); });
+    const solBox = sts => sts.length ? `<div class="sol wsol">${sts.map(st => `<div class="step">${renderMath(st)}</div>`).join("")}</div>` : "";
+    const txt = t => /\$/.test(t) ? renderMath(esc(t)) : esc(t);
+    const dec = v => { const m = String(v).match(/\.(\d+)$/); return m ? m[1].length : 0; };
+    const data = () => {
+      if (lab.trials) return `<div class="lsim lwdata"><p class="lhead">Sample data</p><table class="ldata"><tr><th>Trial</th><th>1</th><th>2</th><th>3</th></tr>${lab.trials.rows.map(r => {
+        const dp = Math.max(2, ...r.vals.map(dec));
+        return `<tr><th>${r.label}</th>${r.vals.map(v => `<td>${Number(v).toFixed(dp)}</td>`).join("")}</tr>`; }).join("")}</table></div>`;
+      return LS ? LS.html(lab) : "";   // the mystery mass: record the force vs. acceleration graph and use Linear Fit
+    };
+    const kc = prob.parts.findIndex(pt => pt.labCheck);
+    const pred = prob.parts.slice(0, kc < 0 ? prob.parts.length : kc).filter(pt => pt.type === "num").pop();
+    const chk = () => LS ? LS.checkHtml(lab) : "";
+    box.innerHTML = `<div class="prob wex">
+      <p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>
+      ${LS ? LS.demoHtml(lab) : ""}
+      ${solBox(setup)}
+      ${prob.parts.map((pt, j) => `${pt.labData ? data() : ""}${pt.labCheck ? chk() : ""}${pt.sec ? `<p class="lsec">${esc(pt.sec)}</p>` : ""}
+        <div class="wpart"><p class="wq">(${String.fromCharCode(97 + j)}) ${txt(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}</p>
+        ${pt.type === "choice" ? `<ul class="wopts">${pt.options.map((o, i) => `<li${i === pt.answer ? ' class="ok"' : ""}>${txt(o)}${i === pt.answer ? " ✓" : ""}</li>`).join("")}</ul>` : ""}
+        ${solBox(sl[j])}</div>`).join("")}
+      ${kc < 0 ? chk() : ""}
+    </div>`;
+    if (!LS) return;
+    Object.assign(lab, { demoed: false, got: false, ran: false });
+    LS.wire(box.querySelector(".prob"), lab);
+    const inp = box.querySelector(".lchk .lin");   // the check run uses the example's own prediction
+    if (inp && pred) { inp.value = PRACTICE_UTIL.sf(pred.value); inp.readOnly = true; }
+  }
   // ---------- midterm review (honors + general, js/midterm.js) ----------
   // Simple page (Riley 12-07): start-here buttons, then one card per unit with three links.
-  function hgMidView({ c, tab, un, lab, mode, sn }) {
+  function hgMidView({ c, tab, un, lab, mode, sn, ex }) {
     const M = MIDTERM[c.id];
     if (lab) {
       const groups = LAB_PRACTICE[c.id];
-      const crumb = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › ${tab === "practice" || tab === "set" ? `<a href="#${c.id}-midterm-lab">Lab Practical Practice</a>` : "Lab Practical Practice"}</p>`;
+      const crumb = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › ${tab === "practice" || tab === "set" || tab === "example" ? `<a href="#${c.id}-midterm-lab">Lab Practical Practice</a>` : "Lab Practical Practice"}</p>`;
       const all = groups.flatMap(([, ks]) => ks), href = k => `#${c.id}-midterm-lab-practice.${k}`;
+      if (tab === "example" && all.includes(ex) && PRACTICE[ex]) {
+        // Riley 12-13: "let's create specific worked examples of each of these types of problems for the kids"
+        const nm = PRACTICE[ex].name;
+        document.title = `Worked Example · ${nm} · ${c.name}`;
+        app.innerHTML = `${crumb}<h1>Worked Example</h1><p class="sub">${esc(nm)}</p><div id="wex"></div>
+          <p class="btns pbtns"><button class="pb2" id="wexNew">↻ Another example</button> <a class="pb1 pblink" href="${href(ex)}">Try one yourself ›</a></p>
+          <p><a href="#${c.id}-midterm-lab">‹ Back to Lab Practical Practice</a></p>`;
+        const draw = () => labExample($("#wex"), PRACTICE[ex].gen());
+        $("#wexNew").onclick = () => { draw(); $("#wex").scrollIntoView({ block: "start" }); };
+        draw();
+        return;
+      }
       if (tab === "set" && (mode !== "s" + sn || groups[sn - 1])) {
         // Riley 12-13: one of each station (in the real practical's order), a random problem each time, or every problem type of one station
         const pick = ks => ks[Math.floor(Math.random() * ks.length)];
@@ -1936,7 +1988,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <a class="mr" href="#${c.id}-midterm-lab-random"><span class="n">2</span><span class="t">Random Problem</span><span class="d">A different problem type each time</span><span class="go">›</span></a>
         </div>
         <h2 class="mh">By station</h2>
-        <div class="mmenu lmenu">${groups.map(([theme, ks], i) => `<div class="mhd lhd"><span>Station ${i + 1}: ${esc(theme)}</span>${ks.length > 1 ? `<a class="lall" href="#${c.id}-midterm-lab-s${i + 1}">Do all ${ks.length} ›</a>` : ""}</div>${ks.map(k => `<a class="mrow" href="#${c.id}-midterm-lab-practice.${k}"><span>${esc(PRACTICE[k].name.replace(/^[^:]+:\s*/, ""))}</span><small>${esc(PRACTICE[k].blurb || "")}</small><b>›</b></a>`).join("")}`).join("")}</div>
+        <div class="mmenu lmenu">${groups.map(([theme, ks], i) => `<div class="mhd lhd"><span>Station ${i + 1}: ${esc(theme)}</span>${ks.length > 1 ? `<a class="lall" href="#${c.id}-midterm-lab-s${i + 1}">Do all ${ks.length} ›</a>` : ""}</div>${ks.map(k => `<div class="lrow"><a class="mrow" href="#${c.id}-midterm-lab-practice.${k}"><span>${esc(PRACTICE[k].name.replace(/^[^:]+:\s*/, ""))}</span><small>${esc(PRACTICE[k].blurb || "")}</small><b>›</b></a><a class="lexl" href="#${c.id}-midterm-lab-example.${k}">Worked example</a></div>`).join("")}`).join("")}</div>
         <p><a href="#${c.id}-midterm">‹ Back to Midterm Review</a></p>`;
       return;
     }
