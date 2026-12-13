@@ -727,3 +727,22 @@ b.misc { color: #b00020; } .fb .mtx { font-weight: normal; color: #222; }
 /* Extended Response checks as you go (Riley 12-10) */
 .ptest.pgo:not(.tdone) .tq .btns { display: flex; }
 .ptest.pgo .tq .btns [data-a="check"] { display: inline-block; }
+/* topic search (Riley 12-12): a box at the right of the class tabs, results page #search?q=... */
+.nav1 form.srch { margin: 0 0 5px auto; }
+.nav1 form.srch input { font: inherit; font-size: 15px; padding: 4px 9px; width: 190px; border: 1px solid #888; border-radius: 4px; }
+.nav1 form.srch input:focus { outline: 2px solid var(--acc); outline-offset: 0; }
+.search { max-width: 900px; }
+.schips { margin: 6px 0 14px; }
+.schips .sep { color: #999; margin: 0 9px; }
+h3.scls { margin: 22px 0 6px; padding-bottom: 3px; border-bottom: 2px solid #ccc; }
+h3.scls[data-c="honors"] { color: #1f4e9c; border-color: #1f4e9c; }
+h3.scls[data-c="general"] { color: #2e7d32; border-color: #2e7d32; }
+h3.scls[data-c="ps"] { color: #6a3d9a; border-color: #6a3d9a; }
+h3.scls[data-c="apc"] { color: #a23b16; border-color: #a23b16; }
+.sres { padding: 8px 0 10px; border-bottom: 1px solid #e3e3e3; }
+.sres .shead { font-size: 17px; margin-bottom: 3px; }
+.sres .shead a.topic { font-weight: bold; }
+.sres .shead .small { margin-left: 8px; }
+.sres .sline { margin: 2px 0 0 14px; }
+.sres.gray, .sres.gray .shead { color: #888; }
+@media (max-width: 760px) { .nav1 form.srch { margin-left: 0; width: 100%; } .nav1 form.srch input { width: 100%; box-sizing: border-box; } }
