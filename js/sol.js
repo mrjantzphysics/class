@@ -50,7 +50,7 @@
     // Riley 12-12 "layout A" for every online practice solution: labeled steps stacked down the page, gray
     // comment lines, one equation per line (chains split), and the answer to each part boxed. Applied when the
     // solution is shown, so every generator gets it without its own changes.
-    layout: prob => {
+    layout: (prob, opt = {}) => {   // opt.flat: no x | y columns (a slice of the parts is shown)
       const SPLIT = " \\\\[4pt] ";
       const isEq = h => /^\s*\$\$\\begin\{aligned\}/.test(h), isPart = h => /class="spart"/.test(h), isSay = h => /class="say"/.test(h);
       const chain = t => {   // "a = A = B = 3.2" -> ["a = A", "a = B", "a = 3.2"] (top-level " = " only)
@@ -197,7 +197,7 @@
       }
       const all = items.map(x => x.k === "S" ? x.h : "").join(" ") + prob.steps.join(" ");
       // Riley 12-13: the two columns are for FORCES (x equation | y equation); kinematics keys stay stacked
-      if (!runs.length || !/\\Sigma F_[xy]/.test(all)) return out;
+      if (opt.flat || !runs.length || !/\\Sigma F_[xy]/.test(all)) return out;
       const lab = ["x equation", "y equation"];
       const first = out.length - partOut.length, res = out.slice(0, first);
       let k = 0;
