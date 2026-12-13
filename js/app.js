@@ -291,13 +291,13 @@
         <option value="u${u}">Unit ${u}: all topics</option>${used.filter(k => unitOf(k) === +u).map(k => `<option value="${k}">${esc(tname(k))}</option>`).join("")}</optgroup>`).join("");
     app.innerHTML = `<h2 class="first">Past AP Free-Response Questions</h2>
       <p>Every past AP Physics C: Mechanics free-response question, sorted by the units and topics of the College Board course description (CED). Each question is listed under its main topic, and the CED topics column lists every topic it uses. Open a question, then check your work with its scoring guidelines. Time yourself: about 20–25 minutes per question.</p>
-      <div class="box frqpick"><b class="t">Random FRQ</b>
+      <details class="box frqpick"><summary><b>Random FRQ</b> <span class="small">pick units, get a random past FRQ</span></summary>
         <p>Pick the units you want to practice, then get a random past FRQ from them.</p>
         <p class="frqunits">${Object.keys(U).filter(u => rows.some(r => unitOf(r.codes[0]) === +u)).map(u => `<label><input type="checkbox" value="${u}"${pick.units.includes(+u) ? " checked" : ""}> Unit ${u}: ${esc(U[u])}</label>`).join("")}</p>
         <p><label><input type="checkbox" id="rOnly"${pick.only ? " checked" : ""}> Skip questions that also use other units</label></p>
         <p><button type="button" id="rGo">Pick a random FRQ</button> <span class="small" id="rCount"></span></p>
         <div id="rOut"></div>
-      </div>
+      </details>
       <h3>All past FRQs</h3>
       <p class="frqctl">Topic <select id="fTopic"><option value="">All units and topics</option>${opts}<option value="lab">Lab questions (any unit)</option></select>
         Sort <select id="fSort"><option value="topic">By unit and topic</option><option value="new">Newest first</option><option value="old">Oldest first</option></select>
