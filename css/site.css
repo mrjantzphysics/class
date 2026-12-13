@@ -727,3 +727,9 @@ b.misc { color: #b00020; } .fb .mtx { font-weight: normal; color: #222; }
 /* Extended Response checks as you go (Riley 12-10) */
 .ptest.pgo:not(.tdone) .tq .btns { display: flex; }
 .ptest.pgo .tq .btns [data-a="check"] { display: inline-block; }
+/* Past AP FRQs index (#apc-frq) */
+.frqctl { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+.frqctl select, .frqctl input[type=search] { font: inherit; padding: 2px 4px; }
+.frqctl input[type=search] { width: 16em; }
+table.frqidx th[data-k] { cursor: pointer; user-select: none; }
+table.frqidx th[data-k]:hover { background: var(--tint); }
