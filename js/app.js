@@ -1592,7 +1592,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const sm = box.querySelector('[data-a="same"]'); if (sm) sm.onclick = () => fresh(true);
       box.querySelector('[data-a="sol"]').onclick = e => {
         const s = box.querySelector(".sol");
-        if (prob.lab && prob.lab.ready && !prob.lab.ready() && s.classList.contains("hidden")) { prob.lab.warn(); return; }
+        const sw = box.querySelector(".lsolw");
+        if (prob.lab && prob.lab.ready && !prob.lab.ready() && s.classList.contains("hidden")) {
+          const m = prob.lab.warn();
+          if (m) { const w = sw || Object.assign(document.createElement("span"), { className: "lwarn lsolw" }); w.textContent = m; if (!sw) e.target.after(w); }
+          return;
+        }
+        if (sw) sw.remove();
         if (s.classList.toggle("hidden")) { e.target.textContent = "Show solution"; return; }
         e.target.textContent = "Hide solution";
         s.innerHTML = (window.SOL ? window.SOL.layout(prob) : prob.steps).map(st => `<div class="step">${renderMath(st)}</div>`).join("") +
