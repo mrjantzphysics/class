@@ -1056,6 +1056,12 @@
   const ONLY_N = 10;
   // Riley 12-12 (rule for every practice exam): some questions are harder than the real exam. Challenge questions per unit in each test.
   const STRETCH = { honors: { 1: 2, 2: 2, 3: 2 }, general: { 1: 1, 2: 1, 3: 2 } }, STRETCH_ONLY = 2;
+  // Riley 12-12: every question shows a difficulty rating (1-3), on the rulebook's three levels:
+  // 1 = Basic (recall or one step), 2 = Target (two or more steps, reading a graph, honors-only), 3 = Advanced (challenge, harder than the midterm).
+  const TARGET_B = new Set(["u1-xt-read", "u1-vt-read", "u1-two-cars-vt", "u1-xt-segs", "u1-vt-turn", "u1-two-lines-xt", "u3-fa-graph", "u1-avg-vel", "u2-resultant", "u2-river", "u2-plane-wind", "u2-horiz-time", "u2-three-knowns", "u2-shared-t", "u3-hang-accel", "u3-system-a", "u3-static-friction", "u3-elevator", "u3-spring-scale", "u3-runner", "u3-fn-scale", "q-push-apart", "q-riding-friction", "u3-ramp-gx", "u3-net-zero-moving"]);
+  const LEVEL = b => /s$/.test(b.lv) ? 3 : b.lv === "h" || TARGET_B.has(b.id) ? 2 : 1;
+  const LEVEL_NAME = ["", "Basic", "Target", "Advanced"];
+  const mark = n => `<span class="lvl" title="${LEVEL_NAME[n]}: ${["", "like the easier midterm questions", "like the harder midterm questions", "harder than the midterm"][n]}" aria-label="Difficulty ${n} of 3, ${LEVEL_NAME[n]}">${"●".repeat(n)}<span class="off">${"●".repeat(3 - n)}</span></span>`;   // Riley 12-12 picked dots
   const SLV = cls => cls === "honors" ? "hs" : "gs";   // one-unit mode (#<cls>-midterm-test-u3, linked from the Unit 3 test): 10 questions
 
   function buildTest(cls, seen, only) {
@@ -1071,6 +1077,7 @@
         const cap = Math.min(want - n, 2);   // at most 2 questions from one figure per test, so a test covers more ideas
         if (made.qs.length > cap) { const keep = shuf(made.qs.map((_, i) => i)).slice(0, cap).sort((x, y) => x - y); made.qs = keep.map(i => made.qs[i]); }
         if (chal) made.qs.forEach(q => { q.chal = true; });
+        made.qs.forEach(q => { q.lvl = LEVEL(b); });
         n += made.qs.length; groups.push({ ...made, id: b.id, u });
       }
       return n;
@@ -1132,7 +1139,7 @@
       setSeen(c.id, [...new Set([...all.filter(id => !pool.includes(id)), ...seen, ...groups.map(gp => gp.id)])]);
       flat = []; groups.forEach(gp => gp.qs.forEach(q => flat.push({ ...q, u: gp.u, id: gp.id })));
       let n = 0;
-      const qHtml = (q, i) => `<div class="part mc" data-i="${i}"><p class="mcstem"><b>${i + 1}.</b> ${math(q.q)}</p>
+      const qHtml = (q, i) => `<div class="part mc" data-i="${i}"><p class="mcstem"><b>${i + 1}.</b> ${mark(q.lvl)} ${math(q.q)}</p>
         <div class="opts${q.graphs ? " graphs" : q.ch.every(o => o.length <= 14) ? " row" : ""}">${q.ch.map((o, k) => `<label class="opt"><input type="radio" name="q${i}" value="${k}"><span class="ltr">${"ABCDE"[k]}</span><span>${q.graphs ? o : math(o)}</span></label>`).join("")}</div>
         <div class="why" hidden></div></div>`;
       const body = groups.map(gp => {
@@ -1143,7 +1150,7 @@
       }).join("");
       app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › ${only ? `<a href="#${c.id}-unit-${only}">Unit ${only}</a>` : `<a href="#${c.id}-midterm">Midterm Review</a>`} › Multiple Choice Practice</p>
         <h1>${title}</h1>
-        <p class="sub">${only ? `${N} quick questions on Unit ${only}: ${UNIT_NAMES[only]}, like the multiple choice on the unit test.` : `${N} questions from Units 1 to 3, like the multiple choice on the midterm.`} A few questions are harder than the real ${only ? "test" : "midterm"} on purpose, so the real one feels easier. Use your equation sheet and a calculator. Flag any question you want to come back to, and press Submit at the end. Take it again for new questions.</p>
+        <p class="sub">${only ? `${N} quick questions on Unit ${only}: ${UNIT_NAMES[only]}, like the multiple choice on the unit test.` : `${N} questions from Units 1 to 3, like the multiple choice on the midterm.`} Each question shows its difficulty: ${mark(1)} Basic, ${mark(2)} Target, ${mark(3)} Advanced. Advanced questions are harder than the real ${only ? "test" : "midterm"} on purpose, so the real one feels easier. Use your equation sheet and a calculator. Flag any question you want to come back to, and press Submit at the end. Take it again for new questions.</p>
         <div class="mctest prob">${body}</div>
         <div class="tmres-src tmpost"><p class="btns"><span class="score" aria-live="polite"></span> <button data-a="new">New test</button></p>
         <div class="unitscore"></div></div>`;

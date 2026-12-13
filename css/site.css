@@ -448,6 +448,8 @@ table.seq a.topic .sec { margin-right: 2px; }
 .mcfig svg { max-width: 100%; height: auto; }
 @media (max-width: 760px) { .mcbody { flex-direction: column-reverse; } }
 .mcstem { margin: 4px 0 !important; }
+.lvl { display: inline-block; margin-right: 4px; font-size: 0.8em; letter-spacing: 1px; color: #1a4fb0; white-space: nowrap; vertical-align: 1px; }
+.lvl .off { color: #c9d3e6; }
 .mctest .why { margin: 6px 0 0 22px; padding: 4px 10px; background: #f6f6f6; border-left: 3px solid #999; max-width: 640px; }
 .mctest .why .ok { color: #070; } .mctest .why .no { color: #b00; }
 .mctest .why .chain { margin: 4px 0; } .mctest .why .arr { color: #26489a; padding: 0 2px; }
