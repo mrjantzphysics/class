@@ -733,3 +733,16 @@ b.misc { color: #b00020; } .fb .mtx { font-weight: normal; color: #222; }
 .frqctl input[type=search] { width: 16em; }
 table.frqidx th[data-k] { cursor: pointer; user-select: none; }
 table.frqidx th[data-k]:hover { background: var(--tint); }
+/* topic search (Riley 12-12): a box at the right of the class tabs, results page #search?q=... */
+.nav1 form.srch { margin: 0 0 5px auto; }
+.nav1 form.srch input { font: inherit; font-size: 15px; padding: 4px 9px; width: 190px; border: 1px solid #888; border-radius: 4px; }
+.nav1 form.srch input:focus { outline: 2px solid var(--acc); outline-offset: 0; }
+.search { max-width: 900px; }
+.schips { margin: 6px 0 14px; }
+.sres { padding: 8px 0 10px; border-bottom: 1px solid #e3e3e3; }
+.sres .shead { font-size: 17px; margin-bottom: 3px; }
+.sres .shead a.topic { font-weight: bold; }
+.sres .shead .small { margin-left: 8px; }
+.sres .sline { margin: 2px 0 0 14px; }
+.sres.gray, .sres.gray .shead { color: #888; }
+@media (max-width: 760px) { .nav1 form.srch { margin-left: 0; width: 100%; } .nav1 form.srch input { width: 100%; box-sizing: border-box; } }

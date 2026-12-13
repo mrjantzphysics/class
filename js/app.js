@@ -230,9 +230,21 @@
     }
     navEl.innerHTML = `
       <div class="nav1"><a class="brand" href="#home">${esc(SITE.title)}</a>
-        ${CLASSES.map(x => x === c ? `<a class="cls on" href="#${x.id}">${esc(x.name)}</a>` : `<a class="cls" href="#${x.id}">${esc(x.name)}</a>`).join("")}</div>
+        ${CLASSES.map(x => x === c ? `<a class="cls on" href="#${x.id}">${esc(x.name)}</a>` : `<a class="cls" href="#${x.id}">${esc(x.name)}</a>`).join("")}
+        ${c ? `<form class="srch" role="search"><input type="search" placeholder="Search ${esc(c.id === "apc" ? "AP C" : c.name)}" aria-label="Search ${esc(c.name)} topics" autocomplete="off"></form>` : ""}</div>
       ${row2}`;
+    // Topic search: typing anywhere opens the results page for this class; on the results page it updates as you type.
+    const inp = navEl.querySelector(".srch input"), cid = c ? c.id : "";
+    if (!inp) return;
+    if (f.view === "search") { inp.value = f.q; if (f.focus) { inp.focus(); inp.setSelectionRange(f.q.length, f.q.length); } }
+    navEl.querySelector(".srch").addEventListener("submit", e => { e.preventDefault(); const a = $("#sresults a.topic"); if (a) location.hash = a.getAttribute("href"); });
+    inp.addEventListener("input", () => {
+      const q = inp.value;
+      if (f.view === "search") { f.q = q; history.replaceState(null, "", searchHash(q, cid)); searchRender(q, cid); }
+      else if (q.trim()) { searchFocus = true; location.hash = searchHash(q, cid); }
+    });
   }
+  let searchFocus = false;
 
   // ---------- midterm review page (#<class>-midterm) ----------
   // c.midterm = { title, intro, blocks: [{ h, links }] }, then each live unit's Skill Checks from its By topic table.
@@ -347,6 +359,123 @@
           ${((SITE.landingLinks || {})[c.id] || []).length ? `<div class="box"><b class="t">Links</b>${SITE.landingLinks[c.id].map(fileLink).join("<br>")}</div>` : ""}
         </div>
       </div>`;
+  }
+
+  // ---------- topic search (#search?q=springs&c=apc) ----------
+  // Riley 12-12: students type a topic ("springs", "power") and jump to its notes, practice and answers.
+  // The index is built from the same unit data the pages show (u.topics, PS_UNITS), so it never needs its own edits.
+  // Link rules apply here too: quizzes, quiz/test keys, teacher guides and Quick KEYs never show; "soon" items stay gray.
+  const SYN = [["spring", "hooke", "elastic"], ["ke", "kinetic"], ["pe", "potential"], ["gpe", "gravitational potential"],
+    ["fbd", "free-body", "free body"], ["incline", "ramp"], ["speed", "velocity"], ["frq", "free response", "free-response"],
+    ["mc", "multiple choice"], ["newton", "force"], ["n2l", "second law"], ["n3l", "third law"], ["work", "joule"],
+    ["power", "watt"], ["orbit", "satellite"], ["projectile", "launch"], ["sig fig", "significant figure"], ["vector", "component"],
+    ["energy graph", "potential energy graph", "u(x)"], ["equilibrium", "balanced"], ["key", "answers", "solutions"]];
+  const sNorm = s => String(s || "").toLowerCase().replace(/[’']/g, "").replace(/[–—]/g, "-").replace(/[^a-z0-9.\-() ]+/g, " ").replace(/\s+/g, " ").trim();
+  const sStem = w => w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w;
+  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // each query word becomes a list of alternatives (the word plus its synonyms); a text matches a word if any alternative starts a word in it
+  const sWords = q => sNorm(q).split(" ").filter(Boolean).map(sStem).map(w => [w, ...SYN.filter(g => g.some(x => x === w || sStem(x) === w)).flat()]
+    .filter((x, i, a) => a.indexOf(x) === i).map(x => new RegExp(`(^|[^a-z0-9])${reEsc(x)}`)));
+  const sHit = (alts, text) => alts.some(re => re.test(text));
+  const hidden = t => /teacher|quick key|\bquiz\b.*\b(key|solutions?|answers?)\b|\btest\b.*\b(key|solutions?|answers?)\b|^(unit \d+ )?(quiz|test)( \d+)?$/i.test(t || "");
+  let SIDX = null;
+  function searchIndex() {
+    if (SIDX) return SIDX;
+    const out = [];
+    const clean = ls => [].concat(ls || []).filter(l => l && l.title && !hidden(l.title));
+    for (const c of CLASSES) {
+      if (c.ps) {
+        const us = window.PS_UNITS || [], toL = x => ({ title: x.t, url: x.x ? null : DRIVE[x.k](x.i), soon: !!x.x });
+        us.forEach(u => {
+          const keyFor = x => (window.PS_KEYS || {})[x.i] ? [{ title: "Full Solutions", url: DRIVE.f(PS_KEYS[x.i]) }] : [];
+          const pr = [1, 2, 3, 4, "m"].flatMap(l => (u.pr[l] || []).map(x => ({ ...toL(x), keys: keyFor(x), lv: l })));
+          out.push({ c, title: u.name, crumb: `Unit ${u.n}`, href: `#${c.id}-unit-${u.n}`,
+            groups: [["Notes", [{ ...toL({ ...u.pk, t: `Unit ${u.n} Notes Packet` }), keys: u.pkKey ? [{ ...toL(u.pkKey), title: "Full Solutions" }] : [] }, ...u.notes.map(toL)]],
+              ["Practice", pr.filter(l => !hidden(l.title))],
+              ["Online Practice", window.PS_PRACTICE && PS_PRACTICE[u.n] ? [{ title: "All levels", url: `#ps-unit-${u.n}-practice` }] : []]],
+            brief: ["Notes", "Online Practice"] });
+        });
+        (window.PS_SOON || []).forEach(u => out.push({ c, title: u.name, crumb: `Unit ${u.n}`, soon: true, groups: [] }));
+        if (window.PS_MIDTERM) out.push({ c, title: "Midterm review", crumb: PS_MIDTERM.title, href: `#${c.id}-midterm`, words: "midterm review study guide practice", groups: [] });
+        continue;
+      }
+      c.units.forEach(u => {
+        if (!isLive(u)) { out.push({ c, title: u.title, crumb: `Unit ${u.num}`, soon: true, groups: [] }); return; }
+        const uh = `#${c.id}-unit-${u.num}`;
+        out.push({ c, title: u.title, crumb: `Unit ${u.num}`, href: uh, unit: true, groups: [] });
+        (u.topics || []).forEach(g => {
+          if (g.info) return;   // test rows show only the test format
+          const secs = g.secs || [["", g.title, g.href]];
+          const split = g.psec && secs.length > 1;
+          secs.forEach(([n, t, href], k) => {
+            // AP C groups share one problem set; keep only this section's Skill Check
+            const own = l => !/^Skill Check /.test(l.title) || l.title === `Skill Check ${n}`;
+            const prac = clean(split ? g.psec[k] : [...(g.practice || []), ...(g.extra || [])]).filter(own);
+            const { out: pk, left } = withKeys(prac, clean(split ? g.ksec[k] : g.keys));
+            // generic "Answers"/"Full Solutions" titles belong to the first practice set
+            if (pk[0]) pk[0].keys.push(...left.filter(x => /^(answers|full solutions)$/i.test(x.title)));
+            const rest = left.filter(x => !/^(answers|full solutions)$/i.test(x.title));
+            const more = clean(g.secs ? [].concat((g.more || [])[k] || []) : g.more);
+            const online = c.id !== "apc" && href && more.length;
+            out.push({ c, n, title: t, crumb: `Unit ${u.num}: ${u.title}`, href: href || uh,
+              groups: [["Notes", clean(g.notes).map(l => ({ ...l, keys: clean(l.sub) }))], ["Practice", [...pk.map(l => ({ ...l, keys: clean(l.keys) })), ...rest]],
+                [online ? "Online Practice" : "More Practice", more.map(l => ({ ...l, keys: [] }))]],
+              online: online ? `${href}-practice` : "" });
+          });
+        });
+      });
+      if ((window.MIDTERM || {})[c.id] || c.midterm) out.push({ c, title: "Midterm review", crumb: c.midterm ? c.midterm.title : "Midterm", href: `#${c.id}-midterm`, words: "midterm review guide practice", groups: [] });
+      if (c.id === "apc" && window.APC_FRQ) out.push({ c, title: "Past AP FRQs", crumb: "Free-response questions by unit", href: `#${c.id}-frq`, words: "frq free response past exam ap practice", groups: [] });
+    }
+    out.forEach(e => { e.head = sNorm([e.n, e.title, e.words].join(" ")); e.all = e.head; });
+    return (SIDX = out);
+  }
+  function searchResults(q, cid) {
+    const ws = sWords(q);
+    if (!ws.length) return [];
+    const res = [];
+    searchIndex().forEach(e => {
+      if (cid && e.c.id !== cid) return;
+      const links = e.groups.flatMap(([, ls]) => ls);
+      const inHead = ws.filter(w => sHit(w, e.head)).length;
+      // every word must match somewhere: the topic's own name, its unit, or one of its files
+      if (!ws.every(w => sHit(w, e.all) || links.some(l => sHit(w, sNorm(l.title))))) return;
+      const whole = ws.every(w => sHit(w, e.all));
+      const score = inHead * 10 + (whole ? 5 : 0) - (e.soon ? 8 : 0) - (e.unit ? 3 : 0);
+      res.push({ e, whole, score });
+    });
+    return res.sort((a, b) => b.score - a.score);
+  }
+  function searchCard({ e, whole }, ws) {
+    const lk2 = l => l.soon || !l.url ? `<span class="gray">${esc(l.title)} (coming soon)</span>` : l.url.startsWith("#") ? `<a href="${l.url}">${esc(l.title)}</a>` : `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.title)}</a>`;
+    const one = l => lk2(l) + (l.keys && l.keys.length ? ` <span class="small">(${l.keys.map(lk2).join(" · ")})</span>` : "");
+    const hit = l => ws.some(w => sHit(w, sNorm(l.title)));
+    const lines = e.groups.map(([h, ls]) => {
+      if (!ls.length) return "";
+      let show = whole ? ls : ls.filter(hit);
+      if (whole && e.brief && !e.brief.includes(h)) show = ls.filter(hit);
+      // Honors/General: one Online Practice link, unless the search names a problem type
+      if (h === "Online Practice" && e.online) show = ls.filter(hit).length ? ls.filter(hit) : (whole ? [{ title: "All problem types", url: e.online }] : []);
+      return show.length ? `<div class="sline"><b>${h}:</b> ${show.map(one).join(" &nbsp;·&nbsp; ")}</div>` : "";
+    }).join("");
+    const name = `${e.n ? `<span class="sec">${esc(e.n)}</span> ` : ""}${esc(e.title)}`;
+    return `<div class="sres${e.soon ? " gray" : ""}">
+      <div class="shead">${e.soon ? `${name} <span class="small">(coming later)</span>` : `<a class="topic" href="${e.href}">${name}&nbsp;<span aria-hidden="true">›</span></a>`} <span class="small">${esc(e.crumb)}</span></div>
+      ${lines}</div>`;
+  }
+  const searchHash = (q, cid) => `#search?q=${encodeURIComponent(q)}${cid ? `&c=${cid}` : ""}`;
+  function searchView(f) {
+    document.title = `Search · ${SITE.title}`;
+    app.innerHTML = `<div class="search"><h2 class="first">Search ${esc(f.c.name)}</h2><p class="small">Type a topic, like ${({ apc: ["springs", "power", "projectile"], ps: ["atoms", "density", "bonding"] }[f.c.id] || ["friction", "vectors", "projectile"]).map(w => `<i>${w}</i>`).join(", ").replace(/, ([^,]+)$/, " or $1")}, to find its notes, practice and answers.</p><div id="sresults"></div></div>`;
+    searchRender(f.q, f.cid);
+  }
+  function searchRender(q, cid) {
+    const box = $("#sresults"); if (!box) return;
+    const ws = sWords(q);
+    if (!ws.length) { box.innerHTML = ""; return; }
+    const res = searchResults(q, cid), n = res.filter(r => !r.e.soon).length;
+    box.innerHTML = res.length ? `<p class="schips">${n} topic${n === 1 ? " matches" : "s match"} <b>${esc(q)}</b></p>${res.slice(0, 30).map(r => searchCard(r, ws)).join("")}`
+      : `<p>No ${esc(CLASSES.find(c => c.id === cid).name)} topics match <b>${esc(q)}</b>. Try a shorter word, or check the spelling.</p>`;
   }
 
   // ---------- home ----------
@@ -1639,7 +1768,16 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
 
   // ---------- boot ----------
   function route() {
-    const h0 = decodeURIComponent(location.hash.slice(1));
+    const raw = location.hash.slice(1);
+    if (/^search(\?|$)/.test(raw)) {   // #search?q=...&c=apc (q is URI-encoded, so read it before decoding the hash)
+      const p = new URLSearchParams(raw.slice(7)), cid = CLASSES.some(c => c.id === p.get("c")) ? p.get("c") : "";
+      if (!cid) { location.replace("#home"); return; }   // Riley 12-12: search within one class, not the whole site
+      const f = { view: "search", q: p.get("q") || "", cid, c: CLASSES.find(c => c.id === cid), focus: searchFocus || !p.get("q") };
+      searchFocus = false;
+      if (keyHandler) { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
+      siteNav(f); document.body.dataset.cls = cid; searchView(f); window.scrollTo(0, 0); return;
+    }
+    const h0 = decodeURIComponent(raw);
     if (/-3-3-3-4/.test(h0)) { location.replace("#" + h0.replace("-3-3-3-4", "-3-3")); return; }   // 3.3 and 3.4 were one page until 12-08
     const f = find(h0);
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
