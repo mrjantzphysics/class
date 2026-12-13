@@ -1156,7 +1156,8 @@
     });
     blocks.forEach(b => {
       const t = b.lines.map(k => sol[k]).join(" ");
-      const X = /x-world|x equation|^\\Sigma F_x|\\Sigma F_x/.test(t), Y = /y-world|y equation|\\Sigma F_y/.test(t);
+      // Riley 12-13: two columns only for FORCES (x equation | y equation); kinematics (x-world/y-world) stays stacked
+      const X = /x equation|\\Sigma F_x/.test(t), Y = /y equation|\\Sigma F_y/.test(t);
       b.dir = X && !Y ? "x" : Y && !X ? "y" : "-"; b.html = b.lines.map(k => html[k]).join("");
     });
     let out = "";
@@ -1165,7 +1166,7 @@
       if ("xy".includes(blocks[i].dir)) { last = i; while (j + 1 < blocks.length && "xy".includes(blocks[j + 1].dir)) last = ++j; }
       const run = last >= 0 ? blocks.slice(i, last + 1) : [];
       if (run.some(b => b.dir === "x") && run.some(b => b.dir === "y")) {
-        const w = /world/.test(sol.join(" ")) ? ["x-world", "y-world"] : ["x equation", "y equation"];
+        const w = ["x equation", "y equation"];
         out += `<div class="kcols"><div class="kcol"><div class="kcolh">${w[0]}</div>${run.filter(b => b.dir === "x").map(b => b.html).join("")}</div><div class="kcol"><div class="kcolh">${w[1]}</div>${run.filter(b => b.dir === "y").map(b => b.html).join("")}</div></div>`;
         i = last;
       } else out += blocks[i].html;

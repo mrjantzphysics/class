@@ -195,9 +195,10 @@
         if (run.some(p => p.dir === "x") && run.some(p => p.dir === "y")) runs.push([a, last]);
         a = last;
       }
-      if (!runs.length) return out;
       const all = items.map(x => x.k === "S" ? x.h : "").join(" ") + prob.steps.join(" ");
-      const lab = /world/.test(all) ? ["x-world", "y-world"] : /x equation|y equation|\\Sigma F/.test(all) ? ["x equation", "y equation"] : ["x direction", "y direction"];
+      // Riley 12-13: the two columns are for FORCES (x equation | y equation); kinematics keys stay stacked
+      if (!runs.length || !/\\Sigma F_[xy]/.test(all)) return out;
+      const lab = ["x equation", "y equation"];
       const first = out.length - partOut.length, res = out.slice(0, first);
       let k = 0;
       runs.forEach(([a, b]) => {
