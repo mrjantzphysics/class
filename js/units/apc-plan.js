@@ -1,4 +1,4 @@
-// AP C, Units 4–7 through the end of the year (Riley 12-09: draft plan, added to the Calendar as plain text, no links yet).
+// AP C, Units 5–7 through the end of the year (Unit 4 lives in apc-unit4.js since 12-12) (Riley 12-09: draft plan, added to the Calendar as plain text, no links yet).
 // Rows: [date, text, bold]. Activities split on " · ". The unit pages for Units 4–7 stay gray until their materials are posted.
 (function () {
 // Links for the fall days come from the Unit 1–2 pages (apc-unit1.js, apc-unit2.js), so a Drive id lives in one place.
@@ -70,19 +70,7 @@ SITE.planDays.apc = [
   ["2026-11-09", "Unit 2 Review", false, REV(2)],
   ["2026-11-10", "Unit 2 Test: MC", true],
   ["2026-11-11", "Unit 2 Test: FRQs", true],
-  ["2027-01-04", "Unit 4 begins · 4.1–4.2 Momentum and Impulse Notes", false],
-  ["2027-01-05", "Mini-lab: impulse · Problem Set 4.1–4.2", false],
-  ["2027-01-06", "4.3 Conservation of Linear Momentum Notes", false],
-  ["2027-01-07", "Mini-lab: explosions · Problem Set 4.3", false],
-  ["2027-01-08", "Quiz 4.1 (4.1–4.3)", true],
-  ["2027-01-11", "4.4 Elastic and Inelastic Collisions Notes", false],
-  ["2027-01-12", "Lab: Smart Cart Collisions (day 1)", false],
-  ["2027-01-13", "Lab: Car Crash Challenge (day 2)", false],
-  ["2027-01-14", "Problem Set 4.4", false],
-  ["2027-01-15", "Quiz 4.2 (4.3–4.4) · Unit 4 Problem Set (AP practice)", true],
-  ["2027-01-20", "Unit 4 Review", false],
-  ["2027-01-21", "Unit 4 Test: MC", true],
-  ["2027-01-22", "Unit 4 Test: FRQs", true],
+  // Unit 4 (1/4–1/22) moved to apc-unit4.js 12-12 when its page went live.
   ["2027-01-25", "Unit 5 begins · 5.1 Rotational Kinematics Notes", false],
   ["2027-01-26", "Practice 5.1", false],
   ["2027-01-27", "5.2 Connecting Linear and Rotational Motion Notes", false],

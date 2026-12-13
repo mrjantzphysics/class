@@ -62,7 +62,7 @@ CLASSES.push({
     { num: 1, title: "Kinematics" },
     { num: 2, title: "Force and Translational Dynamics" },
     { num: 3, title: "Work, Energy, and Power", dated: true },
-    { num: 4, title: "Linear Momentum" },
+    { num: 4, title: "Linear Momentum", dated: true },
     { num: 5, title: "Torque and Rotational Dynamics" },
     { num: 6, title: "Energy and Momentum of Rotating Systems" },
     { num: 7, title: "Oscillations" },
