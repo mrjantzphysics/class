@@ -116,6 +116,24 @@ table.ldata { border-collapse: collapse; margin: 8px auto 0; font-size: 14px; }
 table.ldata th, table.ldata td { border: 1px solid #999; padding: 3px 9px; text-align: center; }
 table.ldata th { background: #f0f0f0; font-weight: normal; }
 table.ldata tr > th:first-child { text-align: left; }
+/* lab practical practice: virtual data collection (js/labsim.js), Riley 12-13 */
+.lsim, .lchk { border: 1px solid #cfd8e6; border-radius: 8px; background: #f9fbfe; padding: 10px 14px 12px; margin: 12px 0 14px; }
+.lsim p, .lchk p { margin: 6px 0; }
+.lsim .lhead, .lchk .lhead { font-weight: bold; color: var(--acc, #1a4fb0); margin: 0 0 6px; }
+.lsim .lnote { font-weight: normal; color: #555; }
+.lsim .lscene svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.lsim .lctl, .lchk .lctl { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.lsim button, .lchk button { font: inherit; font-size: 15px; padding: 6px 14px; border-radius: 4px; cursor: pointer; }
+.lsim .pb1, .lchk .pb1 { background: var(--acc, #1a4fb0); color: #fff; border: 1px solid var(--acc, #1a4fb0); font-weight: bold; }
+.lsim .pb2, .lchk .pb2 { background: #fff; color: var(--acc, #1a4fb0); border: 1px solid var(--acc, #1a4fb0); }
+.lsim button:disabled, .lchk button:disabled { opacity: 0.45; cursor: default; }
+.lsim .lhow { text-align: center; color: #444; font-size: 15px; }
+.lsim .lout, .lchk .lres { text-align: center; font-weight: bold; }
+.lsim .lwarn { text-align: center; color: #b3261e; }
+.lsim .lout:empty, .lsim .lwarn:empty, .lchk .lres:empty { display: none; }
+.prob table.ldata input.lcell { width: 4.6em; text-align: center; padding: 2px 4px; border: 1px solid #aaa; border-radius: 3px; background: #fff; }
+.prob table.ldata input.lcell.new { background: #fff3b8; transition: background 0.2s; }
+.prob .lchk input.lin { width: 5em; text-align: center; }
 .mmenu.lmenu { max-width: 980px; }
 .mmenu.lmenu a.mrow span { flex: 0 0 380px; }
 table.xy td:nth-child(2) { border-right: 2px solid #555; }

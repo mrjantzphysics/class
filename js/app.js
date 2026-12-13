@@ -1527,16 +1527,18 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <div class="prob">
           ${prob.diagram ? `<div class="pstem"><p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p><div class="pdiag">${prob.diagram}</div></div>` : `<p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>`}
           ${prob.anim ? animBlock(prob.anim) : ""}
-          ${prob.parts.map((pt, j) => `${steps && pt.step ? `<p class="stepl${j ? " locked" : ""}" data-sj="${j}">${esc(pt.step)}</p>` : ""}<div class="part${pt.type === "num" || pt.type === "expr" || pt.type === "rank" ? "" : " mc"}${steps && j ? " locked" : ""}" data-j="${j}">(${String.fromCharCode(97 + j)}) ${/\$/.test(pt.ask) ? renderMath(esc(pt.ask)) : esc(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}
+          ${prob.lab && window.LABSIM ? LABSIM.html(prob.lab) : ""}
+          ${prob.parts.map((pt, j) => `${pt.labCheck && window.LABSIM ? LABSIM.checkHtml(prob.lab) : ""}${steps && pt.step ? `<p class="stepl${j ? " locked" : ""}" data-sj="${j}">${esc(pt.step)}</p>` : ""}<div class="part${pt.type === "num" || pt.type === "expr" || pt.type === "rank" ? "" : " mc"}${steps && j ? " locked" : ""}" data-j="${j}">(${String.fromCharCode(97 + j)}) ${/\$/.test(pt.ask) ? renderMath(esc(pt.ask)) : esc(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}
             ${pt.type === "rank" ? `<span class="fb" aria-live="polite"></span>${rankBuilder(pt, j)}` : pt.type === "expr" ? exprBuilder(pt, `${rid}-${j}`) : pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
               ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${rid}-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}</span>`
               : pt.type === "sketch" ? sketchBuilder(pt)
               : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${rid}-${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : pt.math ? renderMath(o) : /\$/.test(o) ? renderMath(esc(o)) : esc(o)}</span></label>`).join("")}</div>`}
             ${pt.type !== "choice" && pt.type !== "rank" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
+          ${prob.lab && window.LABSIM && !prob.parts.some(pt => pt.labCheck) ? LABSIM.checkHtml(prob.lab) : ""}
           <p class="btns pbtns"><button class="pb1" data-a="check">Check</button> <button class="pb2" data-a="sol">Show solution</button><span class="pbgap"></span>${mixing && !seq ? `<button class="pb2" data-a="same">↻ Same type, new scenario</button> ` : ""}<button class="pb3" data-a="new">${seq ? (si >= seq.length ? "Finish" : "Next problem ›") : mixing ? "Next problem ›" : "↻ New problem"}</button></p>
           <div class="sol hidden"></div>
         </div>`;
-      box.querySelectorAll("input[type=text]").forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
+      box.querySelectorAll("input[type=text]:not(.lin):not(.lcell)").forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
       // Riley 12-10: ranking tasks wait for Check (ranking + Why? marked together); other choices mark right away
       const waitCheck = prob.parts.some(pt => pt.type === "rank") || !!(test && it.go);   // Riley 12-10: Extended Response marks nothing until Check
       box.querySelectorAll("input[type=radio]").forEach(r => r.addEventListener("change", () => { const pr = r.closest(".part"); if (!waitCheck) return check(+pr.dataset.j); pr.querySelectorAll(".opt").forEach(l => l.classList.remove("right", "wrong")); const fb = pr.querySelector(".fb"); fb.textContent = ""; fb.className = "fb"; }));
@@ -1546,11 +1548,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       box.querySelectorAll(".skb").forEach(wireSketch);
       box.querySelectorAll(".xwrap").forEach(el => wireExpr(el, prob.parts[+el.closest(".part").dataset.j], () => check()));
       if (prob.anim) wireAnim(box.querySelector(".anim"), prob.anim);
+      if (prob.lab && window.LABSIM) LABSIM.wire(box.querySelector(".prob"), prob.lab);   // Riley 12-13: virtual data collection (js/labsim.js)
       box.querySelector('[data-a="check"]').onclick = check;
       box.querySelector('[data-a="new"]').onclick = () => fresh();
       const sm = box.querySelector('[data-a="same"]'); if (sm) sm.onclick = () => fresh(true);
       box.querySelector('[data-a="sol"]').onclick = e => {
         const s = box.querySelector(".sol");
+        if (prob.lab && prob.lab.ready && !prob.lab.ready() && s.classList.contains("hidden")) { prob.lab.warn(); return; }
         if (s.classList.toggle("hidden")) { e.target.textContent = "Show solution"; return; }
         e.target.textContent = "Hide solution";
         s.innerHTML = (window.SOL ? window.SOL.layout(prob) : prob.steps).map(st => `<div class="step">${renderMath(st)}</div>`).join("") +
@@ -1559,6 +1563,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     }
     function check(only, auto) {   // auto: a free-body diagram just changed; mark it only once it is right (Riley 12-10)
       if (test && !test.done && !it.go) return;   // Test mode: nothing is marked until Submit (Extended Response checks as you go, Riley 12-10)
+      if (prob.lab && prob.lab.ready && !prob.lab.ready()) { prob.lab.warn(); return; }   // lab practice: the answers use the student's own data
       const box = B();
       prob.parts.forEach((pt, j) => {
         if (typeof only === "number" && only !== j) return;
