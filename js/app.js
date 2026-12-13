@@ -269,47 +269,57 @@
       </table>`;
   }
 
-  // Past AP FRQs index (Riley 12-13): every Mechanics FRQ we have, one row each, with filters and sortable columns.
-  // Data: APC_FRQ.index in js/units/apc-frq.js. Each row opens the question, its Scoring Guidelines (College Board, public) and,
-  // for questions from Riley's work-energy packet, our Full Solutions. Topics carry their unit number (Riley 12-13).
+  // Past AP FRQs index (Riley 12-13): every Mechanics FRQ we have, one row each, sorted by CED unit and topic.
+  // Data: APC_FRQ.index in js/units/apc-frq.js. Each row lists its CED topics (main topic first) and opens the question,
+  // its Scoring Guidelines (College Board, public) and, for questions from Riley's work-energy packet, our Full Solutions.
   function frqPageView({ c }) {
     document.title = `${c.name} · Past AP FRQs`;
-    const F = window.APC_FRQ || {}, rows = F.index || [], T = F.topicNames || {};
-    const used = new Set(rows.flatMap(r => r.codes || []));
-    const topics = Object.keys(T).filter(k => used.has(k));
-    const st = { topic: "", ready: false, q: "", dir: -1 };   // click the Question header to flip newest/oldest first
+    const F = window.APC_FRQ || {}, rows = F.index || [], T = F.topicNames || {}, U = F.units || {};
+    const key = k => { const [u, t] = k.split(".").map(Number); return u * 100 + t; };   // 2.10 sorts after 2.9
+    const unitOf = k => +k.split(".")[0];
+    const used = [...new Set(rows.flatMap(r => r.codes))].sort((a, b) => key(a) - key(b));
+    const st = { topic: "", sort: "topic", q: "" };
     const name = r => `${r.year}${r.set ? ` Set ${r.set},` : ""} Q${r.q}`;
-    const isLab = r => /^lab$/i.test(r.type || "");
+    const tname = k => `${k} ${T[k] || ""}`;
     const extra = (F.extra || []).map(f => `<li><a href="${f.url}" target="_blank" rel="noopener">${esc(f.title)}</a>${f.note ? ` <span class="small">(${esc(f.note)})</span>` : ""}${(f.keys || []).map(k => ` · ${linkList([k], "")}`).join("")}</li>`).join("");
+    const opts = Object.keys(U).filter(u => used.some(k => unitOf(k) === +u)).map(u => `<optgroup label="Unit ${u}: ${esc(U[u])}">
+        <option value="u${u}">Unit ${u}: all topics</option>${used.filter(k => unitOf(k) === +u).map(k => `<option value="${k}">${esc(tname(k))}</option>`).join("")}</optgroup>`).join("");
     app.innerHTML = `<h2 class="first">Past AP Free-Response Questions</h2>
-      <p>Every past AP Physics C: Mechanics free-response question, one row each. Open a question, then check your work with its scoring guidelines. Time yourself: about 20–25 minutes per question.</p>
-      <p class="frqctl">Topic <select id="fTopic"><option value="">All topics</option>${topics.map(k => `<option value="${k}">${esc(T[k])}</option>`).join("")}<option value="lab">Lab questions (any unit)</option></select>
-        <label><input type="checkbox" id="fReady"> Only what we've covered</label>
+      <p>Every past AP Physics C: Mechanics free-response question, sorted by the units and topics of the College Board course description (CED). Each question is listed under its main topic, with its other topics beside it. Open a question, then check your work with its scoring guidelines. Time yourself: about 20–25 minutes per question.</p>
+      <p class="frqctl">Topic <select id="fTopic"><option value="">All units and topics</option>${opts}<option value="lab">Lab questions (any unit)</option></select>
+        Sort <select id="fSort"><option value="topic">By unit and topic</option><option value="new">Newest first</option><option value="old">Oldest first</option></select>
         <input type="search" id="fQ" placeholder="Search, e.g. spring or 2010"></p>
       <p class="small" id="fCount"></p>
-      <table class="seq frqidx"><thead><tr>
-        <th data-k="year">Question ▾</th><th>What it's about</th><th>Topics</th><th>Solutions</th></tr></thead><tbody id="fBody"></tbody></table>
+      <table class="seq frqidx"><thead><tr><th>Question</th><th>What it's about</th><th>CED topics</th><th>Solutions</th></tr></thead><tbody id="fBody"></tbody></table>
       ${extra ? `<h3>More FRQ practice</h3><ul>${extra}</ul>` : ""}`;
     const body = $("#fBody");
-    const draw = () => {
-      const q = st.q.trim().toLowerCase();
-      const list = rows.filter(r => (!st.topic || (st.topic === "lab" ? isLab(r) : r.codes.includes(st.topic))) && (!st.ready || r.covered)
-        && (!q || `${name(r)} ${r.year} q${r.q} ${r.year}m${r.q} ${r.about} ${r.topics.join(" ")} ${r.type || ""}`.toLowerCase().includes(q)))
-        .sort((a, b) => (a.year - b.year) * st.dir || ((a.set || 0) - (b.set || 0)) || (a.q - b.q));
-      $("#fCount").textContent = `${list.length} of ${rows.length} questions`;
-      body.innerHTML = list.map(r => `<tr>
+    const row = r => `<tr>
         <td class="nowrap">${r.url ? `<a href="${r.url}" target="_blank" rel="noopener"><b>${esc(name(r))}</b></a>` : `<b>${esc(name(r))}</b>`}${r.type ? ` <span class="small">${esc(r.type)}</span>` : ""}</td>
         <td>${esc(r.about)}</td>
-        <td class="small tops">${r.topics.map(esc).join("<br>")}</td>
-        <td class="nowrap">${bullets([r.key && { title: "Full Solutions", url: r.key }, r.sg && { title: "Scoring Guidelines", url: r.sg }].filter(Boolean))}</td></tr>`).join("")
-        || `<tr><td colspan="4" class="gray">No questions match.</td></tr>`;
-      const th = app.querySelector(".frqidx th[data-k]");
-      th.textContent = `Question ${st.dir < 0 ? "▾" : "▴"}`;
+        <td class="small tops">${r.codes.map(k => esc(tname(k))).join("<br>")}</td>
+        <td class="nowrap">${bullets([r.key && { title: "Full Solutions", url: r.key }, r.sg && { title: "Scoring Guidelines", url: r.sg }].filter(Boolean))}</td></tr>`;
+    const draw = () => {
+      const q = st.q.trim().toLowerCase(), t = st.topic;
+      const list = rows.filter(r => (!t || (t === "lab" ? /^lab$/i.test(r.type || "") : t[0] === "u" ? r.codes.some(k => unitOf(k) === +t.slice(1)) : r.codes.includes(t)))
+        && (!q || `${name(r)} ${r.year} q${r.q} ${r.year}m${r.q} ${r.about} ${r.codes.map(tname).join(" ")} ${r.type || ""}`.toLowerCase().includes(q)));
+      const byYear = (a, b) => (b.year - a.year) || ((a.set || 0) - (b.set || 0)) || (a.q - b.q);
+      const oldFirst = (a, b) => (a.year - b.year) || ((a.set || 0) - (b.set || 0)) || (a.q - b.q);
+      list.sort(st.sort === "topic" ? (a, b) => key(a.codes[0]) - key(b.codes[0]) || byYear(a, b) : st.sort === "old" ? oldFirst : byYear);
+      $("#fCount").textContent = list.length === rows.length ? `${rows.length} questions` : `${list.length} of ${rows.length} questions`;
+      let html = "", lastU = 0, lastT = "";
+      list.forEach(r => {
+        if (st.sort === "topic") {
+          const m = r.codes[0], u = unitOf(m);
+          if (u !== lastU) { html += `<tr class="uhead"><td colspan="4">Unit ${u}: ${esc(U[u] || "")}</td></tr>`; lastU = u; }
+          if (m !== lastT) { html += `<tr class="thead"><td colspan="4">${esc(tname(m))}</td></tr>`; lastT = m; }
+        }
+        html += row(r);
+      });
+      body.innerHTML = html || `<tr><td colspan="4" class="gray">No questions match.</td></tr>`;
     };
     $("#fTopic").onchange = e => { st.topic = e.target.value; draw(); };
-    $("#fReady").onchange = e => { st.ready = e.target.checked; draw(); };
+    $("#fSort").onchange = e => { st.sort = e.target.value; draw(); };
     $("#fQ").oninput = e => { st.q = e.target.value; draw(); };
-    app.querySelector(".frqidx th[data-k]").onclick = () => { st.dir = -st.dir; draw(); };
     draw();
   }
 

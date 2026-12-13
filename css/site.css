@@ -731,9 +731,10 @@ b.misc { color: #b00020; } .fb .mtx { font-weight: normal; color: #222; }
 .frqctl { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
 .frqctl select, .frqctl input[type=search] { font: inherit; padding: 2px 4px; }
 .frqctl input[type=search] { width: 16em; }
-table.frqidx th[data-k] { cursor: pointer; user-select: none; }
-table.frqidx th[data-k]:hover { background: var(--tint); }
-table.frqidx td.tops { white-space: nowrap; }
+.frqctl #fTopic { max-width: 24em; }
+table.frqidx td.tops { min-width: 16em; }
+table.frqidx tr.uhead td { background: var(--tint); font-weight: bold; font-size: 1.1em; padding-top: 10px; }
+table.frqidx tr.thead td { font-weight: bold; color: var(--acc); }
 /* topic search (Riley 12-12): a box at the right of the class tabs, results page #search?q=... */
 .nav1 form.srch { margin: 0 0 5px auto; }
 .nav1 form.srch input { font: inherit; font-size: 15px; padding: 4px 9px; width: 190px; border: 1px solid #888; border-radius: 4px; }
