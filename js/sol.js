@@ -119,7 +119,7 @@
       segs.forEach(seg => {
         const it = seg.it, html = [];
         // Riley 11-20 key rule: a part with two or more stages gets plain "Step 1:", "Step 2:" lead-ins (blue), counted within the part
-        const intro = it.map((x, i) => x.k === "S" && it[i + 1] && it[i + 1].k === "E" && /:\s*(<\/p>)?$/.test(x.h));
+        const intro = it.map((x, i) => x.k === "S" && it[i + 1] && it[i + 1].k === "E" && /:\s*(<\/p>)?$/.test(x.h) && !/^<p class="say">Substitute\b/.test(x.h));
         const nSt = seg.j >= 0 ? intro.filter(Boolean).length : 0; let st = 0;
         // a numeric answer: also box the last symbolic line for the same quantity before it (the derived expression)
         const lines = []; it.forEach((x, i) => x.k === "E" && x.lines.forEach((l, n) => lines.push({ x, n, l })));
@@ -143,7 +143,8 @@
             });
           } else if (x.k === "S") {
             const i = it.indexOf(x), nx = it[i + 1], ne = netFor(md(x.h));
-            const rew = ne && nx && nx.k === "E" && !/^\\Sigma|^\\text\{/.test(nx.lines[0]) ? kline(blueWhy(ne)) : "";
+            const seen = it.slice(0, i).some(y => y.k === "E" && y.lines.some(l => flat(l) === flat(nx && nx.lines ? nx.lines[0] : "")));
+            const rew = ne && nx && nx.k === "E" && !seen && !/^\\Sigma|^\\text\{/.test(nx.lines[0]) ? kline(blueWhy(ne)) : "";
             html.push(window.SOL.kc(`${intro[i] && nSt >= 2 ? `Step ${++st}: ` : ""}${md(x.h)}`, kline, rew));
           }
           else html.push(/class="setupt"/.test(x.h) ? window.SOL.tableLines(x.h) : x.h);
