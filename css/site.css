@@ -733,6 +733,7 @@ b.misc { color: #b00020; } .fb .mtx { font-weight: normal; color: #222; }
 .frqctl input[type=search] { width: 16em; }
 table.frqidx th[data-k] { cursor: pointer; user-select: none; }
 table.frqidx th[data-k]:hover { background: var(--tint); }
+table.frqidx td.tops { white-space: nowrap; }
 /* topic search (Riley 12-12): a box at the right of the class tabs, results page #search?q=... */
 .nav1 form.srch { margin: 0 0 5px auto; }
 .nav1 form.srch input { font: inherit; font-size: 15px; padding: 4px 9px; width: 190px; border: 1px solid #888; border-radius: 4px; }
