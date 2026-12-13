@@ -370,12 +370,15 @@
     const cells = dataEl ? [...dataEl.querySelectorAll(".lcell")] : [];
     const rows = () => lab.trials.rows.map((r, j) => [0, 1, 2].map(i => parseFloat((dataEl.querySelector(`.lcell[data-r="${j}"][data-i="${i}"]`).value || "").replace(/[−–]/g, "-"))));
     const full = () => !lab.trials || rows().every(r => r.every(v => isFinite(v) && v > 0));
-    lab.ready = () => full();
+    // Show solution (Riley 12-13): every lab problem opens it only after the demo and, where there is data to collect, the student's own data
+    lab.ready = () => !!lab.demoed && (!dataEl || (lab.trials ? full() : !!lab.got));
     const warn = dataEl ? dataEl.querySelector(".lwarn") : null;
-    lab.warn = () => {
-      if (!lab.demoed) { const w = demoEl.querySelector(".lwarn"); w.textContent = "Watch the demo run first."; w.scrollIntoView({ block: "nearest" }); return; }
-      if (!warn || dataEl.classList.contains("lk")) return;   // still on an earlier step
-      warn.textContent = "Collect your 3 trials and fill in the table first. The answers and the solution use your data."; warn.scrollIntoView({ block: "nearest" });
+    lab.warn = () => {   // says what to do first; returns the message so the page can show it by the button too
+      if (!lab.demoed) { const w = demoEl.querySelector(".lwarn"); w.textContent = "Watch the demo run first."; w.scrollIntoView({ block: "nearest" }); return "Watch the demo run first."; }
+      if (!dataEl) return "";
+      if (dataEl.classList.contains("lk")) return "Finish the steps above first. The solution uses your data.";   // still on an earlier step (honors derivations)
+      const m = lab.trials ? "Collect your 3 trials and fill in the table first. The answers and the solution use your data." : "Record your data and press Linear Fit first. The solution uses your data.";
+      warn.textContent = m; warn.scrollIntoView({ block: "nearest" }); return m;
     };
     let Dc = null;
     if (dataEl) {

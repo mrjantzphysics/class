@@ -9,7 +9,7 @@
     // a trap may carry its own tolerance (third entry), for mistakes that land close to the right answer (one trial vs. the average)
     for (const [v, msg, tt] of pt.traps || []) if (isFinite(v) && Math.abs(x - v) <= (tt != null ? tt : Math.max(tol, Math.abs(v) * 0.02))) return msg;
     const v = pt.value;
-    if (!v || !x) return "";
+    if (!v || !x || pt.noPatterns) return "";   // noPatterns: steps like averaging trials, where "off by g / 2 / root 2" would mislead
     const r = x / v, is = k => Math.abs(r / k - 1) <= 0.025;
     if (is(9.8) || is(1 / 9.8)) return `Off by a factor of 9.8 (g). Check where $g$ belongs in your equation${r > 1 ? " (is it in there twice?)" : " (did it get left out?)"}.`;
     for (const k of [10, 100, 1000]) if (is(k) || is(1 / k)) return "The digits look right, but the size is off by a power of ten. Check your unit conversions (cm, g, km).";

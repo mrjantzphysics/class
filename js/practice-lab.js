@@ -49,7 +49,7 @@
   // an average of the 3 trials, checked closely (one trial is near the average, so it gets its own message)
   const avgNum = (ask, sym, unit, A) => {
     const e = 0.6 * Math.pow(10, -A.dp), sum = A.raw[0] + A.raw[1] + A.raw[2];
-    return num(ask, sym, unit, A.v, { tol: 0.002, abs: e,
+    return num(ask, sym, unit, A.v, { tol: 0.002, abs: e, noPatterns: true,
       traps: [[sum, "That's the total of your 3 trials. Divide it by 3 to get the average."], [sum / 2, "Divide by 3, not 2: there are 3 trials."],
         ...A.raw.map(v => [v, "That's one trial. Add all 3 trials from your table, then divide by 3.", e])],
       guide: ["Not quite. Add the 3 trials from your table, then divide by 3.", `Add your 3 trials (${A.list.join(" + ")}), then divide by 3.`] });

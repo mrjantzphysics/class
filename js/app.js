@@ -97,6 +97,9 @@
       if (mct && window.HG_MC_VIEW && (window.MIDTERM || {})[c.id]) return { view: "hgmc", c, only: mct[1] ? +mct[1] : 0 };
       // Riley 12-13: lab practical practice by station theme (js/practice-lab.js); #<cls>-midterm-lab-practice.<type> opens one
       if (hash === `${c.id}-midterm-lab` && (window.MIDTERM || {})[c.id] && (window.LAB_PRACTICE || {})[c.id]) return { view: "hgmid", c, tab: tab === "practice" ? "practice" : "lab", lab: true };
+      // Riley 12-13: ways to practice: one of each station (-run), a random problem (-random), every problem type of one station (-s<N>)
+      const lset = hash.match(new RegExp(`^${c.id}-midterm-lab-(run|random|s(\\d))$`));
+      if (lset && (window.MIDTERM || {})[c.id] && (window.LAB_PRACTICE || {})[c.id]) return { view: "hgmid", c, tab: "set", lab: true, mode: lset[1], sn: lset[2] ? +lset[2] : 0 };
       const mu = hash.match(new RegExp(`^${c.id}-midterm-u(\\d)$`));
       if (mu && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab: tab === "practice" ? "practice" : "menu", un: +mu[1] };
       if (hash === `${c.id}-midterm` && c.midterm) return { view: "midterm", c };
@@ -1592,11 +1595,23 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const sm = box.querySelector('[data-a="same"]'); if (sm) sm.onclick = () => fresh(true);
       box.querySelector('[data-a="sol"]').onclick = e => {
         const s = box.querySelector(".sol");
-        if (prob.lab && prob.lab.ready && !prob.lab.ready() && s.classList.contains("hidden")) { prob.lab.warn(); return; }
+        const sw = box.querySelector(".lsolw");
+        if (prob.lab && prob.lab.ready && !prob.lab.ready() && s.classList.contains("hidden")) {
+          const m = prob.lab.warn();
+          if (m) { const w = sw || Object.assign(document.createElement("span"), { className: "lwarn lsolw" }); w.textContent = m; if (!sw) e.target.after(w); }
+          return;
+        }
+        // Riley 12-13 (lab practice): the solution shows only the parts the student has checked so far
+        const show = solParts();
+        if (!show.length && s.classList.contains("hidden")) {
+          const w = sw || Object.assign(document.createElement("span"), { className: "lwarn lsolw" }); w.textContent = "Check a part first. The solution shows the parts you have checked."; if (!sw) e.target.after(w);
+          return;
+        }
+        if (sw) sw.remove();
         if (s.classList.toggle("hidden")) { e.target.textContent = "Show solution"; return; }
         e.target.textContent = "Hide solution";
-        s.innerHTML = (window.SOL ? window.SOL.layout(prob) : prob.steps).map(st => `<div class="step">${renderMath(st)}</div>`).join("") +
-          `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "rank" ? `${esc(pt.ask)}: ${pt.order}` : pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}${/\?$/.test(pt.ask) ? "" : ":"} ${renderMath(esc(pt.options[pt.answer]))}`).join("; ")}</p>`;
+        s.innerHTML = solSteps(show).map(st => `<div class="step">${renderMath(st)}</div>`).join("") +
+          `<p><b>Answers:</b> ${prob.parts.filter((pt, j) => show.includes(j)).map(pt => pt.type === "rank" ? `${esc(pt.ask)}: ${pt.order}` : pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}${/\?$/.test(pt.ask) ? "" : ":"} ${renderMath(esc(pt.options[pt.answer]))}`).join("; ")}</p>`;
       };
     }
     // Riley 12-13 (lab practice): students check each step before the next one opens, in the real practical's order:
@@ -1618,6 +1633,18 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       if (scroll && first) first.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
     // after two misses on a lab step: that step's part of the worked solution, on request
+    // Riley 12-13 (lab practice): "If you've only submitted through part b, you should only see those solutions."
+    function solParts() {
+      const js = prob.parts.map((pt, j) => j);
+      if (!prob.lab || test) return js;
+      return js.filter(j => { const r = B().querySelector(`.part[data-j="${j}"]`); return r && r.dataset.t; });
+    }
+    function solSteps(show) {   // the setup before part (a), then each checked part's slice of the worked solution
+      const all = window.SOL ? window.SOL.layout(prob) : prob.steps;
+      if (show.length === prob.parts.length) return all;
+      let at = -1;
+      return all.filter(st => { const m = st.match(/class="spart">\(([a-z])\)/); if (m) at = m[1].charCodeAt(0) - 97; return at < 0 ? show.length > 0 : show.includes(at); });
+    }
     function stepHelp(row, j) {
       if (row.querySelector(".pstepb")) return;
       const b = document.createElement("button"), d = document.createElement("div");
@@ -1725,6 +1752,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (pt.type === "fbd") fb.innerHTML = ok ? okMsg : msg; else fb.innerHTML = ok ? renderMath(esc(okMsg)) : renderMath(esc(msg)).replace(/^Misconception:(.*)$/s, '<b class="misc">Misconception:</b><span class="mtx">$1</span>').replace("{{split}}", splitHelp(c, SPLIT.types) ? `<a href="#${c.id}-split">Help with splitting ›</a>` : "");
       });
       if (labWait && typeof only !== "number") prob.lab.warn();
+      if (prob.lab && !test) {   // an open solution grows as more parts are checked
+        const so = B().querySelector(".sol");
+        if (so && !so.classList.contains("hidden")) { so.classList.add("hidden"); B().querySelector('[data-a="sol"]').click(); }
+      }
       labSeq(true);
       if (test && it.go && !test.done) testHeader();
     }
@@ -1873,11 +1904,24 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
 
   // ---------- midterm review (honors + general, js/midterm.js) ----------
   // Simple page (Riley 12-07): start-here buttons, then one card per unit with three links.
-  function hgMidView({ c, tab, un, lab }) {
+  function hgMidView({ c, tab, un, lab, mode, sn }) {
     const M = MIDTERM[c.id];
     if (lab) {
       const groups = LAB_PRACTICE[c.id];
-      const crumb = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › ${tab === "practice" ? `<a href="#${c.id}-midterm-lab">Lab Practical Practice</a>` : "Lab Practical Practice"}</p>`;
+      const crumb = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › ${tab === "practice" || tab === "set" ? `<a href="#${c.id}-midterm-lab">Lab Practical Practice</a>` : "Lab Practical Practice"}</p>`;
+      const all = groups.flatMap(([, ks]) => ks), href = k => `#${c.id}-midterm-lab-practice.${k}`;
+      if (tab === "set" && (mode !== "s" + sn || groups[sn - 1])) {
+        // Riley 12-13: one of each station (in the real practical's order), a random problem each time, or every problem type of one station
+        const pick = ks => ks[Math.floor(Math.random() * ks.length)];
+        const title = mode === "run" ? "One of Each Station" : mode === "random" ? "Random Problem" : `Station ${sn}: ${groups[sn - 1][0]}`;
+        document.title = `${title} · Lab Practical Practice · ${c.name}`;
+        app.innerHTML = `${crumb}<h1>${esc(title)}</h1><div id="panel"></div><p><a href="#${c.id}-midterm-lab">‹ Back to Lab Practical Practice</a></p>`;
+        if (mode === "random") { practicePanel($("#panel"), { kind: "event", id: "midterm-lab-random", title, practice: all, mix: true }, c); return; }
+        const mk = mode === "run" ? () => groups.map(([, ks]) => pick(ks)) : () => [...groups[sn - 1][1]];
+        const sq = mk();
+        practicePanel($("#panel"), { kind: "event", id: `midterm-lab-${mode}`, title, setTitle: title, practice: [...new Set(all)], seq: sq, reseq: mk, href }, c);
+        return;
+      }
       if (tab === "practice") {
         document.title = `Lab Practical Practice · ${c.name}`;
         app.innerHTML = `${crumb}<h1>Lab Practical Practice</h1><p class="sub">New sample data every time, with worked solutions.</p><div id="panel"></div>`;
@@ -1887,7 +1931,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       document.title = `Lab Practical Practice · ${c.name}`;
       app.innerHTML = `${crumb}<h1>Lab Practical Practice</h1>
         <p class="sub">Pick a problem type. Each one gives you new sample data every time, a Check button, and a worked solution.</p>
-        <div class="mmenu lmenu">${groups.map(([theme, ks], i) => `<div class="mhd">Station ${i + 1}: ${esc(theme)}</div>${ks.map(k => `<a class="mrow" href="#${c.id}-midterm-lab-practice.${k}"><span>${esc(PRACTICE[k].name.replace(/^[^:]+:\s*/, ""))}</span><small>${esc(PRACTICE[k].blurb || "")}</small><b>›</b></a>`).join("")}`).join("")}</div>
+        <div class="mlist lways">
+          <a class="mr" href="#${c.id}-midterm-lab-run"><span class="n">1</span><span class="t">One of Each Station</span><span class="d">${groups.length} problems in station order, like the real practical</span><span class="go">›</span></a>
+          <a class="mr" href="#${c.id}-midterm-lab-random"><span class="n">2</span><span class="t">Random Problem</span><span class="d">A different problem type each time</span><span class="go">›</span></a>
+        </div>
+        <h2 class="mh">By station</h2>
+        <div class="mmenu lmenu">${groups.map(([theme, ks], i) => `<div class="mhd lhd"><span>Station ${i + 1}: ${esc(theme)}</span>${ks.length > 1 ? `<a class="lall" href="#${c.id}-midterm-lab-s${i + 1}">Do all ${ks.length} ›</a>` : ""}</div>${ks.map(k => `<a class="mrow" href="#${c.id}-midterm-lab-practice.${k}"><span>${esc(PRACTICE[k].name.replace(/^[^:]+:\s*/, ""))}</span><small>${esc(PRACTICE[k].blurb || "")}</small><b>›</b></a>`).join("")}`).join("")}</div>
         <p><a href="#${c.id}-midterm">‹ Back to Midterm Review</a></p>`;
       return;
     }
