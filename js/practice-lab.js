@@ -184,12 +184,12 @@
     const L = pick([2.40, 2.60, 2.80]), d = 1.00, tA = rnd(2.2, 2.9, 2), tB = rnd(2.8, 3.8, 2), vA0 = d / tA, vB0 = d / tB;
     const xmT = vA0 * L / (vA0 + vB0), actual = +(xmT + sgn() * rnd(0.005, 0.04, 3)).toFixed(2);
     const p = { title: "Predict where two objects meet",
-      intro: `Buggy A will start at $x = 0$ and drive in the + direction. At the same moment, Buggy B will start at $x = L = ${F(L, 2)}\\text{ m}$ and drive in the − direction. Time each buggy over $d = ${F(d, 2)}\\text{ m}$ (3 trials each). The target for the check run: within 10 cm.` };
+      intro: `Buggy A will start at $x = 0$ and drive in the + direction. At the same moment, Buggy B will start at $x = L = ${F(L, 2)}\\text{ m}$ and drive in the − direction. Time each buggy over $d = ${F(d, 2)}\\text{ m}$ (3 trials each): $t_A$ is buggy A's average time to go $d$, and $t_B$ is buggy B's. The target for the check run: within 10 cm.` };
     const build = rows => {
       const A = avg(rows[0], 2), Bv = avg(rows[1], 2), xm = L * Bv.v / (A.v + Bv.v);
       const chk = checkRun({ j0: 2, pred: xm, actual, dpA: 2, kind: "cm", limit: 10 });
       return {
-        parts: [tg(expr("Derive an expression for where the buggies meet ($x_{meet}$) in terms of $L$ and the average times ($t_A$ and $t_B$) only", "x_{meet}", "\\dfrac{L t_B}{t_A + t_B}", [X.L, X.tA, X.tB], x => x.L * x["t_B"] / (x["t_A"] + x["t_B"]), [0, 1, 0]),
+        parts: [tg(expr("Derive an expression for where the buggies meet ($x_{meet}$) in terms of $L$ and each buggy's average time to go $d$ ($t_A$ for buggy A, $t_B$ for buggy B) only", "x_{meet}", "\\dfrac{L t_B}{t_A + t_B}", [X.L, X.tA, X.tB], x => x.L * x["t_B"] / (x["t_A"] + x["t_B"]), [0, 1, 0]),
             [[x => x.L * x["t_A"] / (x["t_A"] + x["t_B"]), "That's how far buggy B travels. $x_{meet}$ is measured from buggy A's start, at $x = 0$."], [x => x.L / 2, "They only meet in the middle if their speeds are the same."]],
             ["Not quite. Write $x_f = vt + x_i$ for each buggy (B moves in the − direction). They meet when $x_A = x_B$.", "Solve for the meeting time first: $t = \\dfrac{L}{v_A + v_B}$. Then $x_{meet} = v_A t$, with $v = \\dfrac{d}{t}$ for each buggy."]),
           tg(num("Solve for where the buggies meet", "x_{meet}", U.m, xm), [[L * A.v / (A.v + Bv.v), "That's how far buggy B travels. Measure from buggy A's start, at $x = 0$."], [L / 2, "They only meet in the middle if their speeds are the same."]], solveG("a")), ...chk.parts],
@@ -200,7 +200,7 @@
       };
     };
     return withLab(p, build, { kind: "track", meas: "stopwatch", lanes: 2, len: L, d,
-      trials: { rows: [{ label: "A: time to go <i>d</i> (s)", vals: trials(tA, 2, 0.012), lane: 0, btn: "Release buggy A" }, { label: "B: time to go <i>d</i> (s)", vals: trials(tB, 2, 0.012), lane: 1, btn: "Release buggy B" }] },
+      trials: { rows: [{ label: "Buggy A: time to go <i>d</i>, <i>t</i><sub>A</sub> (s)", vals: trials(tA, 2, 0.012), lane: 0, btn: "Release buggy A" }, { label: "Buggy B: time to go <i>d</i>, <i>t</i><sub>B</sub> (s)", vals: trials(tB, 2, 0.012), lane: 1, btn: "Release buggy B" }] },
       check: { mode: "meet", vB: vB0, actual, ask: "Where will they meet? Your prediction:", input: true, unit: "m" } }, H);
   }
 

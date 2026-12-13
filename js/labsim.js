@@ -34,7 +34,7 @@
 
   // ---------------- constant velocity: buggies on a track ----------------
   SC.track = (lab, api) => {
-    const two = lab.lanes === 2, W = 640, H = two ? 205 : 170, x0 = 40, x1 = 600, sc = (x1 - x0) / lab.len, X = m => x0 + m * sc;
+    const two = lab.lanes === 2, W = 640, H = two ? 205 : 170, x0 = 40, x1 = two ? 560 : 600, sc = (x1 - x0) / lab.len, X = m => x0 + m * sc;
     const lanes = two ? [96, 152] : [122];
     const ty = lanes[lanes.length - 1] + 24;
     let base = lanes.map(y => ln(6, y, W - 6, y, { w: 2 })).join("") + ln(x0, ty - 3, X(lab.len), ty - 3, { w: 1, c: "#777" });
@@ -43,15 +43,24 @@
     const buggy = (m, y, lb, blue) => { const x = Math.max(-30, Math.min(W + 30, X(m))); return `<g><rect x="${x - 17}" y="${y - 16}" width="34" height="13" rx="3" fill="${blue ? "#dfe9f7" : "#f2e6cf"}" stroke="#000" stroke-width="1.3"/><circle cx="${x - 9}" cy="${y - 2}" r="3.5" fill="#333"/><circle cx="${x + 9}" cy="${y - 2}" r="3.5" fill="#333"/>${tx(x, y - 6, lb || "", { s: 10 })}</g>`; };
     const tape = (m, y, label, c = PUR) => ln(X(m), y - 28, X(m), y + 3, { c, w: 2 }) + tx(X(m), y - 32, label, { s: 10, c });
     const flag = (m, y, c, label) => `<g>${ln(X(m), y + 4, X(m), y - 40, { c, w: 2 })}<path d="M${X(m)},${y - 40} l14,5 l-14,5 z" fill="${c}"/>${tx(X(m) + 3, y - 44, label, { s: 10, c })}</g>`;
-    const marks = () => lanes.map(y => tape(0, y, "start") + tape(lab.d, y, "d")).join("");
-    const rest = () => two ? buggy(-0.25, lanes[0], "A") + buggy(-0.25, lanes[1], "B", true) : buggy(-0.25, lanes[0]);
+    // two buggies (meet problem, Riley 12-13): A starts at 0 and drives +; B starts at L and drives −, so B's timing marks are L and L − d
+    const marks = () => two ? tape(0, lanes[0], "start") + tape(lab.d, lanes[0], "d") + tape(lab.len, lanes[1], "start") + tape(lab.len - lab.d, lanes[1], "d")
+      : tape(0, lanes[0], "start") + tape(lab.d, lanes[0], "d");
+    const restA = () => buggy(-0.25, lanes[0], "A"), restB = () => buggy(lab.len + 0.25, lanes[1], "B", true);
+    const rest = () => two ? restA() + restB() : buggy(-0.25, lanes[0]);
     return {
       W, H, base, idle: () => api.draw(marks() + rest()),
       trial(r, n, done) {   // the buggy rolls through at its steady speed; the student runs the stopwatch
         const row = lab.trials.rows[r], tt = +row.vals[n % 3], v = lab.d / tt, pre = 0.25, y = lanes[row.lane || 0], end = Math.min(lab.d + 0.35, lab.len + 0.2);
-        const other = two ? (r ? buggy(-0.25, lanes[0], "A") : buggy(-0.25, lanes[1], "B", true)) : "";
-        play(api.el, (end + pre) / v, 1, t => api.draw(marks() + other + buggy(-pre + v * t, y, two ? "AB"[r] : "", two && r === 1)), done);
+        const back = two && r === 1;   // buggy B drives in the − direction from L
+        const other = two ? (r ? restA() : restB()) : "";
+        play(api.el, (end + pre) / v, 1, t => api.draw(marks() + other + buggy(back ? lab.len + pre - v * t : -pre + v * t, y, two ? "AB"[r] : "", back)), done);
       },
+      // Riley 12-13: both buggies start at the same time in the demo; it stops as the faster one passes its d mark, before they meet
+      demo: two ? done => {
+        const vA = lab.d / +lab.trials.rows[0].vals[0], vB = lab.d / +lab.trials.rows[1].vals[0], pre = 0.25;
+        play(api.el, (pre + lab.d + 0.05) / Math.max(vA, vB), 1, t => api.draw(marks() + buggy(-pre + vA * t, lanes[0], "A") + buggy(lab.len + pre - vB * t, lanes[1], "B", true)), done);
+      } : null,
       check(p, done) {
         const c = lab.check, y = lanes[0];
         if (c.mode === "posAtT") {   // where is it at time T?
@@ -360,7 +369,8 @@
     dBtn.onclick = () => {
       dBtn.disabled = true; Dm.api.note("");
       const fin = () => { dBtn.disabled = false; dBtn.textContent = "▶ Watch it again"; demoEl.querySelector(".lwarn").textContent = ""; lab.demoed = true; state(); };
-      if (lab.trials && !lab.hold) Dm.sc.trial(0, 0, () => lab.trials.rows.filter(r => !r.manual).length > 1 ? Dm.sc.trial(1, 0, fin) : fin());
+      if (Dm.sc.demo) Dm.sc.demo(fin);
+      else if (lab.trials && !lab.hold) Dm.sc.trial(0, 0, () => lab.trials.rows.filter(r => !r.manual).length > 1 ? Dm.sc.trial(1, 0, fin) : fin());
       else if (Dm.sc.record) Dm.sc.record(fin);
       else Dm.sc.check(lab.check.demo || 1, fin);
     };
