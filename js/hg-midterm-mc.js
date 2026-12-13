@@ -1156,7 +1156,7 @@
         <div class="unitscore"></div></div>`;
       app.querySelector('[data-a="new"]').onclick = () => { draw(); window.scrollTo(0, 0); };
       const res = app.querySelector(".tmres-src");
-      window.TESTMODE.attach({ host: app.querySelector(".mctest"), pages: [...app.querySelectorAll(".part[data-i]")], title, results: res,
+      window.TESTMODE.attach({ nolist: true, host: app.querySelector(".mctest"), pages: [...app.querySelectorAll(".part[data-i]")], title, results: res,
         answered: k => !!app.querySelector(`.part[data-i="${k}"] input:checked`), submit: check });
     };
     function check() {
