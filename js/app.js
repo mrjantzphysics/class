@@ -100,6 +100,7 @@
       if (hash === `${c.id}-midterm` && c.midterm) return { view: "midterm", c };
       // Riley 12-08: past AP FRQs are their own page, linked in the top bar next to Midterm review.
       if (hash === `${c.id}-frq` && c.id === "apc" && window.APC_FRQ) return { view: "frqpage", c };
+      if (hash === `${c.id}-labs` && (SITE.labs || {})[c.id]) return { view: "labs", c };   // Riley 12-12: Labs page
       // AP exam prep page (js/units/apc-ap.js), linked in the top bar as "AP Exam".
       if (hash === `${c.id}-ap` && c.id === "apc" && window.APC_AP) return { view: "apprep", c };
       // Riley 12-08: the top tab is a Calendar of every unit (each unit keeps its own By day).
@@ -226,6 +227,7 @@
       else if (c.midterm) ls.push(f.view === "midterm" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       if (!c.ps && c.id !== "apc" && window.PRACTICE) ls.push(f.view === "onlinehub" ? `<b>Online Practice</b>` : `<a href="#${c.id}-online">Online Practice</a>`);
       if (c.id === "apc" && window.APC_FRQ) ls.push(f.view === "frqpage" ? `<b>Past AP FRQs</b>` : `<a href="#${c.id}-frq">Past AP FRQs</a>`);
+      if (!c.ps && (SITE.labs || {})[c.id]) ls.push(f.view === "labs" ? `<b>Labs</b>` : `<a href="#${c.id}-labs">Labs</a>`);
       if (c.id === "apc" && window.APC_AP) ls.push(f.view === "apprep" ? `<b>AP Exam</b>` : `<a href="#${c.id}-ap">AP Exam</a>`);
       row2 = `<div class="nav2">${ls.join('<span class="sep">|</span>')}</div>`;
     }
@@ -310,6 +312,21 @@
       </ul>`;
   }
 
+  // Labs page (#<class>-labs): one table for the year from SITE.labs (js/units/labs.js).
+  function labsView({ c }) {
+    const L = SITE.labs[c.id];
+    document.title = `${c.name} · Labs`;
+    const days = l => { const d = l.days || []; return d.length ? esc(fmtDate(d[0]) + (d.length > 1 ? `–${fmtDate(d[d.length - 1]).split(" ")[1]}` : "")) : ""; };
+    const rows = L.units.flatMap(lu => { const u = c.units.find(x => x.num === lu.num) || { title: "" };
+      return lu.labs.map((l, i) => `<tr>${i ? "" : `<td class="nowrap" rowspan="${lu.labs.length}">Unit ${lu.num}: ${esc(u.title)}</td>`}
+        <td>${esc(l.title)}</td>
+        <td class="nowrap">${days(l)}</td><td>${l.id ? `<a href="https://drive.google.com/file/d/${l.id}/view?usp=sharing" target="_blank" rel="noopener">Handout</a>` : `<span class="gray">Coming soon</span>`}</td></tr>`); });
+    app.innerHTML = `<h2 class="first">Labs</h2>
+      ${L.intro ? `<p>${esc(L.intro)}</p>` : ""}
+      <table class="seq sched"><tr><th>Unit</th><th>Lab</th><th>Days</th><th>Handout</th></tr>${rows.join("")}</table>
+      ${liveUnits(c).some(u => u.schedule || u.dated) ? `<p class="small">Lab days are also on the <a href="#${c.id}-calendar">Calendar</a>.</p>` : ""}`;
+  }
+
   // Past AP FRQs (AP C): one list per unit, each with the parts that fit Units 1–3.
   function frqList(c, nums, bare) {
     const F = window.APC_FRQ || {};
@@ -318,11 +335,18 @@
     return body + (!bare && F.page ? `<p class="small">Scoring guidelines for each year: <a href="${F.page.url}" target="_blank" rel="noopener">${esc(F.page.title)}</a></p>` : "");
   }
 
+  // The current unit: the last live unit, except that a dated unit posted ahead of time (AP C Unit 4 went up
+  // 12-12, during the Unit 3 midterm review) only becomes current once the earlier units have no class days left.
+  function curUnit(lu) {
+    const next = u => (u.items || []).filter(x => x.kind === "day").map(x => dayISO(x.date)).find(d => d >= todayISO);
+    const dated = lu.filter(u => u.dated && next(u)).sort((a, b) => next(a) < next(b) ? -1 : 1);
+    return dated[0] || lu[lu.length - 1];
+  }
   // ---------- class landing page: pick a unit ----------
   function landingView({ c }) {
     document.title = c.name;
-    const us = unitsOf(c), live = us.filter(u => u.live), cur = live[live.length - 1];
-    const lu = c.ps ? [] : liveUnits(c), cu = lu[lu.length - 1];
+    const lu = c.ps ? [] : liveUnits(c), cu = curUnit(lu);
+    const us = unitsOf(c), live = us.filter(u => u.live), cur = (cu && live.find(u => u.ref === cu)) || live[live.length - 1];
     const every = cu ? everyFor(c, cu) : ((SITE.everyday || {})[c.id] || []);
     app.innerHTML = `
       <div class="cols">
@@ -1642,7 +1666,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
     document.body.dataset.cls = f.c ? f.c.id : "";
-    ({ home, midterm: midtermView, frqpage: frqPageView, apprep: apPrepView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, split: splitView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
+    ({ home, midterm: midtermView, frqpage: frqPageView, labs: labsView, apprep: apPrepView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, split: splitView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
       psmc: f => window.PS_MC_VIEW(app, f.c),
       hgmc: f => window.HG_MC_VIEW(app, f.c, f.only),
       psquiz: f => window.PS_PRACTICE_VIEW(app, f.c, null, 0, { title: "Midterm Review Quiz", gen: () => window.PS_QUIZ_SET((window.PS_UNITS || []).map(u => u.n)),
