@@ -1601,11 +1601,17 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           if (m) { const w = sw || Object.assign(document.createElement("span"), { className: "lwarn lsolw" }); w.textContent = m; if (!sw) e.target.after(w); }
           return;
         }
+        // Riley 12-13 (lab practice): the solution shows only the parts the student has checked so far
+        const show = solParts();
+        if (!show.length && s.classList.contains("hidden")) {
+          const w = sw || Object.assign(document.createElement("span"), { className: "lwarn lsolw" }); w.textContent = "Check a part first. The solution shows the parts you have checked."; if (!sw) e.target.after(w);
+          return;
+        }
         if (sw) sw.remove();
         if (s.classList.toggle("hidden")) { e.target.textContent = "Show solution"; return; }
         e.target.textContent = "Hide solution";
-        s.innerHTML = (window.SOL ? window.SOL.layout(prob) : prob.steps).map(st => `<div class="step">${renderMath(st)}</div>`).join("") +
-          `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "rank" ? `${esc(pt.ask)}: ${pt.order}` : pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}${/\?$/.test(pt.ask) ? "" : ":"} ${renderMath(esc(pt.options[pt.answer]))}`).join("; ")}</p>`;
+        s.innerHTML = solSteps(show).map(st => `<div class="step">${renderMath(st)}</div>`).join("") +
+          `<p><b>Answers:</b> ${prob.parts.filter((pt, j) => show.includes(j)).map(pt => pt.type === "rank" ? `${esc(pt.ask)}: ${pt.order}` : pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}${/\?$/.test(pt.ask) ? "" : ":"} ${renderMath(esc(pt.options[pt.answer]))}`).join("; ")}</p>`;
       };
     }
     // Riley 12-13 (lab practice): students check each step before the next one opens, in the real practical's order:
@@ -1627,6 +1633,18 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       if (scroll && first) first.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
     // after two misses on a lab step: that step's part of the worked solution, on request
+    // Riley 12-13 (lab practice): "If you've only submitted through part b, you should only see those solutions."
+    function solParts() {
+      const js = prob.parts.map((pt, j) => j);
+      if (!prob.lab || test) return js;
+      return js.filter(j => { const r = B().querySelector(`.part[data-j="${j}"]`); return r && r.dataset.t; });
+    }
+    function solSteps(show) {   // the setup before part (a), then each checked part's slice of the worked solution
+      const all = window.SOL ? window.SOL.layout(prob) : prob.steps;
+      if (show.length === prob.parts.length) return all;
+      let at = -1;
+      return all.filter(st => { const m = st.match(/class="spart">\(([a-z])\)/); if (m) at = m[1].charCodeAt(0) - 97; return at < 0 ? show.length > 0 : show.includes(at); });
+    }
     function stepHelp(row, j) {
       if (row.querySelector(".pstepb")) return;
       const b = document.createElement("button"), d = document.createElement("div");
@@ -1734,6 +1752,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (pt.type === "fbd") fb.innerHTML = ok ? okMsg : msg; else fb.innerHTML = ok ? renderMath(esc(okMsg)) : renderMath(esc(msg)).replace(/^Misconception:(.*)$/s, '<b class="misc">Misconception:</b><span class="mtx">$1</span>').replace("{{split}}", splitHelp(c, SPLIT.types) ? `<a href="#${c.id}-split">Help with splitting ›</a>` : "");
       });
       if (labWait && typeof only !== "number") prob.lab.warn();
+      if (prob.lab && !test) {   // an open solution grows as more parts are checked
+        const so = B().querySelector(".sol");
+        if (so && !so.classList.contains("hidden")) { so.classList.add("hidden"); B().querySelector('[data-a="sol"]').click(); }
+      }
       labSeq(true);
       if (test && it.go && !test.done) testHeader();
     }
