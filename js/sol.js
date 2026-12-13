@@ -29,6 +29,20 @@
     // reason printed on a ΣF = 0 line
     bal: why => `\\quad{\\small\\text{(balanced forces, ${why})}}`,
     noSplit: "No angled forces, so there is nothing to split.",
+    // Riley 12-13: a guiding line that ends "Substitute $A = B$ and $C = D$:" -> the words on one line, each substitution
+    // on its own equation line (like the printed keys), so long lines don't wrap in the middle of an equation
+    kc: (t, eqLine) => {
+      const m = t.match(/^(.*?)\s*Substitute ((?:\$[^$]+\$(?:,? and |, )?)+)(?: and solve for \$[^$]+\$)?:\s*$/);
+      const maths = m ? [...m[2].matchAll(/\$([^$]+)\$/g)].map(x => x[1]) : [];
+      if (!m || (t.length < 70 && maths.length < 2)) return `<p class="kc">${t}</p>`;
+      return `${m[1] ? `<p class="kc">${m[1]}</p>` : ""}<p class="kc">Substitute:</p>${maths.map(x => eqLine(x)).join("")}`;
+    },
+    // setup-table equation blocks: one line each, with the "(balanced forces, ...)" reason as normal text so it can wrap
+    tableLines: h => h.replace(/\$\$\\begin\{aligned\}([\s\S]*?)\\end\{aligned\}\$\$/g, (_, body) => body.split(/ \\\\(?:\[\d+pt\])? /).map(l => {
+      l = l.replace(/&/g, "").trim();
+      const r = l.match(/^(.*?)\\quad\{\\small\\text\{(\(.*?\))\}\}\s*$/);
+      return `<div class="tl">$\\displaystyle ${r ? r[1] : l}$${r ? ` <span class="tr">${r[2]}</span>` : ""}</div>`;
+    }).join("")),
 
     // Riley 12-12 "layout A" for every online practice solution: labeled steps stacked down the page, gray
     // comment lines, one equation per line (chains split), and the answer to each part boxed. Applied when the
@@ -81,6 +95,8 @@
       const symb = r => !/\d(?![a-zA-Z\\\d.])/.test(r.replace(/\\[td]?frac\{1\}\{2\}|_\{[^}]*\}|_\w|\^\{[^}]*\}|\^\w/g, ""));
       const blueWhy = l => l.replace(/\\quad\{\\small\\text\{(\(.*?\))\}\}/, (_, w) => `\\quad\\textcolor{#1f4e9c}{\\text{${w}}}`);
       const bold = l => `\\boldsymbol{${l.replace(/\\text\{\s*([^}]*)\}(\^\{?(-?\d)\}?)?/g, (_, u, e, d) => `\\ \\mathbf{${u}}${d ? `^{\\mathbf{${d}}}` : ""}`)}}`;
+      const kline = t => `<div class="kl">$\\displaystyle ${t}$</div>`;
+      const sf3 = v => { if (Math.abs(v) < 1e-12) return "0"; const t = v.toPrecision(3); return t.includes("e") ? String(Number(t)) : t; };
       const out = [];
       segs.forEach(seg => {
         const it = seg.it, html = [];
@@ -107,11 +123,16 @@
               const t = blueWhy(l);
               html.push(`<div class="kl">$\\displaystyle ${r.ans ? bold(t) : r.sym || (x.box && x.box.has(n)) ? `\\boxed{${t}}` : t}$</div>`);
             });
-          } else if (x.k === "S") html.push(`<p class="kc">${intro[it.indexOf(x)] && nSt >= 2 ? `Step ${++st}: ` : ""}${md(x.h)}</p>`);
-          else html.push(x.h);
+          } else if (x.k === "S") html.push(window.SOL.kc(`${intro[it.indexOf(x)] && nSt >= 2 ? `Step ${++st}: ` : ""}${md(x.h)}`, kline));
+          else html.push(/class="setupt"/.test(x.h) ? window.SOL.tableLines(x.h) : x.h);
+        });
+        // an answer that only appears in a sentence gets its own bold line at the end of the box
+        (noParts ? parts.map((_, j) => j) : seg.j >= 0 ? [seg.j] : []).forEach(j => {
+          const pt = parts[j];
+          if (pt && pt.type === "num" && !boxed.has(j) && pt.sym && isFinite(pt.value)) html.push(`<div class="kl">$\\displaystyle ${bold(`${pt.sym} = ${sf3(pt.value)}${pt.unit || ""}`)}$</div>`);
         });
         const work = html.join("");
-        if (seg.j < 0 && !noParts) { out.push(...it.map(x => x.k === "E" ? x.lines.map(l => `<div class="kl">$\\displaystyle ${blueWhy(l)}$</div>`).join("") : x.h)); return; }
+        if (seg.j < 0 && !noParts) { out.push(...it.map(x => x.k === "E" ? x.lines.map(l => kline(blueWhy(l))).join("") : /class="setupt"/.test(x.h) ? window.SOL.tableLines(x.h) : x.h)); return; }
         out.push(`${seg.head ? seg.head.h : ""}${work ? `<div class="kbox">${work}</div>` : ""}`);
       });
       return out;

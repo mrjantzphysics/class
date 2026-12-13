@@ -1137,7 +1137,7 @@
     const blueWhy = l => l.replace(/\\quad\{\\small\\text\{(\(.*?\))\}\}/, (_, w) => `\\quad\\textcolor{#1f4e9c}{\\text{${w}}}`);
     return `<div class="wsol kbox">${sol.map((l, k) => {
       if (l[0] === "#") { const [t, w] = l.slice(1).split("|"); return `<p class="kc">${nst > 1 ? `Step ${++n}: ` : ""}${math(t.charAt(0).toUpperCase() + t.slice(1))}${w ? ` (${math(w)})` : ""}:</p>`; }
-      if (l[0] === "~") return `<p class="kc">${math(l.slice(1))}</p>`;
+      if (l[0] === "~") return window.SOL && window.SOL.kc ? math(window.SOL.kc(l.slice(1), x => `<div class="kl">${tex("\\displaystyle " + x)}</div>`)) : `<p class="kc">${math(l.slice(1))}</p>`;
       if (l[0] === "!") return `<div class="kl">${tex("\\displaystyle " + bold(l.slice(1)))}</div>`;
       return `<div class="kl">${tex("\\displaystyle " + (boxAt.has(k) ? `\\boxed{${blueWhy(l)}}` : blueWhy(l)))}</div>${boxAt.has(k) && k + 1 < ai ? `<p class="kc">Substitute:</p>` : ""}`;
     }).join("")}</div>`;
