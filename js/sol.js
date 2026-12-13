@@ -29,6 +29,8 @@
     // reason printed on a ΣF = 0 line
     bal: why => `\\quad{\\small\\text{(balanced forces, ${why})}}`,
     noSplit: "No angled forces, so there is nothing to split.",
+    // Riley 12-13 (board style): S.col("x") / S.col("y") put the work that follows in the x (left) or y (right) column; S.col("end") ends them
+    col: c => `<!--col:${c}-->`,
     // Riley 12-13: a guiding line that ends "Substitute $A = B$ and $C = D$:" -> the words on one line, each substitution
     // on its own equation line (like the printed keys), so long lines don't wrap in the middle of an equation
     kc: (t, eqLine, mid = "") => {
@@ -117,7 +119,7 @@
       const sf3 = v => { if (Math.abs(v) < 1e-12) return "0"; const t = v.toPrecision(3); return t.includes("e") ? String(Number(t)) : t; };
       const out = [];
       segs.forEach(seg => {
-        const it = seg.it, html = [];
+        const it = seg.it;
         // Riley 11-20 key rule: a part with two or more stages gets plain "Step 1:", "Step 2:" lead-ins (blue), counted within the part
         const intro = it.map((x, i) => x.k === "S" && it[i + 1] && it[i + 1].k === "E" && /:\s*(<\/p>)?$/.test(x.h) && !/^<p class="say">Substitute\b/.test(x.h));
         const nSt = seg.j >= 0 ? intro.filter(Boolean).length : 0; let st = 0;
@@ -133,7 +135,11 @@
             if (symb(lines[k].l.slice(e + 3))) { lines[k].sym = true; if (k + 1 < i) lines[k + 1].subst = true; break; }
           }
         });
+        let col = null; const blocks = [];
+        const html = { push: h => blocks.push({ col, h }) };
         it.forEach(x => {
+          const cm = x.k === "O" && x.h.match(/^<!--col:(x|y|end)-->$/);
+          if (cm) { col = cm[1] === "end" ? null : cm[1]; return; }
           if (x.k === "E") {
             x.lines.forEach((l, n) => {
               const r = lines.find(z => z.x === x && z.n === n);
@@ -144,7 +150,8 @@
           } else if (x.k === "S") {
             const i = it.indexOf(x), nx = it[i + 1], ne = netFor(md(x.h));
             const seen = it.slice(0, i).some(y => y.k === "E" && y.lines.some(l => flat(l) === flat(nx && nx.lines ? nx.lines[0] : "")));
-            const rew = ne && nx && nx.k === "E" && !seen && !/^\\Sigma|^\\text\{/.test(nx.lines[0]) ? kline(blueWhy(ne)) : "";
+            const wm = ne && col && ne.match(/^(.*?)\\quad\{\\small\\text\{(\(.*?\))\}\}\s*$/);   // in a column, the reason goes on its own line
+            const rew = ne && nx && nx.k === "E" && !seen && !/^\\Sigma|^\\text\{/.test(nx.lines[0]) ? (wm ? `${kline(wm[1])}<p class="kc kwhy">${wm[2]}</p>` : kline(blueWhy(ne))) : "";
             html.push(window.SOL.kc(`${intro[i] && nSt >= 2 ? `Step ${++st}: ` : ""}${md(x.h)}`, kline, rew));
           }
           else html.push(/class="setupt"/.test(x.h) ? window.SOL.tableLines(x.h) : x.h);
@@ -154,9 +161,16 @@
           const pt = parts[j];
           if (pt && pt.type === "num" && !boxed.has(j) && pt.sym && isFinite(pt.value)) html.push(`<div class="kl">$\\displaystyle ${bold(`${pt.sym} = ${sf3(pt.value)}${pt.unit || ""}`)}$</div>`);
         });
-        const work = html.join("");
+        // consecutive x/y blocks become one two-column grid: x on the left, y on the right (how Riley writes it on the board)
+        let work = "";
+        for (let b = 0; b < blocks.length;) {
+          if (!blocks[b].col) { work += blocks[b++].h; continue; }
+          let L = "", R = "";
+          while (b < blocks.length && blocks[b].col) { if (blocks[b].col === "x") L += blocks[b].h; else R += blocks[b].h; b++; }
+          work += `<div class="kcols"><div class="kcol"><div class="kcolh">x equation</div>${L}</div><div class="kcol"><div class="kcolh">y equation</div>${R}</div></div>`;
+        }
         if (seg.j < 0 && !noParts) { out.push(...it.map(x => x.k === "E" ? x.lines.map(l => kline(blueWhy(l))).join("") : /class="setupt"/.test(x.h) ? window.SOL.tableLines(x.h) : x.h)); return; }
-        out.push(`${seg.head ? seg.head.h : ""}${work ? `<div class="kbox">${work}</div>` : ""}`);
+        out.push(`${seg.head ? seg.head.h : ""}${work ? `<div class="kbox${/kcols/.test(work) ? " kwide" : ""}">${work}</div>` : ""}`);
       });
       return out;
     },

@@ -482,10 +482,13 @@
         ]),
         S.part(0, "Acceleration"),
         // Riley 12-13: follow the question. a is in the x equation, so start there; F_N turns up unknown, so detour to the y equation, then substitute back
+        S.col("x"),
         S.say("We want $a$, so start from the x equation. Substitute $F_{gx} = mg\\sin\\theta$ and $F_{kf} = \\mu_k F_N$:"),
         S.lines([`-mg\\sin\\theta - \\mu_k F_N &= ma`]),
+        S.col("y"),
         S.say("$F_N$ is still unknown, so find it from the y equation. Substitute $F_{gy} = mg\\cos\\theta$:"),
         S.lines([`F_N - mg\\cos\\theta &= 0`, `F_N &= mg\\cos\\theta`]),
+        S.col("end"),
         S.say("Back to the x equation:"),
         S.lines([`-mg\\sin\\theta - \\mu_k F_N &= ma`]),
         S.say("Substitute $F_N = mg\\cos\\theta$:"),
