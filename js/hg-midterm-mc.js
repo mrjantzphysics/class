@@ -826,7 +826,7 @@
   // ===================== CHALLENGE QUESTIONS (Riley 12-12) =====================
   // Riley: "mix in some harder ones ... that won't appear on the exam, just so they are practicing harder questions and then the exam
   // seems a bit easier." Rule for EVERY practice exam. lv "hs" = honors challenge, "gs" = general challenge (honors harder than general).
-  // Each test swaps STRETCH[cls][unit] regular questions for challenge ones; they are tagged "Challenge" on the page.
+  // Each test swaps STRETCH[cls][unit] regular questions for challenge ones; they are not tagged (Riley 12-12); one line at the top says a few are harder.
   // None of these repeat a Unit 3 test MC (hot-air balloon, cart + box, 2m/m ramp, slowing elevator, x3/x2, punt, softball drag, chair, skaters, cart train).
 
   // ---------- honors, Unit 1 ----------
@@ -1132,7 +1132,7 @@
       setSeen(c.id, [...new Set([...all.filter(id => !pool.includes(id)), ...seen, ...groups.map(gp => gp.id)])]);
       flat = []; groups.forEach(gp => gp.qs.forEach(q => flat.push({ ...q, u: gp.u, id: gp.id })));
       let n = 0;
-      const qHtml = (q, i) => `<div class="part mc" data-i="${i}"><p class="mcstem"><b>${i + 1}.</b> ${q.chal ? '<span class="chal">Challenge</span> ' : ""}${math(q.q)}</p>
+      const qHtml = (q, i) => `<div class="part mc" data-i="${i}"><p class="mcstem"><b>${i + 1}.</b> ${math(q.q)}</p>
         <div class="opts${q.graphs ? " graphs" : q.ch.every(o => o.length <= 14) ? " row" : ""}">${q.ch.map((o, k) => `<label class="opt"><input type="radio" name="q${i}" value="${k}"><span class="ltr">${"ABCDE"[k]}</span><span>${q.graphs ? o : math(o)}</span></label>`).join("")}</div>
         <div class="why" hidden></div></div>`;
       const body = groups.map(gp => {
@@ -1143,7 +1143,7 @@
       }).join("");
       app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › ${only ? `<a href="#${c.id}-unit-${only}">Unit ${only}</a>` : `<a href="#${c.id}-midterm">Midterm Review</a>`} › Multiple Choice Practice</p>
         <h1>${title}</h1>
-        <p class="sub">${only ? `${N} quick questions on Unit ${only}: ${UNIT_NAMES[only]}, like the multiple choice on the unit test.` : `${N} questions from Units 1 to 3, like the multiple choice on the midterm.`} A few <span class="chal">Challenge</span> questions are harder than the real ${only ? "test" : "midterm"} on purpose, so the real one feels easier. Use your equation sheet and a calculator. Flag any question you want to come back to, and press Submit at the end. Take it again for new questions.</p>
+        <p class="sub">${only ? `${N} quick questions on Unit ${only}: ${UNIT_NAMES[only]}, like the multiple choice on the unit test.` : `${N} questions from Units 1 to 3, like the multiple choice on the midterm.`} A few questions are harder than the real ${only ? "test" : "midterm"} on purpose, so the real one feels easier. Use your equation sheet and a calculator. Flag any question you want to come back to, and press Submit at the end. Take it again for new questions.</p>
         <div class="mctest prob">${body}</div>
         <div class="tmres-src tmpost"><p class="btns"><span class="score" aria-live="polite"></span> <button data-a="new">New test</button></p>
         <div class="unitscore"></div></div>`;
