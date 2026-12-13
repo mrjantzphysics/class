@@ -8,7 +8,8 @@
   window.addEventListener("message", () => window.TESTMODE._msg && window.TESTMODE._msg());
   window.TESTMODE = {
     attach(o) {
-      const n = o.pages.length, st = { done: false, flags: o.pages.map(() => false), marks: null };
+      // Riley 12-12: o.nolist hides the number list (and the "↑ Question list" link) on any test, like tests over 25 questions
+      const n = o.pages.length, list = !o.nolist && n <= 25, st = { done: false, flags: o.pages.map(() => false), marks: null };
       const head = document.createElement("div"); head.className = "tmhead";
       const bar = document.createElement("div"); bar.className = "tmbar";
       document.querySelectorAll("a.tmup").forEach(a => a.remove());
@@ -17,7 +18,7 @@
       const wrap = document.createElement("div"); wrap.className = "tmwrap";
       const main = document.createElement("div"); main.className = "tmmain";
       const side = document.createElement("aside"); side.className = "tmside";
-      o.host.before(wrap); main.append(head, o.host, bar); wrap.append(main, side); if (n <= 25) document.body.append(up);   // no question list on long tests, so no "↑ Question list" link
+      o.host.before(wrap); main.append(head, o.host, bar); wrap.append(main, side); if (list) document.body.append(up);   // no question list on long tests, so no "↑ Question list" link
       o.host.classList.add("tmpages", "tmscroll");
       up.onclick = e => { e.preventDefault(); head.scrollIntoView({ behavior: "smooth" }); };
       // a flag on every question
@@ -37,7 +38,7 @@
         const btn = k => `<button type="button" data-q="${k}" class="${o.answered(k) ? "ans " : ""}${st.flags[k] ? "flag " : ""}${st.done ? (st.marks[k] ? "right" : "wrong") : ""}" aria-label="Question ${k + 1}${st.flags[k] ? ", flagged" : ""}">${k + 1}${st.flags[k] ? "<i>⚑</i>" : ""}</button>`;
         const fl = st.flags.map((f, k) => f ? k : -1).filter(k => k >= 0);
         head.innerHTML = `<p class="ptmix"><b>${esc(o.title)}</b> · ${st.done ? "Submitted" : `${n} question${n > 1 ? "s" : ""}`}${!st.done && fl.length ? ` · Flagged: ${qlinks(fl)}` : ""}</p>
-          ${n > 1 && !groups ? (false ? `<div class="tmgroups">${groups.map(G => `<div class="tmgrow"><span class="tmgl">${esc(G.g)}</span><p class="tnav tsm" role="group" aria-label="${esc(G.g)}">${G.ks.map(k => btn(k)).join("")}</p></div>`).join("")}</div>` : `<p class="tnav tsm" role="group" aria-label="Jump to a question">${o.pages.map((_, k) => btn(k)).join("")}</p>`) : ""}`;
+          ${n > 1 && !groups && list ? (false ? `<div class="tmgroups">${groups.map(G => `<div class="tmgrow"><span class="tmgl">${esc(G.g)}</span><p class="tnav tsm" role="group" aria-label="${esc(G.g)}">${G.ks.map(k => btn(k)).join("")}</p></div>`).join("")}</div>` : `<p class="tnav tsm" role="group" aria-label="Jump to a question">${o.pages.map((_, k) => btn(k)).join("")}</p>`) : ""}`;
         head.querySelectorAll("[data-q]").forEach(b => b.onclick = () => jump(+b.dataset.q));
         head.querySelectorAll("[data-j]").forEach(a => a.onclick = e => { e.preventDefault(); jump(+a.dataset.j); });
       }
@@ -60,7 +61,7 @@
         o.pages.forEach((pg, k) => pg.classList.add(st.marks[k] ? "tmright" : "tmwrong"));
         const right = st.marks.filter(Boolean).length;
         side.innerHTML = `<div class="prob setsum tmbox"><h2>Results</h2><p class="tscore"><b>${right} of ${n}</b> questions right</p>
-          ${n > 1 ? `<p class="small">${n <= 25 ? "The numbers at the top are green for right and red for missed. Click one to see that question." : "Missed questions are marked in red."}</p>` : ""}</div>`;
+          ${n > 1 ? `<p class="small">${list ? "The numbers at the top are green for right and red for missed. Click one to see that question." : "Missed questions are marked in red."}</p>` : ""}</div>`;
         const box = side.querySelector(".tmbox");
         if (o.results) box.append(o.results);
         side.querySelectorAll("[data-q]").forEach(b => b.onclick = () => jump(+b.dataset.q));

@@ -24,3 +24,8 @@ console.log("bank", BANK.length, "h", BANK.filter(b=>b.u).length, "general", BAN
   }
   console.log("challenge count/level problems", off, "challenge templates used", Object.keys(seenIds).length, "of", BANK.filter(b => /s$/.test(b.lv)).length);
 }
+// Riley 12-12: step-by-step answers render with no broken values
+{ let badSol = 0, withSol = 0;
+  for (let r = 0; r < 300; r++) for (const cls of ["honors", "general"]) buildTest(cls, []).forEach(g => g.qs.forEach(q => { if (!q.sol) return; withSol++;
+    const s = q.sol.join(" "); if (/NaN|undefined|Infinity|null|\[object/.test(s) || !q.sol.some(l => l[0] === "!")) { if (badSol++ < 5) console.log("BAD SOL", g.id, s.slice(0, 200)); } }));
+  console.log("step answers checked", withSol, "bad", badSol); }
