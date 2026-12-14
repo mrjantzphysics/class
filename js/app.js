@@ -1099,7 +1099,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       ${U.test.length ? `<div class="htest"><h4>Review</h4><div class="hrev">${U.test.map(l => `<a href="${l.href}">${esc(l.name)}${l.note ? `<small>${esc(l.note)}</small>` : ""}</a>`).join("")}</div></div>` : ""}
       <div class="hcols">${U.groups.map(g => `<div class="hcol"><h4>${g.href ? `<a href="${g.href}">${esc(g.title)}</a>` : esc(g.title)}${g.mix ? ` <a class="hmix" href="${g.mix}">Mix ›</a>` : ""}</h4><ul class="hl">${g.links.map(li).join("")}</ul></div>`).join("")}</div>`;
     const dd = (sum, n, inner, open) => `<details class="hdd"${open ? " open" : ""}><summary><span>${sum}</span>${n ? `<small>${n}</small>` : ""}</summary>${inner}</details>`;
-    const mid = (window.MIDTERM || {})[c.id] ? dd("Midterm", "", `<div class="hcols hmid"><ul class="hl">${[{ name: "Midterm Review", href: `#${c.id}-midterm` }, ...(mc ? [{ name: "Midterm Multiple Choice Practice Test", href: `#${c.id}-midterm-test`, note: "25 questions, new ones each time" }, { name: "Practice Test without Advanced", href: `#${c.id}-midterm-test-core`, note: "Basic and Target questions only" }] : [])].map(li).join("")}</ul></div>`) : "";
+    const mid = (window.MIDTERM || {})[c.id] ? dd("Midterm", "", `<div class="hcols hmid"><ul class="hl">${[{ name: "Midterm Review", href: `#${c.id}-midterm` }, ...(mc ? [{ name: "Midterm Multiple Choice Practice Test", href: `#${c.id}-midterm-test`, note: "25 questions, new ones each time" }, { name: "Practice Test: Midterm Level", href: `#${c.id}-midterm-test-core`, note: "no ●●● Advanced questions" }] : [])].map(li).join("")}</ul></div>`) : "";
     app.innerHTML = `<h1>${esc(c.name)} · Online Practice</h1>
       ${units.map(U => dd(`Unit ${U.u.num}: ${esc(U.u.title)}`, `${U.n} problem types`, body(U), U.u.num === cur)).join("")}${mid}`;
   }
@@ -2156,7 +2156,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <p class="mpw">${esc(X.mc)}</p>
           <p>On the practice test, the dots show how hard each question is:</p>
           <ul class="mdots"><li>${dots(1)}<span><b>Basic:</b> like the easier midterm questions</span></li><li>${dots(2)}<span><b>Target:</b> like the harder midterm questions</span></li><li>${dots(3)}<span><b>Advanced:</b> harder than the midterm, on purpose</span></li></ul>
-          ${window.HG_MC_VIEW ? `<a class="mpgo" href="#${c.id}-midterm-test">Multiple Choice Practice Test ›</a> <a class="mpgo" href="#${c.id}-midterm-test-core">Practice Test without Advanced ›</a>` : ""}
+          ${window.HG_MC_VIEW ? `<a class="mpgo" href="#${c.id}-midterm-test-core">Practice Test: Midterm Level ›</a> <a class="mpgo" href="#${c.id}-midterm-test">Practice Test: With Advanced ›</a>` : ""}
         </div></div>
         <div class="mpart"><div class="mph"><span>Part 2 · ${X.points.lab} points</span>Lab Practical with a Partner</div><div class="mpb">
           <p class="mpw">${esc(X.lab)}</p>
@@ -2180,8 +2180,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <a class="mr" href="${M.files[0].url}" target="_blank" rel="noopener"><span class="n">1</span><span class="t">Review Guide</span><span class="d">What to know for each unit</span><span class="go">›</span></a>
           <a class="mr" href="${M.files[1].url}" target="_blank" rel="noopener"><span class="n">2</span><span class="t">Midterm Practice</span><span class="d">Warm-up by unit, then mixed practice</span><span class="go">›</span></a>
           <div class="mk">Check your work: <a href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a> · <a href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></div>
-          ${window.HG_MC_VIEW ? `<a class="mr" href="#${c.id}-midterm-test"><span class="n">3</span><span class="t">Multiple Choice Practice Test</span><span class="d">25 questions, new ones each time</span><span class="go">›</span></a>
-          <div class="mk">Only midterm-level questions: <a href="#${c.id}-midterm-test-core">Practice Test without Advanced</a> (Basic and Target, no ●●● questions)</div>` : ""}
+          ${window.HG_MC_VIEW ? `<div class="mr mrpick"><span class="n">3</span><div class="mrb"><span class="t">Multiple Choice Practice Test</span> <span class="d">25 questions, new ones each time. Pick a version:</span>
+            <div class="mvers">
+              <a href="#${c.id}-midterm-test-core"><b>Midterm Level ›</b><span>${dots(1)} Basic and ${dots(2)} Target only, like the real midterm</span></a>
+              <a href="#${c.id}-midterm-test"><b>With Advanced ›</b><span>Adds a few ${dots(3)} questions harder than the midterm. Like warming up with a weighted bat: when you swing the real one, it feels lighter.</span></a>
+            </div></div></div>` : ""}
           ${(window.LAB_PRACTICE || {})[c.id] ? `<a class="mr" href="#${c.id}-midterm-lab"><span class="n">${window.HG_MC_VIEW ? 4 : 3}</span><span class="t">Lab Practical Practice</span><span class="d">Problem types for each station, with new sample data each time</span><span class="go">›</span></a>` : ""}
         </div>
         <h2 class="mh">Extra help</h2>

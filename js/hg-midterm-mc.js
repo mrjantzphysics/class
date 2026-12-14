@@ -1143,7 +1143,7 @@
   const UNIT_NAMES = { 1: "1D Kinematics", 2: "Vectors and Projectile Motion", 3: "Forces and Newton's Laws" };
 
   window.HG_MC_VIEW = function (app, c, only, core) {   // core: #<cls>-midterm-test-core, no Advanced questions (Riley 12-14)
-    const N = only ? ONLY_N : TOTAL, title = only ? `Unit ${only} Multiple Choice Practice` : core ? "Midterm Multiple Choice Practice: No Advanced" : "Midterm Multiple Choice Practice";
+    const N = only ? ONLY_N : TOTAL, title = only ? `Unit ${only} Multiple Choice Practice` : core ? "Midterm Multiple Choice Practice: Midterm Level" : "Midterm Multiple Choice Practice";
     document.title = `${title} · ${c.name}`;
     let groups = [], flat = [];
     const draw = () => {
@@ -1166,7 +1166,7 @@
       }).join("");
       app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › ${only ? `<a href="#${c.id}-unit-${only}">Unit ${only}</a>` : `<a href="#${c.id}-midterm">Midterm Review</a>`} › Multiple Choice Practice</p>
         <h1>${title}</h1>
-        <p class="sub">${only ? `${N} quick questions on Unit ${only}: ${UNIT_NAMES[only]}, like the multiple choice on the unit test.` : `${N} questions from Units 1 to 3, like the multiple choice on the midterm.`} ${core ? `Each question shows its difficulty: ${mark(1)} Basic or ${mark(2)} Target. This version leaves out the ${mark(3)} Advanced questions, so every question is at the level of the real midterm (<a href="#${c.id}-midterm-test">full practice test with Advanced questions</a>).` : `Each question shows its difficulty: ${mark(1)} Basic, ${mark(2)} Target, ${mark(3)} Advanced. Advanced questions are harder than the real ${only ? "test" : "midterm"} on purpose, so the real one feels easier.${only ? "" : ` Want only midterm-level questions? Try the <a href="#${c.id}-midterm-test-core">practice test without Advanced</a>.`}`} Use your equation sheet and a calculator. Flag any question you want to come back to, and press Submit at the end. Take it again for new questions.</p>
+        <p class="sub">${only ? `${N} quick questions on Unit ${only}: ${UNIT_NAMES[only]}, like the multiple choice on the unit test.` : `${N} questions from Units 1 to 3, like the multiple choice on the midterm.`} ${core ? `Each question shows its difficulty: ${mark(1)} Basic or ${mark(2)} Target. This version leaves out the ${mark(3)} Advanced questions, so every question is at the level of the real midterm. Ready for more? Try the <a href="#${c.id}-midterm-test">version with Advanced questions</a>.` : `Each question shows its difficulty: ${mark(1)} Basic, ${mark(2)} Target, ${mark(3)} Advanced. Advanced questions are harder than the real ${only ? "test" : "midterm"} on purpose, like warming up with a weighted bat, so the real one feels easier.${only ? "" : ` Want only midterm-level questions? Try the <a href="#${c.id}-midterm-test-core">Midterm Level version</a>.`}`} Use your equation sheet and a calculator. Flag any question you want to come back to, and press Submit at the end. Take it again for new questions.</p>
         <div class="mctest prob">${body}</div>
         <div class="tmres-src tmpost"><p class="btns"><span class="score" aria-live="polite"></span> <button data-a="new">New test</button></p>
         <div class="unitscore"></div></div>`;
