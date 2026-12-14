@@ -93,6 +93,9 @@
       }
       if (hash === `${c.id}-info`) return { view: "landing", c };   // Riley 12-08: Course Info page removed
       if (hash === `${c.id}-midterm` && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab };
+      // Riley 12-14: Concepts and Misconceptions (js/concepts.js): #<cls>-midterm-ideas|misconceptions|asn[-uN]
+      const con = hash.match(new RegExp(`^${c.id}-midterm-(ideas|misconceptions|asn)(?:-u(\\d))?$`));
+      if (con && window.CONCEPT_VIEW && (window.MIDTERM || {})[c.id]) return { view: "hgcon", c, kind: con[1], un: con[2] ? +con[2] : 1 };
       const mct = hash.match(new RegExp(`^${c.id}-midterm-test(?:-u(\\d))?$`));
       if (mct && window.HG_MC_VIEW && (window.MIDTERM || {})[c.id]) return { view: "hgmc", c, only: mct[1] ? +mct[1] : 0 };
       // Riley 12-13: lab practical practice by station theme (js/practice-lab.js); #<cls>-midterm-lab-practice.<type> opens one
@@ -2137,7 +2140,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${window.HG_MC_VIEW ? `<a class="mr" href="#${c.id}-midterm-test"><span class="n">3</span><span class="t">Multiple Choice Practice Test</span><span class="d">25 questions, new ones each time</span><span class="go">›</span></a>` : ""}
           ${(window.LAB_PRACTICE || {})[c.id] ? `<a class="mr" href="#${c.id}-midterm-lab"><span class="n">${window.HG_MC_VIEW ? 4 : 3}</span><span class="t">Lab Practical Practice</span><span class="d">Problem types for each station, with new sample data each time</span><span class="go">›</span></a>` : ""}
         </div>
-        <h2 class="mh">Extra help by unit</h2>
+        <h2 class="mh">Extra help</h2>
         <p class="small">Stuck on a unit? Reread its slides, use its review sheet, or try online practice with new numbers every time.</p>
         <div class="mcards">${M.units.map(u => `<div class="mcard">
           <div class="mhead u${u.n}"><span>Unit ${u.n}</span>${esc(u.title)}</div>
@@ -2145,7 +2148,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${u.review.length ? row(u.review[0].title, u.review[0].url, u.review[1] ? null : "") : ""}
           ${u.review[1] ? `<p class="msub">Answers: ${u.review.slice(1).map(k => `<a href="${k.url}" target="_blank" rel="noopener">${esc(k.title)}</a>`).join(" · ")}</p>` : ""}
           ${row("Online Practice", `#${c.id}-midterm-u${u.n}`, `${u.practice.filter(k => PRACTICE[k]).length} problem types`)}
-        </div>`).join("")}</div>
+        </div>`).join("")}${window.CONCEPT_VIEW ? `<div class="mcard">
+          <div class="mhead ucon"><span>Units 1 to 3</span>Concepts and Misconceptions</div>
+          ${row("Big Ideas Sheet", `#${c.id}-midterm-ideas`, "")}
+          ${M.ideasPdf ? `<p class="msub">Print it: <a href="${M.ideasPdf}" target="_blank" rel="noopener">PDF</a></p>` : ""}
+          ${row("Misconception Check", `#${c.id}-midterm-misconceptions`, "")}
+          ${row("Always, Sometimes, Never", `#${c.id}-midterm-asn`, "")}
+        </div>` : ""}</div>
       </div>`;
   }
 
@@ -2169,6 +2178,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     ({ home, midterm: midtermView, frqpage: frqPageView, mcpage: mcPageView, labs: labsView, apprep: apPrepView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, split: splitView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
       psmc: f => window.PS_MC_VIEW(app, f.c),
       hgmc: f => window.HG_MC_VIEW(app, f.c, f.only),
+      hgcon: f => window.CONCEPT_VIEW(app, f.c, f.kind, f.un),
       psquiz: f => window.PS_PRACTICE_VIEW(app, f.c, null, 0, { title: "Midterm Review Quiz", gen: () => window.PS_QUIZ_SET((window.PS_UNITS || []).map(u => u.n)),
         head: `<p class="crumb"><a href="#${f.c.id}-midterm">Midterm Review</a> › Review quiz</p><h2 class="first">Midterm Review Quiz</h2>
           <p>Level 1 and Level 2 questions from Units 1-6, like the midterm. You can use your periodic table. Flag any question you want to come back to, and press Submit at the end to see your score for each unit. New questions gives you a fresh quiz.</p>` }) })[f.view](f);
