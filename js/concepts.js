@@ -72,6 +72,29 @@
     fric: GROUND() + BOX(72, 62, 40, 34) + arrow(118, 52, 168, 52, B) + T(136, 46, "v", B) + arrow(70, 90, 28, 90, R) + T(40, 84, "F_kf", R),
     thrown: path("M15 100 Q90 0 170 100") + ball(60, 58) + arrow(60, 68, 60, 106, R) + T(66, 100, "F_g", R) + `<g opacity=".5">${arrow(68, 52, 108, 34)}</g><line x1="78" y1="32" x2="98" y2="54" stroke="${R}" stroke-width="2.5"/>` + T(110, 34, "throw?", undefined, 11) + T(10, 122, "only gravity", undefined, 11),
     cruise: GROUND() + BOX(60, 62, 46, 34) + arrow(58, 80, 22, 80, R) + arrow(108, 80, 144, 80, R) + T(18, 72, "F_kf", undefined, 11) + T(124, 72, "F_P", undefined, 11) + arrow(70, 44, 130, 44, B) + T(140, 48, "v", B) + T(30, 120, "balanced: constant v", undefined, 11),
+    // ---- added 12-14 (more problems) ----
+    xtSteep: axes("x") + `<line x1="20" y1="100" x2="105" y2="18" stroke="${B}" stroke-width="2.5"/><line x1="20" y1="100" x2="165" y2="68" stroke="${R}" stroke-width="2.5"/>` + T(110, 24, "steeper: faster", B, 11) + T(128, 62, "slower", R, 11) + T(70, 98, "straight lines: a = 0", undefined, 11),
+    xtCurve: axes("x") + `<path d="M20 100 Q110 100 165 18" fill="none" stroke="${B}" stroke-width="2.5"/>` + T(30, 30, "slope keeps growing:", undefined, 11) + T(30, 44, "speeding up", undefined, 11),
+    vtDown: axes("v") + `<line x1="20" y1="28" x2="160" y2="82" stroke="${B}" stroke-width="2.5"/>` + T(70, 30, "v > 0: moving forward", undefined, 11) + T(30, 98, "sloping down: slowing", undefined, 11),
+    dropDist: `<line x1="40" y1="124" x2="140" y2="124" stroke="currentColor" stroke-width="1.5"/>` + [[8, "0 s"], [20, "1 s"], [56, "2 s"], [116, "3 s"]].map(([y, l]) => ball(60, y, 4) + `<line x1="68" y1="${y}" x2="100" y2="${y}" stroke="${L}" stroke-dasharray="2 3"/>` + T(104, y + 4, l, undefined, 11)).join("") + T(124, 76, "gaps", R, 11) + T(124, 88, "grow", R, 11),
+    vtRect: axes("v") + `<rect x="20" y="60" width="120" height="45" fill="var(--ctint)"/><line x1="20" y1="60" x2="140" y2="60" stroke="${B}" stroke-width="2.5"/>` + T(40, 88, "area = vt = Δx", undefined, 11) + T(40, 52, "slope = 0: a = 0", B, 11),
+    signsUp: GROUND() + BOX(70, 66, 40, 26) + arrow(115, 46, 165, 46, B) + T(132, 40, "v (+)", B) + arrow(115, 24, 155, 24, R) + T(122, 18, "a (+)", R) + T(30, 120, "same signs: speeding up", undefined, 11),
+    sameVPos: `<line x1="5" y1="50" x2="175" y2="50" stroke="${L}"/><line x1="5" y1="100" x2="175" y2="100" stroke="${L}"/>` + BOX(60, 26, 34, 22, "A") + arrow(98, 37, 138, 37, B) + BOX(60, 76, 34, 22, "B") + arrow(98, 87, 138, 87, B) + T(10, 122, "same v, side by side", undefined, 11),
+    sameVApart: `<line x1="5" y1="50" x2="175" y2="50" stroke="${L}"/><line x1="5" y1="100" x2="175" y2="100" stroke="${L}"/>` + BOX(14, 26, 34, 22, "A") + arrow(52, 37, 92, 37, B) + BOX(100, 76, 34, 22, "B") + arrow(138, 87, 176, 87, B) + T(10, 122, "same v, different places", undefined, 11),
+    tossBack: GROUND(116) + `<line x1="90" y1="18" x2="90" y2="110" stroke="${L}" stroke-dasharray="3 4"/>` + ball(60, 104) + arrow(60, 94, 60, 44, B) + T(30, 40, "v_i up", B, 11) + ball(120, 104) + arrow(120, 44, 120, 94, B) + T(126, 40, "same speed", B, 11) + T(128, 52, "down", B, 11),
+    addOrder: arrow(20, 110, 20, 60, B) + arrow(20, 60, 140, 60, B) + arrow(20, 110, 140, 110, G) + arrow(140, 110, 140, 60, G) + arrow(20, 110, 138, 61, R) + T(24, 52, "5 N, then 12 E", B, 11) + T(40, 124, "12 E, then 5 N", G, 11) + T(146, 66, "13 m", R, 11),
+    compSides: `<line x1="20" y1="110" x2="150" y2="110" stroke="${B}" stroke-width="2" stroke-dasharray="5 3"/><line x1="150" y1="110" x2="150" y2="30" stroke="${B}" stroke-width="2" stroke-dasharray="5 3"/>` + arrow(20, 110, 150, 30) + T(60, 62, "v") + T(76, 124, "v_x", B, 11) + T(156, 74, "v_y", B, 11) + T(10, 16, "each part is shorter than v", undefined, 11),
+    landV: `<rect x="5" y="40" width="40" height="80" fill="none" stroke="currentColor" stroke-width="2"/>` + `<path d="M45 30 Q110 32 135 110" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>` + `<circle cx="116" cy="70" r="4" fill="currentColor"/>` + arrow(116, 70, 141, 70, B) + arrow(141, 70, 141, 106, B) + arrow(116, 70, 141, 106) + T(120, 62, "v_x", B, 11) + T(146, 92, "v_y", B, 11) + T(112, 100, "v", undefined, 11) + T(56, 16, "lands at an angle", undefined, 11),
+    heights: `<rect x="8" y="84" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2"/><rect x="96" y="30" width="36" height="90" fill="none" stroke="currentColor" stroke-width="2"/>` + `<path d="M44 84 Q64 86 74 120" fill="none" stroke="${B}" stroke-dasharray="4 3"/><path d="M132 30 Q160 32 172 120" fill="none" stroke="${R}" stroke-dasharray="4 3"/>` + T(8, 20, "higher: longer fall,", undefined, 11) + T(8, 34, "more time", undefined, 11),
+    boatDown: `<rect x="5" y="18" width="170" height="92" fill="var(--ctint)"/>` + arrow(20, 40, 100, 40, B) + T(40, 34, "kayak 4", B, 11) + arrow(100, 40, 160, 40, G) + T(112, 56, "river 3", G, 11) + arrow(20, 84, 160, 84, R) + T(40, 102, "7 m/s past the shore", R, 11),
+    boatUp: `<rect x="5" y="18" width="170" height="92" fill="var(--ctint)"/>` + arrow(20, 40, 100, 40, B) + T(40, 34, "kayak 4", B, 11) + arrow(100, 56, 40, 56, G) + T(104, 60, "river 3", G, 11) + arrow(20, 86, 40, 86, R) + T(46, 90, "1 m/s past the shore", R, 11),
+    sym: GROUND(110) + path("M15 110 Q90 -20 165 110") + `<line x1="90" y1="45" x2="90" y2="110" stroke="${L}" stroke-dasharray="3 4"/>` + ball(90, 45) + T(22, 100, "up: 1.5 s", B, 11) + T(112, 100, "down: 1.5 s", B, 11) + T(40, 124, "same height: same time", undefined, 11),
+    marb2: `<rect x="5" y="40" width="40" height="80" fill="none" stroke="currentColor" stroke-width="2"/>` + `<path d="M45 40 Q75 42 88 120" fill="none" stroke="${B}" stroke-dasharray="4 3"/><path d="M45 40 Q120 42 135 120" fill="none" stroke="${R}" stroke-dasharray="4 3"/>` + T(76, 112, "0.8 m", B, 10) + T(136, 112, "1.6 m", R, 10) + T(52, 18, "2× the speed: 2× as far", undefined, 11),
+    fgTwo: ball(50, 40, 6) + arrow(50, 48, 50, 72, R) + T(56, 68, "F_g", R, 11) + ball(125, 40, 14) + arrow(125, 56, 125, 112, R) + T(131, 104, "F_g", R, 11) + T(10, 124, "bigger F_g, same a = g", undefined, 11),
+    moon: T(28, 16, "Earth", undefined, 11) + T(118, 16, "Moon", undefined, 11) + GROUND(70) + BOX(26, 46, 34, 24, "6 kg") + arrow(43, 58, 43, 116, R) + T(50, 110, "F_g", R, 11) + BOX(114, 46, 34, 24, "6 kg") + arrow(131, 58, 131, 80, R) + T(138, 82, "F_g", R, 11) + `<line x1="90" y1="8" x2="90" y2="120" stroke="${L}"/>`,
+    pairBook: GROUND(110) + `<rect x="30" y="70" width="120" height="6" fill="currentColor"/><line x1="40" y1="76" x2="40" y2="110" stroke="currentColor" stroke-width="3"/><line x1="140" y1="76" x2="140" y2="110" stroke="currentColor" stroke-width="3"/>` + BOX(72, 48, 36, 22) + arrow(90, 59, 90, 22) + T(96, 30, "F_N", undefined, 11) + arrow(90, 59, 90, 100) + T(96, 98, "F_g", undefined, 11) + T(10, 12, "both act on the book", undefined, 11),
+    shoe: GROUND(90) + `<path d="M50 90 V62 h22 v16 h40 q10 0 10 12 z" fill="var(--cbg)" stroke="currentColor" stroke-width="2"/>` + arrow(70, 98, 125, 98, G) + T(78, 114, "F_sf on the shoe", G, 11) + T(10, 20, "shoe pushes the ground back,", undefined, 11) + T(10, 34, "ground pushes the shoe forward", undefined, 11),
+    elevConst: `<rect x="45" y="10" width="110" height="110" fill="none" stroke="currentColor" stroke-width="2"/>` + BOX(80, 50, 40, 40) + arrow(100, 70, 100, 26) + arrow(100, 70, 100, 114) + T(106, 34, "F_N") + T(106, 112, "F_g") + arrow(170, 40, 170, 90, B) + T(160, 104, "v", B) + T(4, 60, "a = 0", R, 11),
   };
   const sv = k => `<svg viewBox="0 0 180 128" role="img" aria-label="diagram">${F[k] || ""}</svg>`;
 
@@ -132,6 +155,36 @@
         q: "Mrs. Gordon runs one full lap around a 400 m track and stops where she started. Her displacement is",
         ch: ["400 m", "200 m", "0 m", "−400 m"], a: 2,
         miss: [["Distance and displacement are the same thing.", "400 m is the distance. Displacement only cares about start and finish."], ["Displacement is half the lap.", "She ends where she started, so start to finish is zero."], null, ["Coming back makes it negative.", "She comes back exactly to the start, so the displacement is zero."]] },
+      { fig: "xtSteep", claim: "On a position–time graph, a steeper straight line means a bigger acceleration.",
+        chain: ["It's an x–t graph", "Slope = velocity", "A steeper line means a bigger velocity", "A straight line has a constant slope, so $a = 0$"],
+        q: "On a position–time graph, Mr. Peck's line and Ivy's line are both straight, and Ivy's is steeper. Which is true?",
+        ch: ["Ivy has the bigger acceleration", "Ivy is moving faster", "they have the same velocity", "Mr. Peck is moving faster"], a: 1,
+        miss: [["A steeper x–t line means more acceleration.", "Slope on an x–t graph is velocity. Straight lines mean $a = 0$ for both."], null, ["Straight lines mean the same velocity.", "Different slopes mean different velocities."], ["The less steep line is faster.", "A steeper x–t line covers more distance each second, so Ivy is faster."]] },
+      { fig: "constV", claim: "An object moving fast must have a big acceleration.",
+        chain: ["Acceleration is how fast the velocity changes", "A train cruises at a steady 30 m/s", "Its velocity isn't changing", "So $a = 0$, no matter how fast it goes"],
+        q: "Mr. Madigan's train moves along a straight track at a constant 30 m/s. Its acceleration is",
+        ch: ["30 m/s²", "0 m/s²", "9.8 m/s²", "it depends on how long it travels"], a: 1,
+        miss: [["Fast means a big acceleration.", "Speed and acceleration are different. The velocity doesn't change, so $a = 0$."], null, ["Every moving object has $a = g$.", "$g$ is for free fall. The train isn't falling."], ["Acceleration builds up over time.", "The velocity stays 30 m/s the whole time, so $a = 0$ the whole time."]] },
+      { fig: "xtCurve", claim: "A curved line on a position–time graph means the object moves along a curved path.",
+        chain: ["An x–t graph shows position against time, not the path", "Slope = velocity", "The curve keeps getting steeper", "So the velocity grows: it's speeding up"],
+        q: "Mrs. Codding's position–time graph for her dog is a curve that gets steeper and steeper. The dog is",
+        ch: ["running in a curve", "speeding up", "slowing down", "moving at constant speed"], a: 1,
+        miss: [["The graph is a picture of the path.", "An x–t graph shows position against time. The dog can run in a straight line."], null, ["A curve means slowing down.", "Steeper means a bigger slope, so a bigger velocity."], ["A smooth line means constant speed.", "Only a straight x–t line means constant speed. This slope keeps growing."]] },
+      { fig: "vtDown", claim: "A velocity–time line that slopes down means the object is moving backward.",
+        chain: ["It's a v–t graph", "Above the axis: $v$ is positive, so it moves forward", "Sloping down: $v$ is getting smaller", "So it's moving forward and slowing down"],
+        q: "Margot's bike has a velocity–time graph that slopes down from 6 m/s to 2 m/s. During that time, she is",
+        ch: ["moving backward", "moving forward and slowing down", "moving forward and speeding up", "at rest"], a: 1,
+        miss: [["Sloping down means moving backward.", "Her velocity stays positive the whole time, so she keeps moving forward."], null, ["Any change in velocity means speeding up.", "Her velocity drops from 6 m/s to 2 m/s, so she slows down."], ["Sloping down means stopped.", "Her velocity is never zero during that time."]] },
+      { fig: "dropDist", claim: "If a dropped object falls for twice as long, it falls twice as far.",
+        chain: ["Dropped from rest: distance fallen $= \\dfrac{1}{2}gt^2$", "Distance depends on $t^2$", "Twice the time: $2^2 = 4$ times the distance", "It speeds up, so each second covers more ground"],
+        q: "Ivy's ball is dropped from rest and falls 4.9 m in the first 1.0 s. How far has it fallen after 2.0 s?",
+        ch: ["9.8 m", "19.6 m", "14.7 m", "2.5 m"], a: 1,
+        miss: [["Twice the time means twice the distance.", "Distance depends on $t^2$: $\\dfrac{1}{2}(9.8)(2.0)^2 = 19.6$ m."], null, ["Add $g$ for the extra second.", "$g$ is an acceleration, not a distance. Use $\\dfrac{1}{2}gt^2 = 19.6$ m."], ["It covers less distance as it falls.", "It speeds up, so it covers more distance each second, not less."]] },
+      { fig: "vtRect", claim: "The area under a velocity–time graph gives the acceleration.",
+        chain: ["It's a v–t graph", "Slope = acceleration", "Area = velocity × time", "So area = displacement"],
+        q: "Mr. White's velocity–time graph is a flat line at 4 m/s from 0 s to 5 s. The area under the line tells you",
+        ch: ["his acceleration: 20 m/s²", "his displacement: 20 m", "his velocity: 20 m/s", "his acceleration: 0.8 m/s²"], a: 1,
+        miss: [["Area gives acceleration.", "Slope gives acceleration, and the slope here is zero. Area $= (4)(5) = 20$ m."], null, ["Area gives velocity.", "Velocity is the height of the line, 4 m/s. Area = velocity × time = displacement."], ["Divide $v$ by $t$ to get the acceleration.", "That needs a change in velocity. Here $v$ doesn't change, so $a = 0$."]] },
     ],
     2: [
       { fig: "marb", claim: "A ball launched horizontally stays in the air longer than one dropped from the same height.",
@@ -164,6 +217,36 @@
         q: "Mr. Madigan aims his boat straight across a river that flows to the east. Where does he land on the other side?",
         ch: ["directly across", "downstream (east)", "upstream (west)", "he can't cross"], a: 1,
         miss: [["Where you aim is where you go.", "The current carries the boat east the whole time it crosses."], null, ["The boat fights the current and goes upstream.", "He aims straight across, so nothing pushes him west."], ["A current stops a boat from crossing.", "The current is sideways, so it doesn't change how fast he crosses."]] },
+      { fig: "addOrder", claim: "The order you add vectors changes the resultant.",
+        chain: ["Add tip to tail", "North then east, or east then north", "Both routes end at the same point", "Same resultant: $\\sqrt{5^2 + 12^2} = 13$ m"],
+        q: "Mr. Peck runs 5 m north and then 12 m east. Mrs. Gordon starts at the same spot and runs 12 m east and then 5 m north. Compared with Mr. Peck's displacement, Mrs. Gordon's is",
+        ch: ["bigger", "smaller", "the same", "in the opposite direction"], a: 2,
+        miss: [["The last move counts more.", "Order doesn't matter when you add vectors. Both end 13 m away at the same spot."], ["The first move counts more.", "Order doesn't matter when you add vectors. Both end 13 m away at the same spot."], null, ["Switching the order flips the direction.", "Both end at the same point, so the displacements point the same way."]] },
+      { fig: "compSides", claim: "A component of a vector can be bigger than the vector itself.",
+        chain: ["The vector is the hypotenuse of a right triangle", "The components are the two legs", "A leg is always shorter than the hypotenuse", "So no component is bigger than the vector"],
+        q: "Mr. Graham hits a golf ball at 20 m/s at an angle above the horizontal. Which could NOT be its horizontal velocity ($v_{ix}$)?",
+        ch: ["8 m/s", "15 m/s", "19 m/s", "25 m/s"], a: 3,
+        miss: [["A component can't be that small.", "$v_{ix} = (20)\\cos\\theta$. A steep launch gives a small $v_{ix}$, like 8 m/s."], ["A component has to be much smaller than the vector.", "Any value under 20 m/s works for some angle."], ["A component has to be much smaller than the vector.", "A low, flat launch gives a $v_{ix}$ just under 20 m/s."], null] },
+      { fig: "landV", claim: "Just before a horizontally launched object lands, its velocity points straight down.",
+        chain: ["x-world: $a_x = 0$, so $v_x$ never changes", "y-world: $v_y$ grows on the way down", "At landing it has both $v_x$ and $v_y$", "So the velocity points down and forward, at an angle"],
+        q: "Mr. Lehman rides off the flat end of a dock into a lake. Just before he hits the water, his velocity points",
+        ch: ["straight down", "straight forward", "down and forward, at an angle", "down and backward, at an angle"], a: 2,
+        miss: [["Falling objects end up moving straight down.", "His $v_x$ never goes away, because $a_x = 0$."], ["Only the launch velocity matters.", "Gravity adds to $v_y$ the whole way down."], null, ["Something pushes him back as he falls.", "Nothing acts sideways, so $v_x$ still points forward."]] },
+      { fig: "boatDown", claim: "A kayak's speed relative to the shore is the same as its speed in the water.",
+        chain: ["The water itself moves at 3 m/s", "The kayak moves 4 m/s relative to the water", "Same direction: add the velocities", "$4 + 3 = 7$ m/s relative to the shore"],
+        q: "Mrs. Codding paddles her kayak downstream at 4 m/s relative to the water. The river flows at 3 m/s. Her speed relative to the shore is",
+        ch: ["1 m/s", "4 m/s", "5 m/s", "7 m/s"], a: 3,
+        miss: [["Always subtract the current.", "She goes with the current, so the velocities add."], ["The current doesn't count.", "The water carries her too, so add its 3 m/s."], ["Always use the Pythagorean theorem.", "That's for velocities at right angles. These point the same way, so add them."], null] },
+      { fig: "sym", claim: "A kicked ball takes longer to come down than to go up.",
+        chain: ["It lands at the height it started", "y-world: $v_y$ shrinks to 0 at $g$ on the way up", "Then it grows back at the same $g$ on the way down", "So the time up equals the time down"],
+        q: "Mr. White kicks a ball on level ground. It takes 1.5 s to reach its highest point. How long is it in the air in total?",
+        ch: ["1.5 s", "3.0 s", "more than 3.0 s", "less than 3.0 s"], a: 1,
+        miss: [["The top is the end of the flight.", "It still has to fall back down, which takes another 1.5 s."], null, ["Falling takes longer than rising.", "Gravity changes $v_y$ at the same rate both ways."], ["Falling is faster than rising.", "It falls the same height with the same $g$, so it takes the same 1.5 s."]] },
+      { fig: "marb2", claim: "Rolling a marble off a table twice as fast makes it land four times as far away.",
+        chain: ["Time in the air comes from the y-world: same table, same $t$", "x-world: $x_f = v_x t$", "Same $t$, twice the $v_x$", "So twice the distance"],
+        q: "A marble rolls off a table at 2.0 m/s and lands 0.80 m from the table. If it rolls off the same table at 4.0 m/s, it lands",
+        ch: ["0.80 m away", "1.6 m away", "3.2 m away", "0.40 m away"], a: 1,
+        miss: [["Only the table's height sets where it lands.", "The height sets the time. Then $v_x$ sets how far: $x_f = v_x t$."], null, ["Doubling the speed makes it go four times as far.", "$x_f = v_x t$ has no square. The time stays the same, so the distance doubles."], ["A faster marble spends less time in the air.", "The time comes from the y-world, which doesn't change."]] },
     ],
     3: [
       { fig: "puck", claim: "A moving object needs a force in the direction it moves.",
@@ -196,6 +279,36 @@
         q: "At the top of its path, the net force on Mrs. Luksic's tossed softball is",
         ch: ["zero", "its weight, pointing down", "upward", "equal to the force of her throw"], a: 1,
         miss: [["At rest for an instant means balanced forces.", "Only gravity acts, so nothing balances it."], null, ["The throw still pushes it up.", "The throw ended when the ball left her hand."], ["A force stays with an object after contact ends.", "Once the ball leaves her hand, only gravity acts."]] },
+      { fig: "fgTwo", claim: "A heavier object falls faster because gravity pulls harder on it.",
+        chain: ["Gravity does pull harder: $F_g = mg$", "But more mass is harder to accelerate", "$a = \\dfrac{F_{net}}{m} = \\dfrac{mg}{m} = g$", "Same $a$ for both"],
+        q: "Dr. Shafer drops a 7 kg bowling ball and a 0.5 kg soccer ball. Ignore air resistance. Compared with the soccer ball, the bowling ball has",
+        ch: ["a bigger force of gravity and a bigger acceleration", "a bigger force of gravity and the same acceleration", "the same force of gravity and the same acceleration", "the same force of gravity and a bigger acceleration"], a: 1,
+        miss: [["A bigger force always means a bigger acceleration.", "The bigger force acts on a bigger mass. $a = \\dfrac{mg}{m} = g$ for both."], null, ["Gravity pulls equally on everything.", "$F_g = mg$, so more mass means more force."], ["Gravity pulls equally, but heavy things fall faster.", "$F_g = mg$ is bigger for the bowling ball, and both fall with $a = g$."]] },
+      { fig: "cruise", claim: "To push a box at constant speed, your push has to be bigger than friction.",
+        chain: ["Constant speed in a straight line: $a = 0$", "So the net force is zero", "The forces are balanced", "The push equals the friction"],
+        q: "Mr. Jantz pushes a box across a rough floor at a constant speed. Compared with the kinetic friction on the box, his push ($F_P$) is",
+        ch: ["greater", "equal", "less", "zero"], a: 1,
+        miss: [["Moving takes an unbalanced force.", "Constant speed means $a = 0$, so the forces are balanced."], null, ["Friction wins once it's moving.", "Then the box would slow down."], ["Once it's moving, no push is needed.", "Friction would slow it down. He keeps pushing to balance the friction."]] },
+      { fig: "moon", claim: "An object's mass is smaller on the Moon.",
+        chain: ["Mass is how much stuff, in kg", "Going to the Moon doesn't remove any stuff", "Weight is $F_g = mg$", "The Moon's $g$ is smaller, so only the weight drops"],
+        q: "Margot's backpack has a mass of 6 kg on Earth. On the Moon, its mass is",
+        ch: ["6 kg", "about 1 kg", "0 kg", "more than 6 kg"], a: 0,
+        miss: [null, ["Mass and weight are the same thing.", "Its weight is about one-sixth as big. Its mass stays 6 kg."], ["There's no gravity on the Moon.", "The Moon has gravity, just weaker. Mass doesn't depend on gravity anyway."], ["Less gravity makes things bigger.", "Mass doesn't depend on where the object is."]] },
+      { fig: "pairBook", claim: "The normal force and gravity on a book resting on a table are an interaction pair.",
+        chain: ["An interaction pair is A on B and B on A", "$F_N$ and $F_g$ both act on the book", "So they can't be a pair", "The partner of Earth pulling down on the book: the book pulling up on Earth"],
+        q: "Earth pulls down on a book resting on a table. The interaction partner of that force is",
+        ch: ["the table pushing up on the book", "the book pulling up on Earth", "the book pushing down on the table", "nothing, because the book is at rest"], a: 1,
+        miss: [["Equal and opposite forces on one object are a pair.", "Both act on the book. A pair acts on two different objects."], null, ["Any force from the book is the partner.", "That's the partner of the table pushing up on the book. Gravity's partner involves Earth."], ["Objects at rest have no interaction pairs.", "Every force has a partner, moving or not."]] },
+      { fig: "elevConst", claim: "When an elevator moves down, the scale reads less than your weight.",
+        chain: ["It moves down at a constant speed", "Constant velocity: $a = 0$", "The forces are balanced", "$F_N = F_g$: the scale reads her weight"],
+        q: "Mrs. McCarthy stands on a scale in an elevator moving down at a constant speed. Compared with her weight ($F_g$), the scale reading ($F_N$) is",
+        ch: ["greater", "less", "equal", "zero"], a: 2,
+        miss: [["Moving down pushes you into the floor.", "Constant speed means $a = 0$, so the forces are balanced."], ["Moving down makes you lighter.", "The reading drops only when the acceleration points down. Here $a = 0$."], null, ["Moving down means falling.", "The elevator isn't in free fall. The scale still holds her up."]] },
+      { fig: "shoe", h: true, claim: "Friction always points opposite the way an object moves.",
+        chain: ["Her shoe pushes back on the ground", "The ground pushes forward on her shoe: static friction", "That's the force that moves her forward", "So friction can point the way she moves"],
+        q: "Mrs. Gordon starts running forward from rest. The friction force from the ground on her shoes points",
+        ch: ["backward", "forward", "up", "nowhere: her shoes don't slide, so there's no friction"], a: 1,
+        miss: [["Friction always points against the motion.", "Static friction keeps her shoe from slipping back, so it points forward."], null, ["Friction pushes up.", "Friction runs along the surface. The ground's upward push is the normal force."], ["No sliding means no friction.", "Static friction acts without sliding. It's what lets her push off."]] },
     ],
   };
 
@@ -208,7 +321,15 @@
       ["A flat, horizontal line on a position–time graph means the object is at rest.", "A", "Flat means the position isn't changing. Slope = velocity = 0.", [["Always: flat x–t means $v = 0$", "xtFlat", 1]]],
       ["An object's speed is negative.", "N", "Speed is the size of the velocity, so it's never negative. Velocity can be negative.", [["Never: speed has no sign", "speedNum", 0]]],
       ["An object moving at a constant velocity has zero acceleration.", "A", "Acceleration is how fast velocity changes. Constant velocity: no change.", [["Always: same $v$, $a = 0$", "constV", 1]]],
-      ["The slope of a velocity–time graph gives the acceleration.", "A", "Slope = change in velocity over time = acceleration.", [["Always: slope = $a$", "vtArea", 1]], true]],
+      ["The slope of a velocity–time graph gives the acceleration.", "A", "Slope = change in velocity over time = acceleration.", [["Always: slope = $a$", "vtArea", 1]], true],
+      ["An object that is speeding up has a positive acceleration.", "S", "Only when it moves in the + direction. Speeding up in the − direction means a negative acceleration.", [["True: $v$ +, $a$ +", "signsUp", 1], ["False: $v$ −, $a$ −", "signsFast", 0]]],
+      ["The area under a velocity–time graph gives the displacement.", "A", "Area = velocity × time = displacement.", [["Always: area = Δx", "vtRect", 1]]],
+      ["The distance an object travels is less than the size of its displacement.", "N", "Distance is never less. It's equal when the object moves one way, and more when it turns around.", [["Never: 7 m distance, 3 m displacement", "disp", 0]]],
+      ["An object with a curved position–time graph is accelerating.", "A", "Curved means the slope changes. Slope is velocity, so the velocity changes.", [["Always: the slope changes", "xtCurve", 1]]],
+      ["Two objects with the same velocity are at the same position.", "S", "Only if they happen to be side by side. Velocity tells how fast the position changes, not where the object is.", [["True: side by side", "sameVPos", 1], ["False: same $v$, far apart", "sameVApart", 0]]],
+      ["A ball tossed straight up comes back down to your hand at the same speed it left with.", "A", "It loses speed at $g$ going up and gains it back at $g$ coming down.", [["Always: same speed back", "tossBack", 1]]],
+      ["An object's velocity and acceleration point in the same direction.", "S", "True when it's speeding up. False when it's slowing down.", [["True: speeding up", "signsUp", 1], ["False: slowing down", "signsSlow", 0]]],
+      ["An object dropped from rest falls the same distance each second.", "N", "It speeds up, so each second it covers more distance than the second before.", [["Never: the gaps grow", "dropDist", 0]], true]],
     2: [["A projectile's horizontal velocity changes during its flight.", "N", "$a_x = 0$, so $v_x$ stays the same the whole flight.", [["Never: same arrow all flight", "vx", 0]]],
       ["A ball rolled off a table and a ball dropped from the table at the same moment hit the floor together.", "A", "Both have $v_{iy} = 0$, the same height, and $a_y = -g$. Same y-world, same time.", [["Always: same heights at each moment", "rollDrop", 1]]],
       ["At the highest point, a projectile's velocity is zero.", "S", "True for a ball tossed straight up. False for an angled launch: $v_x$ keeps going.", [["True: straight up", "straightUp", 1], ["False: angled launch", "top", 0]]],
@@ -216,7 +337,15 @@
       ["The time a projectile spends in the air depends on its horizontal speed.", "N", "Time comes from the y-world. $v_x$ only changes how far it goes.", [["Never: same fall, same time", "timeVx", 0]]],
       ["Adding two vectors gives a resultant bigger than either one.", "S", "True when they point the same way. False when they point opposite ways: 4 m forward and 3 m back is only 1 m.", [["True: same direction", "addSame", 1], ["False: opposite directions", "addOpp", 0]]],
       ["$v_{iy} = v_i\\sin\\theta$", "S", "True when θ is measured from the horizontal. If θ is measured from the vertical, $v_{iy} = v_i\\cos\\theta$. Check where the angle is.", [["True: θ from horizontal", "comp", 1], ["False: θ from vertical", "compVert", 0]], true],
-      ["A projectile's speed is smallest at the top of its path.", "A", "On the way up $v_y$ shrinks to zero, and on the way down it grows. At the top only $v_x$ is left.", [["Always: smallest at the top", "speedTop", 1]], true]],
+      ["A projectile's speed is smallest at the top of its path.", "A", "On the way up $v_y$ shrinks to zero, and on the way down it grows. At the top only $v_x$ is left.", [["Always: smallest at the top", "speedTop", 1]], true],
+      ["A component of a vector is bigger than the vector itself.", "N", "The vector is the hypotenuse, and the components are the legs. A leg is never longer than the hypotenuse.", [["Never: the legs are shorter", "compSides", 0]]],
+      ["Changing the order you add two vectors changes the resultant.", "N", "Tip to tail in either order ends at the same point.", [["Never: same end point", "addOrder", 0]]],
+      ["A projectile's vertical velocity is zero at its highest point.", "A", "$v_y$ switches from up to down, so it is zero for an instant at the top.", [["Always: $v_y = 0$ at the top", "top", 1]]],
+      ["A projectile's velocity points straight down just before it lands.", "S", "True for a ball tossed straight up or dropped. Anything launched with a $v_x$ keeps it, so it lands at an angle.", [["True: tossed straight up", "straightUp", 1], ["False: launched sideways", "landV", 0]]],
+      ["A ball launched horizontally from a greater height spends more time in the air.", "A", "Time comes from the y-world. A greater height means a longer fall.", [["Always: higher, longer", "heights", 1]]],
+      ["A kayak's speed relative to the shore is bigger than its speed relative to the water.", "S", "True going downstream, where the current adds. False going upstream, where the current subtracts.", [["True: downstream", "boatDown", 1], ["False: upstream", "boatUp", 0]]],
+      ["For a projectile that lands at the height it was launched from, the time going up equals the time coming down.", "A", "$v_y$ shrinks to zero at $g$ and grows back at $g$, so the two halves take the same time.", [["Always: time up = time down", "sym", 1]], true],
+      ["The size of the resultant of two perpendicular vectors is the sum of their sizes.", "N", "Use the Pythagorean theorem. 3 m and 4 m at right angles give 5 m, not 7 m.", [["Never: 5 m, not 7 m", "tri345", 0]], true]],
     3: [["If the net force on an object is zero, the object is at rest.", "S", "It could also be moving at constant velocity. Misconception: zero net force means at rest.", [["True: at rest", "rest", 1], ["False: sliding at constant $v$", "slide", 0]]],
       ["The normal force on an object equals its weight.", "S", "True on a level floor with no other vertical forces. False on a ramp, in an accelerating elevator, or with an angled push or pull.", [["True: level floor", "level", 1], ["False: on a ramp", "ramp", 0]]],
       ["An object speeding up in a straight line has a net force in the direction of its velocity.", "A", "Speeding up means $a$ points along $v$, and the net force points along $a$.", [["Always: $F_{net}$ along $v$", "speedUp", 1]]],
@@ -224,8 +353,50 @@
       ["On the same frictionless ramp, a heavier box has a larger acceleration.", "N", "$a = g\\sin\\theta$. The mass cancels.", [["Never: same ramp, same $a$", "ramp2", 0]]],
       ["Kinetic friction points opposite the direction an object slides along the surface.", "A", "Kinetic friction always opposes sliding.", [["Always: against sliding", "fric", 1]]],
       ["A force from a throw keeps acting on a ball after it leaves the hand.", "N", "Once contact ends, so does the force. Only gravity acts. Misconception: a force stays with an object after contact ends.", [["Never: only gravity after release", "thrown", 0]]],
-      ["A box at rest on a rough ramp, with nothing else touching it, has a friction force on it.", "A", "Gravity pulls it down the ramp. Static friction balances that, or the box would slide.", [["Always: static friction holds it", "rampSf", 1]], true]],
+      ["A box at rest on a rough ramp, with nothing else touching it, has a friction force on it.", "A", "Gravity pulls it down the ramp. Static friction balances that, or the box would slide.", [["Always: static friction holds it", "rampSf", 1]], true],
+      ["A heavier object has a larger force of gravity on it.", "A", "$F_g = mg$, so more mass means a larger force of gravity. It still falls with the same $a = g$.", [["Always: bigger $m$, bigger $F_g$", "fgTwo", 1]]],
+      ["An object with balanced forces is slowing down.", "N", "Balanced forces mean $a = 0$: it's at rest or moving at constant velocity. Misconception: an object slows down unless something keeps pushing it.", [["Never: balanced means constant $v$", "cruise", 0]]],
+      ["An object's mass changes when it goes to the Moon.", "N", "Mass is how much stuff it has. Only its weight, $F_g = mg$, changes.", [["Never: same mass, less weight", "moon", 0]]],
+      ["Friction points opposite the direction an object moves.", "S", "True for a box sliding across the floor. False when you start running: static friction on your shoe points forward.", [["True: sliding box", "fric", 1], ["False: running start", "shoe", 0]], true],
+      ["The scale reading in an elevator equals your weight.", "S", "True at rest or at constant velocity. False while the elevator speeds up or slows down.", [["True: constant velocity", "elevConst", 1], ["False: speeding up going up", "elevUp", 0]]],
+      ["An object with a net force on it is accelerating.", "A", "$a = \\dfrac{F_{net}}{m}$, so any net force gives an acceleration.", [["Always: net force, acceleration", "speedUp", 1]]],
+      ["The normal force and gravity on a book resting on a table are an interaction pair.", "N", "Both act on the book. An interaction pair acts on two different objects.", [["Never: both on the book", "pairBook", 0]]],
+      ["If the net force on a moving object becomes zero, the object stops.", "N", "With zero net force, $a = 0$, so it keeps moving at the same velocity.", [["Never: it keeps sliding", "puck", 0]]]],
   };
+
+  /* practice-question pool for each Always, Sometimes, Never statement (same order as ASN[u]) */
+  const ASNP = {
+    1: ["toss", "signsFast", "drop", "lap", "xtFlat", "speed", "constV", "vtSlope", "signsFast", "vtRect", "lap", "xtCurve", "vtCross", "tossBack", "signsFast", "dropDist"],
+    2: ["plane", "marb", "top", "accDown", "marb", "addOpp", "comp", "top", "compSides", "addOrder", "top", "landV", "heights", "boatDown", "sym", "tri345"],
+    3: ["cruise", "normal", "netDir", "pairBook", "rampA", "fric", "tossF", "rampSf", "fgTwo", "cruise", "moon", "shoe", "elevConst", "netDir", "pairBook", "puck"],
+  };
+  // online practice type for each misconception pool (Riley 12-14: link to the notes + more practice);
+  // the first type the class has wins, and the notes are that section's slides
+  const PRAC = {
+    toss: ["tossUp"], signsFast: ["speedUp"], drop: ["dropped"], vtCross: ["vtGraph"], xtFlat: ["xtGraph"], lap: ["outBack"], xtSteep: ["xtGraph"],
+    constV: ["speedUp"], xtCurve: ["matchGraphs"], vtDown: ["vtGraph"], dropDist: ["propU1", "dropped"], vtRect: ["vtGraph"], speed: ["outBack"], vtSlope: ["vtGraph"], tossBack: ["tossUp"],
+    marb: ["horizLaunch"], top: ["angledLevel"], plane: ["horizLaunch"], comp: ["components"], tri345: ["perpWalk"], river: ["relVelPerp"], addOrder: ["graphicalAdd"],
+    compSides: ["components"], landV: ["velFlight", "velFlightGeneral"], boatDown: ["relVelPerp"], sym: ["angledLevel"], marb2: ["propU2"], accDown: ["angledLevel"],
+    addOpp: ["graphicalAdd"], heights: ["horizBackward"],
+    puck: ["drawFBD"], crash: ["thirdLaw"], elevUp: ["elevator"], carts: ["propU3"], rampSf: ["staticKinetic"], tossF: ["drawFBD"], fgTwo: ["propU3"],
+    cruise: ["levelPull"], moon: ["propU3"], pairBook: ["thirdLaw"], elevConst: ["elevator"], shoe: ["staticKinetic"], normal: ["normalForce"],
+    netDir: ["levelPull"], rampA: ["rampFrictionless"], fric: ["staticKinetic"],
+  };
+  const helpLinks = (c, key) => {
+    const P = window.PRACTICE || {}, slug = t => t.replace(/[.–]/g, "-").replace(/-+/g, "-");
+    for (const k of PRAC[key] || []) for (const un of c.units || []) for (const it of un.items || []) {
+      if (it.kind !== "section" || !(it.practice || []).includes(k) || !P[k]) continue;
+      const pdf = window.deckHref && it.deck ? window.deckHref(it.deck) : null;
+      return `<p class="chelp">${pdf ? `Notes: <a href="${pdf}" target="_blank" rel="noopener">${it.sec} ${it.title}</a> · ` : ""}More practice: <a href="#${c.id}-${slug(it.sec)}-practice.${k}">${P[k].name}</a></p>`;
+    }
+    return "";
+  };
+  // all the test-style questions for one misconception: the card's own question first, then the bank
+  const pool = (u, key) => {
+    const card = CARDS[u].find(x => x.fig === key);
+    return (card ? [{ q: card.q, ch: card.ch, a: card.a, miss: card.miss }] : []).concat((window.CONCEPT_BANK || {})[key] || []);
+  };
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   /* ---------- rendering ---------- */
   const NAME = { A: "Always", S: "Sometimes", N: "Never" };
@@ -271,10 +442,7 @@
           <div class="chide crev">
             <p class="cagr"></p>
             <b>The physics:</b>${chainHtml(x.chain)}
-            <div class="ctest"><b>How it shows up on the test:</b> ${x.q}
-              <div class="cchoices">${x.ch.map((t, k) => `<button class="cb" data-k="${k}">(${LTR[k]}) ${t}</button>`).join("")}</div>
-              <div class="cfb"></div>
-            </div>
+            <div class="ctest" data-pool="${x.fig}" data-first="1"></div>
           </div>
         </div><div class="cpic">${sv(x.fig)}</div></div>`).join("");
     } else {
@@ -294,11 +462,42 @@
     tex(app);
     const root = app.querySelector("#cbody");
 
+    /* test-style question with "Practice another one" (Riley 12-14) */
+    const showQ = el => {
+      const x = el._qs[el._i % el._qs.length], order = shuffle([0, 1, 2, 3]);
+      el._x = x; el._order = order;
+      el.innerHTML = `<b>How it shows up on the test:</b> ${x.q}
+        <div class="cchoices">${order.map((k, j) => `<button class="cb" data-k="${k}">(${LTR[j]}) ${x.ch[k]}</button>`).join("")}</div>
+        <div class="cfb"></div>
+        <div class="cnextrow" hidden><button class="cb cnext">Practice another one ›</button>${helpLinks(c, el.dataset.pool)}</div>`;
+      tex(el);
+    };
+    const initQ = el => {
+      const qs = pool(u, el.dataset.pool);
+      el._qs = el.dataset.first ? [qs[0]].concat(shuffle(qs.slice(1))) : shuffle(qs);
+      el._i = 0; showQ(el);
+    };
+    root.querySelectorAll(".ctest[data-pool]").forEach(initQ);
+    root.addEventListener("click", e => {
+      const b = e.target.closest(".ctest button"); if (!b) return;
+      const el = b.closest(".ctest");
+      if (b.classList.contains("cnext")) { el._i++; showQ(el); el.querySelector(".cchoices .cb").focus(); return; }
+      const x = el._x, k = +b.dataset.k, L = j => LTR[el._order.indexOf(j)], fb = el.querySelector(".cfb");
+      b.parentNode.querySelectorAll("button").forEach(y => { y.disabled = true; if (+y.dataset.k === x.a) y.classList.add("cright"); });
+      if (k === x.a) fb.innerHTML = `<p class="cok">✓ Your answer: ${L(k)}. Correct.</p>`;
+      else {
+        b.classList.add("cwrong");
+        fb.innerHTML = `<p><span class="cbad">✗ Your answer: ${L(k)}.</span> The answer is ${L(x.a)}.</p><p class="cmis"><b>Misconception:</b> ${x.miss[k][0]}</p><p>${x.miss[k][1]}</p>`;
+      }
+      tex(fb);
+      el.querySelector(".cnextrow").hidden = false;
+    });
+
     if (kind === "misconceptions") {
       const cards = CARDS[u].filter(x => keep(cls, x));
       root.addEventListener("click", e => {
-        const b = e.target.closest("button"); if (!b) return;
-        const card = b.closest(".cmcard"), x = cards[+card.dataset.i];
+        const b = e.target.closest("button[data-ag]"); if (!b) return;
+        const card = b.closest(".cmcard");
         if (b.dataset.ag !== undefined) {
           b.parentNode.querySelectorAll("button").forEach(y => y.disabled = true);
           b.classList.add(b.dataset.ag === "0" ? "cyes" : "cno");
@@ -308,36 +507,26 @@
           card.querySelector(".crev").classList.remove("chide");
           return;
         }
-        if (b.dataset.k !== undefined) {
-          const k = +b.dataset.k, box = b.parentNode, fb = card.querySelector(".cfb");
-          box.querySelectorAll("button").forEach(y => y.disabled = true);
-          box.children[x.a].classList.add("cright");
-          if (k === x.a) fb.innerHTML = `<p class="cok">✓ Your answer: ${LTR[k]}. Correct.</p>`;
-          else {
-            b.classList.add("cwrong");
-            const m = x.miss[k];
-            fb.innerHTML = `<p><span class="cbad">✗ Your answer: ${LTR[k]}.</span> The answer is ${LTR[x.a]}.</p><p class="cmis"><b>Misconception:</b> ${m[0]}</p><p>${m[1]}</p>`;
-          }
-          tex(fb);
-        }
       });
     }
     if (kind === "asn") {
       const list = ASN[u].filter(x => keep(cls, x));
       let got = 0, done = 0;
       root.addEventListener("click", e => {
-        const b = e.target.closest(".cq button"); if (!b) return;
+        const b = e.target.closest(".cq .cbtns button"); if (!b) return;
         const qd = b.closest(".cq"), q = list[+qd.dataset.i], ok = b.dataset.x === q[1];
         b.parentNode.querySelectorAll("button").forEach(y => { y.disabled = true; if (y.dataset.x === q[1]) y.classList.add("cyes"); });
         if (!ok) b.classList.add("cno");
         done++; if (ok) got++;
         const fb = qd.querySelector(".cfb");
         fb.innerHTML = (ok ? `<span class="cok">✓ ${NAME[q[1]]}.</span> ` : `<span class="cbad">✗ Your answer: ${NAME[b.dataset.x]}.</span> The answer is ${NAME[q[1]]}. `) + misLine(q[2])
-          + `<div class="cfigs">${q[3].map(([cap, k, t]) => `<div class="cfig"><b class="${t ? "cok" : "cbad"}">${cap}</b>${sv(k)}</div>`).join("")}</div>`;
+          + `<div class="cfigs">${q[3].map(([cap, k, t]) => `<div class="cfig"><b class="${t ? "cok" : "cbad"}">${cap}</b>${sv(k)}</div>`).join("")}</div>`
+          + `<div class="ctest" data-pool="${ASNP[u][ASN[u].indexOf(q)]}"></div>`;
         tex(fb);
+        initQ(fb.querySelector(".ctest"));
         app.querySelector("#cscore").textContent = done < list.length ? `${done} of ${list.length} answered · ${got} right` : `Done: ${got} of ${list.length} right`;
       });
     }
   };
-  window.CONCEPTS = { IDEAS, CARDS, ASN, TITLES };
+  window.CONCEPTS = { IDEAS, CARDS, ASN, ASNP, TITLES, fig: sv };
 })();

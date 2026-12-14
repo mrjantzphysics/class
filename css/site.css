@@ -897,6 +897,9 @@ table.lvars td.vval i { color: #555; }
 .ctest { border-top: 1px dashed #999; margin-top: 10px; padding-top: 8px; }
 .cchoices { display: grid; gap: 6px; margin: 6px 0; }
 .cchoices .cb { display: block; text-align: left; }
+.cnextrow { margin: 8px 0 2px; }
+.chelp { margin: 8px 0 0; font-size: 15px; }
+.cq .ctest { margin-top: 10px; }
 /* Always, Sometimes, Never */
 .casn { display: grid; gap: 10px; margin: 8px 0; }
 .cq { border: 1px solid #999; padding: 8px 12px; }
