@@ -1555,7 +1555,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const angle = pt.vars.some(v => v.n === "θ");
     const keys = [...pt.vars.map(v => [v.n, v.tex, ""]), ["frac", "\\tfrac{\\square}{\\square}", "Fraction", "xs"], ["sqrt", "\\sqrt{\\square}", "Square root"], ["sq", "\\square^2", "Squared"], ["(", "(\\enspace)", "Parentheses"],
       ...(angle ? [["sin", "\\sin", "sine", "xs"], ["cos", "\\cos", "cosine"]] : [])];
-    return `<div class="xwrap"><div class="xbox" id="ans-${j}"></div>
+    return `<div class="xwrap"><div class="xrow"><div class="xbox" id="ans-${j}"></div></div>
       <div class="xbar">${keys.map(([ins, t, lbl, cls]) => `<button type="button" class="xk${cls ? " " + cls : ""}" data-ins="${esc(ins)}"${lbl ? ` aria-label="${lbl}"` : ""}>${renderMath("$" + t + "$")}</button>`).join("")}</div>
       <details class="xhelp"><summary>Type like a calculator: <kbd>/</kbd> makes a fraction, <kbd>^</kbd> a power, <kbd>_</kbd> a subscript. <kbd>→</kbd> or <kbd>Tab</kbd> moves out. <span class="more">More tips</span></summary>
         <ul><li>Type <code>sqrt</code> for a square root${angle ? ", <code>theta</code> for θ, <code>mu</code> for μ, and <code>sin</code> or <code>cos</code> for trig" : ""}.</li><li>Click anywhere in the box to move the cursor. <kbd>↑</kbd> and <kbd>↓</kbd> jump between the top and bottom of a fraction.</li><li>Backspace at the start of a box removes the box and keeps what was inside.</li><li>Any correct algebraic form counts.</li></ul></details></div>`;
@@ -1706,6 +1706,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       box.querySelectorAll(".fbdb").forEach(el => { wireFbd(el); el.addEventListener("fbdchange", () => { if (!(test && it.go)) check(+el.closest(".part").dataset.j, true); }); });
       box.querySelectorAll(".skb").forEach(wireSketch);
       box.querySelectorAll(".xwrap").forEach(el => wireExpr(el, prob.parts[+el.closest(".part").dataset.j], () => check(partOf(el))));
+      box.querySelectorAll(".part .xwrap ~ .pbar").forEach(p => p.parentNode.querySelector(".xrow").append(p));   // Riley 12-14: a derive box's Check sits right beside the box
       box.querySelectorAll(".pchk").forEach(b => b.onclick = () => check(+b.dataset.pc));
       if (prob.anim) wireAnim(box.querySelector(".anim"), prob.anim);
       if (prob.lab && window.LABSIM) {   // Riley 12-13: virtual data collection (js/labsim.js), one step at a time
