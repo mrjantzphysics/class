@@ -1994,14 +1994,18 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const lab = prob.lab, LS = window.LABSIM, all = window.SOL ? window.SOL.layout(prob) : prob.steps;
     const setup = [], sl = prob.parts.map(() => []);
     let at = -1;
-    all.forEach(st => { const js = window.SOL.pj(st); if (js) at = js[js.length - 1]; else (at < 0 || !sl[at] ? setup : sl[at]).push(st); });
+    // a derive-then-solve pair shares one worked solution: show it under the derive question (its "Solve:" row then has nothing of its own)
+    all.forEach(st => { const js = window.SOL.pj(st); if (js) at = js[0]; else (at < 0 || !sl[at] ? setup : sl[at]).push(st); });
     const solBox = sts => sts.length ? `<div class="sol wsol">${sts.map(st => `<div class="step">${renderMath(st)}</div>`).join("")}</div>` : "";
     const txt = t => /\$/.test(t) ? renderMath(esc(t)) : esc(t);
     const dec = v => { const m = String(v).match(/\.(\d+)$/); return m ? m[1].length : 0; };
     const data = () => {
-      if (lab.trials) return `<div class="lsim lwdata"><p class="lhead">Sample data</p><table class="ldata"><tr><th>Trial</th><th>1</th><th>2</th><th>3</th></tr>${lab.trials.rows.map(r => {
-        const dp = Math.max(2, ...r.vals.map(dec));
-        return `<tr><th>${r.label}</th>${r.vals.map(v => `<td>${Number(v).toFixed(dp)}</td>`).join("")}</tr>`; }).join("")}</table></div>`;
+      if (lab.trials) {
+        const one = lab.trials.one, head = one ? `<th>Measurement</th><th>Sample reading</th>` : `<th>Trial</th><th>1</th><th>2</th><th>3</th>`;
+        return `<div class="lsim lwdata"><p class="lhead">Sample data</p><table class="ldata${one ? " lone" : ""}"><tr>${head}</tr>${lab.trials.rows.map(r => {
+          const dp = r.dp != null ? r.dp : Math.max(2, ...r.vals.map(dec));
+          return `<tr><th>${r.label}</th>${(one ? r.vals.slice(0, 1) : r.vals).map(v => `<td>${Number(v).toFixed(dp)}</td>`).join("")}</tr>`; }).join("")}</table></div>`;
+      }
       return LS ? LS.html(lab) : "";   // the mystery mass: record the force vs. acceleration graph and use Linear Fit
     };
     const kc = prob.parts.findIndex(pt => pt.labCheck), lbls = partLbls(prob.parts);
@@ -2013,9 +2017,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       ${LS ? LS.demoHtml(lab) : ""}
       ${solBox(setup)}
       ${prob.parts.map((pt, j) => `${pt.labData ? data() : ""}${pt.labCheck ? chk() : ""}${pt.sec ? `<p class="lsec">${esc(pt.sec)}</p>` : ""}
-        <div class="wpart${pt.join ? " pjoin" : ""}"><p class="wq">${lbls[j]} ${txt(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}</p>
+        ${pt.join && pt.type !== "choice" && !sl[j].length ? "" : `<div class="wpart${pt.join ? " pjoin" : ""}"><p class="wq">${lbls[j]} ${txt(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}</p>
         ${pt.type === "choice" ? `<ul class="wopts">${pt.options.map((o, i) => `<li${i === pt.answer ? ' class="ok"' : ""}>${txt(o)}${i === pt.answer ? " ✓" : ""}</li>`).join("")}</ul>` : ""}
-        ${solBox(sl[j])}</div>`).join("")}
+        ${solBox(sl[j])}</div>`}`).join("")}
       ${kc < 0 ? chk() : ""}
     </div>`;
     if (!LS) return;
@@ -2070,6 +2074,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <div class="mlist lways">
           <a class="mr" href="#${c.id}-midterm-lab-run"><span class="n">1</span><span class="t">One of Each Station</span><span class="d">${groups.filter(g => !g[2]).length} problems in station order, like the real practical</span><span class="go">›</span></a>
           <a class="mr" href="#${c.id}-midterm-lab-random"><span class="n">2</span><span class="t">Random Problem</span><span class="d">A different problem type each time</span><span class="go">›</span></a>
+          ${M.lab ? `<a class="mr" href="${M.lab[0].url}" target="_blank" rel="noopener"><span class="n">3</span><span class="t">Printed Practice</span><span class="d">Projectile, ramp, and quick measurement skills on paper</span><span class="go">›</span></a>
+          <div class="mk">Check your work: <a href="${M.lab[1].url}" target="_blank" rel="noopener">Answer Key</a></div>` : ""}
         </div>
         <h2 class="mh">By station</h2>
         <div class="mmenu lmenu">${groups.map(([theme, ks, extra], i) => `<div class="mhd lhd"><span>${extra ? "Extra Practice" : `Station ${i + 1}`}: ${esc(theme)}</span>${ks.length > 1 ? `<a class="lall" href="#${c.id}-midterm-lab-s${i + 1}">Do all ${ks.length} ›</a>` : ""}</div>${ks.map(k => `<div class="lrow"><a class="mrow" href="#${c.id}-midterm-lab-practice.${k}"><span>${esc(PRACTICE[k].name.replace(/^[^:]+:\s*/, ""))}</span><small>${esc(PRACTICE[k].blurb || "")}</small><b>›</b></a><a class="lexl" href="#${c.id}-midterm-lab-example.${k}">Worked example</a></div>`).join("")}`).join("")}</div>
