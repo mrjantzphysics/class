@@ -20,6 +20,7 @@
     exam: {
       mc: "25 questions in 40–45 minutes",
       lab: "3 stations, 10–15 minutes each",
+      points: { mc: 50, lab: 50 },   // Riley 12-14: out of 100 in the gradebook like any other test
       quick: [["the speed of a buggy", "QBuggy"], ["your reaction time", "QRuler"], ["a spring constant", "QSpring"],
         ["a coefficient of friction", 6], ["g from a dropped ball", 6], ["the displacement of a walk", 6]],
     },

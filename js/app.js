@@ -2106,13 +2106,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const quick = X ? X.quick.map(([t, k], i, a) => `${i === a.length - 1 ? "or " : ""}${typeof k === "number"
       ? `<a href="${M.lab[0].url}#page=${k}" target="_blank" rel="noopener">${esc(t)}</a>` : `<a href="${wex(k)}">${esc(t)}</a>`}`).join(", ") : "";
     const parts = X ? `<div class="mparts">
-        <div class="mpart"><div class="mph"><span>Part 1</span>Multiple Choice by Yourself</div><div class="mpb">
+        <div class="mpart"><div class="mph"><span>Part 1 · ${X.points.mc} points</span>Multiple Choice by Yourself</div><div class="mpb">
           <p class="mpw">${esc(X.mc)}</p>
           <p>On the practice test, the dots show how hard each question is:</p>
           <ul class="mdots"><li>${dots(1)}<span><b>Basic:</b> like the easier midterm questions</span></li><li>${dots(2)}<span><b>Target:</b> like the harder midterm questions</span></li><li>${dots(3)}<span><b>Advanced:</b> harder than the midterm, on purpose</span></li></ul>
           ${window.HG_MC_VIEW ? `<a class="mpgo" href="#${c.id}-midterm-test">Multiple Choice Practice Test ›</a>` : ""}
         </div></div>
-        <div class="mpart"><div class="mph"><span>Part 2</span>Lab Practical with a Partner</div><div class="mpb">
+        <div class="mpart"><div class="mph"><span>Part 2 · ${X.points.lab} points</span>Lab Practical with a Partner</div><div class="mpb">
           <p class="mpw">${esc(X.lab)}</p>
           <ul class="msta">
             <li><b>Projectile Station</b><a href="${wex("Proj")}">Worked example ›</a></li>
@@ -2127,7 +2127,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     app.innerHTML = `
       <div class="mid">
         <h1>Midterm Review</h1>${examLine(c)}
-        <p class="sub">Units 1 to 3 · about 1.5 hours${X ? "" : ": multiple choice first, then lab practical stations"}. Bring your equation sheet and a calculator.</p>
+        <p class="sub">Units 1 to 3 · about 1.5 hours${X ? ` · graded out of ${X.points.mc + X.points.lab} points, like any other test` : ": multiple choice first, then lab practical stations"}. Bring your equation sheet and a calculator.</p>
         ${parts}
         <h2 class="mh">Start here</h2>
         <div class="mlist">
