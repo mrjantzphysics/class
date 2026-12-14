@@ -22,6 +22,21 @@
   const shuffle = n => [...Array(n).keys()].sort(() => Math.random() - 0.5);
   const M = (v, dp = 2) => `$${F(v, dp)}\\text{ m}$`;
 
+  // Riley 12-14: "the key needs to model the problem solving technique of table first, then solve. the table should be
+  // filled with the variables, not numbers, where relevant" -> every key opens with the class setup table (the same
+  // steps and tables as the Unit 1-3 online keys), knowns written as symbols, then the parts are solved.
+  const DG = window.DIAG, sb = DG.sub;
+  const fig = svg => `<div class="sfig"><figure>${svg}</figure></div>`;
+  const XYKEY = `<div class="xy-key"><span class="k a"></span>always true <span class="k q"></span>from the question <span class="k g"></span>goal</div>`;
+  const cell = r => r ? `<td class="sym">$${r[0]}$</td><td class="val ${r[2] || ""}">${r[1] ? "$" + r[1] + "$" : ""}</td>` : "<td></td><td></td>";
+  const vtab = (title, rows) => `<table class="xy"><thead><tr><th colspan="2">${title}</th></tr></thead><tbody>${rows.map(r => `<tr>${cell(r)}</tr>`).join("")}</tbody></table>${XYKEY}`;
+  const xytab = (xr, yr, t) => `<table class="xy"><thead><tr><th colspan="2">x-world</th><th colspan="2">y-world</th></tr></thead><tbody>${xr.map((r, i) => `<tr>${cell(r)}${cell(yr[i])}</tr>`).join("")}` +
+    `<tr class="trow"><td class="sym">$t$</td><td class="val ${t[1] || ""}" colspan="3">${t[0] ? "$" + t[0] + "$" : ""}</td></tr></tbody></table>${XYKEY}`;
+  const EQS = (...e) => S.lines(e) + S.say("From your equation sheet.");
+  const KEQ = { pos: "x_f = \\tfrac{1}{2}at^2 + v_i t + x_i", vel: "v_f = at + v_i", v2: "v_f^2 = v_i^2 + 2a(x_f - x_i)" };
+  const YEQ = { pos: "y_f = \\tfrac{1}{2}at^2 + v_i t + y_i" };
+  const setup1 = (set, knowns, plan, eqs) => [["Set up", set], ["List the knowns", knowns], ["Plan", plan], ["Equations", EQS(...eqs)]];
+
   // symbols students can type (n = name, u = [kg, m, s], lo/hi = test range for checking)
   const vr = (n, tex, u, lo, hi, al) => ({ n, tex, u, lo, hi, al });
   const X = {
@@ -76,7 +91,8 @@
     const parts = [], steps = []; let n = 0;
     const L = () => String.fromCharCode(97 + n++);
     const me = {
-      avg(ask, sym, unit, A, head) { const j = parts.length; parts.push(Object.assign(avgNum(ask, sym, unit, A), { plain: true })); steps.push(S.partL(j, "", head), avgLines(sym, A, unit)); return me; },
+      setup(rows) { steps.push(S.setup(rows)); return me; },
+      avg(ask, sym, unit, A, head) { const j = parts.length; parts.push(Object.assign(avgNum(ask, sym, unit, A), { plain: true })); steps.push(S.partL(j, "", head), S.say("Add your three trials and divide by 3:"), avgLines(sym, A, unit)); return me; },
       plain(head, pt, st) { const j = parts.length; parts.push(Object.assign(pt, { plain: true })); steps.push(S.partL(j, "", head), ...st); return me; },
       H(head, x, s) {
         const j = parts.length, lb = L();
@@ -96,10 +112,13 @@
             [`Not quite. $${PCT} = \\dfrac{|\\text{predicted} - \\text{actual}|}{\\text{predicted}} \\times 100\\%$.`,
               `The predicted value is your ${mine}. The actual value is your reading in (d). Subtract, ignore the sign, divide by the predicted value, then multiply by 100.`]),
           Object.assign(choice("Give the best physical reason they differ", reasons.map(r => r[0]), ans), { join: true, why: reasons.map((r, i) => i === ans ? r[1] : r[2]) }));
-        steps.push(S.partL(j, L(), "Verify"), S.say(readSay), S.lines([`\\text{Actual} = ${A}${unit}`]),
-          S.partL(j + 1, L(), "Percent difference"),
+        const lv = L(), lp = L(), lt = actual < pred;
+        steps.push(S.partL(j, lv, "Verify"), S.say(readSay), S.lines([`\\text{Actual} = ${A}${unit}`]),
+          S.partL(j + 1, lp, "Percent difference"),
+          S.say(`Compare your prediction with what happened. Use the predicted value (your ${mine}) and the actual value (your reading in (${lv})):`),
           S.lines([`${PCT} = \\dfrac{|\\text{predicted} - \\text{actual}|}{\\text{predicted}} \\times 100\\%`, `${PCT} = \\dfrac{|${P} - ${A}|}{${P}} \\times 100\\%`, `${PCT} = ${sf(pct)}\\%`]),
-          S.partL(j + 2, "", "Physical reason"), S.say(reasons[ans][1]));
+          S.partL(j + 2, "", "Physical reason"),
+          S.say(`The actual ${what} is ${lt ? "less" : "more"} than your ${mine}, so the reason has to make it come out ${lt ? "smaller" : "larger"} than predicted.`), S.say(reasons[ans][1]));
         return me;
       },
       done: () => ({ parts, steps }),
@@ -136,32 +155,44 @@
       intro: `A marble rolls down a small ramp, across the table at a steady speed, and off the edge onto the floor. You time how long it takes the marble ($t_d$) to roll between two tape marks ${M(d)} apart ($d$). The table is ${M(h, 3)} tall ($h$).` };
     const build = (rows, pv) => {
       const A = avg(rows[0], 2), vx = d / A.v, xf = vx * tf, pred = pv || xf;
-      const s = sheet().avg("Average time between the tape marks", "t_d", U.s, A, "Average time")
+      const s = sheet().setup([
+          ["Set up", "Origin on the floor below the table edge, up is +. It rolls off horizontally, so $v_{iy} = 0$."],
+          ["Split, then fill the table", S.say("It leaves horizontally, so there is nothing to split. It keeps its tabletop speed, $v_x$. Fill the table.") + xytab(
+            [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", "v_x", "q"], ["a_x", "0", "a"]],
+            [["y_i", "h", "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-g", "a"]], ["?", ""])],
+          ["Plan", "First, $v_x$ from your timing on the tabletop. Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The goal $x_f$ needs that $t$."],
+          ["Kinematic equations", EQS("\\text{x-world: } x_f = v_{ix}t + x_i", "\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i")],
+        ]).avg("Average time between the tape marks", "t_d", U.s, A, "Average time")
         .G("Speed on the table", tg(num("Use your measurements to calculate the marble's speed on the table ($v_x$)", "v_x", U.ms, vx), vTraps(d, A.v),
           ["Not quite. On the tabletop it rolls at a steady speed. What distance did you time, and how long did it take?", "Steady speed: $x_f = v_x t + x_i$. It rolls $d$ in your average time, so $d = v_x t_d$."]),
-        [S.say("On the tabletop it rolls at a steady speed:"), S.lines(["x_f = v_x t + x_i", "d = v_x t_d", `v_x = \\dfrac{${F(d, 2)}}{${A.s}}`, `v_x = ${q(vx, U.ms)}`])]);
+        [S.say("Start from the position equation. Use $a = 0$: it rolls at a steady speed on the tabletop. It covers $d$ in your average time $t_d$:"), S.lines(["x_f = v_x t + x_i", "d = v_x t_d"]),
+          S.say("Solve for $v_x$. Then substitute your numbers:"), S.lines(["v_x = \\dfrac{d}{t_d}", `v_x = \\dfrac{${F(d, 2)}}{${A.s}}`, `v_x = ${q(vx, U.ms)}`])]);
       const fallG = ["Not quite. The time in the air comes from the y-world. What are $y_i$, $y_f$, $v_{iy}$, and $a_y$?",
         "y-world: $y_i = h$, $y_f = 0$, $v_{iy} = 0$ (it rolls off horizontally), and $a_y = -g$. Put them into $y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i$ and solve for $t$."];
       const xG = ["Not quite. In the air it keeps its speed from the table. How long is it in the air?", "x-world, no horizontal acceleration: $x_f = v_x t$, with the time in the air from (b)."];
       const tTab = [A.v, "That's the time on the tabletop. The time in the air comes from the y-world."];
       if (H) s.H("Time in the air", { ask: "Derive an expression for the marble's time in the air ($t$) in terms of $h$ and $g$, then solve", sym: "t", tex: "\\sqrt{\\dfrac{2h}{g}}", vars: [X.h, X.g], f: x => Math.sqrt(2 * x.h / x.g), u: [0, 0, 1],
           traps: [[x => 2 * x.h / x.g, "Take the square root at the end: you solved for $t^2$."], [x => Math.sqrt(x.h / x.g), "Check the $\\tfrac{1}{2}$."]], guide: fallG,
-          steps: [S.say("y-world: $y_i = h$, $y_f = 0$, $v_{iy} = 0$, $a_y = -g$:"), S.lines(["y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i", "0 = \\tfrac{1}{2}(-g)t^2 + 0 + h", "t = \\sqrt{\\dfrac{2h}{g}}"])] },
+          steps: [S.say("Start from the y-world position equation. Use the table: $y_i = h$, $y_f = 0$, $v_{iy} = 0$, $a_y = -g$:"), S.lines(["y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i", "0 = \\tfrac{1}{2}(-g)t^2 + 0 + h"]),
+            S.say("Solve for $t$. Then move the $t^2$ term to the other side, multiply by 2, divide by $g$, and take the square root:"), S.lines(["\\tfrac{1}{2}gt^2 = h", "t = \\sqrt{\\dfrac{2h}{g}}"])] },
         { unit: U.s, value: tf, traps: [tTab, ...fallT(h)], lines: [`t = \\sqrt{\\dfrac{2(${F(h, 3)})}{9.8}}`, `t = ${q(tf, U.s)}`] })
         .H("Where it lands", { ask: "Derive an expression for where the marble lands, measured from the table edge ($x_f$), in terms of $v_x$, $h$, and $g$, then solve", sym: "x_f", tex: "v_x\\sqrt{\\dfrac{2h}{g}}", vars: [X.vx, X.h, X.g], f: x => x["v_x"] * Math.sqrt(2 * x.h / x.g), u: [0, 1, 0],
           traps: [[x => x["v_x"] * 2 * x.h / x.g, "Missing a square root: the time in the air is $\\sqrt{\\dfrac{2h}{g}}$."], [x => x["v_x"] / Math.sqrt(2 * x.h / x.g), "Multiply by the time in the air: $x_f = v_x t$."]], guide: xG,
-          steps: [S.say("x-world, no horizontal acceleration. Use (b) for $t$:"), S.lines(["x_f = v_x t + x_i", "x_f = v_x\\sqrt{\\dfrac{2h}{g}}"])] },
+          steps: [S.say("Now $t$ is known from (b). Use the x-world position equation: no horizontal acceleration, and $v_{ix} = v_x$:"), S.lines(["x_f = v_{ix}t + x_i", "x_f = v_x t"]),
+            S.say("Substitute your expression for $t$ from (b):"), S.lines(["x_f = v_x\\sqrt{\\dfrac{2h}{g}}"])] },
         { unit: U.m, value: xf, traps: [[vx * A.v, "Use the time in the air from (b), not the tabletop time."]], lines: [`x_f = (${sf(vx)})\\sqrt{\\dfrac{2(${F(h, 3)})}{9.8}}`, `x_f = ${q(xf, U.m)}`] });
       else s.G("Time in the air", tg(num("Calculate the marble's time in the air ($t$)", "t", U.s, tf), [tTab, ...fallT(h)], fallG),
-          [S.say(`y-world: $y_i = ${F(h, 3)}$, $y_f = 0$, $v_{iy} = 0$, $a_y = -9.8$:`), S.lines(["y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i", `0 = \\tfrac{1}{2}(-9.8)t^2 + 0 + ${F(h, 3)}`, `t = \\sqrt{\\dfrac{2(${F(h, 3)})}{9.8}}`, `t = ${q(tf, U.s)}`])])
+          [S.say("Start from the y-world position equation. Use the table: $y_i = h$, $y_f = 0$, $v_{iy} = 0$, $a_y = -g$:"), S.lines(["y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i", `0 = \\tfrac{1}{2}(-9.8)t^2 + 0 + ${F(h, 3)}`]),
+            S.say("Solve for $t$. Then move the $t^2$ term to the other side, multiply by 2, divide by 9.8, and take the square root:"), S.lines([`t = \\sqrt{\\dfrac{2(${F(h, 3)})}{9.8}}`, `t = ${q(tf, U.s)}`])])
         .G("Where it lands", tg(num("Calculate where the marble lands, measured from the table edge ($x_f$)", "x_f", U.m, xf), [[vx * A.v, "Use the time in the air from (b), not the tabletop time."], [vx / tf, "Multiply: $x_f = v_x t$."]], xG),
-          [S.say("x-world, no horizontal acceleration:"), S.lines(["x_f = v_x t + x_i", `x_f = (${sf(vx)})(${sf(tf)})`, `x_f = ${q(xf, U.m)}`])]);
+          [S.say("Now $t$ is known from (b). Use the x-world position equation: no horizontal acceleration, and $v_{ix} = v_x$:"), S.lines(["x_f = v_{ix}t + x_i", "x_f = v_x t"]),
+            S.say("Substitute $v_x$ from (a) and $t$ from (b):"), S.lines([`x_f = (${sf(vx)})(${sf(tf)})`, `x_f = ${q(xf, U.m)}`])]);
       return s.verify({ actual, pred, unit: U.m, dpA: 3, what: "landing distance", mine: "$x_f$",
         read: "Record the actual landing distance, measured from the table edge",
         readG: ["Not quite. Read the meter stick where the marble landed, in the zoom.", "In the zoom, each labeled mark is a centimeter and each small mark is a millimeter (0.001 m). Count the small marks past the last labeled centimeter."],
         readSay: "Read the meter stick at the dot on the carbon paper:", reasons: order.map(i => PROJ_WHY[i]), ans: order.indexOf(actual < pred ? 0 : 1) }).done();
     };
-    return withLab(p, build, { kind: "table", roll: d, meas: "stopwatch", runBtn: "Release the marble", h, hmax: h, xmax: xT * 1.12 + 0.12, labels: { xf: xT },
+    return withLab(p, build, { kind: "table", roll: d, meas: "stopwatch", runBtn: "Release the marble", demoBtn: "Release the marble", h, hmax: h, xmax: xT * 1.12 + 0.12, labels: { xf: xT },
       trials: { rows: [{ label: "Time between the tape marks (s)", vals: trials(d / vx0, 2, 0.012) }] },
       check: { mode: "carbon", actual, input: true, unit: "m", max: 3, need: "Enter your $x_f$ first: that's where you tape the paper.",
         ask: "Tape the paper target on the floor at your $x_f$, measured from the table edge, with carbon paper on top:", btn: "Release the marble once" } });
@@ -180,27 +211,41 @@
       const vG = ["Not quite. It starts from rest and speeds up over the distance $L$. Which kinematics equation has no time in it?", "From rest: $v_f^2 = v_i^2 + 2a(x_f - x_i)$, with $v_i = 0$ and a distance of $L$."];
       const aTr = [[G * Math.cos(th), "That's $g\\cos\\theta$, the part of gravity into the ramp. Down the ramp it's $g\\sin\\theta$."], [G * Math.sin(thD), "Your calculator is in radians. Set it to degrees."]];
       const vTr = [[2 * a * L, "Take the square root at the end: you solved for $v_f^2$."], [Math.sqrt(a * L), "Check the 2 in $v_f^2 = v_i^2 + 2a(x_f - x_i)$."]];
-      const s = sheet().G("Angle of the ramp", tg(num("Use your measurements to calculate the angle of the ramp ($\\theta$)", "\\theta", U.deg, thD),
+      const fbd = fig(DG.fbd([[90 - thD, 60, sb("F", "N")], [270, 70, sb("F", "g")], [-thD, Math.max(70 * Math.sin(th), 30), sb("F", "gx"), true], [270 - thD, 70 * Math.cos(th), sb("F", "gy"), true, 10]], { tilt: -thD, flipY: true, note: "Tilted axes: +x points down the ramp" }));
+      const s = sheet().setup([
+          ["Set up", fbd],
+          ["Split", "Rotate the axes along the ramp. $F_{gx}$ is across from the angle $\\theta$: $F_{gx} = mg\\sin\\theta$ (down the ramp).<br>$F_{gy}$ is next to it: $F_{gy} = mg\\cos\\theta$ (into the ramp)."],
+          ["Net force equations", S.lines([`\\Sigma F_x &= F_{gx} = ma`, `\\Sigma F_y &= F_N - F_{gy} = 0 ${S.bal("no acceleration off the ramp")}`])],
+          ["List the knowns", vtab("Down the ramp", [["x_i", "0", "q"], ["x_f", "L", "q"], ["v_i", "0", "q"], ["v_f", "?", "g"], ["a", "\\text{from the x equation}", ""]])],
+          ["Plan", "$\\theta$ from $h$ and $L$. The x equation gives $a$. Then kinematics: no time, so the $v^2$ equation gives $v_f$."],
+          ["Equations", EQS(KEQ.v2)],
+        ]).G("Angle of the ramp", tg(num("Use your measurements to calculate the angle of the ramp ($\\theta$)", "\\theta", U.deg, thD),
           [[th, "That's in radians. Set your calculator to degrees."], [Math.acos(hh / L) * 180 / Math.PI, "Use sine: $h$ is opposite $\\theta$, and $L$ is the hypotenuse."]], thG),
-        [S.lines(["\\sin\\theta = \\dfrac{h}{L}", `\\theta = \\sin^{-1}\\left(\\dfrac{${F(hh, 3)}}{${F(L, 2)}}\\right)`, `\\theta = ${D}^\\circ`])]);
+        [S.say("Picture the right triangle. Use sine: $h$ is across from $\\theta$, and $L$ (along the ramp) is the hypotenuse:"), S.lines(["\\sin\\theta = \\dfrac{h}{L}"]),
+          S.say("Solve for $\\theta$ with inverse sine. Then substitute your numbers (calculator in degrees):"), S.lines(["\\theta = \\sin^{-1}\\left(\\dfrac{h}{L}\\right)", `\\theta = \\sin^{-1}\\left(\\dfrac{${F(hh, 3)}}{${F(L, 2)}}\\right)`, `\\theta = ${D}^\\circ`])]);
       if (H) s.H("Acceleration", { ask: "Derive an expression for the cart's acceleration ($a$) in terms of $g$ and $\\theta$, then solve", sym: "a", tex: "g\\sin\\theta", vars: [X.g, X.th], f: x => x.g * Math.sin(x["θ"]), u: [0, 1, -2],
           traps: [[x => x.g * Math.cos(x["θ"]), "That's the part of gravity into the ramp. Down the ramp it's $mg\\sin\\theta$."], [x => x.g, "Only part of gravity points down the ramp."]], guide: aG,
-          steps: [S.say("+ down the ramp. Net force equation along the ramp:"), S.lines(["\\Sigma F_x = ma_x", "mg\\sin\\theta = ma", "a = g\\sin\\theta"])] },
+          steps: [S.say("Start from the x equation (down the ramp). Substitute $F_{gx} = mg\\sin\\theta$:"), S.lines(["F_{gx} = ma", "mg\\sin\\theta = ma"]),
+            S.say("Solve for $a$. Then divide both sides by $m$, so the mass cancels:"), S.lines(["a = g\\sin\\theta"])] },
         { unit: U.ms2, value: a, traps: aTr, lines: [`a = (9.8)\\sin(${D}^\\circ)`, `a = ${q(a, U.ms2)}`] })
         .H("Speed at the bottom", { ask: "Use your expression from (b) to derive an expression for the cart's speed at the bottom ($v_f$) in terms of $g$, $\\theta$, and $L$, then solve", sym: "v_f", tex: "\\sqrt{2gL\\sin\\theta}", vars: [X.g, X.th, X.L], f: x => Math.sqrt(2 * x.g * x.L * Math.sin(x["θ"])), u: [0, 1, -1],
           traps: [[x => 2 * x.g * x.L * Math.sin(x["θ"]), "Take the square root at the end: you solved for $v_f^2$."], [x => Math.sqrt(x.g * x.L * Math.sin(x["θ"])), "Check the 2 in $v_f^2 = v_i^2 + 2a(x_f - x_i)$."]], guide: vG,
-          steps: [S.say("From rest. Use (b) for $a$:"), S.lines(["v_f^2 = v_i^2 + 2a(x_f - x_i)", "v_f^2 = 2aL", "v_f = \\sqrt{2gL\\sin\\theta}"])] },
+          steps: [S.say("Now $a$ is known from (b). Use the knowns table ($v_i = 0$, $x_f = L$). There's no time, so use the $v^2$ equation:"), S.lines([KEQ.v2, "v_f^2 = 0 + 2aL"]),
+            S.say("Substitute your expression for $a$ from (b). Then take the square root:"), S.lines(["v_f^2 = 2gL\\sin\\theta", "v_f = \\sqrt{2gL\\sin\\theta}"])] },
         { unit: U.ms, value: vf, traps: vTr, lines: [`v_f = \\sqrt{2(9.8)(${F(L, 2)})\\sin(${D}^\\circ)}`, `v_f = ${q(vf, U.ms)}`] });
       else s.G("Acceleration", tg(num("Calculate the cart's acceleration ($a$)", "a", U.ms2, a), aTr, aG),
-          [S.say("+ down the ramp. Net force equation along the ramp:"), S.lines(["\\Sigma F_x = ma_x", "mg\\sin\\theta = ma", "a = g\\sin\\theta", `a = (9.8)\\sin(${D}^\\circ)`, `a = ${q(a, U.ms2)}`])])
+          [S.say("Start from the x equation (down the ramp). Substitute $F_{gx} = mg\\sin\\theta$:"), S.lines(["F_{gx} = ma", "mg\\sin\\theta = ma"]),
+            S.say("Solve for $a$. Then divide both sides by $m$, so the mass cancels:"), S.lines(["a = g\\sin\\theta"]),
+            S.say("Substitute $g$ and your angle from (a):"), S.lines([`a = (9.8)\\sin(${D}^\\circ)`, `a = ${q(a, U.ms2)}`])])
         .G("Speed at the bottom", tg(num("Calculate the cart's speed at the bottom ($v_f$)", "v_f", U.ms, vf), vTr, vG),
-          [S.say("From rest:"), S.lines(["v_f^2 = v_i^2 + 2a(x_f - x_i)", `v_f^2 = 0 + 2(${sf(a)})(${F(L, 2)})`, `v_f = ${q(vf, U.ms)}`])]);
+          [S.say("Now $a$ is known from (b). Use the knowns table ($v_i = 0$, $x_f = L$). There's no time, so use the $v^2$ equation:"), S.lines([KEQ.v2, "v_f^2 = 0 + 2aL"]),
+            S.say("Substitute $a$ from (b) and $L$. Then take the square root:"), S.lines([`v_f^2 = 2(${sf(a)})(${F(L, 2)})`, `v_f = \\sqrt{2(${sf(a)})(${F(L, 2)})}`, `v_f = ${q(vf, U.ms)}`])]);
       return s.verify({ actual, pred: vf, unit: U.ms, dpA: 2, what: "speed", mine: "$v_f$",
         read: "Record the cart's actual speed at the bottom",
         readG: ["Not quite. Read the highest point on the velocity graph, just before the cart hits the stopper.", "The coordinates box at the highest point gives the time and the velocity there. The velocity is the speed at the bottom."],
         readSay: "Read the highest speed on the velocity graph, just before the cart hits the stopper:", reasons: order.map(i => RAMP_WHY[i]), ans: order.indexOf(actual < vf ? 0 : 1) }).done();
     };
-    return withLab(p, build, { kind: "rampF", L, hT, aAct: actual * actual / (2 * L),
+    return withLab(p, build, { kind: "rampF", L, hT, demoBtn: "Let the cart go", aAct: actual * actual / (2 * L),
       trials: { one: true, rows: [{ label: "Height of the start line above the tabletop, <i>h</i> (m)", vals: [hT], dp: 3, btn: "Measure <i>h</i> with the meter stick" }] },
       check: { mode: "spark", actual, btn: "▶ Press Start and let the cart go" } });
   }
@@ -210,49 +255,65 @@
     const d = pick([1.20, 1.50, 2.00]), v0 = rnd(0.30, 0.50, 3);
     const p = { title: "Calculate the buggy's speed", intro: `A buggy drives at a steady speed between two tape marks ${M(d)} apart ($d$). You time it from the first mark to the second ($t$).` };
     const build = rows => { const tt = rows[0][0], v = d / tt;
-      return sheet().G("Speed", tg(num("Calculate the buggy's speed ($v$)", "v", U.ms, v), vTraps(d, tt),
+      return sheet().setup(setup1("Origin at the first tape mark, forward is +. It drives at a steady speed, so $a = 0$.",
+          vtab("Variables", [["x_i", "0", "q"], ["x_f", "d", "q"], ["v", "?", "g"], ["a", "0", "q"], ["t", "t", "q"]]),
+          "Steady speed: the position equation with $a = 0$ gives $v$.", [KEQ.pos]))
+        .G("Speed", tg(num("Calculate the buggy's speed ($v$)", "v", U.ms, v), vTraps(d, tt),
         ["Not quite. How far does it go, and how long does that take?", "Steady speed: $x_f = vt + x_i$. It goes $d$ in your time $t$, so $d = vt$."]),
-        [S.say("It drives at a steady speed:"), S.lines(["x_f = vt + x_i", "d = vt", `v = \\dfrac{${F(d, 2)}}{${F(tt, 2)}}`, `v = ${q(v, U.ms)}`])]).done(); };
-    return withLab(p, build, { kind: "track", d, len: d + 0.3, meas: "stopwatch", runBtn: "Start the buggy",
+        [S.say("Start from the position equation. Use the table: $x_f = d$, and $a = 0$ at a steady speed:"), S.lines([KEQ.pos, "d = vt"]),
+          S.say("Solve for $v$. Then substitute your distance and time:"), S.lines(["v = \\dfrac{d}{t}", `v = \\dfrac{${F(d, 2)}}{${F(tt, 2)}}`, `v = ${q(v, U.ms)}`])]).done(); };
+    return withLab(p, build, { kind: "track", d, len: d + 0.3, meas: "stopwatch", runBtn: "Start the buggy", demoBtn: "Start the buggy",
       trials: { one: true, rows: [{ label: "Time from the first mark to the second, <i>t</i> (s)", vals: [+(d / v0).toFixed(2)] }] } });
   }
 
   function labQRuler(H) {
     const p = { title: "Calculate your reaction time", intro: "Your partner drops a meter stick from rest, and you catch it. You read how far it falls before you catch it ($d$)." };
     const build = rows => {
-      const dd = rows[0][0], t = Math.sqrt(2 * dd / G), s = sheet();
+      const dd = rows[0][0], t = Math.sqrt(2 * dd / G), s = sheet().setup(setup1("Origin at your fingers, down is +. The meter stick starts from rest.",
+        vtab("Variables", [["y_i", "0", "q"], ["y_f", "d", "q"], ["v_i", "0", "q"], ["a", "g", "a"], ["t", "?", "g"]]),
+        "Three knowns and no final velocity, so the position equation gives $t$.", [YEQ.pos]));
       const tr = fallT(dd, "a"), gd = ["Not quite. The meter stick falls from rest. Which kinematics equation connects the distance and the time?", "Down is +. From rest: $d = \\tfrac{1}{2}gt^2$. Solve for $t$."];
       if (H) s.H("Reaction time", { ask: "Derive an expression for your reaction time ($t$) in terms of $d$ and $g$, then solve", sym: "t", tex: "\\sqrt{\\dfrac{2d}{g}}", vars: [X.d, X.g], f: x => Math.sqrt(2 * x.d / x.g), u: [0, 0, 1],
           traps: [[x => 2 * x.d / x.g, "Take the square root at the end: you solved for $t^2$."], [x => Math.sqrt(x.d / x.g), "Check the $\\tfrac{1}{2}$."]], guide: gd,
-          steps: [S.say("Down is +. From rest:"), S.lines(["y_f = \\tfrac{1}{2}at^2 + v_{iy}t + y_i", "d = \\tfrac{1}{2}gt^2", "t = \\sqrt{\\dfrac{2d}{g}}"])] },
+          steps: [S.say("Start from the position equation. Use the table: $y_f = d$, $v_i = 0$, and $a = g$ (down is +):"), S.lines([YEQ.pos, "d = \\tfrac{1}{2}gt^2 + 0 + 0"]),
+            S.say("Solve for $t$. Then multiply both sides by 2, divide by $g$, and take the square root:"), S.lines(["t = \\sqrt{\\dfrac{2d}{g}}"])] },
         { unit: U.s, value: t, traps: tr, lines: [`t = \\sqrt{\\dfrac{2(${F(dd, 3)})}{9.8}}`, `t = ${q(t, U.s)}`] });
       else s.G("Reaction time", tg(num("Calculate your reaction time ($t$)", "t", U.s, t), tr, gd),
-        [S.say("Down is +. From rest:"), S.lines(["y_f = \\tfrac{1}{2}at^2 + v_{iy}t + y_i", `${F(dd, 3)} = \\tfrac{1}{2}(9.8)t^2`, `t = \\sqrt{\\dfrac{2(${F(dd, 3)})}{9.8}}`, `t = ${q(t, U.s)}`])]);
+        [S.say("Start from the position equation. Use the table: $y_f = d$, $v_i = 0$, and $a = g$ (down is +):"), S.lines([YEQ.pos, `${F(dd, 3)} = \\tfrac{1}{2}(9.8)t^2 + 0 + 0`]),
+          S.say("Solve for $t$. Then multiply both sides by 2, divide by 9.8, and take the square root:"), S.lines([`t = \\sqrt{\\dfrac{2(${F(dd, 3)})}{9.8}}`, `t = ${q(t, U.s)}`])]);
       return s.done();
     };
-    return withLab(p, build, { kind: "ruler", trials: { one: true, rows: [{ label: "Distance it fell, <i>d</i> (m)", vals: [rnd(0.150, 0.220, 3)], dp: 3, manual: true }] } });
+    return withLab(p, build, { kind: "ruler", demoBtn: "Drop the meter stick", trials: { one: true, rows: [{ label: "Distance it fell, <i>d</i> (m)", vals: [rnd(0.150, 0.220, 3)], dp: 3, manual: true }] } });
   }
 
   function labQSpring(H) {
     const m = pick([0.100, 0.150, 0.200, 0.250]), k0 = rnd(12, 30, 1), L0 = rnd(0.120, 0.160, 3), L1 = +(L0 + m * G / k0).toFixed(3);
     const p = { title: "Calculate the spring constant", intro: `A $${F(m, 3)}\\text{ kg}$ mass ($m$) hangs at rest from a spring. You measure the spring's length without the mass and with it. The stretch ($x$) is the difference.` };
     const build = rows => {
-      const a0 = rows[0][0], a1 = rows[1][0], x = a1 - a0, k = m * G / x, s = sheet();
+      const a0 = rows[0][0], a1 = rows[1][0], x = a1 - a0, k = m * G / x, s = sheet().setup([
+        ["Set up", fig(DG.fbd([[90, 60, sb("F", "s")], [270, 60, sb("F", "g")]], { note: "+ is up" }))],
+        ["Split", S.noSplit],
+        ["Net force equations", S.lines([`\\Sigma F_y &= F_s - F_g = 0 ${S.bal("hanging at rest")}`])],
+        ["Plan", "The stretch $x$ is the length with the mass minus the length without it. Then $F_s = kx$ and $F_g = mg$, so the y equation gives $k$."],
+      ]);
       s.plain("Stretch", tg(num("Calculate the stretch of the spring", "x", U.m, x, { abs: 0.0012, noPatterns: true }),
         [[a1, "That's the length with the mass. The stretch is how much longer it got: subtract the length without the mass."], [a0, "That's the length without the mass. Subtract it from the length with the mass."], [a1 + a0, "Subtract the two lengths; don't add them."]],
         ["Not quite. How much longer is the spring with the mass?", `Stretch = length with the mass − length without it: $${F(a1, 3)} - ${F(a0, 3)}$.`]),
-      [S.lines([`x = ${F(a1, 3)} - ${F(a0, 3)}`, `x = ${q(x, U.m)}`])]);
+      [S.say("The stretch is how much longer the spring got with the mass. Subtract the length without the mass from the length with the mass:"), S.lines([`x = ${F(a1, 3)} - ${F(a0, 3)}`, `x = ${q(x, U.m)}`])]);
       const tr = [[x / (m * G), "Upside down: $k = \\dfrac{mg}{x}$."], [m / x, "Use the weight, $mg$, not the mass."], [m * G / a1, "Use the stretch, not the spring's whole length."]];
       const gd = ["Not quite. The mass hangs at rest. Which two forces balance?", "At rest: $F_s = F_g$, so $kx = mg$. Solve for $k$."];
       if (H) s.H("Spring constant", { ask: "Derive an expression for the spring constant ($k$) in terms of $m$, $g$, and $x$, then solve", sym: "k", tex: "\\dfrac{mg}{x}", vars: [X.m, X.g, X.x], f: v => v.m * v.g / v.x, u: [1, 0, -2],
           traps: [[v => v.x / (v.m * v.g), "Upside down: solve $kx = mg$ for $k$."], [v => v.m / v.x, "Use the weight, $mg$, not the mass."]], guide: gd,
-          steps: [S.say("At rest, so balanced forces:"), S.lines(["\\Sigma F_y = 0", "F_s - F_g = 0", "kx - mg = 0", "k = \\dfrac{mg}{x}"])] },
+          steps: [S.say("Start from the y equation:"), S.lines(["F_s - F_g = 0"]),
+            S.say("Substitute $F_s = kx$ and $F_g = mg$. Then solve for $k$:"), S.lines(["kx - mg = 0", "kx = mg", "k = \\dfrac{mg}{x}"])] },
         { unit: U.Nm, value: k, traps: tr, lines: [`k = \\dfrac{(${F(m, 3)})(9.8)}{${F(x, 3)}}`, `k = ${q(k, U.Nm)}`] });
       else s.G("Spring constant", tg(num("Calculate the spring constant ($k$)", "k", U.Nm, k), tr, gd),
-        [S.say("At rest, so balanced forces:"), S.lines(["\\Sigma F_y = 0", "F_s - F_g = 0", "kx - mg = 0", `k = \\dfrac{(${F(m, 3)})(9.8)}{${F(x, 3)}}`, `k = ${q(k, U.Nm)}`])]);
+        [S.say("Start from the y equation:"), S.lines(["F_s - F_g = 0"]),
+          S.say("Substitute $F_s = kx$ and $F_g = mg$. Then solve for $k$:"), S.lines(["kx - mg = 0", "kx = mg", "k = \\dfrac{mg}{x}"]),
+          S.say("Substitute $m$, $g$, and your stretch $x$:"), S.lines([`k = \\dfrac{(${F(m, 3)})(9.8)}{${F(x, 3)}}`, `k = ${q(k, U.Nm)}`])]);
       return s.done();
     };
-    return withLab(p, build, { kind: "spring", m, L0, L1,
+    return withLab(p, build, { kind: "spring", m, L0, L1, demoBtn: "Release the mass",
       trials: { one: true, rows: [{ label: "Length without the mass (m)", vals: [L0], dp: 3, btn: "Measure the spring" }, { label: "Length with the mass (m)", vals: [L1], dp: 3, btn: "Hang the mass and measure" }] } });
   }
 
