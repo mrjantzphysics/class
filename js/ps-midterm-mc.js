@@ -114,13 +114,36 @@
   window.PS_MC_VIEW = function (app, c) {
     document.title = `Practice Midterm · ${c.name}`;
     let qs = [], first = null, shownAns = false;
-    const draw = () => {
-      qs = window.PS_MC_TEST(); first = null; shownAns = false;
+    // Riley 12-14: progress saves on this Chromebook as students work (no login), so an unfinished test picks up where it stopped.
+    // Saved: the same questions, picked answers and flags. Cleared on Submit or Start over.
+    const KEY = "ps-midterm-test-v1";
+    const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); return d && Array.isArray(d.qs) && d.qs.length ? d : null; } catch (e) { return null; } };
+    const clear = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
+    let tm = null, saveOk = true;
+    const picks = () => qs.map((_, i) => { const r = app.querySelector(`input[name="mc${i}"]:checked`); return r ? +r.value : -1; });
+    const savedLine = () => {
+      const el = app.querySelector(".mcsave"); if (!el) return;
+      const n = picks().filter(k => k >= 0).length;
+      el.innerHTML = !saveOk ? "⚠ Your answers could not be saved on this computer. Try to finish before you leave."
+        : n ? `✓ Saved on this Chromebook at ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })} · ${n} of ${qs.length} answered. If you don't finish, open this page again on the same Chromebook to pick up where you left off.`
+        : "Your answers save on this Chromebook as you go. If you don't finish, open this page again on the same Chromebook to pick up where you left off.";
+    };
+    const save = () => {
+      if (shownAns || (tm && tm.state.done)) return;
+      try { localStorage.setItem(KEY, JSON.stringify({ qs, picks: picks(), flags: tm ? tm.state.flags : [], at: Date.now() })); saveOk = true; } catch (e) { saveOk = false; }
+      savedLine();
+    };
+    const draw = (resume) => {
+      qs = resume ? resume.qs : window.PS_MC_TEST(); first = null; shownAns = false;
+      if (!resume) clear();
       let last = 0;
       app.innerHTML = `<div class="ps psp mc">
         <p class="crumb"><a href="#${c.id}-midterm">Midterm Review</a> › Practice midterm</p>
         <h2 class="first">Practice Midterm (${qs.length} questions)</h2>
         <p>Multiple choice, Level 1 and Level 2 material from Units 1-6, like the real midterm. Use your periodic table. Flag any question you want to come back to, and press Submit at the end to see your score for each unit. New test gives you a different set of questions.</p>
+        ${resume ? `<div class="mcresume"><p><b>Welcome back!</b> Your saved test is below with your ${resume.picks.filter(k => k >= 0).length} answers filled in.${resume.picks.indexOf(-1) >= 0 ? ` <a href="#" data-a="goon">Go to question ${resume.picks.indexOf(-1) + 1}</a> (the first one you haven't answered).` : ""}</p>
+          <p class="small">Want a fresh test instead? <a href="#" data-a="over">Start over with new questions</a> (this erases your saved answers).</p></div>` : ""}
+        <p class="mcsave small" aria-live="polite"></p>
         <div class="tmq">${qs.map((q, i) => {
           const head = q.n !== last ? `<h3 class="qunit">Unit ${q.n}: ${esc(((window.PS_UNITS || []).find(u => u.n === q.n) || {}).name || "")}</h3>` : ""; last = q.n;
           return `${head}<div class="mcq" data-i="${i}">${q.pre ? `<div class="intro">${q.pre}</div>` : ""}<div class="stem"><b>${i + 1}.</b> ${q.stem}</div>
@@ -128,8 +151,19 @@
         }).join("")}</div>
         <div class="tmpost tmr"><p class="btns pbtns"><span class="score" aria-live="polite"></span> <button class="pb2" data-a="show">Show answers</button><span class="pbgap"></span><button class="pb3" data-a="new">↻ New test</button></p>
         <div class="unitscore"></div></div></div>`;
-      window.TESTMODE.attach({ host: app.querySelector(".tmq"), pages: [...app.querySelectorAll(".mcq")], title: `Practice Midterm`, results: app.querySelector(".tmr"),
-        answered: k => !!app.querySelector(`input[name="mc${k}"]:checked`), submit: () => { check(); return qs.map((q, i) => !!right(q, i)); } });
+      tm = window.TESTMODE.attach({ host: app.querySelector(".tmq"), pages: [...app.querySelectorAll(".mcq")], title: `Practice Midterm`, results: app.querySelector(".tmr"),
+        answered: k => !!app.querySelector(`input[name="mc${k}"]:checked`), submit: () => { check(); clear(); app.querySelector(".mcsave").textContent = ""; const rb = app.querySelector(".mcresume"); if (rb) rb.remove(); return qs.map((q, i) => !!right(q, i)); } });
+      if (resume) {
+        (resume.picks || []).forEach((k, i) => { const r = k >= 0 && app.querySelector(`input[name="mc${i}"][value="${k}"]`); if (r) r.checked = true; });
+        (resume.flags || []).forEach((f, i) => { const b = f && app.querySelector(`.mcq[data-i="${i}"] .tmflag`); if (b) b.click(); });
+        tm.refresh();
+        const go = app.querySelector('[data-a="goon"]'); if (go) go.onclick = e => { e.preventDefault(); tm.jump(resume.picks.indexOf(-1)); };
+        app.querySelector('[data-a="over"]').onclick = e => { e.preventDefault(); draw(); window.scrollTo(0, 0); };
+      }
+      const host = app.querySelector(".tmq");
+      host.addEventListener("change", save);
+      host.addEventListener("click", e => { if (e.target.closest(".tmflag")) setTimeout(save, 0); });
+      if (resume) save(); else savedLine();
       app.querySelector('[data-a="show"]').onclick = show;
       app.querySelector('[data-a="new"]').onclick = () => { draw(); window.scrollTo(0, 0); };
     };
@@ -152,6 +186,6 @@
         const el = app.querySelector(`.mcq[data-i="${i}"] .fb`); el.className = "fb"; el.textContent = ""; });
       app.querySelector(".score").textContent = "Answers filled in. Press New test for a different set.";
     }
-    draw();
+    draw(load());
   };
 })();
