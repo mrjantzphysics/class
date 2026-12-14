@@ -252,7 +252,7 @@
     const d1 = pick([0.60, 0.80, 1.00]), d2 = pick([1.20, 1.40, 1.60]), t1 = rnd(1.3, 2.0, 2), a0 = 2 * d1 / (t1 * t1), t2T = Math.sqrt(2 * d2 / a0);
     const actual = +(t2T * (1 + sgn() * rnd(0.003, 0.02, 3))).toFixed(2);
     const p = { title: "Calculate the acceleration from rest, then predict a new time",
-      intro: `A cart rolls from rest down a ramp. Your group times how long it takes to roll from the start line to a mark ${M(d1)} ($d_1$) down the ramp. Another mark is ${M(d2)} ($d_2$) from the start line.`,
+      intro: `A cart rolls from rest down a ramp. Your group times how long it takes to roll from the start line to a mark ${M(d1)} ($d_1$) down the ramp.`,
       target: "within 10%" };
     const build = rows => {
       const A = avg(rows[0], 2), a = 2 * d1 / (A.v * A.v), t2 = Math.sqrt(2 * d2 / a), vf = a * t2, s = sheet().avg("Average time from the start line to the $d_1$ mark", "t_1", U.s, A, "Average time");
@@ -262,7 +262,7 @@
           traps: [[x => x["d_1"] / (x["t_1"] * x["t_1"]), "Check the $\\tfrac{1}{2}$ in $x_f = \\tfrac{1}{2}at^2 + v_i t + x_i$."], [x => 2 * x["d_1"] / x["t_1"], "Square the time."]],
           guide: ["Not quite. It starts from rest. Which kinematic equation links distance, time, and acceleration?", "Start from $x_f = \\tfrac{1}{2}at^2 + v_i t + x_i$ with $v_i = 0$ and $x_f = d_1$."], steps: aSteps },
         { unit: U.ms2, value: a, traps: aTraps, lines: [`a = \\dfrac{2(${F(d1, 2)})}{(${A.s})^2}`, `a = ${q(a, U.ms2)}`] })
-        .H("Time to the second mark", { ask: "Derive an expression for the time to roll from rest to the $d_2$ mark ($t_2$) in terms of $d_2$ and $a$, then solve", sym: "t_2", tex: "\\sqrt{\\dfrac{2d_2}{a}}", vars: [X.d2, X.a], f: x => Math.sqrt(2 * x["d_2"] / x.a), u: [0, 0, 1],
+        .H("Time to the second mark", { ask: `A second mark is ${M(d2)} ($d_2$) down the ramp. Derive an expression for the time to roll from rest to the $d_2$ mark ($t_2$) in terms of $d_2$ and $a$, then solve`, sym: "t_2", tex: "\\sqrt{\\dfrac{2d_2}{a}}", vars: [X.d2, X.a], f: x => Math.sqrt(2 * x["d_2"] / x.a), u: [0, 0, 1],
           traps: [[x => 2 * x["d_2"] / x.a, "Take the square root at the end: you solved for $t_2^2$."], [x => Math.sqrt(x["d_2"] / x.a), "Check the $\\tfrac{1}{2}$."]],
           guide: ["Not quite. Same acceleration, from rest to the $d_2$ mark. Which equation links distance and time?", "$d_2 = \\tfrac{1}{2}at_2^2$. Solve for $t_2$."],
           steps: [S.say("Same acceleration, from rest to the $d_2$ mark:"), S.lines(["d_2 = \\tfrac{1}{2}at_2^2", "t_2 = \\sqrt{\\dfrac{2d_2}{a}}"])] },
@@ -275,7 +275,7 @@
       else s.G("Acceleration", tg(num("Calculate the cart's acceleration ($a$)", "a", U.ms2, a), aTraps,
             ["Not quite. It starts from rest. Which kinematic equation links distance, time, and acceleration?", "Start from $x_f = \\tfrac{1}{2}at^2 + v_i t + x_i$ with $v_i = 0$ and $x_f = d_1$, then solve for $a$."]),
           [S.say("Start from the position equation. From rest, so $v_i = 0$:"), S.lines(["x_f = \\tfrac{1}{2}at^2 + v_i t + x_i", `${F(d1, 2)} = \\tfrac{1}{2}a(${A.s})^2`, `a = \\dfrac{2(${F(d1, 2)})}{(${A.s})^2}`, `a = ${q(a, U.ms2)}`])])
-        .G("Time to the second mark", tg(num("Calculate the time to roll from rest to the $d_2$ mark ($t_2$)", "t_2", U.s, t2), [...tRest(d2, a), [A.v * d2 / d1, "It speeds up, so the time doesn't grow in step with the distance. Use your acceleration."]],
+        .G("Time to the second mark", tg(num(`A second mark is ${M(d2)} ($d_2$) down the ramp. Calculate the time to roll from rest to the $d_2$ mark ($t_2$)`, "t_2", U.s, t2), [...tRest(d2, a), [A.v * d2 / d1, "It speeds up, so the time doesn't grow in step with the distance. Use your acceleration."]],
             ["Not quite. Same acceleration, from rest to the $d_2$ mark. Which equation links distance and time?", "Use $d_2 = \\tfrac{1}{2}at_2^2$ and solve for $t_2$ (take the square root at the end)."]),
           [S.say("Same acceleration, from rest to the $d_2$ mark:"), S.lines([`${F(d2, 2)} = \\tfrac{1}{2}(${sf(a)})t_2^2`, `t_2 = \\sqrt{\\dfrac{2(${F(d2, 2)})}{${sf(a)}}}`, `t_2 = ${q(t2, U.s)}`])])
         .G("Speed at the second mark", tg(num("Calculate the cart's speed at the $d_2$ mark ($v_f$)", "v_f", U.ms, vf), [[a * A.v, "Use the time to the $d_2$ mark from (b), not $t_1$."], [d2 / t2, "That's the average velocity. It speeds up from rest, so the final speed is bigger."]], vfG("b")),
