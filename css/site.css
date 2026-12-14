@@ -849,3 +849,53 @@ table.lvars td.vval i { color: #555; }
 /* Riley 12-14: lab practice matches the station sheets: honors "Solve" sits under its derivation's letter */
 .part.pjoin, .wpart.pjoin { margin-left: 26px; }
 .lchk .lhead .ltgt { font-weight: normal; color: #444; }
+
+/* Riley 12-14: Concepts and Misconceptions (js/concepts.js). Calm pages: one column, one unit at a time. */
+.con { --cbg: #fff; --cblue: #1a4fb5; --cred: #c00; --cgrn: #08713a; --cline: #999; --ctint: #e6edfb; max-width: 900px; }
+.con h2 { font-size: 21px; margin: 14px 0 4px; }
+.con .sub { max-width: 760px; }
+.cupick { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; }
+.con .cb { font: inherit; font-size: 16px; min-height: 44px; padding: 6px 14px; border: 1px solid #999; background: #fff; color: #000; border-radius: 3px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.con a.cb.on { border-color: var(--cgrn); color: var(--cgrn); font-weight: bold; background: #eaf7ef; }
+.con .cb:disabled { cursor: default; }
+.con .cb.cyes { border-color: var(--cgrn); color: var(--cgrn); font-weight: bold; }
+.con .cb.cno { border-color: var(--cred); color: var(--cred); font-weight: bold; }
+.con .cb.cright { border-color: var(--cgrn); background: #eaf7ef; }
+.con .cb.cwrong { border-color: var(--cred); background: #fdecec; }
+.cok { color: var(--cgrn); font-weight: bold; }
+.cbad { color: var(--cred); font-weight: bold; }
+.cmis { color: var(--cred); }
+.chide, .coff { display: none; }
+.cbtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.cmore { margin-top: 18px; font-size: 15px; }
+/* Big ideas */
+.clist { max-width: 780px; }
+.crow { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 22px; align-items: center; padding: 16px 0; border-bottom: 1px solid #ddd; }
+.crow:last-child { border-bottom: 0; }
+.con svg { width: 100%; height: auto; display: block; }
+.ctx p { margin: 0 0 6px; }
+.ctx .cmis { font-size: 15px; margin-top: 4px; }
+.ceqs { margin: 6px 0 2px; padding: 2px 10px; border-left: 3px solid var(--cblue); line-height: 2.1; }
+.cnote { font-size: 14px; color: #555; }
+/* Misconception Check */
+.ccard { border: 1px solid #999; margin: 0 0 16px; display: grid; grid-template-columns: minmax(0, 1fr) 190px; }
+.cmain { padding: 10px 14px; }
+.cpic { border-left: 1px solid #999; display: flex; align-items: flex-start; padding-top: 24px !important; justify-content: center; padding: 8px; background: #f6f6f6; }
+.cclaim { font-size: 19px; margin: 4px 0; }
+.cchain { margin: 6px 0; padding: 0; list-style: none; }
+.cchain li { margin: 3px 0; }
+.cchain li + li::before { content: "→ "; color: var(--cblue); font-family: system-ui, sans-serif; font-weight: bold; }
+.ctest { border-top: 1px dashed #999; margin-top: 10px; padding-top: 8px; }
+.cchoices { display: grid; gap: 6px; margin: 6px 0; }
+.cchoices .cb { text-align: left; justify-content: flex-start; }
+/* Always, Sometimes, Never */
+.casn { display: grid; gap: 10px; margin: 8px 0; }
+.cq { border: 1px solid #999; padding: 8px 12px; }
+.cq p { margin: 2px 0 4px; }
+.cscore { position: sticky; top: 0; background: #fff; padding: 6px 0; border-bottom: 1px solid #999; font-size: 18px; font-weight: bold; z-index: 2; margin: 4px 0; }
+.cfigs { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 2px; }
+.cfig { border: 1px solid #999; background: #f6f6f6; padding: 4px 6px; width: 200px; text-align: center; font-size: 14px; }
+.cfig b { display: block; }
+@media (max-width: 700px) { .ccard { grid-template-columns: minmax(0, 1fr); } .cpic { border-left: 0; border-top: 1px solid #999; } .cpic svg { max-width: 220px; } }
+@media (max-width: 600px) { .crow { grid-template-columns: minmax(0, 1fr); gap: 6px; } .crow svg { max-width: 240px; } }
+@media print { .con-ideas .coff { display: block; } .cunit + .cunit { break-before: page; } .cupick, .cmore, .con-ideas .cmore + p { display: none; } .crow { break-inside: avoid; } }
