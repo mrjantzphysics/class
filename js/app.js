@@ -1292,58 +1292,28 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const out = ls.map(l => `<li><a ${ext(l.url)}>${esc(l.title)}</a> <span class="small">(${esc(l.site)})</span></li>`);
     return own.length || out.length ? `<ul>${own.join("")}${out.join("")}</ul>` : "";
   }
-  // MOCK-UP (Riley 12-14 "the section page is massive"): ?sp=1 compact cards, 2 one table by problem type, 3 grouped by topic.
-  function spLayout(SP, { c, it, notes, prints, exs, online, sims, days, card }) {
-    const exOf = new Map(exs), nameOf = k => PRACTICE[k].name;
-    const exLinks = ex => ex.map(([d, pg, nm]) => `<a ${ext(deckHref(d) + "#page=" + pg)}>${esc((/dts$/.test(d) ? "Derive " : "") + nm.replace(/^Example /, "Ex "))}</a>`).join(" · ");
+  // Riley 12-14 section page: three compact cards. Worked Examples = a bullet per problem type with its slide links,
+  // comma-separated, on an indented bullet (Riley: no buttons); Derive, Then Solve deck examples read "Derive Ex N".
+  function sectionCards({ c, it, notes, prints, exs, sims, days, card }) {
     const types = (it.practice || []).filter(k => PRACTICE[k]);
-    const plink = k => `#${c.id}-${itemId(it)}-practice.${k}`;
-    const mix = it.kind === "section" && secTypes(it).length > 1 ? `<a href="#${c.id}-${itemId(it)}-mix">${esc(it.sec)} Practice a Mix ›</a>` : "";
+    const mix = secTypes(it).length > 1 ? `<a href="#${c.id}-${itemId(it)}-mix">${esc(it.sec)} Practice a Mix ›</a>` : "";
     const keysOf = l => (l.keys || []).map(k => lk({ ...k, title: /full solutions/i.test(k.title) ? "Full Solutions" : k.title })).join(" · ");
-    const files = [...notes, ...prints];
-    const mh = moreHelp(c, it), nmh = (mh.match(/<li>/g) || []).length;
-    const more = mh ? `<details class="spmore"><summary>More Help (${nmh} outside links)</summary>${mh}</details>` : "";
-    const inClass = days.length ? `<p class="small spdays"><b>In class:</b> ${days.map(r => `${esc(fmtDate(r[0]))} ${esc(r[1])}`).join("; ")}</p>` : "";
-    // Worked Examples card mock-ups (Riley 12-14 "make worked examples look even better"): ?ex=a pills, b two columns, c by slide deck
-    const EX = new URLSearchParams(location.search).get("ex") || "";
-    const pre = (() => { const c0 = {}; exs.forEach(([n]) => { const m = n.match(/^([^:]+): /); if (m) c0[m[1]] = (c0[m[1]] || 0) + 1; }); const top = Object.entries(c0).sort((a, b) => b[1] - a[1])[0]; return top && top[1] > 1 ? top[0] : ""; })();
-    const short = n => pre && n.startsWith(pre + ": ") ? n.slice(pre.length + 2) : n;
+    const fl = [...notes, ...prints].map(l => `<li>${lk(l)}${keysOf(l) ? ` <span class="small">(${keysOf(l)})</span>` : ""}</li>`).join("") +
+      sims.map(x => `<li><a ${ext(x.file)}>${esc(x.title)}</a> <span class="small">(simulation)</span></li>`).join("");
+    // drop a type-name prefix that most of the section's types share ("Vectors: ")
+    const cnt = {}; exs.forEach(([n]) => { const m = n.match(/^([^:]+): /); if (m) cnt[m[1]] = (cnt[m[1]] || 0) + 1; });
+    const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0], pre = top && top[1] > 1 ? top[0] + ": " : "";
+    const short = n => pre && n.startsWith(pre) ? n.slice(pre.length) : n;
     const isD = d => /dts$/.test(d);
-    const exName = nm => nm.replace(/^Example /, "Ex ");
-    const pill = ([d, pg, nm]) => `<a class="expill${isD(d) ? " d" : ""}" ${ext(deckHref(d) + "#page=" + pg)} title="${esc(deckSec(c, d))} slide ${pg}">${esc(exName(nm))}</a>`;
-    const bySlide = ex => [...ex].sort((a, b) => isD(a[0]) - isD(b[0]) || a[1] - b[1]);
-    function exCard(exs) {
-      if (!exs.length) return "";
-      if (!EX || EX === "d") return `<ul class="exlist">${exs.map(([n, ex]) => `<li>${esc(short(n))}<ul><li>${bySlide(ex).map(([d, pg, nm]) => `<a ${ext(deckHref(d) + "#page=" + pg)} title="${esc(deckSec(c, d))} slide ${pg}">${esc((isD(d) ? "Derive " : "") + exName(nm))}</a>`).join(", ")}</li></ul></li>`).join("")}</ul>`;
-      if (EX === "a") return `<p class="exleg"><span class="expill">Ex</span> ${esc(it.sec)} slides <span class="expill d">Ex</span> Derive, Then Solve</p>` +
-        exs.map(([n, ex]) => `<div class="exrow"><div class="exname">${esc(short(n))}</div><div class="expills">${bySlide(ex).map(pill).join("")}</div></div>`).join("");
-      if (EX === "b") return `<table class="extab"><tr><th></th><th>${esc(it.sec)} Slides</th><th>Derive, Then Solve</th></tr>${exs.map(([n, ex]) =>
-        `<tr><td class="exname">${esc(short(n))}</td><td>${bySlide(ex).filter(e => !isD(e[0])).map(pill).join("")}</td><td>${bySlide(ex).filter(e => isD(e[0])).map(pill).join("")}</td></tr>`).join("")}</table>`;
-      if (EX === "c") {
-        const decks = [...new Set(exs.flatMap(([, ex]) => ex.map(e => e[0])))].sort((a, b) => isD(a) - isD(b));
-        return decks.map(d => `<p class="exdeck">${isD(d) ? "Derive, Then Solve slides" : esc(it.sec) + " Slides"}</p>` + exs.map(([n, ex]) => { const mine = bySlide(ex).filter(e => e[0] === d); return mine.length ? `<div class="exrow"><div class="exname">${esc(short(n))}</div><div class="expills">${mine.map(pill).join("")}</div></div>` : ""; }).join("")).join("");
-      }
-      return exs.map(([n, ex]) => `<p class="spex"><b>${esc(n)}:</b> ${exLinks(ex)}</p>`).join("");
-    }
-    if (SP === "1") {
-      const fl = files.map(l => `<li>${lk(l)}${keysOf(l) ? ` <span class="small">(${keysOf(l)})</span>` : ""}</li>`).join("") + sims.map(x => `<li><a ${ext(x.file)}>${esc(x.title)}</a> <span class="small">(simulation)</span></li>`).join("");
-      return `<div class="hub sp1">
-        ${card("Notes and Practice", `<ul>${fl}</ul>`)}
-        ${card("Online Practice", `<ul>${types.map(k => `<li><a href="${plink(k)}">${esc(nameOf(k))}</a></li>`).join("")}${mix ? `<li>${mix}</li>` : ""}</ul>`)}
-        ${card("Worked Examples", exCard(exs))}
-      </div>${more}${inClass}`;
-    }
-    const chips = `<div class="spchips">${files.map(l => `<span class="chip">${lk(l)}${keysOf(l) ? ` · ${keysOf(l)}` : ""}</span>`).join("")}${sims.map(x => `<span class="chip"><a ${ext(x.file)}>${esc(x.title)}</a></span>`).join("")}</div>`;
-    const row = k => `<tr><td><a href="${plink(k)}">${esc(nameOf(k))} ›</a></td><td>${exOf.has(nameOf(k)) ? exLinks(exOf.get(nameOf(k))) : ""}</td></tr>`;
-    if (SP === "2") return `${chips}<table class="seq sched sptab"><tr><th>Online Practice</th><th>Worked Examples in the Slides</th></tr>${types.map(row).join("")}</table>
-      ${mix ? `<p>${mix}</p>` : ""}${more}${inClass}`;
-    const seen = new Set();
-    const groups = (it.parts || [{ title: it.title, practice: types }]).map(p => {
-      const ks = p.practice.filter(k => PRACTICE[k] && !seen.has(k)); ks.forEach(k => seen.add(k));
-      return ks.length ? `<h3 class="sph">${esc(titleCase(p.title))}</h3><table class="seq sched sptab">${ks.map(row).join("")}</table>` : "";
-    }).join("");
-    const rest = types.filter(k => !seen.has(k));
-    return `${chips}${groups}${rest.length ? `<h3 class="sph">More</h3><table class="seq sched sptab">${rest.map(row).join("")}</table>` : ""}${mix ? `<p>${mix}</p>` : ""}${more}${inClass}`;
+    const exLink = ([d, pg, nm]) => `<a ${/^Example /.test(nm) ? 'class="nowrap" ' : ""}${ext(deckHref(d) + "#page=" + pg)} title="${esc(deckSec(c, d))} slide ${pg}">${esc((isD(d) ? "Derive " : "") + nm.replace(/^Example /, "Ex "))}</a>`;
+    const ordered = ex => [...ex].sort((a, b) => isD(a[0]) - isD(b[0]) || (a[0] === b[0] ? a[1] - b[1] : 0));
+    const exHtml = exs.length ? `<ul class="exlist">${exs.map(([n, ex]) => `<li>${esc(short(n))}<ul><li>${ordered(ex).map(exLink).join(", ")}</li></ul></li>`).join("")}</ul>` : "";
+    const mh = moreHelp(c, it), nmh = (mh.match(/<li>/g) || []).length;
+    return `<div class="hub sp1">
+      ${card("Notes and Practice", fl ? `<ul>${fl}</ul>` : "")}
+      ${card("Online Practice", types.length ? `<ul>${types.map(k => `<li><a href="#${c.id}-${itemId(it)}-practice.${k}">${esc(PRACTICE[k].name)}</a></li>`).join("")}${mix ? `<li>${mix}</li>` : ""}</ul>` : "")}
+      ${card("Worked Examples", exHtml)}
+    </div>${mh ? `<details class="spmore"><summary>More Help (${nmh} outside link${nmh === 1 ? "" : "s"})</summary>${mh}</details>` : ""}${days.length ? `<p class="small spdays"><b>In class:</b> ${days.map(r => `${esc(fmtDate(r[0]))} ${esc(r[1])}`).join("; ")}</p>` : ""}`;
   }
   function hubCards(c, u, it) {
     const g = topicRow(c, u, it) || {};
@@ -1359,8 +1329,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const sims = it.sims || [];
     const days = ((u.schedule || {}).days || []).filter(r => r[0] !== "break" && r[3] === itemId(it));
     const card = (h, body) => body ? `<div class="hcard2"><h2>${h}</h2>${body}</div>` : "";
-    const SP = new URLSearchParams(location.search).get("sp");
-    if (SP) return spLayout(SP, { c, it, notes: N1.out, prints: [...P1.out, ...N1.left, ...(it.online || [])], exs, online, sims, days, card });
+    // Riley 12-14: section pages = three compact cards (Notes and Practice, Online Practice, Worked Examples), More Help folded, In class line.
+    if (it.kind === "section") return sectionCards({ c, it, notes: N1.out, prints: [...P1.out, ...N1.left, ...(it.online || [])], exs, sims, days, card });
     const list = ls => ls.length ? `<ul>${ls.map(l => `<li>${lk(l)}${l.keys && l.keys.length ? `<ul class="keys">${l.keys.map(k => `<li>${lk(k)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>` : "";
     return `<div class="hub">
       ${card("Notes", list(N1.out))}
