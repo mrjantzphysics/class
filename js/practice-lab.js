@@ -84,9 +84,9 @@
     if (lab.trials) lab.update = rows => { const q2 = build(rows); p.parts.forEach((pt, j) => Object.assign(pt, q2.parts[j])); p.steps = q2.steps; };
     return p;
   }
-  // the card values, as on the station card: "Card: d = 1.20 m, x_i = 0.30 m"
-  const card = vals => `<br><b>Card:</b> ${vals.map(([s, v]) => `$${s} = ${v}$`).join(", ")}`;
+  // Riley 12-14 12:09: traditional stems with the numbers in them, no station card ("Your group times how long it takes to travel 2.00 m (d)")
   const mU = (v, dp = 2) => `${F(v, dp)}\\text{ m}`, sU = (v, dp = 1) => `${F(v, dp)}\\text{ s}`, kgU = v => `${F(v, 3)}\\text{ kg}`;
+  const M = (v, dp = 2) => `$${mU(v, dp)}$`;
 
   // ---------- the check run (Riley's process: ONE check run, how far off, physical reason for a miss) ----------
   // kind "pct": percent off; kind "cm": how far off in cm. reasons (pre-shuffled order) adds the physical-reason part.
@@ -146,7 +146,7 @@
     const actual = +(xfT * (1 + sgn() * rnd(0.003, 0.015, 3))).toFixed(2);
     const who = pick(["A toy car rolls", "Mr. Jantz's buggy drives", "Margot's wind-up car rolls"]);
     const p = { title: "Calculate the speed, then predict a position",
-      intro: `${who} at a steady speed. You time how long it takes to travel a distance ($d$). In a new run, it starts at a position ($x_i$) and moves for a time ($t$).${card([["d", mU(d)], ["x_i", mU(xi)], ["t", sU(T)]])}`,
+      intro: `${who} at a steady speed. Your group times how long it takes to travel ${M(d)} ($d$). In a new run, it starts at ${M(xi)} ($x_i$) and moves for $${sU(T)}$ ($t$).`,
       target: "within 10 cm" };
     const build = rows => {
       const A = avg(rows[0], 2), v = d / A.v, dx = v * T, xf = dx + xi, s = sheet().avg("Average time to travel $d$", "t_d", U.s, A, "Average time");
@@ -184,7 +184,7 @@
     if (t2T > 12) return labTime(H);
     const actual = +(t2T * (1 + sgn() * rnd(0.003, 0.015, 3))).toFixed(2);
     const p = { title: "Predict the time to reach a spot",
-      intro: `A buggy drives at a steady speed. You time how long it takes to travel a distance ($d$). In a new run, it starts at a position ($x_i$). How long does it take to reach a target spot ($x_2$)?${card([["d", mU(d)], ["x_i", mU(xi)], ["x_2", mU(x2)]])}`,
+      intro: `A buggy drives at a steady speed. Your group times how long it takes to travel ${M(d)} ($d$). In a new run, it starts at ${M(xi)} ($x_i$). How long does it take to reach a target spot at ${M(x2)} ($x_2$)?`,
       target: "within 10%" };
     const build = rows => {
       const A = avg(rows[0], 2), v = d / A.v, gap = x2 - xi, t2 = gap / v, s = sheet().avg("Average time to travel $d$", "t_d", U.s, A, "Average time");
@@ -220,7 +220,7 @@
     const L = pick([2.40, 2.60, 2.80]), d = 1.00, tA = rnd(2.2, 2.9, 2), tB = rnd(2.8, 3.8, 2), vA0 = d / tA, vB0 = d / tB;
     const xmT = vA0 * L / (vA0 + vB0), actual = +(xmT + sgn() * rnd(0.005, 0.04, 3)).toFixed(2);
     const p = { title: "Predict where two buggies meet",
-      intro: `Buggy A starts at $x = 0$ and drives in the + direction. At the same moment, buggy B starts at a position ($x_B$) and drives in the − direction. You time how long each buggy takes to travel a distance ($d$).${card([["d", mU(d)], ["x_B", mU(L)]])}`,
+      intro: `Buggy A starts at $x = 0$ and drives in the + direction. At the same moment, buggy B starts at ${M(L)} ($x_B$) and drives in the − direction. Your group times how long each buggy takes to travel ${M(d)} ($d$).`,
       target: "within 10 cm" };
     const build = rows => {
       const A = avg(rows[0], 2), Bv = avg(rows[1], 2), vA = d / A.v, vB = d / Bv.v, xm = L * Bv.v / (A.v + Bv.v);
@@ -252,7 +252,7 @@
     const d1 = pick([0.60, 0.80, 1.00]), d2 = pick([1.20, 1.40, 1.60]), t1 = rnd(1.3, 2.0, 2), a0 = 2 * d1 / (t1 * t1), t2T = Math.sqrt(2 * d2 / a0);
     const actual = +(t2T * (1 + sgn() * rnd(0.003, 0.02, 3))).toFixed(2);
     const p = { title: "Calculate the acceleration from rest, then predict a new time",
-      intro: `A cart rolls from rest down a ramp. You time how long it takes to roll from the start line to the first mark, a distance ($d_1$) down the ramp. The check mark is a distance ($d_2$) from the start line.${card([["d_1", mU(d1)], ["d_2", mU(d2)]])}`,
+      intro: `A cart rolls from rest down a ramp. Your group times how long it takes to roll from the start line to a mark ${M(d1)} ($d_1$) down the ramp. The check mark is ${M(d2)} ($d_2$) from the start line.`,
       target: "within 10%" };
     const build = rows => {
       const A = avg(rows[0], 2), a = 2 * d1 / (A.v * A.v), t2 = Math.sqrt(2 * d2 / a), vf = a * t2, s = sheet().avg("Average time from the start line to the $d_1$ mark", "t_1", U.s, A, "Average time");
@@ -297,7 +297,7 @@
     const a0 = rnd(0.30, 0.60, 2), R = fanRuns(a0), aAct = a0 * (1 + sgn() * rnd(0.004, 0.025, 3));
     const D1 = pick([0.20, 0.25, 0.30]), D2 = pick([0.90, 1.00]), actual = +(Math.sqrt(2 * D2 / aAct) - Math.sqrt(2 * D1 / aAct)).toFixed(2);
     const p = { title: "Fan cart: calculate the time between two marks",
-      intro: `${fanIntro} Predict how long it takes to go from the first mark, a distance ($d_1$) from the start, to the second mark, a distance ($d_2$) from the start.${card([["d_1", mU(D1)], ["d_2", mU(D2)]])}`,
+      intro: `${fanIntro} Predict how long it takes to go from the first mark, ${M(D1)} ($d_1$) from the start, to the second mark, ${M(D2)} ($d_2$) from the start.`,
       target: "within 10%" };
     const build = rows => {
       const A = avg(rows[0], 2), a = A.v, t1 = Math.sqrt(2 * D1 / a), t2 = Math.sqrt(2 * D2 / a), dt = t2 - t1, s = sheet().avg("Average acceleration", "a", U.ms2, A, "Average acceleration");
@@ -331,7 +331,7 @@
     const a0 = rnd(0.30, 0.60, 2), R = fanRuns(a0), aAct = a0 * (1 + sgn() * rnd(0.004, 0.02, 3));
     const v1 = rnd(0.25, 0.45, 2), dd = pick([0.50, 0.60, 0.70]), S0 = 0.30, actual = +Math.sqrt(v1 * v1 + 2 * aAct * dd).toFixed(2);
     const p = { title: "Fan cart: calculate the speed and time between two points (not from rest)",
-      intro: `${fanIntro} In the check run, the cart's spring launcher gives it a speed ($v_1$) at the start mark. The second mark is a distance ($d$) past the start mark.${card([["v_1", `${F(v1, 2)}\\text{ m/s}`], ["d", mU(dd)]])}`,
+      intro: `${fanIntro} In the check run, the cart's spring launcher gives it a speed of $${F(v1, 2)}\\text{ m/s}$ ($v_1$) at the start mark. The second mark is ${M(dd)} ($d$) past the start mark.`,
       target: "within 10%" };
     const build = rows => {
       const A = avg(rows[0], 2), a = A.v, v2 = Math.sqrt(v1 * v1 + 2 * a * dd), tt = (v2 - v1) / a;
@@ -358,7 +358,7 @@
     S.lines(["y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i", `${yf} = \\tfrac{1}{2}(-g)t^2 + 0 + ${hs}`, yf === "0" ? `t = \\sqrt{\\dfrac{2${hs}}{g}}` : `t = \\sqrt{\\dfrac{2(${hs} - ${yf})}{g}}`])];
   const missReasons = [["The marble rolled a little slower in the check run than in the timed run", "Landing short means less horizontal distance in the same fall time, so the marble left the table a little slower than in your timed run."],
     ["Human error", "Too vague: say what physically happened to the marble."], ["Gravity was stronger during the check run", "Gravity doesn't change between runs."]];
-  const rollStem = "A marble rolls down a small ramp, across the table at a steady speed, and off the edge onto the floor. You time how long it takes to roll between two tape marks a distance ($d$) apart.";
+  const rollStem = d => `A marble rolls down a small ramp, across the table at a steady speed, and off the edge onto the floor. Your group times how long it takes to roll between two tape marks ${M(d)} apart ($d$).`;
 
   // 3A. Predict where a marble lands on a floor target (the moves of real station 3)
   function labFloor(H) {
@@ -366,7 +366,7 @@
     const t = Math.sqrt(2 * h / G), dxT = vx0 * t, miss = Math.random() < 0.4, order = shuffle(3);
     const actual = +(dxT + (miss ? -rnd(0.06, 0.09, 3) : sgn() * rnd(0.004, 0.025, 3))).toFixed(3);
     const p = { title: "Predict where a marble lands",
-      intro: `${rollStem} The table has a height ($h$).${card([["d", mU(d)], ["h", mU(h, 3)]])}`, target: "within 5 cm" };
+      intro: `${rollStem(d)} The table is ${M(h, 3)} tall ($h$).`, target: "within 5 cm" };
     const build = rows => {
       const A = avg(rows[0], 2), vx = d / A.v, dx = vx * t, s = sheet().avg("Average time to travel $d$", "t_d", U.s, A, "Average time");
       if (H) s.H("Launch speed", { ask: "Derive an expression for the launch speed ($v_x$) in terms of $d$ and $t_d$, then solve", sym: "v_x", tex: "\\dfrac{d}{t_d}", vars: [X.d, X.td], f: x => x.d / x["t_d"], u: [0, 1, -1],
@@ -400,7 +400,7 @@
     const h = pick([0.800, 0.850, 0.900, 0.950, 1.000]), vx0 = rnd(1.0, 1.6, 2), t = Math.sqrt(2 * h / G), dxT = vx0 * t;
     const h2 = pick([0.400, 0.450, 0.500, 0.550]), t2 = Math.sqrt(2 * h2 / G), actual = +(vx0 * t2 * (1 + sgn() * rnd(0.004, 0.02, 3))).toFixed(3);
     const p = { title: "Calculate the launch speed from where a marble lands",
-      intro: `A marble rolls off a table with a height ($h$) and lands on the floor. You roll it 3 times from the same spot and read each landing distance ($\\Delta x$) off the meter stick. Then the marble rolls off a lower table with a height ($h_2$) at the same speed.${card([["h", mU(h, 3)], ["h_2", mU(h2, 3)]])}`,
+      intro: `A marble rolls off a table ${M(h, 3)} tall ($h$) and lands on the floor. You roll it 3 times from the same spot and read each landing distance ($\\Delta x$) off the meter stick. Then the marble rolls off a lower table, ${M(h2, 3)} tall ($h_2$), at the same speed.`,
       target: "within 5 cm" };
     const build = rows => {
       const A = avg(rows[0], 3), vx = A.v / t, dx2 = vx * t2, s = sheet().avg("Average landing distance", "\\Delta x", U.m, A, "Average landing distance");
@@ -439,7 +439,7 @@
     const t = Math.sqrt(2 * (h - hc) / G), dxT = vx0 * t, miss = Math.random() < 0.4, order = shuffle(3);
     const actual = +(dxT + (miss ? -rnd(0.05, 0.08, 3) : sgn() * rnd(0.004, 0.02, 3))).toFixed(3);
     const p = { title: "Predict where a marble lands in a cup",
-      intro: `${rollStem} The table has a height ($h$). A cup with a height ($h_c$) sits on the floor where you predict the marble will land in it.${card([["d", mU(d)], ["h", mU(h, 3)], ["h_c", mU(hc, 3)]])}`, target: "within 4 cm, in the cup" };
+      intro: `${rollStem(d)} The table is ${M(h, 3)} tall ($h$). A cup ${M(hc, 3)} tall ($h_c$) sits on the floor where you predict the marble will land in it.`, target: "within 4 cm, in the cup" };
     const build = rows => {
       const A = avg(rows[0], 2), vx = d / A.v, dx = vx * t;
       return sheet().avg("Average time to travel $d$", "t_d", U.s, A, "Average time")
@@ -468,7 +468,7 @@
     const h = rnd(0.780, 1.050, 3), d = pick([1.00, 1.20]), vx0 = rnd(0.55, 0.80, 2), tf = Math.sqrt(2 * h / G);
     const ts = trials(d / vx0, 2, 0.012), lands = ts.map(tt => +(d / tt * tf * (1 + (Math.random() - 0.5) * 0.008)).toFixed(3));
     const p = { title: "Calculate the height of the table",
-      intro: `${rollStem} For 3 runs, you time how long it takes to travel $d$ and read where it lands ($\\Delta x$) off the meter stick. Calculate the table's height ($h$), then check it with a meter stick.${card([["d", mU(d)]])}`,
+      intro: `${rollStem(d)} For 3 runs, you time how long it takes to travel $d$ and read where it lands ($\\Delta x$) off the meter stick. Calculate the table's height ($h$), then check it with a meter stick.`,
       target: "within 5%" };
     const build = rows => {
       const A = avg(rows[0], 2), Dx = avg(rows[1], 3), vx = d / A.v, tt = Dx.v / vx, hc = 0.5 * G * tt * tt;
@@ -506,7 +506,7 @@
       ["Human error", "Too vague: say what physically changed the motion."], ["The cart's mass got smaller", "The mass didn't change between runs."]];
     const order = shuffle(3);
     const p = { title: "Fan cart: predict the acceleration from the force",
-      intro: `A Smart Cart with a fan has a mass ($m$, fan included) on a level track. With the fan on, you hold the cart still and read the force sensor 3 times ($F$). Then the cart starts from rest and rolls to a mark a distance ($d$) away. Ignore friction.${card([["m", kgU(m)], ["d", mU(D)]])}`,
+      intro: `A Smart Cart with a fan has a mass of $${kgU(m)}$ ($m$, fan included) on a level track. With the fan on, you hold the cart still and read the force sensor 3 times ($F$). Then the cart starts from rest and rolls to a mark ${M(D)} ($d$) away. Ignore friction.`,
       target: "within 10%" };
     const build = rows => {
       const A = avg(rows[0], 2), ap = A.v / m, tp = Math.sqrt(2 * D / ap), s = sheet().avg("Average force", "F", U.N, A, "Average force")
@@ -540,7 +540,7 @@
     const fit = fitLine(pts), m = +F(fit.m, 3), mXc = m - mc;
     const actual = +(mX * (1 + sgn() * rnd(0.005, 0.04, 3))).toFixed(3);
     const p = { title: "Calculate a mass from force and acceleration data",
-      intro: `Mystery mass X sits on a Smart Cart with a mass ($m_c$). You record a graph of force vs. acceleration while the group pushes and pulls the cart by its force sensor hook, then use Linear Fit. Ignore friction.${card([["m_c", kgU(mc)]])}`,
+      intro: `Mystery mass X sits on a Smart Cart with a mass of $${kgU(mc)}$ ($m_c$). You record a graph of force vs. acceleration while the group pushes and pulls the cart by its force sensor hook, then use Linear Fit. Ignore friction.`,
       target: "within 10%" };
     const build = () => {
       const s = sheet().pre(S.say("Net force on the cart with X (+ in the direction of the push): $\\Sigma F_x = F = (m_c + m_X)a$. On a force vs. acceleration graph, that is a straight line through the origin."));
@@ -575,7 +575,7 @@
       ["Human error", "Too vague: say what physically changed the motion."], ["The tension pulled the cart harder than predicted", "A bigger pull would make the acceleration larger, not smaller."]];
     const order = shuffle(3);
     const p = { title: "Predict the acceleration and tension for a cart pulled by a hanging mass",
-      intro: `A Smart Cart with a mass bar has a mass ($m_c$) on a level track. A light string over a pulley connects it to a hanging mass ($m_h$). It starts from rest. In the check run, the Smart Cart records its velocity and you use Linear Fit.${card([["m_c", kgU(mc)], ["m_h", kgU(mh)]])}`,
+      intro: `A Smart Cart with a mass bar has a mass of $${kgU(mc)}$ ($m_c$) on a level track. A light string over a pulley connects it to a hanging mass of $${kgU(mh)}$ ($m_h$). It starts from rest. In the check run, the Smart Cart records its velocity and you use Linear Fit.`,
       target: "within 10%" };
     const setup = S.setup([["Set up", fig([D.fbd([[0, 60, sb("F", "T")], [90, 50, sb("F", "N")], [270, 50, sb("m", "c") + "g"]], { note: "Cart (+ toward the pulley)" }), ""],
         [D.fbd([[90, 45, sb("F", "T")], [270, 70, sb("m", "h") + "g"]], { note: "Hanging mass (+ down)" }), ""]) + `<p class="small">Positive turns around the pulley: toward the pulley for the cart, down for the hanging mass.</p>`],
