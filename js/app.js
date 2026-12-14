@@ -2124,15 +2124,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${window.HG_MC_VIEW ? `<a class="mr" href="#${c.id}-midterm-test"><span class="n">3</span><span class="t">Multiple Choice Practice Test</span><span class="d">25 questions, new ones each time</span><span class="go">›</span></a>` : ""}
           ${(window.LAB_PRACTICE || {})[c.id] ? `<a class="mr" href="#${c.id}-midterm-lab"><span class="n">${window.HG_MC_VIEW ? 4 : 3}</span><span class="t">Lab Practical Practice</span><span class="d">Problem types for each station, with new sample data each time</span><span class="go">›</span></a>` : ""}
         </div>
-        ${window.CONCEPT_VIEW ? `<h2 class="mh">Concepts and Misconceptions</h2>
-        <p class="small">The multiple choice tests ideas as much as calculations. Learn the big ideas and the wrong ideas people pick.</p>
-        <div class="mlist">
-          <a class="mr" href="#${c.id}-midterm-ideas"><span class="n">1</span><span class="t">Big Ideas Sheet</span><span class="d">The main ideas for each unit, with diagrams</span><span class="go">›</span></a>
-          ${M.ideasPdf ? `<div class="mk">Print it: <a href="${M.ideasPdf}" target="_blank" rel="noopener">Big Ideas Sheet (PDF)</a></div>` : ""}
-          <a class="mr" href="#${c.id}-midterm-misconceptions"><span class="n">2</span><span class="t">Misconception Check</span><span class="d">Agree or disagree, then answer the test question</span><span class="go">›</span></a>
-          <a class="mr" href="#${c.id}-midterm-asn"><span class="n">3</span><span class="t">Always, Sometimes, Never</span><span class="d">Quick statements with an explanation and diagram for each</span><span class="go">›</span></a>
-        </div>` : ""}
-        <h2 class="mh">Extra help by unit</h2>
+        <h2 class="mh">Extra help</h2>
         <p class="small">Stuck on a unit? Reread its slides, use its review sheet, or try online practice with new numbers every time.</p>
         <div class="mcards">${M.units.map(u => `<div class="mcard">
           <div class="mhead u${u.n}"><span>Unit ${u.n}</span>${esc(u.title)}</div>
@@ -2140,8 +2132,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${u.review.length ? row(u.review[0].title, u.review[0].url, u.review[1] ? null : "") : ""}
           ${u.review[1] ? `<p class="msub">Answers: ${u.review.slice(1).map(k => `<a href="${k.url}" target="_blank" rel="noopener">${esc(k.title)}</a>`).join(" · ")}</p>` : ""}
           ${row("Online Practice", `#${c.id}-midterm-u${u.n}`, `${u.practice.filter(k => PRACTICE[k]).length} problem types`)}
-          ${window.CONCEPT_VIEW ? row("Big Ideas", `#${c.id}-midterm-ideas-u${u.n}`, "Main ideas and misconceptions") : ""}
-        </div>`).join("")}</div>
+        </div>`).join("")}${window.CONCEPT_VIEW ? `<div class="mcard">
+          <div class="mhead ucon"><span>Units 1 to 3</span>Concepts and Misconceptions</div>
+          ${row("Big Ideas Sheet", `#${c.id}-midterm-ideas`, "")}
+          ${M.ideasPdf ? `<p class="msub">Print it: <a href="${M.ideasPdf}" target="_blank" rel="noopener">PDF</a></p>` : ""}
+          ${row("Misconception Check", `#${c.id}-midterm-misconceptions`, "")}
+          ${row("Always, Sometimes, Never", `#${c.id}-midterm-asn`, "")}
+        </div>` : ""}</div>
       </div>`;
   }
 

@@ -240,7 +240,8 @@ a.mbtn2:hover { background: #e8eefa; }
 a.mbtn { display: inline-block; padding: 10px 20px; font-size: 17px; font-weight: bold; text-decoration: none; color: #fff; background: var(--acc); border-radius: 4px; }
 a.mbtn:hover { filter: brightness(.88); }
 .mstart .small { margin-left: 6px; }
-.mcards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 1040px; }
+.mcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; max-width: 1100px; }
+.mhead.ucon { background: #5b3a8c; }   /* Riley 12-14: concepts card in the unit row */
 @media (max-width: 760px) { .mcards { grid-template-columns: 1fr; } }
 .mcard { border: 1px solid #bbb; border-radius: 4px; overflow: hidden; }
 .mhead { padding: 10px 14px; color: #fff; font-weight: bold; font-size: 17px; }
@@ -899,3 +900,7 @@ table.lvars td.vval i { color: #555; }
 @media (max-width: 700px) { .ccard { grid-template-columns: minmax(0, 1fr); } .cpic { border-left: 0; border-top: 1px solid #999; } .cpic svg { max-width: 220px; } }
 @media (max-width: 600px) { .crow { grid-template-columns: minmax(0, 1fr); gap: 6px; } .crow svg { max-width: 240px; } }
 @media print { .con-ideas .coff { display: block; } .cunit + .cunit { break-before: page; } .cupick, .cmore, .con-ideas .cmore + p { display: none; } .crow { break-inside: avoid; } }
+.mcards a.mrow { flex-wrap: wrap; row-gap: 2px; }
+.mcards a.mrow span { white-space: nowrap; }
+.mcards a.mrow small { order: 3; flex-basis: 100%; }
+.mcards a.mrow b { order: 2; }
