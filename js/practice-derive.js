@@ -201,8 +201,9 @@
 
   // ---------- 5. Horizontal launch (2.7-2.8) ----------
   function deriveHoriz() {
-    const h = rnd(0.8, 2.5, 2), v = rnd(1.5, 6, 1), t = Math.sqrt(2 * h / G), x = v * t;
-    const who = pick(["A marble rolls off a lab table", "Mrs. Luksic's softball rolls off the edge of the bleachers", "Mr. Lehman rides a bike off a loading dock"]);
+    const [who, hr, vr] = pick([["A marble rolls off a lab table", [0.85, 1.0], [0.5, 2]], ["Mrs. Luksic's softball rolls off the edge of the bleachers", [1.5, 3.5], [1, 3]],
+      ["Mr. Lehman rides a bike off a loading dock", [1.0, 1.5], [2, 6]]]);
+    const h = rnd(hr[0], hr[1], 2), v = rnd(vr[0], vr[1], 1), t = Math.sqrt(2 * h / G), x = v * t;
     const vary = pick(["v", "h"]), k = vary === "v" ? pick([2, 3]) : pick([4, 9]);
     return {
       title: "Derive: horizontal launch",
