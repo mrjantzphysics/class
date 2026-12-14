@@ -1636,6 +1636,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       prob.parts = stepOn && prob.stepwise && !test ? prob.stepwise : prob.base;
       cur.n = prob.parts.length;
       const steps = stepOn && prob.stepwise && !test;
+      const partChk = !!(prob.lab && !test);   // Riley 12-14: lab practice shows every part at once, each with its own Check
       prob_of = el => prob.parts[+el.closest(".part").dataset.j];
       header();
       const box = B(), lbls = partLbls(prob.parts);
@@ -1644,18 +1645,19 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${prob.diagram ? `<div class="pstem"><p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p><div class="pdiag">${prob.diagram}</div></div>` : `<p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>`}
           ${varsTable(prob.vars)}
           ${prob.anim ? animBlock(prob.anim) : ""}
-          ${prob.lab && window.LABSIM ? LABSIM.demoHtml(prob.lab) : ""}
-          ${prob.parts.map((pt, j) => `${pt.labData && window.LABSIM ? LABSIM.html(prob.lab) : ""}${pt.labCheck && window.LABSIM ? LABSIM.checkHtml(prob.lab) : ""}${pt.sec ? `<p class="lsec">${esc(pt.sec)}</p>` : ""}${steps && pt.step ? `<p class="stepl${j ? " locked" : ""}" data-sj="${j}">${esc(pt.step)}</p>` : ""}<div class="part${pt.type === "num" || pt.type === "expr" || pt.type === "rank" ? "" : " mc"}${pt.join ? " pjoin" : ""}${steps && j ? " locked" : ""}" data-j="${j}">${lbls[j]} ${/\$/.test(pt.ask) ? renderMath(esc(pt.ask)) : esc(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}
+          ${prob.lab && window.LABSIM ? (prob.lab.trials ? LABSIM.html(prob.lab) : LABSIM.demoHtml(prob.lab)) : ""}
+          ${prob.parts.map((pt, j) => `${pt.labCheck && window.LABSIM ? LABSIM.checkHtml(prob.lab) : ""}${pt.sec ? `<p class="lsec">${esc(pt.sec)}</p>` : ""}${steps && pt.step ? `<p class="stepl${j ? " locked" : ""}" data-sj="${j}">${esc(pt.step)}</p>` : ""}<div class="part${pt.type === "num" || pt.type === "expr" || pt.type === "rank" ? "" : " mc"}${pt.join ? " pjoin" : ""}${steps && j ? " locked" : ""}" data-j="${j}">${lbls[j]} ${/\$/.test(pt.ask) ? renderMath(esc(pt.ask)) : esc(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}
             ${pt.type === "rank" ? `<span class="fb" aria-live="polite"></span>${rankBuilder(pt, j)}` : pt.type === "expr" ? exprBuilder(pt, `${rid}-${j}`) : pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
               ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${rid}-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}</span>`
               : pt.type === "sketch" ? sketchBuilder(pt)
               : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${rid}-${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : pt.math ? renderMath(o) : /\$/.test(o) ? renderMath(esc(o)) : esc(o)}</span></label>`).join("")}</div>`}
-            ${pt.type !== "choice" && pt.type !== "rank" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
+            ${partChk && (pt.type === "num" || pt.type === "expr") ? `<span class="pbar"><button type="button" class="pb1 pchk" data-pc="${j}">Check</button></span>` : ""}${pt.type !== "choice" && pt.type !== "rank" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
           ${prob.lab && window.LABSIM && !prob.parts.some(pt => pt.labCheck) ? LABSIM.checkHtml(prob.lab) : ""}
-          <p class="btns pbtns"><button class="pb1" data-a="check">Check</button> <button class="pb2" data-a="sol">Show solution</button><span class="pbgap"></span>${mixing && !seq ? `<button class="pb2" data-a="same">↻ Same type, new scenario</button> ` : ""}<button class="pb3" data-a="new">${seq ? (si >= seq.length ? "Finish" : "Next problem ›") : mixing ? "Next problem ›" : "↻ New problem"}</button></p>
+          <p class="btns pbtns">${partChk ? "" : `<button class="pb1" data-a="check">Check</button> <button class="pb2" data-a="sol">Show solution</button>`}<span class="pbgap"></span>${mixing && !seq ? `<button class="pb2" data-a="same">↻ Same type, new scenario</button> ` : ""}<button class="pb3" data-a="new">${seq ? (si >= seq.length ? "Finish" : "Next problem ›") : mixing ? "Next problem ›" : "↻ New problem"}</button></p>
           <div class="sol hidden"></div>
         </div>`;
-      box.querySelectorAll("input[type=text]:not(.lin):not(.lcell)").forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
+      const partOf = el => partChk && el.closest(".part") ? +el.closest(".part").dataset.j : undefined;   // lab practice: Enter checks that part
+      box.querySelectorAll("input[type=text]:not(.lin):not(.lcell)").forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(partOf(inp)); }));
       // Riley 12-10: ranking tasks wait for Check (ranking + Why? marked together); other choices mark right away
       const waitCheck = prob.parts.some(pt => pt.type === "rank") || !!(test && it.go);   // Riley 12-10: Extended Response marks nothing until Check
       box.querySelectorAll("input[type=radio]").forEach(r => r.addEventListener("change", () => { const pr = r.closest(".part"); if (!waitCheck) return check(+pr.dataset.j); pr.querySelectorAll(".opt").forEach(l => l.classList.remove("right", "wrong")); const fb = pr.querySelector(".fb"); fb.textContent = ""; fb.className = "fb"; }));
@@ -1663,18 +1665,18 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       box.querySelectorAll(".part").forEach(el => { if (el.querySelector(".rkline")) { wireRank(el); el.addEventListener("change", e => { if (e.target === el) { const fb = el.querySelector(".fb"); fb.textContent = ""; fb.className = "fb"; el.querySelector(".rkline").classList.remove("right", "wrong"); } }); } });
       box.querySelectorAll(".fbdb").forEach(el => { wireFbd(el); el.addEventListener("fbdchange", () => { if (!(test && it.go)) check(+el.closest(".part").dataset.j, true); }); });
       box.querySelectorAll(".skb").forEach(wireSketch);
-      box.querySelectorAll(".xwrap").forEach(el => wireExpr(el, prob.parts[+el.closest(".part").dataset.j], () => check()));
+      box.querySelectorAll(".xwrap").forEach(el => wireExpr(el, prob.parts[+el.closest(".part").dataset.j], () => check(partOf(el))));
+      box.querySelectorAll(".pchk").forEach(b => b.onclick = () => check(+b.dataset.pc));
       if (prob.anim) wireAnim(box.querySelector(".anim"), prob.anim);
       if (prob.lab && window.LABSIM) {   // Riley 12-13: virtual data collection (js/labsim.js), one step at a time
-        Object.assign(prob.lab, { demoed: false, got: false, ran: false, onState: () => labSeq(true) });
+        Object.assign(prob.lab, { demoed: false, got: false, ran: false, onState: () => B().querySelectorAll(".pstepsol:not(.hidden)").forEach(d => d._fill && d._fill()) });
         LABSIM.wire(box.querySelector(".prob"), prob.lab);
-        labSeq();
       }
-      box.querySelector('[data-a="check"]').onclick = check;
+      const ckB = box.querySelector('[data-a="check"]'); if (ckB) ckB.onclick = check;
       box.querySelector('[data-a="new"]').onclick = () => fresh();
       const sm = box.querySelector('[data-a="same"]'); if (sm) sm.onclick = () => fresh(true);
-      box.querySelector('[data-a="sol"]').onclick = e => {
-        const s = box.querySelector(".sol");
+      const solB = box.querySelector('[data-a="sol"]'); if (solB) solB.onclick = e => {
+        const s = box.querySelector(".prob > .sol");
         const sw = box.querySelector(".lsolw");
         if (prob.lab && prob.lab.ready && !prob.lab.ready() && s.classList.contains("hidden")) {
           const m = prob.lab.warn();
@@ -1694,26 +1696,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           (prob.parts.some((pt, j) => show.includes(j) && pt.type !== "num" && pt.type !== "expr") ? `<p><b>Answers:</b> ${prob.parts.filter((pt, j) => show.includes(j) && pt.type !== "num" && pt.type !== "expr").map(pt => pt.type === "rank" ? `${esc(pt.ask)}: ${pt.order}` : pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}${/\?$/.test(pt.ask) ? "" : ":"} ${renderMath(esc(pt.options[pt.answer]))}`).join("; ")}</p>` : "");
       };
     }
-    // Riley 12-13 (lab practice): students check each step before the next one opens, in the real practical's order
-    // (station sheets, Riley 12-14): demo, collect the data, the average, (a), (b), (c), check run. A wrong step is not a new problem.
-    function labSeq(scroll) {
-      if (!prob.lab || test) return;
-      const root = B().querySelector(".prob");
-      if (!root) return;
-      let open = !!prob.lab.demoed, first = null;
-      [...root.children].forEach(el => {
-        const c = el.classList, step = c.contains("part") || c.contains("lcollect") || c.contains("lchk") || c.contains("lsec");
-        if (!step) return;
-        if (open && c.contains("lk") && !first) first = el;
-        c.toggle("lk", !open);
-        if (c.contains("part")) open = open && el.dataset.ok === "1";
-        else if (c.contains("lcollect")) open = open && !!prob.lab.got;
-        else if (c.contains("lchk")) open = open && !!prob.lab.ran;
-      });
-      if (scroll && first) first.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    }
-    // after two misses on a lab step: that step's part of the worked solution, on request
-    // Riley 12-13 (lab practice): "If you've only submitted through part b, you should only see those solutions."
+    // Riley 12-14 (lab practice): every part shows at once with its own Check; its own Show solution appears after two
+    // tries, or once it's right. The solution is that part's slice of the worked solution (part (a)'s includes the setup).
+    // Riley 12-13: "If you've only submitted through part b, you should only see those solutions."
     function solParts() {
       const js = prob.parts.map((pt, j) => j);
       if (!prob.lab || test) return js;
@@ -1728,23 +1713,30 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     function stepHelp(row, j) {
       if (row.querySelector(".pstepb")) return;
       const b = document.createElement("button"), d = document.createElement("div");
-      b.type = "button"; b.className = "pb2 pstepb"; b.textContent = "Show this step"; d.className = "pstepsol hidden";
-      b.onclick = () => {
-        if (d.classList.toggle("hidden")) { b.textContent = "Show this step"; return; }
-        b.textContent = "Hide this step";
-        const all = window.SOL ? window.SOL.layout(prob, { flat: true }) : prob.steps;
-        const k = all.findIndex(st => (window.SOL.pj(st) || []).includes(j)), k0 = all.findIndex(st => /class="spart"/.test(st));
-        let e = all.findIndex((st, i) => i > k && /class="spart"/.test(st)); if (e < 0) e = all.length;
-        d.innerHTML = (k < 0 ? [] : all.slice(k === k0 ? 0 : k + 1, e).filter(st => !/class="spart"/.test(st))).map(st => `<div class="step">${renderMath(st)}</div>`).join("");
+      b.type = "button"; b.className = "pb2 pstepb"; b.textContent = "Show solution"; d.className = "sol pstepsol hidden";   // .sol: the same key layout as the full solution
+      d._fill = () => {   // rebuilt each time it opens, and when the student's data changes, since it uses their numbers
+        const all = window.SOL ? window.SOL.layout(prob, { flat: true }) : prob.steps, marks = all.map(st => window.SOL.pj(st));
+        const k = marks.findIndex(js => js && js.includes(j)), k0 = marks.findIndex(Boolean);
+        let e = marks.findIndex((js, i) => i > k && js); if (e < 0) e = all.length;
+        // the setup table (Set up, Split, Plan) goes with the first lettered part, not with an average or a stretch before it
+        const first = prob.parts.findIndex(pt => !pt.plain), setup = k >= 0 && marks[k].includes(first) ? all.slice(0, k0) : [];
+        d.innerHTML = (k < 0 ? [] : [...setup, ...all.slice(k + 1, e)]).map(st => `<div class="step">${renderMath(st)}</div>`).join("");
       };
-      row.append(b, d);
+      b.onclick = () => {
+        if (d.classList.toggle("hidden")) { b.textContent = "Show solution"; return; }
+        b.textContent = "Hide solution"; d._fill();
+      };
+      const bar = row.querySelector(".pbar");
+      if (bar) bar.append(b); else row.append(b);
+      row.append(d);
     }
     function check(only, auto) {   // auto: a free-body diagram just changed; mark it only once it is right (Riley 12-10)
       if (test && !test.done && !it.go) return;   // Test mode: nothing is marked until Submit (Extended Response checks as you go, Riley 12-10)
-      if (prob.lab && !test && !prob.lab.demoed && prob.lab.warn) { prob.lab.warn(); return; }   // lab practice starts with the demo run
+      const one = typeof only === "number", partMsg = m => { const f = one && B().querySelector(`.part[data-j="${only}"] .fb`); if (f && m) { f.className = "fb no"; f.textContent = m; } };
+      if (prob.lab && !test && !prob.lab.demoed && prob.lab.warn) { partMsg(prob.lab.warn(one)); return; }   // lab practice starts with the demo run
       // lab practice: every step uses the student's own data (js/labsim.js), so nothing is checked before the data
       const labWait = !!(prob.lab && prob.lab.ready && !prob.lab.ready());
-      if (labWait && !prob.parts.some(pt => pt.preData)) { prob.lab.warn(); return; }
+      if (labWait && !prob.parts.some(pt => pt.preData)) { partMsg(prob.lab.warn(one)); return; }
       const box = B();
       prob.parts.forEach((pt, j) => {
         if (typeof only === "number" && only !== j) return;
@@ -1820,9 +1812,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           r.closest(".opt").classList.add(ok ? "right" : "wrong");
         }
         if (labStep) {
-          if (ok) { row.dataset.ok = "1"; if (row.querySelector(".pstepsol.hidden")) row.querySelectorAll(".pstepb, .pstepsol").forEach(el => el.remove()); }
+          if (ok) row.dataset.ok = "1";
           else if (!again) { row.dataset.miss = nMiss + 1; row.dataset.last = sig; }
-          if (!ok && +row.dataset.miss >= 2) stepHelp(row, j);
+          if (ok || +row.dataset.miss >= 2) stepHelp(row, j);   // Riley 12-14: a part's Show solution appears after 2 tries, or once it's right
         }
         if (!row.dataset.t) { row.dataset.t = "1"; if (ok) cur.first++; }
         if (row.dataset.done !== "1") { bump(ok); if (ok) row.dataset.done = "1"; }
@@ -1833,10 +1825,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       });
       if (labWait && typeof only !== "number") prob.lab.warn();
       if (prob.lab && !test) {   // an open solution grows as more parts are checked
-        const so = B().querySelector(".sol");
+        const so = B().querySelector(".prob > .sol");
         if (so && !so.classList.contains("hidden")) { so.classList.add("hidden"); B().querySelector('[data-a="sol"]').click(); }
       }
-      labSeq(true);
       if (test && it.go && !test.done) testHeader();
     }
     // end of a set (Test Prep, Spiral Skills): score, what to practice again, completion code
@@ -2002,7 +1993,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const data = () => {
       if (lab.trials) {
         const one = lab.trials.one, head = one ? `<th>Measurement</th><th>Sample reading</th>` : `<th>Trial</th><th>1</th><th>2</th><th>3</th>`;
-        return `<div class="lsim lwdata"><p class="lhead">Sample data</p><table class="ldata${one ? " lone" : ""}"><tr>${head}</tr>${lab.trials.rows.map(r => {
+        return `<div class="lsim lwdata"><p class="lhead">Sample data</p>${LS && LS.sampleHtml ? LS.sampleHtml(lab) : ""}<table class="ldata${one ? " lone" : ""}"><tr>${head}</tr>${lab.trials.rows.map(r => {
           const dp = r.dp != null ? r.dp : Math.max(2, ...r.vals.map(dec));
           return `<tr><th>${r.label}</th>${(one ? r.vals.slice(0, 1) : r.vals).map(v => `<td>${Number(v).toFixed(dp)}</td>`).join("")}</tr>`; }).join("")}</table></div>`;
       }
@@ -2109,10 +2100,35 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       ? `<a class="mrow" href="${href}"${ext(href)}><span>${esc(label)}</span>${note ? `<small>${esc(note)}</small>` : ""}<b>›</b></a>`
       : `<div class="mrow off"><span>${esc(label)}</span><small>${esc(note || "Coming soon")}</small></div>`;
     const unitPage = n => { const u = unit(c.id, n); return u && isLive(u) ? `#${c.id}-unit-${n}${u.topics ? "-topics" : ""}` : null; };
+    // Riley 12-14: the exam's two parts from the board, the practice test's difficulty dots, and a worked example for each station
+    const X = M.exam, hg = c.id === "honors" ? "H" : "G", wex = k => `#${c.id}-midterm-lab-example.lab${k}${hg}`;
+    const dots = n => `<span class="lvl" aria-label="Difficulty ${n} of 3">${"●".repeat(n)}<span class="off">${"●".repeat(3 - n)}</span></span>`;
+    const quick = X ? X.quick.map(([t, k], i, a) => `${i === a.length - 1 ? "or " : ""}${typeof k === "number"
+      ? `<a href="${M.lab[0].url}#page=${k}" target="_blank" rel="noopener">${esc(t)}</a>` : `<a href="${wex(k)}">${esc(t)}</a>`}`).join(", ") : "";
+    const parts = X ? `<div class="mparts">
+        <div class="mpart"><div class="mph"><span>Part 1 · ${X.points.mc} points</span>Multiple Choice by Yourself</div><div class="mpb">
+          <p class="mpw">${esc(X.mc)}</p>
+          <p>On the practice test, the dots show how hard each question is:</p>
+          <ul class="mdots"><li>${dots(1)}<span><b>Basic:</b> like the easier midterm questions</span></li><li>${dots(2)}<span><b>Target:</b> like the harder midterm questions</span></li><li>${dots(3)}<span><b>Advanced:</b> harder than the midterm, on purpose</span></li></ul>
+          ${window.HG_MC_VIEW ? `<a class="mpgo" href="#${c.id}-midterm-test">Multiple Choice Practice Test ›</a>` : ""}
+        </div></div>
+        <div class="mpart"><div class="mph"><span>Part 2 · ${X.points.lab} points</span>Lab Practical with a Partner</div><div class="mpb">
+          <p class="mpw">${esc(X.lab)}</p>
+          <ul class="msta">
+            <li><b>Projectile Station</b><a href="${wex("Proj")}">Worked example ›</a></li>
+            <li><b>Ramp Station</b><a href="${wex("RampF")}">Worked example ›</a></li>
+            <li><b>Quick Measurement Station</b><span>You could be asked to measure ${quick}.</span></li>
+          </ul>
+          <p class="mpat">At each station:</p>
+          <ul class="mstar">${X.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+          ${(window.LAB_PRACTICE || {})[c.id] ? `<a class="mpgo" href="#${c.id}-midterm-lab">Lab Practical Practice ›</a>` : ""}
+        </div></div>
+      </div>` : "";
     app.innerHTML = `
       <div class="mid">
         <h1>Midterm Review</h1>${examLine(c)}
-        <p class="sub">Units 1 to 3 · about 1.5 hours: multiple choice first, then lab practical stations. Bring your equation sheet and a calculator.</p>
+        <p class="sub">Units 1 to 3 · about 1.5 hours${X ? ` · graded out of ${X.points.mc + X.points.lab} points, like any other test` : ": multiple choice first, then lab practical stations"}. Bring your equation sheet and a calculator.</p>
+        ${parts}
         <h2 class="mh">Start here</h2>
         <div class="mlist">
           <a class="mr" href="${M.files[0].url}" target="_blank" rel="noopener"><span class="n">1</span><span class="t">Review Guide</span><span class="d">What to know for each unit</span><span class="go">›</span></a>
