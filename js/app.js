@@ -2157,7 +2157,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <p class="mpw">${esc(X.mc)}</p>
           <p>On the practice test, the dots show how hard each question is:</p>
           <ul class="mdots"><li>${dots(1)}<span><b>Basic:</b> like the easier midterm questions</span></li><li>${dots(2)}<span><b>Target:</b> like the harder midterm questions</span></li><li>${dots(3)}<span><b>Advanced:</b> harder than the midterm, on purpose</span></li></ul>
-          ${window.HG_MC_VIEW ? `<a class="mpgo" href="#${c.id}-midterm-test-core">Practice Test: Midterm Level ›</a> <a class="mpgo" href="#${c.id}-midterm-test">Practice Test: With Advanced ›</a>` : ""}
+          
         </div></div>
         <div class="mpart"><div class="mph"><span>Part 2 · ${X.points.lab} points</span>Lab Practical with a Partner</div><div class="mpb">
           <p class="mpw">${esc(X.lab)}</p>
@@ -2175,7 +2175,6 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <div class="mid">
         <h1>Midterm Review</h1>${examLine(c)}
         <p class="sub">Units 1 to 3 · about 1.5 hours${X ? ` · graded out of ${X.points.mc + X.points.lab} points, like any other test` : ": multiple choice first, then lab practical stations"}. Bring your equation sheet and a calculator.</p>
-        ${parts}
         <h2 class="mh">Start here</h2>
         <div class="mlist">
           <a class="mr" href="${M.files[0].url}" target="_blank" rel="noopener"><span class="n">1</span><span class="t">Review Guide</span><span class="d">What to know for each unit</span><span class="go">›</span></a>
@@ -2188,6 +2187,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
             </div></div></div>` : ""}
           ${(window.LAB_PRACTICE || {})[c.id] ? `<a class="mr" href="#${c.id}-midterm-lab"><span class="n">${window.HG_MC_VIEW ? 4 : 3}</span><span class="t">Lab Practical Practice</span><span class="d">Problem types for each station, with new sample data each time</span><span class="go">›</span></a>` : ""}
         </div>
+        ${parts ? `<h2 class="mh">What's on the midterm</h2>${parts}` : ""}
         <h2 class="mh">Extra help</h2>
         <p class="small">Stuck on a unit? Reread its slides, use its review sheet, or try online practice with new numbers every time.</p>
         <div class="mcards">${M.units.map(u => `<div class="mcard">
