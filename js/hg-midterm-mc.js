@@ -829,14 +829,15 @@
     return { qs: [S] };
   });
   add("u1-xt-tangent", 1, "h", () => {
+    // Riley 12-14: don't mention "tangent"; students estimate the velocity from the slope between two points on either side.
     const up = Math.random() < 0.5;   // speeding up (x = t²/2) or slowing down (x = 8t - t², stops at 4 s)
     const pts = curve(up ? t => 0.5 * t * t : t => 8 * t - t * t, 4, 32);
     const fig = graph({ series: [{ pts }], yl: "x (m)", xt: [], yt: [], marks: [{ t: 1, label: "A" }, { t: 2, label: "B" }, { t: 3, label: "C" }] });
     return { fig, lead: "The position vs. time graph of an object moving along a straight line is curved. Use it",
       qs: [{ q: "At which marked time is the object moving fastest?", ch: ["A", "B", "C", "It has the same speed at all three"], fixed: true, a: up ? 2 : 0,
         why: `Speed is the steepness (slope) of the x-t graph. The curve gets ${up ? "steeper, so the object is speeding up and is fastest at C" : "flatter, so the object is slowing down and is fastest at A"}.` },
-      { q: "How can you find the object's velocity at time B?", ch: ["Find the slope of a line drawn tangent to the curve at B", "Divide the position at B by the time at B", "Read the position value at B", "Find the area under the curve from 0 to B"],
-        why: "On a curved x-t graph the slope keeps changing. The velocity at one instant is the slope of the tangent line, the straight line that just touches the curve at that point." }] };
+      { q: "How could you estimate the object's velocity at time B?", ch: ["Find the slope between two points on the curve, one just before B and one just after B", "Divide the position at B by the time at B", "Read the position value at B", "Find the area under the curve from 0 to B"],
+        why: "Velocity is the slope of the x-t graph, but on a curve the slope keeps changing. Pick two points close to B, one on each side, and find the slope between them: $\\dfrac{\\Delta x}{\\Delta t}$." }] };
   });
   add("u1-up-down", 1, "h", () => {
     const who = pick(["Mrs. Kraus", "Mr. Lehman", "Mr. Peck"]);
