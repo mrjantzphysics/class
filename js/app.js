@@ -2157,7 +2157,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <p class="mpw">${esc(X.mc)}</p>
           <p>On the practice test, the dots show how hard each question is:</p>
           <ul class="mdots"><li>${dots(1)}<span><b>Basic:</b> like the easier midterm questions</span></li><li>${dots(2)}<span><b>Target:</b> like the harder midterm questions</span></li><li>${dots(3)}<span><b>Advanced:</b> harder than the midterm, on purpose</span></li></ul>
-          
+          ${window.HG_MC_VIEW ? `<div class="mvers mpvers">
+            <a href="#${c.id}-midterm-test-core"><b>Practice Test: Midterm Level ›</b><span>${dots(1)} Basic and ${dots(2)} Target only, like the real midterm</span></a>
+            <a href="#${c.id}-midterm-test"><b>Practice Test: With Advanced ›</b><span>Adds a few ${dots(3)} questions harder than the midterm.</span><small class="mbat">Like warming up with a weighted bat: when you swing the real one, it feels lighter.</small></a>
+          </div>` : ""}
         </div></div>
         <div class="mpart"><div class="mph"><span>Part 2 · ${X.points.lab} points</span>Lab Practical with a Partner</div><div class="mpb">
           <p class="mpw">${esc(X.lab)}</p>
@@ -2168,24 +2171,17 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           </ul>
           <p class="mpat">At each station:</p>
           <ul class="mstar">${X.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-          ${(window.LAB_PRACTICE || {})[c.id] ? `<a class="mpgo" href="#${c.id}-midterm-lab">Lab Practical Practice ›</a>` : ""}
+          ${(window.LAB_PRACTICE || {})[c.id] ? `<div class="mvers mpvers"><a href="#${c.id}-midterm-lab"><b>Lab Practical Practice ›</b><span>Problem types for each station, with new sample data each time</span></a></div>` : ""}
         </div></div>
       </div>` : "";
     app.innerHTML = `
       <div class="mid">
         <h1>Midterm Review</h1>${examLine(c)}
         <p class="sub">Units 1 to 3 · about 1.5 hours${X ? ` · graded out of ${X.points.mc + X.points.lab} points, like any other test` : ": multiple choice first, then lab practical stations"}. Bring your equation sheet and a calculator.</p>
-        <h2 class="mh">Start here</h2>
-        <div class="mlist">
-          <a class="mr" href="${M.files[0].url}" target="_blank" rel="noopener"><span class="n">1</span><span class="t">Review Guide</span><span class="d">What to know for each unit</span><span class="go">›</span></a>
-          <a class="mr" href="${M.files[1].url}" target="_blank" rel="noopener"><span class="n">2</span><span class="t">Midterm Practice</span><span class="d">Warm-up by unit, then mixed practice</span><span class="go">›</span></a>
+        <div class="mlist mfiles">
+          <a class="mr" href="${M.files[0].url}" target="_blank" rel="noopener"><span class="t">Review Guide</span><span class="d">What to know for each unit</span><span class="go">›</span></a>
+          <a class="mr" href="${M.files[1].url}" target="_blank" rel="noopener"><span class="t">Midterm Practice</span><span class="d">Warm-up by unit, then mixed practice</span><span class="go">›</span></a>
           <div class="mk">Check your work: <a href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a> · <a href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></div>
-          ${window.HG_MC_VIEW ? `<div class="mr mrpick"><span class="n">3</span><div class="mrb"><span class="t">Multiple Choice Practice Test</span> <span class="d">25 questions, new ones each time. Pick a version:</span>
-            <div class="mvers">
-              <a href="#${c.id}-midterm-test-core"><b>Midterm Level ›</b><span>${dots(1)} Basic and ${dots(2)} Target only, like the real midterm</span></a>
-              <a href="#${c.id}-midterm-test"><b>With Advanced ›</b><span>Adds a few ${dots(3)} questions harder than the midterm.</span><small class="mbat">Like warming up with a weighted bat: when you swing the real one, it feels lighter.</small></a>
-            </div></div></div>` : ""}
-          ${(window.LAB_PRACTICE || {})[c.id] ? `<a class="mr" href="#${c.id}-midterm-lab"><span class="n">${window.HG_MC_VIEW ? 4 : 3}</span><span class="t">Lab Practical Practice</span><span class="d">Problem types for each station, with new sample data each time</span><span class="go">›</span></a>` : ""}
         </div>
         ${parts ? `<h2 class="mh">What's on the midterm</h2>${parts}` : ""}
         <h2 class="mh">Extra help</h2>
