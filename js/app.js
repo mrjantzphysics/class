@@ -2183,7 +2183,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${window.HG_MC_VIEW ? `<div class="mr mrpick"><span class="n">3</span><div class="mrb"><span class="t">Multiple Choice Practice Test</span> <span class="d">25 questions, new ones each time. Pick a version:</span>
             <div class="mvers">
               <a href="#${c.id}-midterm-test-core"><b>Midterm Level ›</b><span>${dots(1)} Basic and ${dots(2)} Target only, like the real midterm</span></a>
-              <a href="#${c.id}-midterm-test"><b>With Advanced ›</b><span>Adds a few ${dots(3)} questions harder than the midterm. Like warming up with a weighted bat: when you swing the real one, it feels lighter.</span></a>
+              <a href="#${c.id}-midterm-test"><b>With Advanced ›</b><span>Adds a few ${dots(3)} questions harder than the midterm.</span><small class="mbat">Like warming up with a weighted bat: when you swing the real one, it feels lighter.</small></a>
             </div></div></div>` : ""}
           ${(window.LAB_PRACTICE || {})[c.id] ? `<a class="mr" href="#${c.id}-midterm-lab"><span class="n">${window.HG_MC_VIEW ? 4 : 3}</span><span class="t">Lab Practical Practice</span><span class="d">Problem types for each station, with new sample data each time</span><span class="go">›</span></a>` : ""}
         </div>
