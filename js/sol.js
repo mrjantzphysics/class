@@ -24,7 +24,11 @@
     setup: rows => `<table class="setupt">${rows.filter(Boolean).map(([h, b], i) => `<tr><th>${i + 1}. ${h}</th><td>${b}${/^Split/.test(h) && !/nothing to split/.test(b) ? window.SOL.splitLink() : ""}</td></tr>`).join("")}</table>`,
     splitLink: () => { const cls = (location.hash.slice(1).match(/^(honors|general)/) || [])[1];
       return cls && !/-split(-|$|\.)/.test(location.hash) ? ` <a class="splithelp" href="#${cls}-split">Help with splitting ›</a>` : ""; },
-    part: (j, t) => `<p class="spart">(${L[j]}) ${t}</p>`,
+    part: (j, t) => `<p class="spart" data-j="${j}">(${L[j]}) ${t}</p>`,
+    // Riley 12-14 (lab practice matches the station sheets): one solution block for several parts under one label
+    // (honors (a) = derive + solve), or none ("Average", "Check run"). data-j lists the parts it covers.
+    partL: (js, lbl, t) => `<p class="spart" data-j="${[].concat(js).join(" ")}">${lbl ? `(${lbl}) ` : ""}${t}</p>`,
+    pj: h => { const m = String(h).match(/class="spart" data-j="([\d ]+)"/); return m ? m[1].split(" ").map(Number) : null; },
     say: t => `<p class="say">${t}</p>`,
     // reason printed on a ΣF = 0 line
     bal: why => `\\quad{\\small\\text{(balanced forces, ${why})}}`,
@@ -64,7 +68,7 @@
       };
       // segments: [pre, part a, part b, ...]
       const segs = [{ j: -1, it: [] }];
-      items.forEach(x => { if (x.k === "P") { const m = x.h.match(/>\(([a-h])\)/); segs.push({ j: m ? m[1].charCodeAt(0) - 97 : -1, head: x, it: [] }); } else segs[segs.length - 1].it.push(x); });
+      items.forEach(x => { if (x.k === "P") { const js = window.SOL.pj(x.h) || []; segs.push({ j: js.length ? js[0] : -1, js, head: x, it: [] }); } else segs[segs.length - 1].it.push(x); });
       const parts = prob.parts || [], boxed = new Set();
       const box = (seg, list) => {
         for (const j of list) {
@@ -72,7 +76,7 @@
           outer: for (const loose of [false, true]) for (const x of seg.it) if (x.k === "E") for (let n = 0; n < x.lines.length; n++) if (hits(parts[j], x.lines[n], loose)) { x.box = x.box || new Set(); x.box.add(n); boxed.add(j); break outer; }
         }
       };
-      segs.forEach(seg => { if (seg.j >= 0) box(seg, [seg.j]); });
+      segs.forEach(seg => { if (seg.j >= 0) box(seg, seg.js); });
       const noParts = segs.length === 1;
       segs.forEach(seg => box(seg, noParts ? parts.map((_, j) => j) : []));
       const md = t => t.replace(/^<p class="say">|<\/p>$/g, "");

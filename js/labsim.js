@@ -88,11 +88,11 @@
         }
         // meet: A from 0 in +, B from L in -, side by side lanes
         const t = (lab.len - c.actual) / c.vB, vA = c.actual / t;
-        play(api.el, t, 1, tt => api.draw(tape(lab.len, lanes[1], "L") + flag(p, lanes[0], B, "your prediction") + buggy(vA * tt, lanes[0], "A") + buggy(lab.len - c.vB * tt, lanes[1], "B", true) +
+        play(api.el, t, 1, tt => api.draw(tape(lab.len, lanes[1], sub("x", "B")) + flag(p, lanes[0], B, "your prediction") + buggy(vA * tt, lanes[0], "A") + buggy(lab.len - c.vB * tt, lanes[1], "B", true) +
           lcd(W - 150, 6, "Stopwatch (s)", F(tt, 2)) + (tt >= t - 1e-9 ? ln(X(c.actual), lanes[0] - 24, X(c.actual), lanes[1] + 6, { c: RED, w: 2.5, d: 1 }) : "")),
         () => done(`The buggies met at $${F(c.actual, 2)}\\text{ m}$. Your prediction: $${p}\\text{ m}$ (${off(p, c.actual, "cm")}).`));
       },
-      idleCheck() { if (lab.check.mode === "meet") api.draw(tape(lab.len, lanes[1], "L") + buggy(0, lanes[0], "A") + buggy(lab.len, lanes[1], "B", true)); },
+      idleCheck() { if (lab.check.mode === "meet") api.draw(tape(lab.len, lanes[1], sub("x", "B")) + buggy(0, lanes[0], "A") + buggy(lab.len, lanes[1], "B", true)); },
     };
   };
 
@@ -295,20 +295,20 @@
       record(done) { runGraph(lab.check.run, done); },
       idleCheck() {
         const c = lab.check;
-        if (c.mode === "fanTime") draw({ s: 0, extra: tape(c.D, "D mark", RED) });
-        else if (c.mode === "fanBetween") draw({ s: 0, extra: tape(c.D1, sub("D", "1"), RED) + tape(c.D2, sub("D", "2"), RED) });
+        if (c.mode === "fanTime") draw({ s: 0, extra: tape(c.D, "d mark", RED) });
+        else if (c.mode === "fanBetween") draw({ s: 0, extra: tape(c.D1, sub("d", "1"), RED) + tape(c.D2, sub("d", "2"), RED) });
         else if (c.mode === "fanPush") draw({ s: 0, extra: tape(c.S0, "start") + tape(c.S0 + c.d, "d mark", RED) });
         else draw({ s: 0, extra: "" });
       },
       check(p, done) {
         const c = lab.check; cur = null;
-        if (c.mode === "fanTime") {   // from rest: how long to the D mark?
+        if (c.mode === "fanTime") {   // from rest: how long to the d mark?
           const a = 2 * c.D / (c.actual * c.actual), dur = Math.sqrt(2 * (c.D + 0.12) / a);
-          play(api.el, dur, 1, t => draw({ s: 0.5 * a * t * t, v: a * t, spin: true, extra: tape(c.D, "D mark", RED) + lcd(W - 160, H - 48, "Stopwatch (s)", F(Math.min(t, c.actual), 2), 150) }),
-            () => { draw({ spin: false }); done(`It reached the $D$ mark at $${F(c.actual, 2)}\\text{ s}$. Your prediction: $${p}\\text{ s}$ (${off(p, c.actual, "pct")}).`); });
+          play(api.el, dur, 1, t => draw({ s: 0.5 * a * t * t, v: a * t, spin: true, extra: tape(c.D, "d mark", RED) + lcd(W - 160, H - 48, "Stopwatch (s)", F(Math.min(t, c.actual), 2), 150) }),
+            () => { draw({ spin: false }); done(`It reached the $d$ mark at $${F(c.actual, 2)}\\text{ s}$. Your prediction: $${p}\\text{ s}$ (${off(p, c.actual, "pct")}).`); });
         } else if (c.mode === "fanBetween") {   // from rest: the time between the D1 and D2 marks
           const a = c.a, t1 = Math.sqrt(2 * c.D1 / a), t2 = Math.sqrt(2 * c.D2 / a), dur = Math.sqrt(2 * (c.D2 + 0.12) / a);
-          play(api.el, dur, 1, t => draw({ s: 0.5 * a * t * t, v: a * t, spin: true, extra: tape(c.D1, sub("D", "1"), RED) + tape(c.D2, sub("D", "2"), RED) + lcd(W - 160, H - 48, "Stopwatch (s)", F(Math.max(0, Math.min(t, t2) - t1), 2), 150) }),
+          play(api.el, dur, 1, t => draw({ s: 0.5 * a * t * t, v: a * t, spin: true, extra: tape(c.D1, sub("d", "1"), RED) + tape(c.D2, sub("d", "2"), RED) + lcd(W - 160, H - 48, "Stopwatch (s)", F(Math.max(0, Math.min(t, t2) - t1), 2), 150) }),
             () => { draw({ spin: false }); done(`Between the marks: $${F(c.actual, 2)}\\text{ s}$. Your prediction: $${p}\\text{ s}$ (${off(p, c.actual, "pct")}).`); });
         } else {   // fanPush: pushed past the start mark at v1, then the fan speeds it up; the Smart Cart reads v at the d mark
           const a = (c.actual * c.actual - c.v1 * c.v1) / (2 * c.d), sIn = c.S0 - 0.06, vIn = Math.sqrt(Math.max(c.v1 * c.v1 - 2 * a * 0.06, 0.01));
@@ -333,7 +333,9 @@
   function html(lab) {   // Collect the data
     if (!hasData(lab)) return "";
     const T = lab.trials, sw = lab.meas === "stopwatch";
-    const table = T ? `<table class="ldata"><tr><th>Trial</th><th>1</th><th>2</th><th>3</th></tr>${T.rows.map((r, j) => `<tr><th>${r.label}</th>${[0, 1, 2].map(i => `<td><input type="text" inputmode="decimal" autocomplete="off" class="lcell" data-r="${j}" data-i="${i}" aria-label="${r.label.replace(/<[^>]+>/g, "")}, trial ${i + 1}"></td>`).join("")}</tr>`).join("")}</table>` : "";
+    // Riley 12-14 (as on the real practical): one run, timed by all 3 students on their own stopwatches = 3 trials
+    const head = lab.oneRun ? `<th>Stopwatch</th><th>Yours</th><th>Partner 1</th><th>Partner 2</th>` : `<th>Trial</th><th>1</th><th>2</th><th>3</th>`;
+    const table = T ? `<table class="ldata"><tr>${head}</tr>${T.rows.map((r, j) => `<tr><th>${r.label}</th>${[0, 1, 2].map(i => `<td><input type="text" inputmode="decimal" autocomplete="off" class="lcell" data-r="${j}" data-i="${i}" aria-label="${r.label.replace(/<[^>]+>/g, "")}, trial ${i + 1}"></td>`).join("")}</tr>`).join("")}</table>` : "";
     let ctl = "";
     if (lab.kind === "sparkFA" || lab.graphRuns) ctl = `<button type="button" class="pb1 lrec">● Record</button> <button type="button" class="pb2 lfit" disabled>Linear Fit</button>`;
     else if (T && sw && lab.release) ctl = `<button type="button" class="pb1 lsw">Stopwatch: Start (releases the cart)</button>`;
@@ -410,6 +412,13 @@
       const swB = dataEl.querySelector(".lsw");
       const swLoop = () => { if (!swOn || !document.body.contains(dataEl)) return; Dc.api.redraw(); requestAnimationFrame(swLoop); };
       const record = (r, v) => {
+        if (lab.oneRun) {   // your stopwatch, then your two partners' stopwatches on the same run
+          const n = (runs[r] || 1) - 1, real = +lab.trials.rows[r].vals[n % 3];
+          const pv = [v, real + (Math.random() - 0.5) * 0.08, real + (Math.random() - 0.5) * 0.08];
+          [0, 1, 2].forEach(i => { const c = dataEl.querySelector(`.lcell[data-r="${r}"][data-i="${i}"]`); c.value = F(Math.max(0.05, pv[i]), 2); c.classList.add("new"); setTimeout(() => c.classList.remove("new"), 800); });
+          warn.textContent = "Your partners timed the same run on their own stopwatches. Time it again to redo all 3.";
+          changed(); return;
+        }
         const c = nextCell(r);
         if (!c) { warn.textContent = "All 3 trials are recorded. Clear a cell to redo that trial."; return; }
         c.value = F(v, 2); c.classList.add("new"); setTimeout(() => c.classList.remove("new"), 800); changed();

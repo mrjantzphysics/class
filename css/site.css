@@ -841,3 +841,5 @@ table.lvars td.vsym { text-align: center; color: #1a4fb0; font-size: 16px; white
 table.lvars td.vval { white-space: nowrap; }
 table.lvars td.vval i { color: #555; }
 .prob p.ltarget { margin: 4px 0 8px; }
+/* Riley 12-14: lab practice matches the station sheets: honors "Solve" sits under its derivation's letter */
+.part.pjoin, .wpart.pjoin { margin-left: 26px; }
