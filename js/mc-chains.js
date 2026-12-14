@@ -411,5 +411,38 @@
     miss: [null, ["The forces point " + MOVES + ".", "Moving down (or up) at a constant speed needs no net force."],
       ["The forces point against the motion.", "Constant speed means the forces balance exactly."], ["Moving objects don't need a supporting force.", "Something must balance gravity, or it would speed up."]] };
 
+  // ---------- honors-only Target questions (Riley 12-14) ----------
+  C["u1-up-down"] = {
+    chain: q => /speeds/.test(q.q) ? ["Ball A rises, stops, and falls back", "it passes the cliff top moving down at $v$", "from there it moves just like ball B", "same landing speed"]
+      : ["Ball A goes up and comes back to the cliff top first", "then it moves just like ball B", "ball A takes longer"],
+    miss: (oi, t, q) => /speeds/.test(q.q) ? [null, ["Throwing it up gives it more speed.", "Ball A comes back past the cliff top at speed $v$, the same as ball B."],
+        ["Throwing it down makes it land faster.", "Ball A is moving down at $v$ when it passes the cliff top too."], ["You need the cliff height.", "Both balls fall the same way from the cliff top, whatever the height."]][oi]
+      : [null, ["Throwing it down is slower to start.", "Ball B heads straight for the water, while A first goes up and comes back."], ["Same speed means same time.", "They land at the same speed, but A spends extra time going up and down."], ["You need the numbers.", "A always has the extra trip up and back."]][oi] };
+  C["u1-drop-gap"] = {
+    chain: q => /distance/.test(q.q) ? ["Ball 1 has been falling longer", "it is always moving faster", "it keeps pulling ahead", "the gap grows"]
+      : ["Both gain 9.8 m/s every second", "ball 1 started 1 s earlier", "it is always 9.8 m/s faster", "the difference stays the same"],
+    miss: (oi, t, q) => /distance/.test(q.q) ? [null, ["The second ball catches up.", "Ball 2 is always the slower one, so it never gains."], ["Same acceleration means the same gap.", "Same acceleration keeps the SPEED difference the same, but ball 1 is faster, so the distance grows."], ["The gap stops growing.", "Ball 1 stays faster the whole time, so the gap keeps growing."]][oi]
+      : [null, ["The faster ball gains speed faster.", "Both gain speed at the same rate, 9.8 m/s every second."], ["The slower ball catches up in speed.", "Both gain speed at the same rate, so ball 2 never catches up."], ["Falling objects have the same speed.", "Ball 1 has been falling 1 s longer, so it is 9.8 m/s faster."]][oi] };
+  C["u2-monkey"] = {
+    chain: ["With no gravity, the dart flies straight at the monkey", "gravity pulls both down the same $\\tfrac{1}{2}gt^2$ in the same time", "the dart hits the monkey"],
+    miss: [null, ["Gravity doesn't act on the dart right away.", "The dart falls from the instant it leaves the gun, just like the monkey."],
+      ["The dart falls faster than the monkey.", "Both have the same acceleration, $g$, so they fall the same distance in the same time."],
+      ["A fast dart flies straight.", "Any dart falls the same $\\tfrac{1}{2}gt^2$ as the monkey, so as long as it gets there, it hits."]] };
+  C["u2-aim-upstream"] = {
+    chain: q => /point\?/.test(q.q) ? ["The current pushes the boat downstream", "the boat needs a velocity part against the current", "point angled upstream"]
+      : /long/.test(q.q) ? ["Some of $v_b$ now goes upstream", "only $v_b\\cos\\theta$ goes across", "less speed across", "longer crossing"] : null,
+    miss: (oi, t, q) => /point\?/.test(q.q) ? [null, ["Pointing straight across goes straight across.", "The current carries the boat downstream while it crosses."], ["Go with the current.", "That adds to the downstream drift instead of canceling it."], ["The current always wins.", "Since $v_b$ is bigger than $v_c$, angling upstream can cancel the current."]][oi]
+      : /long/.test(q.q) ? [null, ["Fighting the current makes it faster.", "Only the across part of $v_b$ moves the boat across, and it is smaller now."], ["The time is set by the boat's speed.", "The time is set by the across part of the speed, $v_b\\cos\\theta$."], ["You need the numbers.", "$v_b\\cos\\theta$ is always less than $v_b$, so it always takes longer."]][oi] : null };
+  C["u3-ramp-up-down"] = {
+    chain: q => /point\?/.test(q.q) ? ["Kinetic friction opposes the sliding", "the box slides up", "friction points down the ramp"]
+      : ["Going up: $F_{gx}$ and friction both point down the ramp", "coming down: friction points up, against $F_{gx}$", "more net force going up", "bigger acceleration going up"],
+    miss: (oi, t, q) => /point\?/.test(q.q) ? [null, ["Friction points the way it moves.", "Friction always opposes the sliding."], ["Friction pushes into the surface.", "Friction is along the surface; the normal force is the one perpendicular to it."], ["Friction only acts when it slides down.", "It is sliding, so kinetic friction acts both ways."]][oi]
+      : [null, ["Gravity helps it going down.", "Going down, friction fights $F_{gx}$; going up, they add together."], ["Friction is the same, so the acceleration is the same.", "Friction is the same size but flips direction, so the net force changes."], ["You need the numbers.", "Going up both forces add; going down they subtract, for any ramp."]][oi] };
+  C["u3-stacked"] = {
+    chain: q => /speed up/.test(q.q) ? ["The rope pulls only the box", "the only horizontal force on the book is friction from the box", "the book speeds up to the right", "static friction points right"]
+      : ["Third-law pair: same type of force, same two objects, opposite directions", "box's friction on the book (right)", "book's friction on the box (left)"],
+    miss: (oi, t, q) => /speed up/.test(q.q) ? [null, ["Friction always points backward.", "Friction opposes sliding between the surfaces; here it drags the book along to the right."], ["The rope pulls everything it's attached to.", "The rope touches only the box."], ["Inertia keeps it moving.", "Inertia keeps the book from speeding up on its own; a force has to do it."]][oi]
+      : [null, ["Gravity balances friction.", "Gravity is a different type of force between the book and Earth."], ["The normal force is the partner.", "The normal force is a different type of force (perpendicular to the surface)."], ["The rope pulls back on the book.", "The rope doesn't touch the book."]][oi] };
+
   window.MC_CHAINS = C;
 })();
