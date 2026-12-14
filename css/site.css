@@ -953,3 +953,18 @@ details.spmore summary{cursor:pointer;color:var(--acc,#1a4fb0);font-weight:bold}
 .spdays{margin-top:10px}
 .hub.sp1{grid-template-columns:repeat(3,1fr)}
 .sptab{width:720px;max-width:100%}
+.exrow{margin:0 0 10px}
+.exname{font-weight:bold;font-size:15px;margin-bottom:3px}
+.expills{display:flex;flex-wrap:wrap;gap:5px}
+.expill{display:inline-block;padding:1px 9px;border-radius:12px;background:var(--acc);color:#fff !important;font-size:13.5px;text-decoration:none;line-height:1.6}
+.expill:hover{opacity:.85}
+.expill.d{background:#fff;color:var(--acc) !important;border:1.5px solid var(--acc);padding:0 8px}
+.exleg{font-size:13px;color:#555;margin:0 0 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.exleg .expill{font-size:12px;padding:0 7px}
+.extab{border-collapse:collapse;width:100%;font-size:14px}
+.extab th{font-size:12.5px;color:#555;text-align:left;font-weight:normal;padding:0 4px 4px}
+.extab td{padding:5px 4px;border-top:1px solid #e3e3e3;vertical-align:top}
+.extab td .expill{margin:0 4px 4px 0}
+.extab td.exname{font-size:14px}
+.exdeck{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#555;margin:4px 0 8px;border-bottom:1px solid #ddd;padding-bottom:3px}
+.exdeck ~ .exdeck{margin-top:14px}

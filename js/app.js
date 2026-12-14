@@ -1304,12 +1304,32 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const mh = moreHelp(c, it), nmh = (mh.match(/<li>/g) || []).length;
     const more = mh ? `<details class="spmore"><summary>More Help (${nmh} outside links)</summary>${mh}</details>` : "";
     const inClass = days.length ? `<p class="small spdays"><b>In class:</b> ${days.map(r => `${esc(fmtDate(r[0]))} ${esc(r[1])}`).join("; ")}</p>` : "";
+    // Worked Examples card mock-ups (Riley 12-14 "make worked examples look even better"): ?ex=a pills, b two columns, c by slide deck
+    const EX = new URLSearchParams(location.search).get("ex") || "";
+    const pre = (() => { const c0 = {}; exs.forEach(([n]) => { const m = n.match(/^([^:]+): /); if (m) c0[m[1]] = (c0[m[1]] || 0) + 1; }); const top = Object.entries(c0).sort((a, b) => b[1] - a[1])[0]; return top && top[1] > 1 ? top[0] : ""; })();
+    const short = n => pre && n.startsWith(pre + ": ") ? n.slice(pre.length + 2) : n;
+    const isD = d => /dts$/.test(d);
+    const exName = nm => nm.replace(/^Example /, "Ex ");
+    const pill = ([d, pg, nm]) => `<a class="expill${isD(d) ? " d" : ""}" ${ext(deckHref(d) + "#page=" + pg)} title="${esc(deckSec(c, d))} slide ${pg}">${esc(exName(nm))}</a>`;
+    const bySlide = ex => [...ex].sort((a, b) => isD(a[0]) - isD(b[0]) || a[1] - b[1]);
+    function exCard(exs) {
+      if (!exs.length) return "";
+      if (EX === "a") return `<p class="exleg"><span class="expill">Ex</span> ${esc(it.sec)} slides <span class="expill d">Ex</span> Derive, Then Solve</p>` +
+        exs.map(([n, ex]) => `<div class="exrow"><div class="exname">${esc(short(n))}</div><div class="expills">${bySlide(ex).map(pill).join("")}</div></div>`).join("");
+      if (EX === "b") return `<table class="extab"><tr><th></th><th>${esc(it.sec)} Slides</th><th>Derive, Then Solve</th></tr>${exs.map(([n, ex]) =>
+        `<tr><td class="exname">${esc(short(n))}</td><td>${bySlide(ex).filter(e => !isD(e[0])).map(pill).join("")}</td><td>${bySlide(ex).filter(e => isD(e[0])).map(pill).join("")}</td></tr>`).join("")}</table>`;
+      if (EX === "c") {
+        const decks = [...new Set(exs.flatMap(([, ex]) => ex.map(e => e[0])))].sort((a, b) => isD(a) - isD(b));
+        return decks.map(d => `<p class="exdeck">${isD(d) ? "Derive, Then Solve slides" : esc(it.sec) + " Slides"}</p>` + exs.map(([n, ex]) => { const mine = bySlide(ex).filter(e => e[0] === d); return mine.length ? `<div class="exrow"><div class="exname">${esc(short(n))}</div><div class="expills">${mine.map(pill).join("")}</div></div>` : ""; }).join("")).join("");
+      }
+      return exs.map(([n, ex]) => `<p class="spex"><b>${esc(n)}:</b> ${exLinks(ex)}</p>`).join("");
+    }
     if (SP === "1") {
       const fl = files.map(l => `<li>${lk(l)}${keysOf(l) ? ` <span class="small">(${keysOf(l)})</span>` : ""}</li>`).join("") + sims.map(x => `<li><a ${ext(x.file)}>${esc(x.title)}</a> <span class="small">(simulation)</span></li>`).join("");
       return `<div class="hub sp1">
         ${card("Notes and Practice", `<ul>${fl}</ul>`)}
         ${card("Online Practice", `<ul>${types.map(k => `<li><a href="${plink(k)}">${esc(nameOf(k))}</a></li>`).join("")}${mix ? `<li>${mix}</li>` : ""}</ul>`)}
-        ${card("Worked Examples", exs.map(([n, ex]) => `<p class="spex"><b>${esc(n)}:</b> ${exLinks(ex)}</p>`).join(""))}
+        ${card("Worked Examples", exCard(exs))}
       </div>${more}${inClass}`;
     }
     const chips = `<div class="spchips">${files.map(l => `<span class="chip">${lk(l)}${keysOf(l) ? ` · ${keysOf(l)}` : ""}</span>`).join("")}${sims.map(x => `<span class="chip"><a ${ext(x.file)}>${esc(x.title)}</a></span>`).join("")}</div>`;
