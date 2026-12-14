@@ -23,6 +23,7 @@
       files: [F("Midterm Review Guide", "honors/midterm/Midterm_Review_Guide.pdf", "One page: what to know for each unit"),
         F("Midterm Practice", "honors/midterm/Midterm_Practice.pdf", "Warm-up by unit, then mixed practice. Answers are on the last two pages.")],
       keys: [F("Answers", "honors/midterm/Midterm_Practice_Answers.pdf"), F("Full Solutions", "honors/midterm/Midterm_Practice_Key.pdf")],
+      lab: [F("Lab Practical Practice", "honors/midterm/Lab_Practical_Practice.pdf"), F("Answer Key", "honors/midterm/Lab_Practical_Practice_Key.pdf")],   // Riley 12-14: printed practice approved
       units: [
         { n: 1, title: "1D Kinematics", topics: "Distance and displacement, speed and velocity, acceleration, the kinematic equations, motion graphs, free fall",
           review: [F("Unit 1 Review Guide", "honors/unit1/Unit1_Review_Guide.pdf"), F("Full Solutions", "honors/unit1/Unit1_Review_Guide_Key.pdf")], practice: common.u1 },
@@ -39,6 +40,7 @@
       files: [F("Midterm Review Guide", "general/midterm/Midterm_Review_Guide.pdf", "One page: what to know for each unit"),
         F("Midterm Practice", "general/midterm/Midterm_Practice.pdf", "Warm-up by unit, then mixed practice. Answers are on the last two pages.")],
       keys: [F("Answers", "general/midterm/Midterm_Practice_Answers.pdf"), F("Full Solutions", "general/midterm/Midterm_Practice_Key.pdf")],
+      lab: [F("Lab Practical Practice", "general/midterm/Lab_Practical_Practice.pdf"), F("Answer Key", "general/midterm/Lab_Practical_Practice_Key.pdf")],   // Riley 12-14: printed practice approved
       units: [
         { n: 1, title: "1D Kinematics", topics: "Distance and displacement, speed and velocity, acceleration, the kinematic equations, motion graphs, free fall",
           review: [F("Unit 1 Review Guide", "general/unit1/Unit1_Review_Guide.pdf"), F("Full Solutions", "general/unit1/Unit1_Review_Guide_Key.pdf")], practice: common.u1 },

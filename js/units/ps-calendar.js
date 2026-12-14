@@ -79,8 +79,8 @@ const M = {
   // Midterm review (Riley 12-10): student materials only, no teacher keys.
   "2026-12-10": [...W("Midterm Review Quiz", "#ps-midterm-quiz"), ...F("Results and Study Plan sheet", "1GrP_1dlWIK6F-KY3JHAOoHuwKIp8jAXO"), ...F("Midterm Study Guide", "1N3tm2_gb_GsWhFw0xiFjKBKvqeJ7KLRF"), ...W("Midterm Review page", "#ps-midterm")],
   "2026-12-11": [...F("Midterm Study Guide", "1N3tm2_gb_GsWhFw0xiFjKBKvqeJ7KLRF"), ...W("Midterm Review page", "#ps-midterm")],
-  "2026-12-14": [...F("Stations Recording Sheet", "16WLCLfDjs2HuPzpjnbJRaEq9XxosFC-l"), ...F("Midterm Study Guide", "1N3tm2_gb_GsWhFw0xiFjKBKvqeJ7KLRF"), ...W("Midterm Review page", "#ps-midterm")],
-  "2026-12-15": [...W("Practice Midterm (100 questions)", "#ps-midterm-test"), ...F("Midterm Study Guide", "1N3tm2_gb_GsWhFw0xiFjKBKvqeJ7KLRF"), ...W("Midterm Review page", "#ps-midterm")],
+  "2026-12-14": [...W("Practice Midterm (100 questions)", "#ps-midterm-test"), ...F("Midterm Study Guide", "1N3tm2_gb_GsWhFw0xiFjKBKvqeJ7KLRF"), ...W("Midterm Review page", "#ps-midterm")],
+  "2026-12-15": [...F("Stations Recording Sheet", "16WLCLfDjs2HuPzpjnbJRaEq9XxosFC-l"), ...F("Midterm Study Guide", "1N3tm2_gb_GsWhFw0xiFjKBKvqeJ7KLRF"), ...W("Midterm Review page", "#ps-midterm")],
   // Unit 7 States of Matter (Riley's PS.7 decks; 25-26 calendar links)
   "2027-01-04": [...F("Unit 7 Notes Packet", "1DefYbG5jBbEASZL52lU4LbG0S27E6wgt"), ...S("States of Matter Vocabulary Notes", "1Tb2RuQqCsyJb5eMkoTEr012fAfaq__8MDHkEUaDeihk")],
   "2027-01-05": S("States of Matter Notes", "1xAguxk3D1XqHdv0aNIxC9omVcVg7_VyACNDazyjdkBM"),
@@ -203,8 +203,8 @@ const P = [
   // Midterm review days (Riley 12-10)
   ["2026-12-10", "Midterm review: Find your weak spots · Take the Midterm Review Quiz and copy your results onto your study plan sheet · Work on your weakest units in the study guide"],
   ["2026-12-11", "Midterm review: Midterm Showdown team game (all 6 units)"],
-  ["2026-12-14", "Midterm review: Unit stations"],
-  ["2026-12-15", "Midterm review: Practice Midterm (online, 100 questions)"],
+  ["2026-12-14", "Midterm review: Practice Midterm (online, 100 questions)"],
+  ["2026-12-15", "Midterm review: Unit stations"],
   ["2026-12-17", "*Semester 1 midterm assessment"],
   // Unit 7 States of Matter (1/4 - 1/20)
   ["2027-01-04", "Unit 7 starts · Welcome back · Level 1 vocab notes · Phase change card sort"],
