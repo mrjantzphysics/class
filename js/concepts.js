@@ -17,14 +17,14 @@
   const GROUND = (y = 96) => `<line x1="5" y1="${y}" x2="175" y2="${y}" stroke="currentColor" stroke-width="1.5"/>`;
   const RAMP = `<polygon points="10,110 170,110 170,30" fill="none" stroke="currentColor" stroke-width="2"/>`;
   const B = "var(--cblue)", R = "var(--cred)", G = "var(--cgrn)", L = "var(--cline)";
-  const ball = (x, y, r = 7, fill = "none") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="currentColor" stroke-width="2"/>`;
+  const ball = (x, y, r = 7, fill = "var(--cbg)") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="currentColor" stroke-width="2"/>`;
   const path = d => `<path d="${d}" fill="none" stroke="currentColor" stroke-dasharray="4 4"/>`;
   const axes = (yl, xl = "t") => `<line x1="20" y1="105" x2="170" y2="105" stroke="currentColor"/><line x1="20" y1="105" x2="20" y2="10" stroke="currentColor"/>` + T(160, 120, xl) + T(4, 18, yl);
   const rampBox = (cx, cy, w = 34, h = 24) => `<g transform="rotate(-26.6 ${cx} ${cy})">${BOX(cx - w / 2, cy - h / 2, w, h)}</g>`;
 
   const F = {
     toss: path("M20 120 Q90 -45 160 120") + ball(90, 36) + arrow(90, 46, 90, 90, R) + T(96, 80, "a = g", R) + T(68, 20, "v = 0"),
-    tossF: path("M20 120 Q90 -45 160 120") + ball(90, 36) + arrow(90, 46, 90, 92, R) + T(96, 82, "F_g", R) + T(68, 20, "v = 0") + T(10, 122, "only force: gravity", undefined, 11),
+    tossF: path("M20 120 Q90 -45 160 120") + ball(90, 36) + arrow(90, 46, 90, 92, R) + T(96, 82, "F_g", R) + T(68, 20, "v = 0") + T(48, 124, "only force: gravity", undefined, 11),
     book: GROUND() + `<rect x="40" y="62" width="100" height="6" fill="currentColor"/>` + BOX(72, 40, 36, 22) + T(56, 24, "v = 0 and a = 0"),
     signsSlow: GROUND() + BOX(70, 66, 40, 26) + arrow(115, 46, 165, 46, B) + T(132, 40, "v (+)", B) + arrow(65, 46, 15, 46, R) + T(22, 40, "a (−)", R) + T(30, 120, "opposite signs: slowing", undefined, 11),
     signsFast: GROUND() + BOX(70, 66, 40, 26) + arrow(65, 46, 15, 46, B) + T(22, 40, "v (−)", B) + arrow(65, 24, 25, 24, R) + T(30, 18, "a (−)", R) + T(30, 120, "same signs: speeding up", undefined, 11),
@@ -33,11 +33,12 @@
     straight: GROUND(80) + arrow(20, 56, 160, 56, B) + T(80, 48, "5 m") + T(10, 104, "distance 5 m, displacement 5 m", undefined, 11),
     lap: `<ellipse cx="90" cy="60" rx="70" ry="36" fill="none" stroke="currentColor" stroke-width="2"/>` + `<circle cx="90" cy="96" r="5" fill="${R}"/>` + T(70, 118, "start = finish", R, 11) + arrow(130, 30, 150, 44),
     vtArea: axes("v") + `<polygon points="20,105 140,105 140,40 20,80" fill="var(--ctint)"/><line x1="20" y1="80" x2="140" y2="40" stroke="${B}" stroke-width="2.5"/>` + T(50, 98, "area = Δx", undefined, 11) + T(64, 50, "slope = a", B, 11),
-    vtCross: axes("v") + `<line x1="20" y1="90" x2="160" y2="30" stroke="${B}" stroke-width="2.5"/><line x1="20" y1="45" x2="160" y2="75" stroke="${R}" stroke-width="2.5"/><circle cx="96" cy="58" r="4" fill="currentColor"/>` + T(100, 52, "same v here", undefined, 11) + T(150, 26, "A", B) + T(150, 90, "B", R),
+    vtCross: axes("v") + `<line x1="20" y1="90" x2="160" y2="30" stroke="${B}" stroke-width="2.5"/><line x1="20" y1="45" x2="160" y2="75" stroke="${R}" stroke-width="2.5"/><circle cx="90" cy="60" r="4" fill="currentColor"/>` + T(94, 54, "same v here", undefined, 11) + T(150, 26, "A", B) + T(150, 90, "B", R),
     xtFlat: axes("x") + `<polyline points="20,95 60,55 130,55 165,25" fill="none" stroke="${B}" stroke-width="2.5"/>` + T(64, 48, "flat: at rest", undefined, 11),
     xtSlope: axes("x") + `<line x1="20" y1="95" x2="160" y2="30" stroke="${B}" stroke-width="2.5"/>` + T(70, 52, "slope = v", B, 11),
+    vtLine: axes("v") + `<line x1="20" y1="90" x2="160" y2="25" stroke="${B}" stroke-width="2.5"/>` + T(40, 40, "straight v–t line:", undefined, 11) + T(40, 54, "constant a", undefined, 11),
     constV: GROUND() + BOX(60, 62, 46, 30) + arrow(112, 50, 165, 50, B) + T(130, 44, "v", B) + T(10, 20, "same v every second: a = 0", undefined, 11),
-    speedNum: `<line x1="10" y1="70" x2="170" y2="70" stroke="currentColor"/>` + [-3, -2, -1, 0, 1, 2, 3].map((n, i) => `<line x1="${30 + i * 20}" y1="65" x2="${30 + i * 20}" y2="75" stroke="currentColor"/>` + T(26 + i * 20, 90, String(n), undefined, 10)).join("") + arrow(90, 50, 40, 50, B) + T(30, 40, "v = −3 m/s", B, 11) + T(100, 40, "speed = 3 m/s", G, 11),
+    speedNum: `<line x1="10" y1="70" x2="170" y2="70" stroke="currentColor"/>` + [-3, -2, -1, 0, 1, 2, 3].map((n, i) => `<line x1="${30 + i * 20}" y1="65" x2="${30 + i * 20}" y2="75" stroke="currentColor"/>` + T(26 + i * 20, 90, String(n).replace("-", "−"), undefined, 10)).join("") + arrow(90, 50, 40, 50, B) + T(30, 40, "v = −3 m/s", B, 11) + T(100, 40, "speed = 3 m/s", G, 11),
     marb: `<rect x="5" y="40" width="45" height="80" fill="none" stroke="currentColor" stroke-width="2"/><path d="M50 40 Q80 42 95 120" fill="none" stroke="${B}" stroke-dasharray="4 3"/><path d="M50 40 Q120 42 165 120" fill="none" stroke="${R}" stroke-dasharray="4 3"/><circle cx="50" cy="34" r="5" fill="currentColor"/>` + T(64, 24, "same fall, same time", undefined, 11),
     rollDrop: `<rect x="5" y="40" width="45" height="80" fill="none" stroke="currentColor" stroke-width="2"/>` + [0, 1, 2, 3].map(i => { const t = i / 3, y = 42 + 76 * t * t; return `<circle cx="56" cy="${y}" r="4" fill="${B}"/><circle cx="${56 + 100 * t}" cy="${y}" r="4" fill="${R}"/><line x1="52" y1="${y}" x2="170" y2="${y}" stroke="${L}" stroke-dasharray="2 3"/>`; }).join("") + T(56, 20, "same height each moment", undefined, 11),
     top: path("M15 120 Q90 -30 165 120") + ball(90, 45) + arrow(98, 45, 140, 45, B) + T(108, 38, "v_x", B) + T(62, 74, "v_y = 0"),
@@ -47,30 +48,30 @@
     speedTop: path("M10 110 Q90 -30 170 110") + arrow(30, 72, 52, 38, B) + arrow(90, 40, 116, 40, B) + arrow(148, 72, 166, 104, B) + T(64, 30, "shortest arrow", B, 11) + T(10, 122, "only v_x is left at the top", undefined, 11),
     yw: `<line x1="20" y1="115" x2="160" y2="115" stroke="currentColor"/>` + ball(90, 30) + `<line x1="90" y1="40" x2="90" y2="112" stroke="currentColor" stroke-dasharray="3 4"/>` + arrow(110, 30, 110, 75, R) + T(116, 62, "a_y = −g", R) + arrow(60, 70, 60, 30, B) + T(24, 56, "v_iy", B),
     comp: `<line x1="20" y1="100" x2="125" y2="100" stroke="${B}" stroke-width="2" stroke-dasharray="5 3"/><line x1="125" y1="100" x2="125" y2="32" stroke="${B}" stroke-width="2" stroke-dasharray="5 3"/>` + arrow(20, 100, 125, 32) + T(58, 58, "v_i") + T(46, 118, "v_i cos θ", B) + T(129, 70, "v_i sin θ", B, 11) + `<path d="M50 100 A30 30 0 0 0 46 84" fill="none" stroke="currentColor"/>` + T(54, 94, "θ", undefined, 11),
-    compVert: `<line x1="70" y1="110" x2="70" y2="20" stroke="${L}" stroke-dasharray="3 3"/>` + arrow(70, 110, 120, 30) + `<path d="M70 80 A30 30 0 0 0 86 84" fill="none" stroke="currentColor"/>` + T(76, 74, "θ", undefined, 11) + T(10, 16, "θ from the vertical:", undefined, 11) + T(10, 124, "v_iy = v_i cos θ", R, 12),
+    compVert: `<line x1="70" y1="110" x2="70" y2="20" stroke="${L}" stroke-dasharray="3 3"/>` + arrow(70, 110, 120, 30) + `<path d="M70 80 A30 30 0 0 0 86 84" fill="none" stroke="currentColor"/>` + T(76, 74, "θ", undefined, 11) + T(10, 16, "θ from the vertical:", undefined, 11) + T(10, 116, "v_iy = v_i cos θ", R, 12),
     known: `<rect x="10" y="10" width="75" height="100" fill="none" stroke="currentColor"/><rect x="95" y="10" width="75" height="100" fill="none" stroke="currentColor"/>` + T(22, 26, "x-world") + T(107, 26, "y-world") + T(20, 52, "v_x ?") + T(20, 74, "Δx ?") + T(20, 96, "t ?") + T(105, 52, "v_iy ✓", G) + T(105, 74, "a_y ✓", G) + T(105, 96, "Δy ✓", G),
     vec: arrow(20, 50, 150, 50, B) + T(40, 40, "20 m/s north", B) + T(30, 96, "20 m/s  (no direction)") + T(10, 24, "vector", undefined, 11) + T(10, 80, "scalar", undefined, 11),
-    tri345: arrow(30, 100, 120, 100, B) + arrow(120, 100, 120, 30, B) + arrow(30, 100, 118, 32, R) + T(64, 116, "3 m east", B, 11) + T(124, 70, "4 m north", B, 11) + T(40, 60, "5 m", R),
-    addSame: arrow(20, 40, 90, 40, B) + arrow(90, 40, 160, 40, B) + T(40, 32, "3 m", B) + T(116, 32, "4 m", B) + arrow(20, 64, 160, 64, R) + T(70, 84, "7 m (same direction)", R, 11),
+    tri345: arrow(40, 100, 100, 100, B) + arrow(100, 100, 100, 20, B) + arrow(40, 100, 98, 22, R) + T(44, 116, "3 m east", B, 11) + T(104, 64, "4 m north", B, 11) + T(46, 56, "5 m", R),
+    addSame: arrow(20, 40, 80, 40, B) + arrow(80, 40, 160, 40, B) + T(40, 32, "3 m", B) + T(110, 32, "4 m", B) + arrow(20, 64, 160, 64, R) + T(70, 84, "7 m (same direction)", R, 11),
     addOpp: arrow(20, 40, 150, 40, B) + arrow(150, 56, 60, 56, B) + T(70, 32, "4 m", B) + T(100, 74, "3 m back", B, 11) + arrow(20, 92, 60, 92, R) + T(66, 96, "1 m", R),
     river: `<rect x="10" y="20" width="160" height="80" fill="var(--ctint)" stroke="none"/><line x1="10" y1="20" x2="170" y2="20" stroke="currentColor" stroke-width="2"/><line x1="10" y1="100" x2="170" y2="100" stroke="currentColor" stroke-width="2"/>` + arrow(40, 96, 40, 30, B) + T(44, 60, "aims", B, 11) + arrow(100, 60, 150, 60, R) + T(108, 54, "current", R, 11) + `<line x1="40" y1="96" x2="104" y2="24" stroke="currentColor" stroke-dasharray="4 3"/>` + T(100, 16, "lands here", undefined, 11),
-    plane: `<path d="M20 30 h40 l8 -6 h6 l-4 6 h10 v6 h-60 z" fill="currentColor"/>` + `<path d="M120 30 h40 l8 -6 h6 l-4 6 h10 v6 h-60 z" fill="currentColor" opacity=".35"/>` + `<path d="M60 40 Q110 40 150 112" fill="none" stroke="${R}" stroke-dasharray="4 3"/>` + `<rect x="144" y="104" width="10" height="8" fill="${R}"/>` + `<line x1="150" y1="40" x2="150" y2="104" stroke="${L}" stroke-dasharray="2 3"/>` + T(10, 122, "the package stays under the plane", undefined, 11),
+    plane: `<g transform="matrix(-1 0 0 1 100 0)"><path d="M20 30 h40 l8 -6 h6 l-4 6 h10 v6 h-60 z" fill="currentColor"/></g>` + `<g transform="matrix(-1 0 0 1 300 0)"><path d="M120 30 h40 l8 -6 h6 l-4 6 h10 v6 h-60 z" fill="currentColor" opacity=".35"/></g>` + `<path d="M60 40 Q110 40 150 112" fill="none" stroke="${R}" stroke-dasharray="4 3"/>` + `<rect x="144" y="104" width="10" height="8" fill="${R}"/>` + `<line x1="150" y1="40" x2="150" y2="104" stroke="${L}" stroke-dasharray="2 3"/>` + T(10, 122, "the package stays under the plane", undefined, 11),
     timeVx: `<rect x="5" y="40" width="40" height="80" fill="none" stroke="currentColor" stroke-width="2"/><path d="M45 40 Q70 42 82 120" fill="none" stroke="${B}" stroke-dasharray="4 3"/><path d="M45 40 Q120 42 170 120" fill="none" stroke="${R}" stroke-dasharray="4 3"/>` + T(56, 24, "slow or fast: same time", undefined, 11),
-    rest: GROUND() + BOX(72, 62, 36, 34) + arrow(90, 62, 90, 24) + arrow(90, 96, 90, 120) + T(96, 34, "F_N") + T(96, 118, "F_g") + T(10, 20, "v = 0"),
-    slide: GROUND() + BOX(60, 62, 36, 34) + arrow(78, 62, 78, 24) + arrow(78, 96, 78, 120) + T(84, 34, "F_N") + T(84, 118, "F_g") + arrow(110, 50, 165, 50, B) + T(130, 44, "v", B) + T(10, 20, "balanced, but moving", undefined, 11),
-    puck: GROUND(95) + T(10, 112, "ice (no friction)", undefined, 11) + `<ellipse cx="85" cy="88" rx="20" ry="6" fill="currentColor"/>` + arrow(85, 82, 85, 38) + T(90, 46, "F_N") + arrow(85, 94, 85, 124) + T(90, 124, "F_g") + arrow(115, 70, 155, 70, B) + T(128, 64, "v", B),
-    level: GROUND() + BOX(72, 62, 36, 34) + arrow(90, 62, 90, 22) + arrow(90, 96, 90, 120) + T(96, 32, "F_N") + T(96, 118, "F_g") + T(10, 16, "F_N = F_g"),
+    rest: GROUND() + BOX(72, 62, 36, 34) + arrow(90, 79, 90, 42) + arrow(90, 79, 90, 116) + T(96, 50, "F_N") + T(96, 114, "F_g") + T(10, 20, "v = 0"),
+    slide: GROUND() + BOX(60, 62, 36, 34) + arrow(78, 79, 78, 42) + arrow(78, 79, 78, 116) + T(84, 50, "F_N") + T(84, 114, "F_g") + arrow(110, 50, 165, 50, B) + T(130, 44, "v", B) + T(10, 20, "balanced, but moving", undefined, 11),
+    puck: GROUND(95) + T(10, 112, "ice (no friction)", undefined, 11) + `<ellipse cx="85" cy="88" rx="20" ry="6" fill="currentColor"/>` + arrow(85, 88, 85, 52) + T(91, 60, "F_N") + arrow(85, 88, 85, 124) + T(92, 116, "F_g") + arrow(115, 70, 155, 70, B) + T(128, 64, "v", B),
+    level: GROUND() + BOX(72, 62, 36, 34) + arrow(90, 79, 90, 42) + arrow(90, 79, 90, 116) + T(96, 50, "F_N") + T(96, 114, "F_g") + T(10, 16, "F_N = F_g"),
     ramp: RAMP + rampBox(90, 57) + arrow(90, 57, 76, 29) + arrow(90, 57, 90, 99) + T(60, 30, "F_N") + T(95, 92, "F_g") + T(10, 16, "F_N = mg cos θ < F_g"),
     rampSf: RAMP + rampBox(90, 57) + arrow(90, 57, 76, 29) + arrow(90, 57, 90, 99) + arrow(76, 50, 120, 28, G) + T(60, 30, "F_N") + T(95, 92, "F_g") + T(118, 22, "F_sf", G) + T(10, 122, "static friction holds it", undefined, 11),
     ramp2: RAMP + rampBox(60, 82, 24, 18) + rampBox(132, 47, 36, 28) + T(8, 18, "a = g sin θ for both"),
-    elevUp: `<rect x="45" y="10" width="110" height="110" fill="none" stroke="currentColor" stroke-width="2"/>` + BOX(80, 60, 40, 40) + arrow(100, 60, 100, 18) + arrow(100, 100, 100, 118) + T(106, 30, "F_N") + T(106, 116, "F_g") + arrow(170, 90, 170, 40, B) + T(160, 34, "v", B) + arrow(18, 90, 18, 50, R) + T(8, 104, "a", R),
+    elevUp: `<rect x="45" y="10" width="110" height="110" fill="none" stroke="currentColor" stroke-width="2"/>` + BOX(80, 80, 40, 40) + arrow(100, 100, 100, 40) + arrow(100, 100, 100, 126) + T(106, 52, "F_N") + T(104, 127, "F_g", undefined, 10) + arrow(170, 90, 170, 40, B) + T(160, 34, "v", B) + arrow(18, 90, 18, 50, R) + T(8, 104, "a", R),
     speedUp: GROUND() + BOX(60, 64, 44, 28) + arrow(110, 46, 165, 46, B) + T(128, 40, "v", B) + arrow(110, 70, 150, 70, R) + T(122, 86, "F_net", R) + T(10, 20, "F_net points along v", undefined, 11),
     pair: GROUND() + BOX(36, 58, 40, 38, "A") + BOX(80, 58, 40, 38, "B") + arrow(80, 48, 120, 48, R) + arrow(76, 30, 36, 30, R) + T(84, 42, "on B", R, 11) + T(40, 24, "on A", R, 11) + T(10, 116, "one force on each object", undefined, 11),
     crash: GROUND(90) + BOX(10, 40, 70, 42, "truck") + BOX(84, 58, 44, 24, "car") + arrow(84, 50, 124, 50, R) + arrow(82, 30, 42, 30, R) + T(98, 44, "F", R, 11) + T(52, 24, "F", R, 11) + T(10, 112, "equal forces", undefined, 11),
     carts: GROUND() + BOX(20, 66, 34, 24, "10 kg") + arrow(56, 78, 86, 78, R) + T(62, 70, "F", R) + BOX(100, 58, 50, 32, "20 kg") + arrow(152, 74, 176, 74, R) + T(156, 66, "F", R) + T(10, 118, "same F, twice the m: half the a", undefined, 11),
-    fric: GROUND() + BOX(72, 62, 40, 34) + arrow(118, 52, 168, 52, B) + T(136, 46, "v", B) + arrow(70, 90, 28, 90, R) + T(24, 84, "F_kf", R),
-    thrown: path("M15 100 Q90 0 170 100") + ball(70, 44) + arrow(70, 54, 70, 96, R) + T(76, 92, "F_g", R) + `<g opacity=".5">${arrow(78, 40, 118, 22)}</g><line x1="88" y1="20" x2="112" y2="42" stroke="${R}" stroke-width="2.5"/>` + T(118, 22, "throw?", undefined, 11) + T(10, 122, "only gravity", undefined, 11),
-    cruise: GROUND() + BOX(60, 62, 46, 34) + arrow(58, 80, 22, 80, R) + arrow(108, 80, 144, 80, R) + T(18, 72, "F_f", undefined, 11) + T(118, 72, "F_push", undefined, 11) + arrow(70, 44, 130, 44, B) + T(140, 48, "v", B) + T(30, 120, "balanced: constant v", undefined, 11),
+    fric: GROUND() + BOX(72, 62, 40, 34) + arrow(118, 52, 168, 52, B) + T(136, 46, "v", B) + arrow(70, 90, 28, 90, R) + T(40, 84, "F_kf", R),
+    thrown: path("M15 100 Q90 0 170 100") + ball(60, 58) + arrow(60, 68, 60, 106, R) + T(66, 100, "F_g", R) + `<g opacity=".5">${arrow(68, 52, 108, 34)}</g><line x1="78" y1="32" x2="98" y2="54" stroke="${R}" stroke-width="2.5"/>` + T(110, 34, "throw?", undefined, 11) + T(10, 122, "only gravity", undefined, 11),
+    cruise: GROUND() + BOX(60, 62, 46, 34) + arrow(58, 80, 22, 80, R) + arrow(108, 80, 144, 80, R) + T(18, 72, "F_kf", undefined, 11) + T(124, 72, "F_P", undefined, 11) + arrow(70, 44, 130, 44, B) + T(140, 48, "v", B) + T(30, 120, "balanced: constant v", undefined, 11),
   };
   const sv = k => `<svg viewBox="0 0 180 128" role="img" aria-label="diagram">${F[k] || ""}</svg>`;
 
@@ -78,6 +79,7 @@
   const IDEAS = {
     1: [["<b>x–t graph:</b> slope = velocity.<br><b>v–t graph:</b> slope = acceleration, area = displacement.", "Reading a v–t graph like an x–t graph.", "vtArea"],
       ["<b>Speeding up:</b> $v$ and $a$ have the same sign.<br><b>Slowing down:</b> opposite signs.", "Negative acceleration means slowing down.", "signsSlow"],
+      ["<b>Constant acceleration:</b> use the kinematics equations.<div class=\"ceqs\">$x_f = \\dfrac{1}{2}at^2 + v_i t + x_i$<br>$v_f = at + v_i$<br>$v_f^2 = v_i^2 + 2a(x_f - x_i)$</div>", "Using these equations when the acceleration changes.", "vtLine"],
       ["<b>Free fall:</b> $a = g$ downward the whole time, even at the top.", "Zero velocity means zero acceleration.", "toss"],
       ["<b>No air resistance:</b> heavy and light objects fall together.", "Heavier objects fall faster.", "drop"],
       ["<b>Displacement:</b> start to finish, with direction.<br><b>Distance:</b> the whole path.", "Distance and displacement are the same thing.", "disp"]],
@@ -119,7 +121,7 @@
         chain: ["It's a v–t graph", "The height of a line is velocity", "Where lines cross, the heights match", "So the velocities are the same, not the positions"],
         q: "On a velocity–time graph, the lines for car A and car B cross at t = 4 s. At t = 4 s, the cars have the same",
         ch: ["position", "velocity", "acceleration", "distance traveled"], a: 1,
-        miss: [["Reading a v–t graph like an x–t graph.", "Crossing lines mean the same velocity, not the same place."], null, ["Crossing means the slopes match.", "The slopes are different, so the accelerations are different."], ["Crossing means they've gone the same distance.", "Distance is the area under each line, and the areas are different."]] },
+        miss: [["Reading a v–t graph like an x–t graph.", "Crossing lines mean the same velocity, not the same place."], null, ["Crossing means the slopes match.", "The slopes are different, so the accelerations are different."], ["Crossing means they've gone the same distance.", "Distance is the area under each line. Crossing lines don't mean the areas match."]] },
       { fig: "xtFlat", claim: "A flat line on a position–time graph means the object is moving at constant speed.",
         chain: ["It's an x–t graph", "Flat line: position isn't changing", "Slope = velocity = 0", "So the object is at rest"],
         q: "Phoebe's position–time graph is a flat, horizontal line from 2 s to 5 s. During that time, Phoebe is",
@@ -202,7 +204,7 @@
     1: [["An object with zero velocity has zero acceleration.", "S", "True for a book at rest on a table. False for a ball at the top of a toss: $a = g$ there.", [["True: book on a table", "book", 1], ["False: top of a toss", "toss", 0]]],
       ["Negative acceleration means the object is slowing down.", "S", "Only when $v$ is positive. With negative $v$, negative $a$ means speeding up.", [["True: $v$ +, $a$ −", "signsSlow", 1], ["False: $v$ −, $a$ −", "signsFast", 0]]],
       ["Two objects dropped from the same height at the same time hit the ground together.", "A", "Without air resistance, both fall with $a = g$, whatever their mass.", [["Always: land together", "drop", 1]]],
-      ["An object's displacement equals the distance it travels.", "S", "Only if it moves in one direction without turning around.", [["True: one direction", "straight", 1], ["False: turns around", "disp", 0]]],
+      ["The size of an object's displacement equals the distance it travels.", "S", "Only if it moves in one direction without turning around.", [["True: one direction", "straight", 1], ["False: turns around", "disp", 0]]],
       ["A flat, horizontal line on a position–time graph means the object is at rest.", "A", "Flat means the position isn't changing. Slope = velocity = 0.", [["Always: flat x–t means $v = 0$", "xtFlat", 1]]],
       ["An object's speed is negative.", "N", "Speed is the size of the velocity, so it's never negative. Velocity can be negative.", [["Never: speed has no sign", "speedNum", 0]]],
       ["An object moving at a constant velocity has zero acceleration.", "A", "Acceleration is how fast velocity changes. Constant velocity: no change.", [["Always: same $v$, $a = 0$", "constV", 1]]],
@@ -217,12 +219,12 @@
       ["A projectile's speed is smallest at the top of its path.", "A", "On the way up $v_y$ shrinks to zero, and on the way down it grows. At the top only $v_x$ is left.", [["Always: smallest at the top", "speedTop", 1]], true]],
     3: [["If the net force on an object is zero, the object is at rest.", "S", "It could also be moving at constant velocity. Misconception: zero net force means at rest.", [["True: at rest", "rest", 1], ["False: sliding at constant $v$", "slide", 0]]],
       ["The normal force on an object equals its weight.", "S", "True on a level floor with no other vertical forces. False on a ramp, in an accelerating elevator, or with an angled push or pull.", [["True: level floor", "level", 1], ["False: on a ramp", "ramp", 0]]],
-      ["An object that is speeding up has a net force in the direction of its velocity.", "A", "Speeding up means $a$ points along $v$, and the net force points along $a$.", [["Always: $F_{net}$ along $v$", "speedUp", 1]]],
+      ["An object speeding up in a straight line has a net force in the direction of its velocity.", "A", "Speeding up means $a$ points along $v$, and the net force points along $a$.", [["Always: $F_{net}$ along $v$", "speedUp", 1]]],
       ["The two forces in an interaction pair cancel each other.", "N", "They act on different objects, so they never cancel. Misconception: equal and opposite means they cancel.", [["Never: one force on each object", "pair", 0]]],
       ["On the same frictionless ramp, a heavier box has a larger acceleration.", "N", "$a = g\\sin\\theta$. The mass cancels.", [["Never: same ramp, same $a$", "ramp2", 0]]],
       ["Kinetic friction points opposite the direction an object slides along the surface.", "A", "Kinetic friction always opposes sliding.", [["Always: against sliding", "fric", 1]]],
       ["A force from a throw keeps acting on a ball after it leaves the hand.", "N", "Once contact ends, so does the force. Only gravity acts. Misconception: a force stays with an object after contact ends.", [["Never: only gravity after release", "thrown", 0]]],
-      ["A box at rest on a rough ramp has a friction force on it.", "A", "Gravity pulls it down the ramp. Static friction balances that, or the box would slide.", [["Always: static friction holds it", "rampSf", 1]], true]],
+      ["A box at rest on a rough ramp, with nothing else touching it, has a friction force on it.", "A", "Gravity pulls it down the ramp. Static friction balances that, or the box would slide.", [["Always: static friction holds it", "rampSf", 1]], true]],
   };
 
   /* ---------- rendering ---------- */
@@ -245,7 +247,7 @@
   const misLine = s => s.replace(/Misconception:\s*([^.]*\.)/, '<span class="cmis"><b>Misconception:</b> $1</span>');
   const chainHtml = ch => `<ul class="cchain">${ch.map(s => `<li>${s}</li>`).join("")}</ul>`;
   const TITLES = { ideas: "Big Ideas Sheet", misconceptions: "Misconception Check", asn: "Always, Sometimes, Never" };
-  const UNITS = { 1: "Unit 1: Motion in One Dimension", 2: "Unit 2: Vectors and Projectiles", 3: "Unit 3: Forces" };
+  const UNITS = { 1: "Unit 1: 1D Kinematics", 2: "Unit 2: Vectors and Projectile Motion", 3: "Unit 3: Forces and Newton's Laws" };
   const INTRO = {
     ideas: "The ideas the midterm tests most, with the wrong version people pick. Read one unit at a time. Printing it gives you all three units.",
     misconceptions: "Each card states an idea a lot of students believe. Decide if you agree or disagree, then answer the test question under it.",
@@ -263,7 +265,7 @@
       body = [1, 2, 3].map(n => `<div class="cunit${n === u ? "" : " coff"}"><h2>${UNITS[n]}</h2><div class="clist">${IDEAS[n].map(r => `<div class="crow">${sv(r[2])}<div class="ctx"><p>${r[0]}</p><div class="cmis"><b>Misconception:</b> ${r[1]}</div></div></div>`).join("")}</div></div>`).join("");
     } else if (kind === "misconceptions") {
       body = `<h2>${UNITS[u]}</h2>` + CARDS[u].filter(x => keep(cls, x)).map((x, i) => `
-        <div class="ccard" data-i="${i}"><div class="cmain">
+        <div class="cmcard" data-i="${i}"><div class="cmain">
           <p class="cclaim">“${x.claim}”</p>
           <div class="cbtns"><button class="cb" data-ag="1">Agree</button><button class="cb" data-ag="0">Disagree</button></div>
           <div class="chide crev">
@@ -296,7 +298,7 @@
       const cards = CARDS[u].filter(x => keep(cls, x));
       root.addEventListener("click", e => {
         const b = e.target.closest("button"); if (!b) return;
-        const card = b.closest(".ccard"), x = cards[+card.dataset.i];
+        const card = b.closest(".cmcard"), x = cards[+card.dataset.i];
         if (b.dataset.ag !== undefined) {
           b.parentNode.querySelectorAll("button").forEach(y => y.disabled = true);
           b.classList.add(b.dataset.ag === "0" ? "cyes" : "cno");

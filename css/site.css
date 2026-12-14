@@ -873,13 +873,13 @@ table.lvars td.vval i { color: #555; }
 .clist { max-width: 780px; }
 .crow { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 22px; align-items: center; padding: 16px 0; border-bottom: 1px solid #ddd; }
 .crow:last-child { border-bottom: 0; }
-.con svg { width: 100%; height: auto; display: block; }
+.con svg[role="img"] { width: 100%; height: auto; display: block; }
 .ctx p { margin: 0 0 6px; }
 .ctx .cmis { font-size: 15px; margin-top: 4px; }
 .ceqs { margin: 6px 0 2px; padding: 2px 10px; border-left: 3px solid var(--cblue); line-height: 2.1; }
 .cnote { font-size: 14px; color: #555; }
 /* Misconception Check */
-.ccard { border: 1px solid #999; margin: 0 0 16px; display: grid; grid-template-columns: minmax(0, 1fr) 190px; }
+.cmcard { border: 1px solid #999; margin: 0 0 16px; display: grid; grid-template-columns: minmax(0, 1fr) 190px; }
 .cmain { padding: 10px 14px; }
 .cpic { border-left: 1px solid #999; display: flex; align-items: flex-start; padding-top: 24px !important; justify-content: center; padding: 8px; background: #f6f6f6; }
 .cclaim { font-size: 19px; margin: 4px 0; }
@@ -888,7 +888,7 @@ table.lvars td.vval i { color: #555; }
 .cchain li + li::before { content: "→ "; color: var(--cblue); font-family: system-ui, sans-serif; font-weight: bold; }
 .ctest { border-top: 1px dashed #999; margin-top: 10px; padding-top: 8px; }
 .cchoices { display: grid; gap: 6px; margin: 6px 0; }
-.cchoices .cb { text-align: left; justify-content: flex-start; }
+.cchoices .cb { display: block; text-align: left; }
 /* Always, Sometimes, Never */
 .casn { display: grid; gap: 10px; margin: 8px 0; }
 .cq { border: 1px solid #999; padding: 8px 12px; }
@@ -897,7 +897,7 @@ table.lvars td.vval i { color: #555; }
 .cfigs { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 2px; }
 .cfig { border: 1px solid #999; background: #f6f6f6; padding: 4px 6px; width: 200px; text-align: center; font-size: 14px; }
 .cfig b { display: block; }
-@media (max-width: 700px) { .ccard { grid-template-columns: minmax(0, 1fr); } .cpic { border-left: 0; border-top: 1px solid #999; } .cpic svg { max-width: 220px; } }
+@media (max-width: 700px) { .cmcard { grid-template-columns: minmax(0, 1fr); } .cpic { border-left: 0; border-top: 1px solid #999; } .cpic svg { max-width: 220px; } }
 @media (max-width: 600px) { .crow { grid-template-columns: minmax(0, 1fr); gap: 6px; } .crow svg { max-width: 240px; } }
 @media print { .con-ideas .coff { display: block; } .cunit + .cunit { break-before: page; } .cupick, .cmore, .con-ideas .cmore + p { display: none; } .crow { break-inside: avoid; } }
 .mcards a.mrow { flex-wrap: wrap; row-gap: 2px; }
