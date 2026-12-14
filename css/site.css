@@ -398,6 +398,8 @@ table.helpbox ul { margin: 0; padding-left: 18px; } table.helpbox li { margin: 4
 .psp.mc .mcresume { border: 2px solid #2a7a3b; background: #eef7ef; border-radius: 6px; padding: .5em .9em; margin: .8em 0; }
 .psp.mc .mcresume p { margin: .3em 0; }
 .psp.mc .mcsave { color: #2a7a3b; margin: .4em 0; }
+.psp.mc .mclast { border: 1px solid #bbb; border-radius: 6px; padding: .4em .9em; margin: .8em 0; background: #fafafa; }
+.psp.mc .mclast summary { cursor: pointer; }
 .psp.mc .mco { margin-left: 1.6em; display: flex; flex-direction: column; gap: .25em; }
 .psp.mc .mco label { cursor: pointer; }
 .psp.mc .fb { margin-left: 1.6em; font-weight: bold; }

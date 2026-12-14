@@ -119,6 +119,15 @@
     const KEY = "ps-midterm-test-v1";
     const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); return d && Array.isArray(d.qs) && d.qs.length ? d : null; } catch (e) { return null; } };
     const clear = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
+    // Riley 12-14: the last submitted results stay on the Chromebook so a student can come back and send them.
+    const LAST = "ps-midterm-test-last-v1";
+    const lastRes = () => { try { const d = JSON.parse(localStorage.getItem(LAST) || "null"); return d && Array.isArray(d.rs) && d.rs.length ? d : null; } catch (e) { return null; } };
+    const lastBox = () => {
+      const d = lastRes(); if (!d) return "";
+      const when = new Date(d.at), right = d.rs.filter(r => r.ok).length;
+      return `<details class="mclast"><summary><b>Your last Practice Midterm</b> (${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][when.getDay()]} ${when.getMonth() + 1}/${when.getDate()}, ${when.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}): ${right} of ${d.rs.length} right. <span class="small">Click to see your results${window.PS_RESULTS_FORM && window.PS_RESULTS_FORM.url ? " and send them to Mr. Jantz" : ""}.</span></summary>
+        <div class="mclastbody">${window.PS_RESULTS_HTML(c, d.rs, d.rs, { what: "Practice Midterm", again: "New test" })}</div></details>`;
+    };
     let tm = null, saveOk = true;
     const picks = () => qs.map((_, i) => { const r = app.querySelector(`input[name="mc${i}"]:checked`); return r ? +r.value : -1; });
     const savedLine = () => {
@@ -143,6 +152,7 @@
         <p>Multiple choice, Level 1 and Level 2 material from Units 1-6, like the real midterm. Use your periodic table. Flag any question you want to come back to, and press Submit at the end to see your score for each unit. New test gives you a different set of questions.</p>
         ${resume ? `<div class="mcresume"><p><b>Welcome back!</b> Your saved test is below with your ${resume.picks.filter(k => k >= 0).length} answers filled in.${resume.picks.indexOf(-1) >= 0 ? ` <a href="#" data-a="goon">Go to question ${resume.picks.indexOf(-1) + 1}</a> (the first one you haven't answered).` : ""}</p>
           <p class="small">Want a fresh test instead? <a href="#" data-a="over">Start over with new questions</a> (this erases your saved answers).</p></div>` : ""}
+        ${resume ? "" : lastBox()}
         <p class="mcsave small" aria-live="polite"></p>
         <div class="tmq">${qs.map((q, i) => {
           const head = q.n !== last ? `<h3 class="qunit">Unit ${q.n}: ${esc(((window.PS_UNITS || []).find(u => u.n === q.n) || {}).name || "")}</h3>` : ""; last = q.n;
@@ -177,7 +187,7 @@
       });
       app.querySelector(".score").textContent = `${ok} of ${qs.length} correct`;
       const rs = qs.map((q, i) => ({ unit: q.n, lv: q.lv, target: q.target, term: q.term || "", ok: right(q, i) }));
-      if (!first && !shownAns) first = rs;
+      if (!first && !shownAns) { first = rs; try { localStorage.setItem(LAST, JSON.stringify({ rs, at: Date.now() })); } catch (e) {} }
       app.querySelector(".unitscore").innerHTML = window.PS_RESULTS_HTML(c, rs, first, { what: "Practice Midterm", shown: shownAns, again: "New test" });
     }
     function show() {
