@@ -161,7 +161,8 @@
   const notesFor = (c, k) => liveUnits(c).flatMap(u => u.items)
     .filter(it => it.kind === "section" && it.deck && window.deckHref && deckHref(it.deck) && (it.practice || []).includes(k))
     .filter((it, i, a) => a.findIndex(x => x.deck === it.deck) === i);
-  const deckSec = (c, d) => { const it = liveUnits(c).flatMap(u => u.items).find(x => x.deck === d && x.sec); return it ? it.sec.split("–")[0] : ""; };
+  // Decks that belong to no one section (e.g. Unit 2 Derive, Then Solve, Riley 12-14) carry a name in js/decks.js.
+  const deckSec = (c, d) => { const it = liveUnits(c).flatMap(u => u.items).find(x => x.deck === d && x.sec); return it ? it.sec.split("–")[0] : ((window.DECKS || {})[d] || {}).name || ""; };
   // Riley 12-08: "Need help?" is a side table on practice pages: the notes, the matching examples, then the equation sheet and calculator.
   const toolsBox = (c, k, title) => {
     const ns = notesFor(c, k), M = (window.MIDTERM || {})[c.id], every = (SITE.everyday || {})[c.id] || [];
@@ -2126,6 +2127,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <div class="mcards">${M.units.map(u => `<div class="mcard">
           <div class="mhead u${u.n}"><span>Unit ${u.n}</span>${esc(u.title)}</div>
           ${row("Slides", unitPage(u.n) && midtermDecks(c.id, u.n).length ? unitPage(u.n) : null, unitPage(u.n) && midtermDecks(c.id, u.n).length ? "On the unit page" : "Coming soon")}
+          ${(u.extra || []).map(x => row(x.title, x.url, x.note || "")).join("")}
           ${u.review.length ? row(u.review[0].title, u.review[0].url, u.review[1] ? null : "") : ""}
           ${u.review[1] ? `<p class="msub">Answers: ${u.review.slice(1).map(k => `<a href="${k.url}" target="_blank" rel="noopener">${esc(k.title)}</a>`).join(" · ")}</p>` : ""}
           ${row("Online Practice", `#${c.id}-midterm-u${u.n}`, `${u.practice.filter(k => PRACTICE[k]).length} problem types`)}
