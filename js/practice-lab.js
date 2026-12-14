@@ -100,22 +100,25 @@
         return me;
       },
       G(head, pt, st) { const j = parts.length; parts.push(pt); steps.push(S.partL(j, L(), head), ...st); return me; },
-      verify({ actual, pred, unit, dpA, read, readG, readSay, what, mine, reasons, ans }) {
-        const j = parts.length, A = F(actual, dpA), P = sf(pred), diff = Math.abs(pred - actual), pct = diff / pred * 100;
+      verify({ actual, pred, unit, dpA, read, readG, readSay, what, mine, reasons, ans, ask, sameSay }) {
+        // physics check 12-14: the worked line computes from the numbers it shows (the prediction to 3 sig figs), and a percent
+        // difference worked from the student's own accepted prediction in the part before also counts (app.js: pt.from)
+        const j = parts.length, pr = +(+pred).toPrecision(3), ac = +(+actual).toFixed(dpA), A = F(actual, dpA), P = sf(pred), diff = Math.abs(pr - ac), pct = diff / pr * 100;
+        const from = { j: j - 1, f: y => Math.abs(y - ac) / y * 100 };
         parts.push(Object.assign(tg(num(read, "\\text{Actual}", unit, actual, { abs: dpA === 3 ? 0.0015 : 0.015, noPatterns: true }), [], readG), { labCheck: true }),
-          tg(num(`Calculate the percent difference between your ${mine} and the actual ${what}`, PCT, U.pct, pct, { abs: 0.8, noPatterns: true }),
-            [[pct / 100, "Multiply by 100 to make it a percent.", Math.max(pct / 100 * 0.05, 0.0005)], [diff / actual * 100, `Divide by the predicted value (your ${mine}), not the actual one.`],
+          tg(num(`Calculate the percent difference between your ${mine} and the actual ${what}`, PCT, U.pct, pct, { abs: 0.8, noPatterns: true, from }),
+            [[pct / 100, "Multiply by 100 to make it a percent.", Math.max(pct / 100 * 0.05, 0.0005)], [diff / ac * 100, `Divide by the predicted value (your ${mine}), not the actual one.`],
               [diff, `That's the difference. Divide it by the predicted value (your ${mine}), then multiply by 100.`, Math.max(diff * 0.05, 0.0005)]],
             [`Not quite. $${PCT} = \\dfrac{|\\text{predicted} - \\text{actual}|}{\\text{predicted}} \\times 100\\%$.`,
               `The predicted value is your ${mine}. The actual value is your reading in (d). Subtract, ignore the sign, divide by the predicted value, then multiply by 100.`]),
-          Object.assign(choice("Give the best physical reason they differ", reasons.map(r => r[0]), ans), { join: true, why: reasons.map((r, i) => i === ans ? r[1] : r[2]) }));
-        const lv = L(), lp = L(), lt = actual < pred;
+          Object.assign(choice(ask || "Give the best physical reason they differ", reasons.map(r => r[0]), ans), { join: true, why: reasons.map((r, i) => i === ans ? r[1] : r[2]) }));
+        const lv = L(), lp = L(), lt = ac < pr, same = Math.abs(ac - pr) < 0.5 * Math.pow(10, -dpA);
         steps.push(S.partL(j, lv, "Verify"), S.say(readSay), S.lines([`\\text{Actual} = ${A}${unit}`]),
           S.partL(j + 1, lp, "Percent difference"),
           S.say(`Compare your prediction with what happened. Use the predicted value (your ${mine}) and the actual value (your reading in (${lv})):`),
           S.lines([`${PCT} = \\dfrac{|\\text{predicted} - \\text{actual}|}{\\text{predicted}} \\times 100\\%`, `${PCT} = \\dfrac{|${P} - ${A}|}{${P}} \\times 100\\%`, `${PCT} = ${sf(pct)}\\%`]),
           S.partL(j + 2, "", "Physical reason"),
-          S.say(`The actual ${what} is ${lt ? "less" : "more"} than your ${mine}, so the reason has to make it come out ${lt ? "smaller" : "larger"} than predicted.`), S.say(reasons[ans][1]));
+          S.say(same ? (sameSay || `The actual ${what} matches your ${mine}.`) : `The actual ${what} is ${lt ? "less" : "more"} than your ${mine}, so the reason has to make it come out ${lt ? "smaller" : "larger"} than predicted.`), S.say(reasons[ans][1]));
         return me;
       },
       done: () => ({ parts, steps }),
@@ -127,11 +130,11 @@
     ["The marble slowed down a little on the tabletop after the second tape mark, so it left the edge slower than $v_x$",
       "Rolling friction and air resistance slow the marble a little after the timed section, so it leaves the edge slower than $v_x$ and lands short of $x_f$.",
       "That would make it land short of your $x_f$, but it landed past it."],
-    ["The marble was still speeding up a little between the tape marks, so it left the edge faster than $v_x$",
-      "If it is still speeding up from the small ramp, its speed at the edge is more than its average speed between the marks, so it lands past $x_f$.",
-      "That would make it land past your $x_f$, but it landed short of it."],
+    ["Your stopwatch times were a little too long, so your $v_x$ came out too small and your $x_f$ too short",
+      "If you stop the stopwatch a little late, your times are too long, so $v_x = \\dfrac{d}{t_d}$ comes out too small and your $x_f$ falls short of where the marble really lands.",
+      "That would make your $x_f$ too short, so the marble would land past it. It landed short of your $x_f$."],
     ["A heavier marble falls faster, so it hit the floor sooner", "", "Every marble falls with the same acceleration, $g$, whatever its mass."],
-    ["Human error", "", "Too vague. Give a physical reason: what happened to the marble?"],
+    ["Human error", "", "Too vague. Name the specific cause: what happened to the marble, or which measurement was off and which way?"],
   ];
   const RAMP_WHY = [
     ["Friction in the wheels and axles (and air resistance) worked against the motion",
@@ -156,7 +159,7 @@
           ["Set up", "Origin on the floor below the table edge, up is +. It rolls off horizontally, so $v_{iy} = 0$."],
           ["Split, then fill the table", S.say("It leaves horizontally, so there is nothing to split. It keeps its tabletop speed, $v_x$. Fill the table.") + xytab(
             [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", "v_x", "q"], ["a_x", "0", "a"]],
-            [["y_i", "h", "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-g", "a"]], ["?", ""])],
+            [["y_i", "h", "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-g", "a"]], ["?", "g"])],
           ["Plan", "First, $v_x$ from your timing on the tabletop. Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The goal $x_f$ needs that $t$."],
           ["Kinematic equations", EQS("\\text{x-world: } x_f = v_{ix}t + x_i", "\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i")],
         ]).avg("Average time between the tape marks", "t_d", U.s, A, "Average time")
@@ -187,7 +190,8 @@
       return s.verify({ actual, pred, unit: U.m, dpA: 3, what: "landing distance", mine: "$x_f$",
         read: "Record the actual landing distance, measured from the table edge",
         readG: ["Not quite. Read the meter stick where the marble landed, in the zoom.", "In the zoom, each labeled mark is a centimeter and each small mark is a millimeter (0.001 m). Count the small marks past the last labeled centimeter."],
-        readSay: "Read the meter stick at the dot on the carbon paper:", reasons: order.map(i => PROJ_WHY[i]), ans: order.indexOf(actual < pred ? 0 : 1) }).done();
+        readSay: "Read the meter stick at the dot on the carbon paper:", reasons: order.map(i => PROJ_WHY[i]), ans: order.indexOf(+actual.toFixed(3) < +(+pred).toPrecision(3) ? 0 : 1), ask: "Give the best reason they differ",
+        sameSay: "The actual landing distance matches your $x_f$. Friction always makes the marble land a little short of where its tabletop speed would take it, so a match means your $x_f$ came out a little short too." }).done();
     };
     return withLab(p, build, { kind: "table", roll: d, meas: "stopwatch", runBtn: "Release the marble", demoBtn: "Release the marble", h, hmax: h, xmax: xT * 1.12 + 0.12, labels: { xf: xT },
       trials: { rows: [{ label: "Time between the tape marks (s)", vals: trials(d / vx0, 2, 0.012) }] },
@@ -208,7 +212,7 @@
       const vG = ["Not quite. It starts from rest and speeds up over the distance $L$. Which kinematics equation has no time in it?", "From rest: $v_f^2 = v_i^2 + 2a(x_f - x_i)$, with $v_i = 0$ and a distance of $L$."];
       const aTr = [[G * Math.cos(th), "That's $g\\cos\\theta$, the part of gravity into the ramp. Down the ramp it's $g\\sin\\theta$."], [G * Math.sin(thD), "Your calculator is in radians. Set it to degrees."]];
       const vTr = [[2 * a * L, "Take the square root at the end: you solved for $v_f^2$."], [Math.sqrt(a * L), "Check the 2 in $v_f^2 = v_i^2 + 2a(x_f - x_i)$."]];
-      const fbd = fig(DG.fbd([[90 - thD, 60, sb("F", "N")], [270, 70, sb("F", "g")], [-thD, Math.max(70 * Math.sin(th), 30), sb("F", "gx"), true], [270 - thD, 70 * Math.cos(th), sb("F", "gy"), true, 10]], { tilt: -thD, flipY: true, note: "Tilted axes: +x points down the ramp" }));
+      const fbd = fig(DG.fbd([[90 - thD, 70 * Math.cos(th), sb("F", "N")], [270, 70, sb("F", "g")], [-thD, Math.max(70 * Math.sin(th), 30), sb("F", "gx"), true], [270 - thD, 70 * Math.cos(th), sb("F", "gy"), true, 10]], { tilt: -thD, flipY: true, note: "Tilted axes: +x points down the ramp" }));
       const s = sheet().setup([
           ["Set up", fbd],
           ["Split", "Rotate the axes along the ramp. $F_{gx}$ is across from the angle $\\theta$: $F_{gx} = mg\\sin\\theta$ (down the ramp).<br>$F_{gy}$ is next to it: $F_{gy} = mg\\cos\\theta$ (into the ramp)."],
@@ -243,7 +247,7 @@
         readSay: "Read the highest speed on the velocity graph, just before the cart hits the stopper:", reasons: order.map(i => RAMP_WHY[i]), ans: order.indexOf(actual < vf ? 0 : 1) }).done();
     };
     return withLab(p, build, { kind: "rampF", L, hT, demoBtn: "Let the cart go", aAct: actual * actual / (2 * L),
-      trials: { one: true, rows: [{ label: "Height of the start line above the tabletop, <i>h</i> (m)", vals: [hT], dp: 3, btn: "Measure <i>h</i> with the meter stick" }] },
+      trials: { one: true, rows: [{ label: "Height of the start line above the tabletop, <i>h</i> (m)", vals: [hT], dp: 3, max: L, btn: "Measure <i>h</i> with the meter stick" }] },
       check: { mode: "spark", actual, btn: "▶ Press Start and let the cart go" } });
   }
 
@@ -266,21 +270,21 @@
   function labQRuler(H) {
     const p = { title: "Calculate your reaction time", intro: "Your partner drops a meter stick from rest, and you catch it. You read how far it falls before you catch it ($d$)." };
     const build = rows => {
-      const dd = rows[0][0], t = Math.sqrt(2 * dd / G), s = sheet().setup(setup1("Origin at your fingers, down is +. The meter stick starts from rest.",
-        vtab("Variables", [["y_i", "0", "q"], ["y_f", "d", "q"], ["v_i", "0", "q"], ["a", "g", "a"], ["t", "?", "g"]]),
+      const dd = rows[0][0], t = Math.sqrt(2 * dd / G), s = sheet().setup(setup1("Origin where the meter stick's 0 mark ends up, up is +. The 0 mark starts at your fingers, $d$ above that, from rest.",
+        vtab("Variables", [["y_i", "d", "q"], ["y_f", "0", "q"], ["v_i", "0", "q"], ["a", "-g", "a"], ["t", "?", "g"]]),
         "Three knowns and no final velocity, so the position equation gives $t$.", [YEQ.pos]));
-      const tr = fallT(dd, "a"), gd = ["Not quite. The meter stick falls from rest. Which kinematics equation connects the distance and the time?", "Down is +. From rest: $d = \\tfrac{1}{2}gt^2$. Solve for $t$."];
+      const tr = fallT(dd, "a"), gd = ["Not quite. The meter stick falls from rest. Which kinematics equation connects the distance and the time?", "Up is +: $y_i = d$, $y_f = 0$, $v_i = 0$, $a = -g$. Put them into $y_f = \\tfrac{1}{2}at^2 + v_i t + y_i$ and solve for $t$."];
       if (H) s.H("Reaction time", { ask: "Derive an expression for your reaction time ($t$) in terms of $d$ and $g$, then solve", sym: "t", tex: "\\sqrt{\\dfrac{2d}{g}}", vars: [X.d, X.g], f: x => Math.sqrt(2 * x.d / x.g), u: [0, 0, 1],
           traps: [[x => 2 * x.d / x.g, "Take the square root at the end: you solved for $t^2$."], [x => Math.sqrt(x.d / x.g), "Check the $\\tfrac{1}{2}$."]], guide: gd,
-          steps: [S.say("Start from the position equation. Use the table: $y_f = d$, $v_i = 0$, and $a = g$ (down is +):"), S.lines([YEQ.pos, "d = \\tfrac{1}{2}gt^2 + 0 + 0"]),
-            S.say("Solve for $t$. Then multiply both sides by 2, divide by $g$, and take the square root:"), S.lines(["t = \\sqrt{\\dfrac{2d}{g}}"])] },
+          steps: [S.say("Start from the position equation. Use the table: $y_i = d$, $y_f = 0$, $v_i = 0$, and $a = -g$:"), S.lines([YEQ.pos, "0 = \\tfrac{1}{2}(-g)t^2 + 0 + d"]),
+            S.say("Solve for $t$. Move the $t^2$ term to the other side, multiply both sides by 2, divide by $g$, and take the square root:"), S.lines(["\\tfrac{1}{2}gt^2 = d", "t = \\sqrt{\\dfrac{2d}{g}}"])] },
         { unit: U.s, value: t, traps: tr, lines: [`t = \\sqrt{\\dfrac{2(${F(dd, 3)})}{9.8}}`, `t = ${q(t, U.s)}`] });
       else s.G("Reaction time", tg(num("Calculate your reaction time ($t$)", "t", U.s, t), tr, gd),
-        [S.say("Start from the position equation. Use the table: $y_f = d$, $v_i = 0$, and $a = g$ (down is +):"), S.lines([YEQ.pos, `${F(dd, 3)} = \\tfrac{1}{2}(9.8)t^2 + 0 + 0`]),
-          S.say("Solve for $t$. Then multiply both sides by 2, divide by 9.8, and take the square root:"), S.lines([`t = \\sqrt{\\dfrac{2(${F(dd, 3)})}{9.8}}`, `t = ${q(t, U.s)}`])]);
+        [S.say("Start from the position equation. Use the table: $y_i = d$, $y_f = 0$, $v_i = 0$, and $a = -g$:"), S.lines([YEQ.pos, `0 = \\tfrac{1}{2}(-9.8)t^2 + 0 + ${F(dd, 3)}`]),
+          S.say("Solve for $t$. Move the $t^2$ term to the other side, multiply both sides by 2, divide by 9.8, and take the square root:"), S.lines([`t = \\sqrt{\\dfrac{2(${F(dd, 3)})}{9.8}}`, `t = ${q(t, U.s)}`])]);
       return s.done();
     };
-    return withLab(p, build, { kind: "ruler", demoBtn: "Drop the meter stick", trials: { one: true, rows: [{ label: "Distance it fell, <i>d</i> (m)", vals: [rnd(0.150, 0.220, 3)], dp: 3, manual: true }] } });
+    return withLab(p, build, { kind: "ruler", demoBtn: "Drop the meter stick", trials: { one: true, rows: [{ label: "Distance it fell, <i>d</i> (m)", vals: [rnd(0.150, 0.220, 3)], dp: 3, max: 1, manual: true }] } });
   }
 
   function labQSpring(H) {
@@ -311,7 +315,7 @@
       return s.done();
     };
     return withLab(p, build, { kind: "spring", m, L0, L1, demoBtn: "Release the mass",
-      trials: { one: true, rows: [{ label: "Length without the mass (m)", vals: [L0], dp: 3, btn: "Measure the spring" }, { label: "Length with the mass (m)", vals: [L1], dp: 3, btn: "Hang the mass and measure" }] } });
+      trials: { one: true, rows: [{ label: "Length without the mass (m)", vals: [L0], dp: 3, max: 1, btn: "Measure the spring" }, { label: "Length with the mass (m)", vals: [L1], dp: 3, max: 1, btn: "Hang the mass and measure" }] } });
   }
 
   // stations and types, in the real practical's order (Riley's whiteboard plan, 12-14). cls: which classes get it.

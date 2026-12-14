@@ -443,7 +443,7 @@
       diagram: D.ramp({ m, th, d, vi }),
       steps: [
         S.setup([
-          ["Set up", fig([D.fbd([[90 + th, 60, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true]], { tilt: 180 + th, note: "Tilted axes: +x points down the slope" })])],
+          ["Set up", fig([D.fbd([[90 + th, 70 * Math.cos(th * D2R), sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true]], { tilt: 180 + th, note: "Tilted axes: +x points down the slope" })])],
           ["Split", `Rotate the axes along the ramp. $F_{gx}$ is across from the ${th}° angle: $F_{gx} = mg\\sin\\theta$ (down the slope).<br>$F_{gy}$ is next to it: $F_{gy} = mg\\cos\\theta$ (into the ramp).`],
           ["Net force equations", S.lines([`\\Sigma F_x &= F_{gx} = ma`, `\\Sigma F_y &= F_N - F_{gy} = 0 ${S.bal("no acceleration off the ramp")}`])],
           ["Plan", `The y equation gives $F_N$. The x equation gives $a$. Then use kinematics for the speed.`],
@@ -475,7 +475,7 @@
       diagram: D.ramp({ m, th, d: "d = ?", mu, vi, up: true }),
       steps: [
         S.setup([
-          ["Set up", fig([D.fbd([[90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true, -9], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], [180 + th, 45, sb("F", "kf"), false, 9]], { tilt: th, flipY: true, note: "Tilted axes: +x points up the slope, the way it moves" })])],
+          ["Set up", fig([D.fbd([[90 + th, 70 * Math.cos(th * D2R), sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true, -9], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], [180 + th, 45, sb("F", "kf"), false, 9]], { tilt: th, flipY: true, note: "Tilted axes: +x points up the slope, the way it moves" })])],
           ["Split", `Rotate the axes along the ramp. $F_{gx} = mg\\sin\\theta$ is across from the ${th}° angle (down the slope). $F_{gy} = mg\\cos\\theta$ is next to it (into the ramp). It slides up, so $F_{kf}$ points down the slope too.`],
           ["Net force equations", S.lines([`\\Sigma F_x &= -F_{gx} - F_{kf} = ma`, `\\Sigma F_y &= F_N - F_{gy} = 0 ${S.bal("no acceleration off the ramp")}`])],
           ["Plan", `Friction depends on $F_N$, so calculate $F_N$ first (y equation). Then the x equation gives $a$. Then use kinematics for the distance.`],
@@ -508,7 +508,7 @@
       diagram: D.ramp({ m, th, d, mu, vi }),
       steps: [
         S.setup([
-          ["Set up", fig([D.fbd([[90 + th, 55, sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], [th, 35, sb('F', 'kf')]], { tilt: 180 + th, note: "Tilted axes: +x points down the slope" })])],
+          ["Set up", fig([D.fbd([[90 + th, 70 * Math.cos(th * D2R), sb("F", "N")], [270, 70, sb("F", "g")], [180 + th, 70 * Math.sin(th * D2R), sb("F", "gx"), true], [270 + th, 70 * Math.cos(th * D2R), sb("F", "gy"), true], [th, 35, sb('F', 'kf')]], { tilt: 180 + th, note: "Tilted axes: +x points down the slope" })])],
           ["Split", `Rotate the axes along the ramp. $F_{gx} = mg\\sin\\theta$ is across from the ${th}° angle (down the slope). $F_{gy} = mg\\cos\\theta$ is next to it (into the ramp). $F_{kf}$ points up the slope.`],
           ["Net force equations", S.lines([`\\Sigma F_x &= F_{gx} - F_{kf} = ma`, `\\Sigma F_y &= F_N - F_{gy} = 0 ${S.bal("no acceleration off the ramp")}`])],
           ["Plan", `Friction depends on $F_N$, so calculate $F_N$ first (y equation). Then the x equation gives $a$. Then use kinematics for the speed.`],

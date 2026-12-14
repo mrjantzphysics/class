@@ -1833,6 +1833,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
             const place = x ? Math.pow(10, Math.floor(Math.log10(Math.abs(x))) - dig + 1) : 0;
             const tol = Math.max(Math.abs(pt.value) * (pt.tol || 0.02), pt.abs || 0.005, 0.51 * place);
             ok = Math.abs(x - pt.value) <= tol;
+            // lab practice: a value worked from the student's own accepted answer in an earlier part also counts (physics check 12-14)
+            if (!ok && pt.from) {
+              const src = box.querySelector(`.part[data-j="${pt.from.j}"]`), inp = src && src.dataset.ok === "1" && src.querySelector("input[type=text]");
+              const y = inp ? parseFloat(inp.value.trim().replace(/[−–]/g, "-").replace(/,/g, "")) : NaN, alt = isFinite(y) && y > 0 ? pt.from.f(y) : NaN;
+              if (isFinite(alt)) ok = Math.abs(x - alt) <= Math.max(Math.abs(alt) * (pt.tol || 0.02), pt.abs || 0.005, 0.51 * place);
+            }
             if (!ok && Math.abs(x + pt.value) <= tol && Math.abs(pt.value) > 1e-9) msg = "Right size, wrong sign.";
             else if (!ok) msg = HINTS.num(pt, x, tol) || guide() || "Not quite. Check your setup.";
           }

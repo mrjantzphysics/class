@@ -64,7 +64,7 @@
           S.say(`Check with the car: $x = ${d} - (${vB})(${sf(t)}) = ${q(d - vB * t, U.m)}$. Same spot.`)],
       };
     }
-    const v = rnd(20, 35), a = rnd(2, 5, 1), t = 2 * v / a, x = v * t, vp = a * t;
+    const v = rnd(18, 25), a = rnd(2.5, 5, 1), t = 2 * v / a, x = v * t, vp = a * t;
     return {
       title: "Two cars meet: the police car",
       intro: `A speeder passes a parked police car at a constant $${v}\\text{ m/s}$. At that moment the police car starts from rest and speeds up at $${a}\\text{ m/s}^2$. Put the police car at $x = 0$. ${DERIVE}`,
@@ -261,7 +261,7 @@
           ["Set up", `Origin on the floor below the edge, up is +. The marble must end at the TOP of the cup, $y_f = ${hc.toFixed(2)}\\text{ m}$, not at the floor.`],
           ["Split, then fill the table", S.say("It leaves horizontally, so there is nothing to split.") + xyTable(
             [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", `${v.toFixed(2)}\\text{ m/s}`, "q"], ["a_x", "0", "a"]],
-            [["y_i", `${h.toFixed(2)}\\text{ m}`, "q"], ["y_f", `${hc.toFixed(2)}\\text{ m}`, "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8\\text{ m/s}^2", "a"]], ["?", ""])],
+            [["y_i", `${h.toFixed(2)}\\text{ m}`, "q"], ["y_f", `${hc.toFixed(2)}\\text{ m}`, "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8\\text{ m/s}^2", "a"]], ["?", "g"])],
           ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The x-world needs that $t$ to place the cup."],
           ["Kinematic equations", S.lines(["\\text{x-world: } x_f = v_{ix}t + x_i", "\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i"])],
         ]),
@@ -300,7 +300,7 @@
           ["Set up", "Origin at the launch point on the ground, up and forward are +."],
           ["Split, then fill the table", S.eqs([`v_{ix} = v\\cos\\theta = (${v})\\cos ${th}^\\circ = ${q(vx, U.ms)}`, `v_{iy} = v\\sin\\theta = (${v})\\sin ${th}^\\circ = ${q(vy, U.ms)}`]) + xyTable(
             [["x_i", "0", "q"], ["x_f", `${d}\\text{ m}`, "q"], ["v_{ix}", q(vx, U.ms), "q"], ["a_x", "0", "a"]],
-            [["y_i", "0", "q"], ["y_f", "?", "g"], ["v_{iy}", q(vy, U.ms), "q"], ["a_y", "-9.8\\text{ m/s}^2", "a"]], ["?", ""])],
+            [["y_i", "0", "q"], ["y_f", "?", "g"], ["v_{iy}", q(vy, U.ms), "q"], ["a_y", "-9.8\\text{ m/s}^2", "a"]], ["?", "g"])],
           ["Plan", "Which world has three knowns? The x-world ($x_i$, $x_f$, $v_{ix}$), so it gives the time to reach the wall. Then the y-world gives the height at that time."],
           ["Kinematic equations", S.lines(["\\text{x-world: } x_f = v_{ix}t + x_i", "\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i"])],
         ]),
