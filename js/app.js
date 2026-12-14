@@ -1688,7 +1688,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${prob.lab && window.LABSIM ? (prob.lab.trials ? LABSIM.html(prob.lab) : LABSIM.demoHtml(prob.lab)) : ""}
           ${prob.parts.map((pt, j) => `${pt.labCheck && window.LABSIM ? LABSIM.checkHtml(prob.lab) : ""}${pt.sec ? `<p class="lsec">${esc(pt.sec)}</p>` : ""}${steps && pt.step ? `<p class="stepl${j ? " locked" : ""}" data-sj="${j}">${esc(pt.step)}</p>` : ""}<div class="part${pt.type === "num" || pt.type === "expr" || pt.type === "rank" ? "" : " mc"}${pt.join ? " pjoin" : ""}${steps && j ? " locked" : ""}" data-j="${j}">${lbls[j]} ${/\$/.test(pt.ask) ? renderMath(esc(pt.ask)) : esc(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}
             ${pt.type === "rank" ? `<span class="fb" aria-live="polite"></span>${rankBuilder(pt, j)}` : pt.type === "expr" ? exprBuilder(pt, `${rid}-${j}`) : pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
-              ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${rid}-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}</span>`
+              ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${rid}-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}${pt.dirs ? ` <select class="pdir" aria-label="Direction"><option value="">pick a direction</option>${pt.dirs.map((d, k) => `<option value="${k}">${esc(d[0])}</option>`).join("")}</select>` : ""}</span>`
               : pt.type === "sketch" ? sketchBuilder(pt)
               : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${rid}-${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : pt.math ? renderMath(o) : /\$/.test(o) ? renderMath(esc(o)) : esc(o)}</span></label>`).join("")}</div>`}
             ${partChk && (pt.type === "num" || pt.type === "expr") ? `<span class="pbar"><button type="button" class="pb1 pchk" data-pc="${j}">Check</button></span>` : ""}${pt.type !== "choice" && pt.type !== "rank" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
@@ -1734,7 +1734,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (s.classList.toggle("hidden")) { e.target.textContent = "Show solution"; return; }
         e.target.textContent = "Hide solution";
         s.innerHTML = solSteps(show).map(st => `<div class="step">${renderMath(st)}</div>`).join("") +
-          `<p><b>Answers:</b> ${prob.parts.filter((pt, j) => show.includes(j)).map(pt => pt.type === "rank" ? `${esc(pt.ask)}: ${pt.order}` : pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}${/\?$/.test(pt.ask) ? "" : ":"} ${renderMath(esc(pt.options[pt.answer]))}`).join("; ")}</p>`;
+          `<p><b>Answers:</b> ${prob.parts.filter((pt, j) => show.includes(j)).map(pt => pt.type === "rank" ? `${esc(pt.ask)}: ${pt.order}` : pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" && pt.dirs ? renderMath(`$${pt.sym} = $`) + " " + pt.dirs.filter(e => e[1] != null).map(e => `${PRACTICE_UTIL.sf(e[1])}° ${esc(e[0])}`).join(" or ") : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}${/\?$/.test(pt.ask) ? "" : ":"} ${renderMath(esc(pt.options[pt.answer]))}`).join("; ")}</p>`;
       };
     }
     // Riley 12-14 (lab practice): every part shows at once with its own Check; its own Show solution appears after two
@@ -1786,7 +1786,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         let ok = null, msg = "", okMsg = "✓ Correct";
         // lab practice: a wrong step gets the likely mistake (traps) or a guiding hint that gets more specific on the next miss
         const labStep = !!(prob.lab && !test);
-        const sig = !labStep ? "" : (() => { try { return pt.type === "expr" ? row.querySelector(".xwrap")._mb.text() : pt.type === "num" ? row.querySelector("input").value.trim() : String((row.querySelector("input:checked") || {}).value); } catch (err) { return ""; } })();
+        const sig = !labStep ? "" : (() => { try { return pt.type === "expr" ? row.querySelector(".xwrap")._mb.text() : pt.type === "num" ? row.querySelector("input").value.trim() + (pt.dirs ? "|" + row.querySelector(".pdir").value : "") : String((row.querySelector("input:checked") || {}).value); } catch (err) { return ""; } })();
         const again = labStep && sig === row.dataset.last, nMiss = +(row.dataset.miss || 0);
         const guide = () => labStep && pt.guide ? pt.guide[Math.min(again ? Math.max(nMiss - 1, 0) : nMiss, pt.guide.length - 1)] : "";
         if (pt.type === "sketch") {
@@ -1847,7 +1847,17 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
               const y = inp ? parseFloat(inp.value.trim().replace(/[−–]/g, "-").replace(/,/g, "")) : NaN, alt = isFinite(y) && y > 0 ? pt.from.f(y) : NaN;
               if (isFinite(alt)) ok = Math.abs(x - alt) <= Math.max(Math.abs(alt) * (pt.tol || 0.02), pt.abs || 0.005, 0.51 * place);
             }
-            if (!ok && Math.abs(x + pt.value) <= tol && Math.abs(pt.value) > 1e-9) msg = "Right size, wrong sign.";
+            // a direction picked from a list (Riley 12-14: "north of east" or "east of north"): pt.dirs = [[words, angle for those words, or null = wrong way], ...]
+            if (pt.dirs) {
+              const dv = row.querySelector(".pdir").value, d = dv === "" ? null : pt.dirs[+dv], good = pt.dirs.filter(e => e[1] != null);
+              const fits = v => Math.abs(x - v) <= Math.max(Math.abs(v) * (pt.tol || 0.02), pt.abs || 0.005, 0.51 * place), other = good.find(e => fits(e[1]));
+              ok = !!(d && d[1] != null && fits(d[1]));
+              if (!ok) msg = !d ? (other ? "Right angle. Now pick the direction it is measured from." : HINTS.num(pt, x, tol) || guide() || "Not quite. Check your setup.")
+                : d[1] == null ? pt.dirWrong || "Check the direction: which way did you end up from the start?"
+                : other ? `That angle is ${other[0]}. Either pick "${other[0]}", or calculate the angle ${d[0]}.`
+                : HINTS.num(pt, x, tol) || guide() || "Not quite. Check your setup.";
+            }
+            else if (!ok && Math.abs(x + pt.value) <= tol && Math.abs(pt.value) > 1e-9) msg = "Right size, wrong sign.";
             else if (!ok) msg = HINTS.num(pt, x, tol) || guide() || "Not quite. Check your setup.";
           }
         } else {
