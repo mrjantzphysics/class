@@ -1307,18 +1307,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0], pre = top && top[1] > 1 ? top[0] + ": " : "";
     const short = n => pre && n.startsWith(pre) ? n.slice(pre.length) : n;
     const isD = d => /dts$/.test(d);
-    const exLink = ([d, pg, nm]) => `<a ${/^Example /.test(nm) ? 'class="nowrap" ' : ""}${ext(deckHref(d) + "#page=" + pg)} title="${esc(deckSec(c, d))} slide ${pg}">${esc((isD(d) ? "Derive " : "") + nm.replace(/^Example /, "Ex "))}</a>`;
     const ordered = ex => [...ex].sort((a, b) => isD(a[0]) - isD(b[0]) || (a[0] === b[0] ? a[1] - b[1] : 0));
-    // MOCK-UP (Riley 12-14 "let's explore this presentation again"): ?wx=a one per line, b one per line + collapsed types, c type headings with slide numbers in a column
-    const WX = new URLSearchParams(location.search).get("wx") || "";
+    // Riley 12-14: Worked Examples = one folded row per problem type (with a count); open it for the examples, one per line with the slide.
     const nm2 = ([d, , nm]) => esc((isD(d) && /^Example /.test(nm) ? "Derive, Then Solve " : "") + nm);
     const where = ([d, pg]) => `${esc(isD(d) ? "Derive, Then Solve" : deckSec(c, d))} slide ${pg}`;
-    const href = ([d, pg]) => ext(deckHref(d) + "#page=" + pg);
-    const wxA = `<div class="wxa">${exs.map(([n, ex]) => `<p class="wxh">${esc(short(n))}</p><ul>${ordered(ex).map(e => `<li><a ${href(e)}>${nm2(e)}</a> <span class="small">(${where(e)})</span></li>`).join("")}</ul>`).join("")}</div>`;
-    const wxB = `<div class="wxb">${exs.map(([n, ex]) => `<details><summary>${esc(short(n))} <span class="small">(${ex.length})</span></summary><ul>${ordered(ex).map(e => `<li><a ${href(e)}>${nm2(e)}</a> <span class="small">(${where(e)})</span></li>`).join("")}</ul></details>`).join("")}</div>`;
-    const wxC = `<table class="wxc">${exs.map(([n, ex]) => `<tr><th colspan="2">${esc(short(n))}</th></tr>${ordered(ex).map(e => `<tr><td><a ${href(e)}>${nm2(e)}</a></td><td class="small nowrap">${isD(e[0]) ? "Derive" : esc(deckSec(c, e[0]))} slide ${e[1]}</td></tr>`).join("")}`).join("")}</table>`;
-    if (WX) { const exHtml = WX === "a" ? wxA : WX === "b" ? wxB : wxC; return sectionHtml(exHtml); }
-    const exHtml = exs.length ? `<ul class="exlist">${exs.map(([n, ex]) => `<li>${esc(short(n))}<ul><li>${ordered(ex).map(exLink).join(", ")}</li></ul></li>`).join("")}</ul>` : "";
+    const exHtml = exs.length ? `<div class="wxb">${exs.map(([n, ex]) => `<details><summary>${esc(short(n))} <span class="small">(${ex.length})</span></summary><ul>${ordered(ex).map(e => `<li><a ${ext(deckHref(e[0]) + "#page=" + e[1])}>${nm2(e)}</a> <span class="small">(${where(e)})</span></li>`).join("")}</ul></details>`).join("")}</div>` : "";
     return sectionHtml(exHtml);
     function sectionHtml(exHtml) {
     const mh = moreHelp(c, it), nmh = (mh.match(/<li>/g) || []).length;
