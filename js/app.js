@@ -1292,6 +1292,38 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const out = ls.map(l => `<li><a ${ext(l.url)}>${esc(l.title)}</a> <span class="small">(${esc(l.site)})</span></li>`);
     return own.length || out.length ? `<ul>${own.join("")}${out.join("")}</ul>` : "";
   }
+  // MOCK-UP (Riley 12-14 "the section page is massive"): ?sp=1 compact cards, 2 one table by problem type, 3 grouped by topic.
+  function spLayout(SP, { c, it, notes, prints, exs, online, sims, days, card }) {
+    const exOf = new Map(exs), nameOf = k => PRACTICE[k].name;
+    const exLinks = ex => ex.map(([d, pg, nm]) => `<a ${ext(deckHref(d) + "#page=" + pg)}>${esc((/dts$/.test(d) ? "Derive " : "") + nm.replace(/^Example /, "Ex "))}</a>`).join(" · ");
+    const types = (it.practice || []).filter(k => PRACTICE[k]);
+    const plink = k => `#${c.id}-${itemId(it)}-practice.${k}`;
+    const mix = it.kind === "section" && secTypes(it).length > 1 ? `<a href="#${c.id}-${itemId(it)}-mix">${esc(it.sec)} Practice a Mix ›</a>` : "";
+    const keysOf = l => (l.keys || []).map(k => lk({ ...k, title: /full solutions/i.test(k.title) ? "Full Solutions" : k.title })).join(" · ");
+    const files = [...notes, ...prints];
+    const mh = moreHelp(c, it), nmh = (mh.match(/<li>/g) || []).length;
+    const more = mh ? `<details class="spmore"><summary>More Help (${nmh} outside links)</summary>${mh}</details>` : "";
+    const inClass = days.length ? `<p class="small spdays"><b>In class:</b> ${days.map(r => `${esc(fmtDate(r[0]))} ${esc(r[1])}`).join("; ")}</p>` : "";
+    if (SP === "1") {
+      const fl = files.map(l => `<li>${lk(l)}${keysOf(l) ? ` <span class="small">(${keysOf(l)})</span>` : ""}</li>`).join("") + sims.map(x => `<li><a ${ext(x.file)}>${esc(x.title)}</a> <span class="small">(simulation)</span></li>`).join("");
+      return `<div class="hub sp1">
+        ${card("Notes and Practice", `<ul>${fl}</ul>`)}
+        ${card("Online Practice", `<ul>${types.map(k => `<li><a href="${plink(k)}">${esc(nameOf(k))}</a></li>`).join("")}${mix ? `<li>${mix}</li>` : ""}</ul>`)}
+        ${card("Worked Examples", exs.map(([n, ex]) => `<p class="spex"><b>${esc(n)}:</b> ${exLinks(ex)}</p>`).join(""))}
+      </div>${more}${inClass}`;
+    }
+    const chips = `<div class="spchips">${files.map(l => `<span class="chip">${lk(l)}${keysOf(l) ? ` · ${keysOf(l)}` : ""}</span>`).join("")}${sims.map(x => `<span class="chip"><a ${ext(x.file)}>${esc(x.title)}</a></span>`).join("")}</div>`;
+    const row = k => `<tr><td><a href="${plink(k)}">${esc(nameOf(k))} ›</a></td><td>${exOf.has(nameOf(k)) ? exLinks(exOf.get(nameOf(k))) : ""}</td></tr>`;
+    if (SP === "2") return `${chips}<table class="seq sched sptab"><tr><th>Online Practice</th><th>Worked Examples in the Slides</th></tr>${types.map(row).join("")}</table>
+      ${mix ? `<p>${mix}</p>` : ""}${more}${inClass}`;
+    const seen = new Set();
+    const groups = (it.parts || [{ title: it.title, practice: types }]).map(p => {
+      const ks = p.practice.filter(k => PRACTICE[k] && !seen.has(k)); ks.forEach(k => seen.add(k));
+      return ks.length ? `<h3 class="sph">${esc(titleCase(p.title))}</h3><table class="seq sched sptab">${ks.map(row).join("")}</table>` : "";
+    }).join("");
+    const rest = types.filter(k => !seen.has(k));
+    return `${chips}${groups}${rest.length ? `<h3 class="sph">More</h3><table class="seq sched sptab">${rest.map(row).join("")}</table>` : ""}${mix ? `<p>${mix}</p>` : ""}${more}${inClass}`;
+  }
   function hubCards(c, u, it) {
     const g = topicRow(c, u, it) || {};
     const notes0 = (g.notes && g.notes.length ? g.notes : it.deck && deckHref(it.deck) ? [{ title: `${it.sec || ""} Slides`.trim(), url: deckHref(it.deck) }] : [])
@@ -1304,8 +1336,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const exs = examplesByType(c, it);
     const online = practiceLinks(c.id, itemId(it), it.practice);
     const sims = it.sims || [];
-    const ali = (SITE.idAlias || {})[c.id] || {}, days = ((u.schedule || {}).days || []).filter(r => r[0] !== "break" && (ali[r[3]] || r[3]) === itemId(it));
+    const days = ((u.schedule || {}).days || []).filter(r => r[0] !== "break" && r[3] === itemId(it));
     const card = (h, body) => body ? `<div class="hcard2"><h2>${h}</h2>${body}</div>` : "";
+    const SP = new URLSearchParams(location.search).get("sp");
+    if (SP) return spLayout(SP, { c, it, notes: N1.out, prints: [...P1.out, ...N1.left, ...(it.online || [])], exs, online, sims, days, card });
     const list = ls => ls.length ? `<ul>${ls.map(l => `<li>${lk(l)}${l.keys && l.keys.length ? `<ul class="keys">${l.keys.map(k => `<li>${lk(k)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>` : "";
     return `<div class="hub">
       ${card("Notes", list(N1.out))}

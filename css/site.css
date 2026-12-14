@@ -943,3 +943,13 @@ a.mpgo { margin-top: auto; padding-top: 6px; font-weight: bold; color: var(--acc
 .mpb p.mpat { margin: 6px 0 2px; font-weight: bold; }
 .mstar li { margin: 3px 0; padding-left: 1.3em; text-indent: -1.3em; }
 .mstar li::before { content: "★ "; color: var(--acc); }
+.spchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.sptab td:first-child{width:45%}
+.sptab{margin-bottom:10px}
+h3.sph{margin:14px 0 4px;font-size:17px}
+details.spmore{margin:12px 0;font-size:15px}
+details.spmore summary{cursor:pointer;color:var(--acc,#1a4fb0);font-weight:bold}
+.spex{margin:4px 0 8px;font-size:15px}
+.spdays{margin-top:10px}
+.hub.sp1{grid-template-columns:repeat(3,1fr)}
+.sptab{width:720px;max-width:100%}
