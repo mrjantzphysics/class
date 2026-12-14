@@ -64,7 +64,7 @@
         ...A.raw.map(v => [v, "That's one trial. Add all 3 trials from your table, then divide by 3.", e])],
       guide: ["Not quite. Add the 3 trials from your table, then divide by 3.", `Add your 3 trials (${A.list.join(" + ")}), then divide by 3.`] });
   };
-  const vTraps = (dd, tt) => [[tt / dd, "That's time divided by distance. Speed is distance divided by time."], [dd * tt, "Speed is distance divided by time, not times."]];
+  const vTraps = (dd, tt) => [[tt / dd, "That's time divided by distance. Speed is distance divided by time."], [dd * tt, "That's distance times time. Speed is distance divided by time."]];
   const fallT = (h, a = "a_y", vi = "v_{iy}") => [[2 * h / G, "Take the square root at the end: you solved for $t^2$."], [Math.sqrt(h / G), `Check the $\\tfrac{1}{2}$ in $y_f = \\tfrac{1}{2}${a} t^2 + ${vi}t + y_i$. Did it carry through when you solved for $t$?`]];
   const avgLines = (sym, A, u) => S.lines([`${sym} = \\dfrac{${A.list.join(" + ")}}{3}`, `${sym} = ${A.s}${u}`]);
 
