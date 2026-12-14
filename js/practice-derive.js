@@ -4,6 +4,7 @@
 (function () {
   const G = 9.8, D2R = Math.PI / 180;
   const sf = window.PRACTICE_UTIL.sf;
+  const { xyTable } = window.PRACTICE_UTIL;   // Riley 12-14: the table lists every variable; blank = not needed
   // Riley 12-10: the Set up step draws the free-body diagrams instead of describing them
   const D = window.DIAG, sb = D.sub;
   const fig = (...figs) => `<div class="sfig">${figs.map(([svg, cap]) => `<figure>${svg}${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`).join("")}</div>`;
@@ -214,7 +215,9 @@
           vary === "v" ? (k === 2 ? ["2", "4", "$\\sqrt{2}$"] : ["3", "9", "$\\sqrt{3}$"]) : (k === 4 ? ["2", "4", "16"] : ["3", "9", "81"]), 0)],
       steps: [S.setup([
           ["Set up", "Origin on the floor below the edge, up is +. It leaves horizontally, so $v_{iy} = 0$."],
-          ["Split, then fill the table", "Nothing to split. x-world: $v_{ix} = v_i$, $a_x = 0$. y-world: $y_i = h$, $y_f = 0$, $v_{iy} = 0$, $a_y = -g$."],
+          ["Split, then fill the table", S.say("Nothing to split. Fill the table with symbols:") + xyTable(
+            [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", "v_i", "q"], ["a_x", "0", "a"]],
+            [["y_i", "h", "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-g", "a"]], ["?", ""])],
           ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The x-world needs that $t$ for the distance."],
           ["Kinematic equations", S.lines([`\\text{x-world: } x_f = v_{ix}t + x_i`, `\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`])],
         ]),
@@ -246,7 +249,9 @@
         choice(`Use your expression from (a): if the launch speed is multiplied by ${k} (same angle), the ${time ? "time" : "range"} is multiplied by`, k === 2 ? ["2", "4", "$\\sqrt{2}$"] : ["3", "9", "$\\sqrt{3}$"], time ? 0 : 1)],
       steps: [S.setup([
           ["Set up", "Origin at the launch point, up and forward are +. It lands at the same height, so $y_i = y_f = 0$."],
-          ["Split, then fill the table", S.lines([`v_{ix} = v_i\\cos\\theta`, `v_{iy} = v_i\\sin\\theta`]) + "x-world: $a_x = 0$. y-world: $y_i = y_f = 0$, $a_y = -g$."],
+          ["Split, then fill the table", S.lines([`v_{ix} = v_i\\cos\\theta`, `v_{iy} = v_i\\sin\\theta`]) + xyTable(
+            [["x_i", "0", "q"], ["x_f", time ? "" : "?", time ? "" : "g"], ["v_{ix}", "v_i\\cos\\theta", "q"], ["a_x", "0", "a"]],
+            [["y_i", "0", "q"], ["y_f", "0", "q"], ["v_{iy}", "v_i\\sin\\theta", "q"], ["a_y", "-g", "a"]], time ? ["?", "g"] : ["?", ""])],
           ["Plan", `Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$.${time ? "" : " The x-world needs that $t$ for the range."}`],
           ["Kinematic equations", S.lines([`\\text{x-world: } x_f = v_{ix}t + x_i`, `\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`])],
         ]),

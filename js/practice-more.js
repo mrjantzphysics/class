@@ -4,6 +4,7 @@
 (function () {
   const G = 9.8, D2R = Math.PI / 180;
   const sf = window.PRACTICE_UTIL.sf;
+  const { xyTable, varTable, pairTable } = window.PRACTICE_UTIL;   // Riley 12-14: tables list every variable; blank = not needed
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const rnd = (lo, hi, dp = 0) => { const k = Math.pow(10, dp); return Math.round((lo + Math.random() * (hi - lo)) * k) / k; };
   const U = { m: "\\text{ m}", s: "\\text{ s}", ms: "\\text{ m/s}", ms2: "\\text{ m/s}^2", N: "\\text{ N}", kg: "\\text{ kg}", deg: "^\\circ" };
@@ -48,7 +49,8 @@
           ln(220, 88, 175, 88, { ar: 1, c: "#1a4fb0" }) + tx(200, 80, `${vB} m/s`, { c: "#1a4fb0" }) + dimL(38, 150, 242, 150) + tx(140, 168, `${d} m`)),
         steps: [
           setup1("Origin at the motorcycle's start, toward the car is +. Each vehicle gets its own position equation.",
-            "Motorcycle: $v = +" + vA + "\\text{ m/s}$, $a = 0$.<br>Car: $x_i = " + d + "\\text{ m}$, $v = -" + vB + "\\text{ m/s}$, $a = 0$.",
+            pairTable("Motorcycle", [["x_i", "0", "a"], ["x_f", "?", "g"], ["v_i", `+${vA}\\text{ m/s}`, "q"], ["a", "0", "q"], ["t", "?", "g"]],
+              "Car", [["x_i", `${d}\\text{ m}`, "q"], ["x_f", "?", "g"], ["v_i", `-${vB}\\text{ m/s}`, "q"], ["a", "0", "q"], ["t", "?", "g"]]),
             "They meet when they are at the same position at the same time, so set the two position equations equal and solve for $t$.",
             ["x_f = v_i t + x_i \\quad (a = 0)"]),
           S.say("Write a position equation for each vehicle:"),
@@ -70,7 +72,8 @@
       diagram: D.road({ who: "car", vi: `${v} m/s (speeder)`, a: `${a} m/s² (police)`, dx: "x = ?" }),
       steps: [
         setup1("Origin at the police car, forward is +. Both start at the same place at the same moment.",
-          "Speeder: $v = " + v + "\\text{ m/s}$, $a = 0$.<br>Police: $v_i = 0$, $a = " + a + "\\text{ m/s}^2$.",
+          pairTable("Speeder", [["x_i", "0", "a"], ["x_f", "?", "g"], ["v_i", `${v}\\text{ m/s}`, "q"], ["a", "0", "q"], ["t", "?", "g"]],
+            "Police car", [["x_i", "0", "a"], ["x_f", "?", "g"], ["v_i", "0", "q"], ["v_f", "?", "g"], ["a", `${a}\\text{ m/s}^2`, "q"], ["t", "?", "g"]]),
           "Caught means the same position at the same time. Set the two position equations equal and solve for $t$. Then the velocity equation gives the police car's speed.",
           ["x_f = \\tfrac{1}{2}at^2 + v_i t + x_i", "v_f = at + v_i"]),
         S.say("Write a position equation for each car:"),
@@ -97,8 +100,9 @@
       parts: [num("Distance traveled while reacting", "\\Delta x_1", U.m, dr), num("Braking distance", "\\Delta x_2", U.m, db), num("Total stopping distance", "\\Delta x", U.m, dr + db)],
       diagram: D.road({ who: "car", vi: `${v} m/s`, vf: 0, dx: "Δx = ?" }),
       steps: [
-        setup1("Origin where the driver sees the deer, forward is +. Two parts: reacting (constant speed, $a = 0$), then braking.",
-          "Reacting: $v = " + v + "\\text{ m/s}$, $t = " + tr + "\\text{ s}$, $a = 0$.<br>Braking: $v_i = " + v + "\\text{ m/s}$, $v_f = 0$, $a = " + a + "\\text{ m/s}^2$.",
+        setup1("Forward is +. Two parts: reacting (constant speed, $a = 0$), then braking. Measure each part from where it starts.",
+          pairTable("Reacting", [["x_i", "0", "a"], ["x_f", "?", "g"], ["v_i", `${v}\\text{ m/s}`, "q"], ["a", "0", "q"], ["t", `${tr}\\text{ s}`, "q"]],
+            "Braking", [["x_i", "0", "a"], ["x_f", "?", "g"], ["v_i", `${v}\\text{ m/s}`, "q"], ["v_f", "0", "q"], ["a", `${a}\\text{ m/s}^2`, "q"]]),
           "Reacting has constant speed, so distance = speed × time. Braking has three knowns ($v_i$, $v_f$, $a$) and no time, so use the v² equation. Then add.",
           ["x_f = v_i t + x_i \\quad (a = 0)", "v_f^2 = v_i^2 + 2a(x_f - x_i)"]),
         S.part(0, "Reacting"),
@@ -123,7 +127,8 @@
       diagram: D.vertical({ h, v, up: true }),
       steps: [
         setup1("Origin at the water, up is +. The whole trip, up and down, is one free-fall motion.",
-          "$y_i = " + h + "\\text{ m}$, $y_f = 0$, $v_i = +" + v + "\\text{ m/s}$, $a = -9.8\\text{ m/s}^2$.",
+          pairTable("Release to top", [["y_i", `${h}\\text{ m}`, "q"], ["y_f", "y_{\\max}", "g"], ["v_i", `+${v}\\text{ m/s}`, "q"], ["v_f", "0", "a"], ["a", "-9.8\\text{ m/s}^2", "a"]],
+            "Release to water", [["y_i", `${h}\\text{ m}`, "q"], ["y_f", "0", "a"], ["v_i", `+${v}\\text{ m/s}`, "q"], ["v_f", "?", "g"], ["a", "-9.8\\text{ m/s}^2", "a"], ["t", "?", "g"]]),
           "For the top, $v_f = 0$, so the v² equation gives $y_{\\max}$. For the landing, the v² equation gives $v_f$, then the velocity equation gives $t$ without a quadratic.",
           ["y_f = \\tfrac{1}{2}at^2 + v_i t + y_i", "v_f = at + v_i", "v_f^2 = v_i^2 + 2a(y_f - y_i)"]),
         S.part(0, "Highest point"),
@@ -254,7 +259,9 @@
       steps: [
         S.setup([
           ["Set up", `Origin on the floor below the edge, up is +. The marble must end at the TOP of the cup, $y_f = ${hc.toFixed(2)}\\text{ m}$, not at the floor.`],
-          ["Split, then fill the table", `It leaves horizontally, so there is nothing to split.<br>x-world: $v_{ix} = ${v.toFixed(2)}\\text{ m/s}$, $a_x = 0$.<br>y-world: $y_i = ${h.toFixed(2)}\\text{ m}$, $y_f = ${hc.toFixed(2)}\\text{ m}$, $v_{iy} = 0$, $a_y = -9.8\\text{ m/s}^2$.`],
+          ["Split, then fill the table", S.say("It leaves horizontally, so there is nothing to split.") + xyTable(
+            [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", `${v.toFixed(2)}\\text{ m/s}`, "q"], ["a_x", "0", "a"]],
+            [["y_i", `${h.toFixed(2)}\\text{ m}`, "q"], ["y_f", `${hc.toFixed(2)}\\text{ m}`, "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8\\text{ m/s}^2", "a"]], ["?", ""])],
           ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The x-world needs that $t$ to place the cup."],
           ["Kinematic equations", S.lines(["\\text{x-world: } x_f = v_{ix}t + x_i", "\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i"])],
         ]),
@@ -291,7 +298,9 @@
       steps: [
         S.setup([
           ["Set up", "Origin at the launch point on the ground, up and forward are +."],
-          ["Split, then fill the table", S.eqs([`v_{ix} = v\\cos\\theta = (${v})\\cos ${th}^\\circ = ${q(vx, U.ms)}`, `v_{iy} = v\\sin\\theta = (${v})\\sin ${th}^\\circ = ${q(vy, U.ms)}`]) + `x-world: $x_f = ${d}\\text{ m}$, $a_x = 0$.<br>y-world: $y_i = 0$, $a_y = -9.8\\text{ m/s}^2$.`],
+          ["Split, then fill the table", S.eqs([`v_{ix} = v\\cos\\theta = (${v})\\cos ${th}^\\circ = ${q(vx, U.ms)}`, `v_{iy} = v\\sin\\theta = (${v})\\sin ${th}^\\circ = ${q(vy, U.ms)}`]) + xyTable(
+            [["x_i", "0", "q"], ["x_f", `${d}\\text{ m}`, "q"], ["v_{ix}", q(vx, U.ms), "q"], ["a_x", "0", "a"]],
+            [["y_i", "0", "q"], ["y_f", "?", "g"], ["v_{iy}", q(vy, U.ms), "q"], ["a_y", "-9.8\\text{ m/s}^2", "a"]], ["?", ""])],
           ["Plan", "Which world has three knowns? The x-world ($x_i$, $x_f$, $v_{ix}$), so it gives the time to reach the wall. Then the y-world gives the height at that time."],
           ["Kinematic equations", S.lines(["\\text{x-world: } x_f = v_{ix}t + x_i", "\\text{y-world: } y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i"])],
         ]),

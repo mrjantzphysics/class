@@ -460,9 +460,9 @@ table.seq a.topic .sec { margin-right: 2px; }
 .xhelp ul { margin: 4px 0 0; padding-left: 1.3em; }
 .xhelp code { background: #f1f1f1; padding: 0 3px; border-radius: 3px; }
 .xhelp kbd { font-family: Consolas, monospace; font-size: 12px; background: #f6f6f6; border: 1px solid #ccc; border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
-.xwrap + .fb { display: block; margin: 6px 0 0; font-weight: normal; }
-.xwrap + .fb.no { padding: 5px 10px; background: #fdf1ec; color: #8a2c0c; border-left: 4px solid #c2522b; border-radius: 4px; }
-.xwrap + .fb.ok { padding: 5px 10px; background: #e9f6ec; color: #17612b; border-left: 4px solid #2e8b47; border-radius: 4px; font-weight: bold; }
+.xwrap ~ .fb { display: block; margin: 6px 0 0; font-weight: normal; }
+.xwrap ~ .fb.no { padding: 5px 10px; background: #fdf1ec; color: #8a2c0c; border-left: 4px solid #c2522b; border-radius: 4px; }
+.xwrap ~ .fb.ok { padding: 5px 10px; background: #e9f6ec; color: #17612b; border-left: 4px solid #2e8b47; border-radius: 4px; font-weight: bold; }
 .mixbtn { margin: 4px 0 12px; }
 .ptmix { margin: 0 0 8px; }
 /* ranking tasks (Riley 12-08) */
@@ -849,3 +849,42 @@ table.lvars td.vval i { color: #555; }
 /* Riley 12-14: lab practice matches the station sheets: honors "Solve" sits under its derivation's letter */
 .part.pjoin, .wpart.pjoin { margin-left: 26px; }
 .lchk .lhead .ltgt { font-weight: normal; color: #444; }
+/* worked example: the zoomed-in reading behind each sample measurement (Riley 12-14) */
+.lsim .lzooms { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center; margin: 4px 0 10px; }
+.lsim .lzooms figure { margin: 0; text-align: center; }
+.lsim .lzooms svg { display: block; max-width: 100%; height: auto; }
+.lsim .lzooms figcaption { font-size: 14px; color: #333; margin-top: 4px; }
+/* lab practice (Riley 12-14): one box plays the demo once, then collects the data */
+.lsim.lwatch .lctl-data, .lsim.lwatch table.ldata, .lsim.lwatch .lval, .lsim.lwatch .lswg { display: none; }
+.lsim.lcollect:not(.lwatch) .lctl-demo { display: none; }
+/* every part of a lab problem shows at once, each with its own Check, then its own Show solution */
+.part .pbar { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 8px; vertical-align: middle; }
+.part .xwrap ~ .pbar { display: flex; margin: 6px 0 0; }
+.part .pb1, .part .pb2 { font: inherit; font-size: 14px; padding: 3px 12px; border-radius: 4px; cursor: pointer; }
+.part .pb1 { background: var(--acc, #1a4fb0); color: #fff; border: 1px solid var(--acc, #1a4fb0); font-weight: bold; }
+.part .pb2 { background: #fff; color: var(--acc, #1a4fb0); border: 1px solid var(--acc, #1a4fb0); }
+.part > .pstepb { display: block; margin: 6px 0 0; }
+.part .pstepsol { margin: 8px 0 4px; }
+/* Riley 12-14: the midterm's two parts (from the board) under the exam date */
+.mparts { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; max-width: 1040px; margin: 4px 0 8px; }
+@media (max-width: 760px) { .mparts { grid-template-columns: 1fr; } }
+.mpart { border: 1.5px solid var(--acc); border-radius: 6px; overflow: hidden; background: #fff; }
+.mph { padding: 9px 16px; background: var(--acc); color: #fff; font-weight: bold; font-size: 18px; }
+.mph span { display: block; font-size: 12px; font-weight: normal; opacity: .9; text-transform: uppercase; letter-spacing: .5px; }
+.mpart { display: flex; flex-direction: column; }
+.mpb { padding: 10px 16px 12px; flex: 1; display: flex; flex-direction: column; }
+.mpb p { margin: 0 0 8px; }
+.mpb p.mpw { font-weight: bold; font-size: 17px; }
+.mpb ul { margin: 0 0 8px; padding: 0; list-style: none; }
+.mdots li { display: flex; align-items: baseline; gap: 10px; margin: 5px 0; }
+.mdots .lvl { flex: none; margin: 0; font-size: 1em; }
+a.mpgo { margin-top: auto; padding-top: 6px; font-weight: bold; color: var(--acc); }
+.msta li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 7px 0; border-top: 1px solid #e2e2e2; }
+.msta li:first-child { border-top: 0; padding-top: 2px; }
+.msta li b::before { content: "\2192\00a0"; color: var(--acc); font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif; font-weight: normal; }
+.msta li > a { margin-left: auto; font-weight: bold; color: var(--acc); white-space: nowrap; }
+.msta li > span { flex-basis: 100%; padding-left: 1.3em; font-size: 15px; color: #444; }
+.msta li > span a { color: var(--acc); }
+.mpb p.mpat { margin: 6px 0 2px; font-weight: bold; }
+.mstar li { margin: 3px 0; padding-left: 1.3em; text-indent: -1.3em; }
+.mstar li::before { content: "★ "; color: var(--acc); }
