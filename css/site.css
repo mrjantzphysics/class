@@ -968,3 +968,5 @@ details.spmore summary{cursor:pointer;color:var(--acc,#1a4fb0);font-weight:bold}
 .extab td.exname{font-size:14px}
 .exdeck{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#555;margin:4px 0 8px;border-bottom:1px solid #ddd;padding-bottom:3px}
 .exdeck ~ .exdeck{margin-top:14px}
+.exlist > li{margin-bottom:6px}.exlist ul{margin:2px 0 0}
+.exlist ul a{white-space:nowrap}

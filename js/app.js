@@ -1314,6 +1314,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const bySlide = ex => [...ex].sort((a, b) => isD(a[0]) - isD(b[0]) || a[1] - b[1]);
     function exCard(exs) {
       if (!exs.length) return "";
+      if (!EX || EX === "d") return `<ul class="exlist">${exs.map(([n, ex]) => `<li>${esc(short(n))}<ul><li>${bySlide(ex).map(([d, pg, nm]) => `<a ${ext(deckHref(d) + "#page=" + pg)} title="${esc(deckSec(c, d))} slide ${pg}">${esc((isD(d) ? "Derive " : "") + exName(nm))}</a>`).join(", ")}</li></ul></li>`).join("")}</ul>`;
       if (EX === "a") return `<p class="exleg"><span class="expill">Ex</span> ${esc(it.sec)} slides <span class="expill d">Ex</span> Derive, Then Solve</p>` +
         exs.map(([n, ex]) => `<div class="exrow"><div class="exname">${esc(short(n))}</div><div class="expills">${bySlide(ex).map(pill).join("")}</div></div>`).join("");
       if (EX === "b") return `<table class="extab"><tr><th></th><th>${esc(it.sec)} Slides</th><th>Derive, Then Solve</th></tr>${exs.map(([n, ex]) =>
