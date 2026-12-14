@@ -507,10 +507,14 @@
           [[e + n, "Add them as vectors, not as numbers: use the Pythagorean theorem."], [e * e + n * n, "Take the square root at the end."]],
           ["Not quite. The two legs are perpendicular. What does that make the displacement?", "The displacement is the hypotenuse: $d = \\sqrt{d_x^2 + d_y^2}$."]),
         [S.say("The legs are perpendicular, so the displacement is the hypotenuse. Use the Pythagorean theorem:"), S.lines(["d = \\sqrt{d_x^2 + d_y^2}", `d = \\sqrt{(${F(e, 2)})^2 + (${F(n, 2)})^2}`, `d = ${q(dd, U.m)}`])])
-        .G("Direction of the displacement", tg(num("Calculate the direction of your displacement ($\\theta$, north of east)", "\\theta", U.deg, th),
-          [[90 - th, "That's measured from north. Measured from east, use $\\tan^{-1}\\left(\\dfrac{d_y}{d_x}\\right)$."], [Math.atan2(n, e), "That's in radians. Set your calculator to degrees."]],
+        // Riley 12-14: students pick the direction words themselves ("north of east" or "east of north"); either is right if the angle matches
+        .G("Direction of the displacement", tg(num("Calculate the direction of your displacement ($\\theta$)", "\\theta", U.deg, th,
+            { dirs: [["north of east", th], ["east of north", 90 - th], ["south of east", null], ["west of north", null]],
+              dirWrong: "Check the direction. You walked east and north, so you ended up north and east of the start." }),
+          [[Math.atan2(n, e), "That's in radians. Set your calculator to degrees."]],
           ["Not quite. Which sides of the triangle do you know, compared with the angle at the start?", "The north leg is across from $\\theta$, and the east leg is next to it: $\\tan\\theta = \\dfrac{d_y}{d_x}$."]),
-        [S.say("Measured from east: the north leg is across from $\\theta$, and the east leg is next to it. Use inverse tangent (calculator in degrees):"), S.lines(["\\theta = \\tan^{-1}\\left(\\dfrac{d_y}{d_x}\\right)", `\\theta = \\tan^{-1}\\left(\\dfrac{${F(n, 2)}}{${F(e, 2)}}\\right)`, `\\theta = ${sf(th)}^\\circ \\text{ north of east}`])]).done();
+        [S.say("Measured from east: the north leg is across from $\\theta$, and the east leg is next to it. Use inverse tangent (calculator in degrees):"), S.lines(["\\theta = \\tan^{-1}\\left(\\dfrac{d_y}{d_x}\\right)", `\\theta = \\tan^{-1}\\left(\\dfrac{${F(n, 2)}}{${F(e, 2)}}\\right)`, `\\theta = ${sf(th)}^\\circ \\text{ north of east}`]),
+          S.say("Either direction is right. Measured from north instead, the angle is $90^\\circ - \\theta$:"), S.lines([`${sf(90 - th)}^\\circ \\text{ east of north}`])]).done();
     };
     return withLab(p, build, { kind: "walk", E, N, demoBtn: "Watch the walk",
       trials: { one: true, rows: [{ label: "Distance walked east (m)", vals: [E], dp: 2, max: 100, btn: "Walk east" }, { label: "Distance walked north (m)", vals: [N], dp: 2, max: 100, btn: "Walk north" }] } });

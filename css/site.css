@@ -975,3 +975,5 @@ details.spmore summary{cursor:pointer;color:var(--acc,#1a4fb0);font-weight:bold}
 .wxb summary{cursor:pointer;font-weight:bold;font-size:15px}
 .wxb ul{margin:6px 0 2px;padding-left:20px}
 @media (max-width: 600px) { .mlist.mfiles .d { padding-left: 0; } .mlist.mfiles .go { display: none; } }
+/* a direction picked from a list after the angle (lab practice walk, Riley 12-14) */
+.part select.pdir { font: inherit; font-size: 0.95em; padding: 4px 6px; margin-left: 4px; border: 1px solid #9aa7bd; border-radius: 6px; background: #fff; }
