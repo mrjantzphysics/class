@@ -535,6 +535,7 @@ ol.steps { margin: 4px 0 10px; padding-left: 1.4em; } ol.steps li { margin: 3px 
 .mvers a { flex: 1; min-width: 260px; border: 1.5px solid var(--acc); border-radius: 6px; padding: 10px 14px; text-decoration: none; color: inherit; }
 .mvers a:hover { background: var(--tint); }
 .mvers b { display: block; color: var(--acc); }
+.mvers .mbat { display: block; margin-top: 4px; font-size: 14px; color: #666; font-style: italic; }
 .mvers span:not(.lvl):not(.off) { color: #555; }
 .mlist .mk a { font-weight: bold; color: var(--acc); }
 @media (max-width: 600px) { .mlist a.mr { flex-wrap: wrap; } .mlist .d { flex-basis: 100%; padding-left: 34px; } }
