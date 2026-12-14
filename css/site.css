@@ -955,3 +955,15 @@ details.spmore summary{cursor:pointer;color:var(--acc,#1a4fb0);font-weight:bold}
 .hub.sp1 p.crsub{margin:10px 0 2px;font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.05em;color:#555}
 .hub.sp1 p.crsub:first-of-type{margin-top:0}
 .hub.sp1 p.crmix{margin:0 0 6px;font-weight:bold}
+.wxa p.wxh{margin:10px 0 2px;font-weight:bold;font-size:15px}
+.wxa p.wxh:first-child{margin-top:0}
+.wxa ul{margin:0 0 4px;padding-left:18px}
+.wxa li{margin:2px 0}
+.wxb details{border-bottom:1px solid #e2e2e2;padding:6px 0}
+.wxb summary{cursor:pointer;font-weight:bold;font-size:15px}
+.wxb ul{margin:6px 0 2px;padding-left:20px}
+table.wxc{border-collapse:collapse;width:100%;font-size:15px}
+table.wxc th{text-align:left;padding:10px 0 3px;border-bottom:1px solid #ccc;font-size:15px}
+table.wxc tr:first-child th{padding-top:0}
+table.wxc td{padding:3px 0;vertical-align:top}
+table.wxc td.small{text-align:right;color:#666;padding-left:8px}

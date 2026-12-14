@@ -1309,13 +1309,25 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const isD = d => /dts$/.test(d);
     const exLink = ([d, pg, nm]) => `<a ${/^Example /.test(nm) ? 'class="nowrap" ' : ""}${ext(deckHref(d) + "#page=" + pg)} title="${esc(deckSec(c, d))} slide ${pg}">${esc((isD(d) ? "Derive " : "") + nm.replace(/^Example /, "Ex "))}</a>`;
     const ordered = ex => [...ex].sort((a, b) => isD(a[0]) - isD(b[0]) || (a[0] === b[0] ? a[1] - b[1] : 0));
+    // MOCK-UP (Riley 12-14 "let's explore this presentation again"): ?wx=a one per line, b one per line + collapsed types, c type headings with slide numbers in a column
+    const WX = new URLSearchParams(location.search).get("wx") || "";
+    const nm2 = ([d, , nm]) => esc((isD(d) && /^Example /.test(nm) ? "Derive, Then Solve " : "") + nm);
+    const where = ([d, pg]) => `${esc(isD(d) ? "Derive, Then Solve" : deckSec(c, d))} slide ${pg}`;
+    const href = ([d, pg]) => ext(deckHref(d) + "#page=" + pg);
+    const wxA = `<div class="wxa">${exs.map(([n, ex]) => `<p class="wxh">${esc(short(n))}</p><ul>${ordered(ex).map(e => `<li><a ${href(e)}>${nm2(e)}</a> <span class="small">(${where(e)})</span></li>`).join("")}</ul>`).join("")}</div>`;
+    const wxB = `<div class="wxb">${exs.map(([n, ex]) => `<details><summary>${esc(short(n))} <span class="small">(${ex.length})</span></summary><ul>${ordered(ex).map(e => `<li><a ${href(e)}>${nm2(e)}</a> <span class="small">(${where(e)})</span></li>`).join("")}</ul></details>`).join("")}</div>`;
+    const wxC = `<table class="wxc">${exs.map(([n, ex]) => `<tr><th colspan="2">${esc(short(n))}</th></tr>${ordered(ex).map(e => `<tr><td><a ${href(e)}>${nm2(e)}</a></td><td class="small nowrap">${isD(e[0]) ? "Derive" : esc(deckSec(c, e[0]))} slide ${e[1]}</td></tr>`).join("")}`).join("")}</table>`;
+    if (WX) { const exHtml = WX === "a" ? wxA : WX === "b" ? wxB : wxC; return sectionHtml(exHtml); }
     const exHtml = exs.length ? `<ul class="exlist">${exs.map(([n, ex]) => `<li>${esc(short(n))}<ul><li>${ordered(ex).map(exLink).join(", ")}</li></ul></li>`).join("")}</ul>` : "";
+    return sectionHtml(exHtml);
+    function sectionHtml(exHtml) {
     const mh = moreHelp(c, it), nmh = (mh.match(/<li>/g) || []).length;
     return `<div class="hub sp1">
       ${card("Class Resources", fl)}
       ${card("Online Practice", types.length ? `${mix ? `<p class="crmix">${mix}</p>` : ""}<ul>${types.map(k => `<li><a href="#${c.id}-${itemId(it)}-practice.${k}">${esc(PRACTICE[k].name)}</a></li>`).join("")}</ul>` : "")}
       ${card("Worked Examples", exHtml)}
     </div>${mh ? `<details class="spmore"><summary>More Help (${nmh} outside link${nmh === 1 ? "" : "s"})</summary>${mh}</details>` : ""}${days.length ? `<p class="small spdays"><b>In class:</b> ${days.map(r => `${esc(fmtDate(r[0]))} ${esc(r[1])}`).join("; ")}</p>` : ""}`;
+    }
   }
   function hubCards(c, u, it) {
     const g = topicRow(c, u, it) || {};
