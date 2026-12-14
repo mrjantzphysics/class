@@ -306,20 +306,25 @@
   };
 
   // ---------------- Quick measurements: time a dropped ball (g) ----------------
-  // The ball is let go from rest d above the floor after a short "Ready... Drop!"; the student starts and stops the stopwatch.
+  // The ball is let go from rest d above the floor after a big 3, 2, 1, Drop! countdown on a steady beat (Riley 12-14: "tough to get times", so the start is predictable);
+  // the student starts the stopwatch on Drop! and stops it when the ball lands.
   SC.drop = (lab, api) => {
     const W = 640, H = 300, fy = 280, px = 240 / lab.d, bx = 250, Yb = m => fy - m * px;
     let base = ln(6, fy, W - 6, fy, { w: 2 }) + `<rect x="${bx + 40}" y="${Yb(lab.d) - 6}" width="12" height="${lab.d * px + 6}" fill="#f6e7a8" stroke="#a08a3a"/>` +
       ln(bx - 30, Yb(lab.d), bx + 56, Yb(lab.d), { c: PUR, w: 1.5, d: 1 }) + dimV(bx - 40, Yb(lab.d), fy, "d");
     const ball = (y, hand) => (hand ? `<rect x="${bx - 14}" y="${Yb(lab.d) - 26}" width="28" height="12" rx="6" fill="#f1c9a5" stroke="#9c6b44"/>` : "") + `<circle cx="${bx}" cy="${y}" r="8" fill="${RED}" stroke="#000"/>`;
     const top = Yb(lab.d) - 8;
-    const fall = (t0, done) => play(api.el, Math.sqrt(2 * lab.d / G) + 0.4, 1, t => api.draw(ball(Math.min(top + 0.5 * G * t * t * px, fy - 8), false)), done);
+    const big = (s, c) => tx(470, 170, s, { s: 64, b: 1, c });
+    const fall = (extra, done) => play(api.el, Math.sqrt(2 * lab.d / G) + 0.4, 1, t => api.draw(ball(Math.min(top + 0.5 * G * t * t * px, fy - 8), false) + extra(t)), done);
     return {
       W, H, base, idle: () => api.draw(ball(top, true)),
-      demo(fin) { fall(0, fin); },
-      trial(r, n, done) {   // Ready... then Drop! (start the stopwatch on Drop!)
-        api.note("Ready…"); api.draw(ball(top, true));
-        setTimeout(() => { if (!document.body.contains(api.el)) return; api.note("Drop!"); fall(0, () => { api.note(""); done(); }); }, 1200);
+      demo(fin) { fall(() => "", fin); },
+      trial(r, n, done) {   // 3, 2, 1 one beat apart, then Drop! on the next beat: start the stopwatch on Drop!
+        const BEAT = 800, cnt = ["3", "2", "1"];
+        api.note("Start the stopwatch on Drop!");
+        cnt.forEach((c, k) => setTimeout(() => { if (document.body.contains(api.el)) api.draw(ball(top, true) + big(c, "#2b4c9b")); }, k * BEAT));
+        setTimeout(() => { if (!document.body.contains(api.el)) return;
+          fall(t => big("Drop!", RED), () => { api.note(""); api.draw(ball(fy - 8, false)); done(); }); }, cnt.length * BEAT);
       },
     };
   };
