@@ -29,3 +29,11 @@ console.log("bank", BANK.length, "h", BANK.filter(b=>b.u).length, "general", BAN
   for (let r = 0; r < 300; r++) for (const cls of ["honors", "general"]) buildTest(cls, []).forEach(g => g.qs.forEach(q => { if (!q.sol) return; withSol++;
     const s = q.sol.join(" "); if (/NaN|undefined|Infinity|null|\[object/.test(s) || !q.sol.some(l => l[0] === "!")) { if (badSol++ < 5) console.log("BAD SOL", g.id, s.slice(0, 200)); } }));
   console.log("step answers checked", withSol, "bad", badSol); }
+// Riley 12-14: the "without Advanced" version (#<cls>-midterm-test-core) has 25 questions, none of them Advanced, and still 5+ graph questions
+{ let off = 0;
+  for (let r = 0; r < 300; r++) for (const cls of ["honors", "general"]) {
+    const qs = buildTest(cls, [], 0, true).flatMap(g => g.qs.map(q => ({ ...q, id: g.id })));
+    if (qs.length !== 25 || qs.some(q => q.chal || q.lvl === 3 || /^[hg]s-/.test(q.id))) { if (off++ < 5) console.log("CORE", cls, qs.length, qs.filter(q => q.lvl === 3).map(q => q.id)); }
+  }
+  console.log("core (no Advanced) problems", off);
+}

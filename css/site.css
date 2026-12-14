@@ -529,6 +529,13 @@ ol.steps { margin: 4px 0 10px; padding-left: 1.4em; } ol.steps li { margin: 3px 
 .mlist .d { color: #555; flex: 1; }
 .mlist .go { color: var(--acc); font-weight: bold; }
 .mlist .mk { padding: 0 18px 12px 52px; margin-top: -6px; font-size: 15px; }
+.mlist .mrpick { display: flex; align-items: baseline; gap: 14px; padding: 13px 18px; border-top: 1px solid #d6deea; }
+.mlist .mrb { flex: 1; }
+.mvers { display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.mvers a { flex: 1; min-width: 260px; border: 1.5px solid var(--acc); border-radius: 6px; padding: 10px 14px; text-decoration: none; color: inherit; }
+.mvers a:hover { background: var(--tint); }
+.mvers b { display: block; color: var(--acc); }
+.mvers span:not(.lvl):not(.off) { color: #555; }
 .mlist .mk a { font-weight: bold; color: var(--acc); }
 @media (max-width: 600px) { .mlist a.mr { flex-wrap: wrap; } .mlist .d { flex-basis: 100%; padding-left: 34px; } }
 
