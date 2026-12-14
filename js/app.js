@@ -386,7 +386,7 @@
     app.innerHTML = `<h2 class="first">Past AP Multiple-Choice Questions</h2>
       <div class="box"><b class="t">Why there are so few</b>
         <p>College Board almost never releases AP multiple-choice questions. They reuse them on later exams and in AP Classroom, so they keep them secure. The only official AP Physics C: Mechanics multiple-choice questions that College Board posts publicly are the ones below: one released exam from 1998, one public practice exam from 2012, and the sample questions in the course description. That is ${rows.length} questions in all.</p>
-        <p>Copies of other AP exams you may find online were leaked from secure practice exams, so they aren't listed here. For more multiple-choice practice, use the Topic Questions and Progress Checks in AP Classroom and the problem sets on each unit page.</p></div>
+        <p>For more multiple-choice practice, use the Topic Questions and Progress Checks in AP Classroom and the problem sets on each unit page.</p></div>
       <h3>The sources</h3>
       <table class="seq sched"><tr><th>Source</th><th>Questions</th><th>Where to look</th></tr>
         ${["CED", "2012", "1998"].map(s => `<tr><td><a href="${S[s].url}" target="_blank" rel="noopener"><b>${esc(S[s].title)}</b></a></td><td class="nowrap">${n(s)} (${S[s].choices} choices each)</td><td>${esc(S[s].where)}</td></tr>`).join("")}
