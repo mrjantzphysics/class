@@ -1683,6 +1683,7 @@
   const GRAPH = new Set(["hs-u1-vt-return", "hs-u1-xt-race", "gs-u1-vt-total", "u1-xt-read", "u1-vt-read", "u1-pick-xt", "u1-pick-vt", "u1-two-cars-vt", "u1-two-xt", "u1-a-graph", "u1-xt-segs", "u1-vt-turn", "u1-two-lines-xt", "u3-fa-graph", "u1-xt-tangent"]);
   const GMIN = { 1: 4, 3: 1 }, GMIN_ONLY = {};
   // Riley 12-14: honors tests lean on honors-only ideas. At least HMIN honors-only templates per unit (graph ones count).
+  const SHARED_MAX = { 1: 1, 2: 1, 3: 2 };   // honors: at most this many shared (general) questions per unit, 0 to max each test
   const HMIN = { 1: 3, 2: 2, 3: 5 };   // Riley 12-14 "let's up the minimum honors questions" (was 2/1/3)
   // calculation-heavy templates are left out of the one-unit (Unit 3 test) practice: Riley wants quick concept questions there
   const CALC = new Set(["u3-hang-accel", "u3-elevator-calc", "u3-newton2", "u3-weight-calc", "u3-ramp-gx", "u3-ramp-a", "u3-system-a", "u3-system-T", "u3-static-friction", "u3-kinetic-calc", "u3-fn-scale", "u3-fa-graph", "u3-xnet-eq", "u3-xnet-angled", "u3-hang-system", "u3-atwood-max"]);   // graph templates per test (most give 2 questions)
@@ -1741,9 +1742,17 @@
       const HO = b => b.lv === "h" && !b.twin;   // honors-only ideas (not the honors versions of shared questions)
       const hmin = cls === "honors" ? Math.max(0, (HMIN[u] || 0) - first.filter(HO).length) : 0;
       const firstH = order.filter(b => HO(b) && !first.includes(b)).slice(0, hmin);
-      const list = [...first, ...firstH, ...order.filter(b => !first.includes(b) && !firstH.includes(b))];
+      let list = [...first, ...firstH, ...order.filter(b => !first.includes(b) && !firstH.includes(b))];
+      // Riley 12-14: "General questions still could pop up, but just shouldn't be a majority or many." Honors mixes in up to
+      // SHARED_MAX[u] shared questions per unit (1 question each, never alongside its own honors version), dropped into a random spot.
+      const one = new Set(cls === "honors" ? first : []);
+      if (cls === "honors") {
+        const req = new Set([...first, ...firstH].map(x => x.id)), start = first.length + firstH.length;
+        const sh = shuf(BANK.filter(b => b.u === u && b.lv === "b" && TWINNED.has(b.id) && !req.has(b.id + "-h") && !(only && CALC.has(b.id)) && !seen.includes(b.id))).slice(0, rnd(0, SHARED_MAX[u]));
+        sh.forEach(b => { list = list.filter(x => x.id !== b.id + "-h"); list.splice(rnd(start, Math.min(list.length, start + 3)), 0, b); one.add(b); });
+      }
       // honors: the required graph templates give 1 question each, so the graph minimum doesn't crowd out the rest of Unit 1
-      take(list, quota[u] - cgot, u, false, cls === "honors" ? new Set(first) : null);
+      take(list, quota[u] - cgot, u, false, cls === "honors" ? one : null);
     });
     const out = shuf(groups);
     // keep the order of choices sensible: shuffle unless fixed; tail choices stay last
