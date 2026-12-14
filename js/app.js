@@ -1031,7 +1031,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       "2.8": "horizLaunch perpWalk fromComponents", "2.9": "horizLaunch speedUp", "2.10": "components trigSides", "2.11": "angledSplit tossUp horizLaunch",
       "3.1": "components scalarVector", "3.2": "speedUp normalForce drawFBD", "3.3": "components levelPull speedUp", "3.4": "levelPull speedUp rampFrictionless" }
   };
-  const warmTypes = (c, it) => (((WARM[c.id] || {})[it.sec] || "").split(" ")).filter(k => PRACTICE[k]);
+  const warmTypes = (c, it) => {   // a merged section (it.olds, Unit 2) uses its old sections' skills, minus what it teaches itself
+    const w = WARM[c.id] || {}, ks = [...new Set((it.olds || [it.sec]).flatMap(s => (w[s] || "").split(" ")))];
+    return ks.filter(k => PRACTICE[k] && !(it.olds && (it.practice || []).includes(k)));
+  };
   // three problems, one each from three of the section's older skills (all of them when there are three or fewer)
   const warmSeq = (c, it) => { const ks = shuffle(warmTypes(c, it)); return ks.length >= 3 ? ks.slice(0, 3) : ks.length ? [...ks, ...shuffle(ks)].slice(0, Math.max(2, ks.length)) : []; };
   const warmName = it => `Warm-Up: Skills ${it.sec} Uses`;
@@ -1237,10 +1240,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   function wbLine(c, it) {
     if (it.kind !== "section") return "";
     const wb = ((SITE.workbook || {})[c.id]) || {};
-    const [a, b] = it.sec.split("–");
     const secs = [];
+    (it.olds || [it.sec]).forEach(sec => { const [a, b] = sec.split("–");
     if (!b) secs.push(a);
-    else { const [ua, la] = a.split(".").map(Number), lb = +b.split(".")[1]; for (let k = la; k <= lb; k++) secs.push(`${ua}.${k}`); }
+    else { const [ua, la] = a.split(".").map(Number), lb = +b.split(".")[1]; for (let k = la; k <= lb; k++) secs.push(`${ua}.${k}`); } });
     const rows = secs.filter(s => wb[s]).map(s => {
       const m = wb[s], part = (name, arr) => arr.length ? `${name}: ${arr.join(", ")}` : "";
       return `${secs.length > 1 ? `<b>${s} Workbook</b> ` : "<b>Workbook</b> "}${[part("● Core", m.C), part("○ More practice", m.P), part("★ Challenge", m.X)].filter(Boolean).join(" &nbsp;·&nbsp; ")}`;
@@ -1283,10 +1286,34 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
   // Outside sites for this section (js/morehelp.js, Riley 12-13): link + site name only.
   function moreHelp(c, it) {
-    const ls = ((SITE.moreHelp || {})[c.id] || {})[it.sec] || [];
+    const mh = (SITE.moreHelp || {})[c.id] || {}, ls = [];
+    (it.olds || [it.sec]).forEach(sec => (mh[sec] || []).forEach(l => ls.some(x => x.url === l.url) || ls.push(l)));
     const own = splitHelp(c, it.practice || []) ? [`<li><a href="#${c.id}-split">Splitting into Components</a></li>`] : [];
     const out = ls.map(l => `<li><a ${ext(l.url)}>${esc(l.title)}</a> <span class="small">(${esc(l.site)})</span></li>`);
     return own.length || out.length ? `<ul>${own.join("")}${out.join("")}</ul>` : "";
+  }
+  // Riley 12-14 section page: three compact cards. Worked Examples = a bullet per problem type with its slide links,
+  // comma-separated, on an indented bullet (Riley: no buttons); Derive, Then Solve deck examples read "Derive Ex N".
+  function sectionCards({ c, it, notes, prints, exs, sims, days, card }) {
+    const types = (it.practice || []).filter(k => PRACTICE[k]);
+    const mix = secTypes(it).length > 1 ? `<a href="#${c.id}-${itemId(it)}-mix">${esc(it.sec)} Practice a Mix ›</a>` : "";
+    const keysOf = l => (l.keys || []).map(k => lk({ ...k, title: /full solutions/i.test(k.title) ? "Full Solutions" : k.title })).join(" · ");
+    const fl = [...notes, ...prints].map(l => `<li>${lk(l)}${keysOf(l) ? ` <span class="small">(${keysOf(l)})</span>` : ""}</li>`).join("") +
+      sims.map(x => `<li><a ${ext(x.file)}>${esc(x.title)}</a> <span class="small">(simulation)</span></li>`).join("");
+    // drop a type-name prefix that most of the section's types share ("Vectors: ")
+    const cnt = {}; exs.forEach(([n]) => { const m = n.match(/^([^:]+): /); if (m) cnt[m[1]] = (cnt[m[1]] || 0) + 1; });
+    const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0], pre = top && top[1] > 1 ? top[0] + ": " : "";
+    const short = n => pre && n.startsWith(pre) ? n.slice(pre.length) : n;
+    const isD = d => /dts$/.test(d);
+    const exLink = ([d, pg, nm]) => `<a ${/^Example /.test(nm) ? 'class="nowrap" ' : ""}${ext(deckHref(d) + "#page=" + pg)} title="${esc(deckSec(c, d))} slide ${pg}">${esc((isD(d) ? "Derive " : "") + nm.replace(/^Example /, "Ex "))}</a>`;
+    const ordered = ex => [...ex].sort((a, b) => isD(a[0]) - isD(b[0]) || (a[0] === b[0] ? a[1] - b[1] : 0));
+    const exHtml = exs.length ? `<ul class="exlist">${exs.map(([n, ex]) => `<li>${esc(short(n))}<ul><li>${ordered(ex).map(exLink).join(", ")}</li></ul></li>`).join("")}</ul>` : "";
+    const mh = moreHelp(c, it), nmh = (mh.match(/<li>/g) || []).length;
+    return `<div class="hub sp1">
+      ${card("Notes and Practice", fl ? `<ul>${fl}</ul>` : "")}
+      ${card("Online Practice", types.length ? `<ul>${types.map(k => `<li><a href="#${c.id}-${itemId(it)}-practice.${k}">${esc(PRACTICE[k].name)}</a></li>`).join("")}${mix ? `<li>${mix}</li>` : ""}</ul>` : "")}
+      ${card("Worked Examples", exHtml)}
+    </div>${mh ? `<details class="spmore"><summary>More Help (${nmh} outside link${nmh === 1 ? "" : "s"})</summary>${mh}</details>` : ""}${days.length ? `<p class="small spdays"><b>In class:</b> ${days.map(r => `${esc(fmtDate(r[0]))} ${esc(r[1])}`).join("; ")}</p>` : ""}`;
   }
   function hubCards(c, u, it) {
     const g = topicRow(c, u, it) || {};
@@ -1302,6 +1329,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const sims = it.sims || [];
     const days = ((u.schedule || {}).days || []).filter(r => r[0] !== "break" && r[3] === itemId(it));
     const card = (h, body) => body ? `<div class="hcard2"><h2>${h}</h2>${body}</div>` : "";
+    // Riley 12-14: section pages = three compact cards (Notes and Practice, Online Practice, Worked Examples), More Help folded, In class line.
+    if (it.kind === "section") return sectionCards({ c, it, notes: N1.out, prints: [...P1.out, ...N1.left, ...(it.online || [])], exs, sims, days, card });
     const list = ls => ls.length ? `<ul>${ls.map(l => `<li>${lk(l)}${l.keys && l.keys.length ? `<ul class="keys">${l.keys.map(k => `<li>${lk(k)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>` : "";
     return `<div class="hub">
       ${card("Notes", list(N1.out))}
@@ -2179,6 +2208,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     }
     const h0 = decodeURIComponent(raw);
     if (/-3-3-3-4/.test(h0)) { location.replace("#" + h0.replace("-3-3-3-4", "-3-3")); return; }   // 3.3 and 3.4 were one page until 12-08
+    const al = (SITE.idAlias || {}), m0 = h0.match(/^([a-z]+)-(.*)$/);   // merged sections (Unit 2, 12-14): old page links redirect
+    if (m0 && al[m0[1]]) for (const k of Object.keys(al[m0[1]]).sort((x, y) => y.length - x.length)) {
+      const rest = m0[2];
+      if (rest === k || rest.startsWith(k + "-practice") || rest === k + "-mix" || rest === k + "-warmup") { location.replace(`#${m0[1]}-${al[m0[1]][k]}${rest.slice(k.length)}`); return; }
+    }
     const f = find(h0);
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);

@@ -818,7 +818,7 @@
     const k = id.replace(/^(u\d|q)-/, ""), row = SECS.find(r => r[0][0] === String(u) && r[2].split(" ").includes(k));
     const want = row ? row[cls === "general" ? 1 : 0] : null;
     const C = (window.CLASSES || []).find(x => x.id === cls), unit = C && (C.units || []).find(x => x.num === u);
-    const it = want && unit && unit.items.find(i => i.sec && (i.sec === want || i.sec.split("–")[0] === want));
+    const it = want && unit && unit.items.find(i => i.sec && (i.olds || [i.sec]).some(s => s === want || s.split("–")[0] === want));   // Unit 2 sections merged 12-14 (i.olds)
     if (!it) return [`Unit ${u}`, `${cls}-midterm-u${u}`, u * 100, "", `${cls}-unit-${u}`];
     const [a, b] = it.sec.split("–")[0].split(".").map(Number), sl = `${cls}-${it.sec.replace(/[.–]/g, "-").replace(/-+/g, "-")}`;
     return [it.title, `${sl}-practice`, a * 100 + b, it.sec, sl];
