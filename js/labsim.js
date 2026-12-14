@@ -231,7 +231,7 @@
         play(api.el, dur, 1, t => { shown = Math.min(N, Math.floor(t / dur * N) + 1); const pt = lab.pts[shown - 1]; draw(150 + 60 * Math.sin(Math.PI * t * 1.5), pt[0], pt[1]); }, () => { shown = N; draw(150); done(); });
       },
       fit() { fit = true; draw(150); },
-      check(p, done) { bal = lab.check.actual; draw(150); done(`The balance reads $${F(lab.check.actual, 3)}\\text{ kg}$ for X.`); },
+      check(p, done) { bal = lab.check.actual; draw(150); done(`The balance reads $${F(lab.check.actual, 3)}\\text{ kg}$ for the block.`); },
     };
   };
 
