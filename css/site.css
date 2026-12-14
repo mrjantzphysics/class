@@ -395,6 +395,9 @@ table.helpbox ul { margin: 0; padding-left: 18px; } table.helpbox li { margin: 4
 .psp.mc .mcq { margin: 1em 0 1.2em; padding-bottom: .6em; border-bottom: 1px solid #ddd; }
 .psp.mc .mcq .stem .mcfig { margin: .4em 0 .2em 1.6em; }
 .psp.mc .mcq .ask { margin: .2em 0 .2em 1.6em; }
+.psp.mc .mcresume { border: 2px solid #2a7a3b; background: #eef7ef; border-radius: 6px; padding: .5em .9em; margin: .8em 0; }
+.psp.mc .mcresume p { margin: .3em 0; }
+.psp.mc .mcsave { color: #2a7a3b; margin: .4em 0; }
 .psp.mc .mco { margin-left: 1.6em; display: flex; flex-direction: column; gap: .25em; }
 .psp.mc .mco label { cursor: pointer; }
 .psp.mc .fb { margin-left: 1.6em; font-weight: bold; }
