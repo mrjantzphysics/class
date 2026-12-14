@@ -952,3 +952,6 @@ details.spmore summary{cursor:pointer;color:var(--acc,#1a4fb0);font-weight:bold}
 /* Riley 12-14: colored card headers all the same height (room for a two-line title) */
 .mcards .mhead { min-height: 88px; box-sizing: border-box; }
 @media (max-width: 760px) { .mcards .mhead { min-height: 0; } }
+.hub.sp1 p.crsub{margin:10px 0 2px;font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.05em;color:#555}
+.hub.sp1 p.crsub:first-of-type{margin-top:0}
+.hub.sp1 p.crmix{margin:0 0 6px;font-weight:bold}

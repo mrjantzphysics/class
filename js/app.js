@@ -1298,8 +1298,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const types = (it.practice || []).filter(k => PRACTICE[k]);
     const mix = secTypes(it).length > 1 ? `<a href="#${c.id}-${itemId(it)}-mix">${esc(it.sec)} Practice a Mix ›</a>` : "";
     const keysOf = l => (l.keys || []).map(k => lk({ ...k, title: /full solutions/i.test(k.title) ? "Full Solutions" : k.title })).join(" · ");
-    const fl = [...notes, ...prints].map(l => `<li>${lk(l)}${keysOf(l) ? ` <span class="small">(${keysOf(l)})</span>` : ""}</li>`).join("") +
-      sims.map(x => `<li><a ${ext(x.file)}>${esc(x.title)}</a> <span class="small">(simulation)</span></li>`).join("");
+    // Riley 12-14: one "Class Resources" card with Notes / Practice / Simulations subheadings
+    const li = l => `<li>${lk(l)}${keysOf(l) ? ` <span class="small">(${keysOf(l)})</span>` : ""}</li>`;
+    const sub = (h, items) => items.length ? `<p class="crsub">${h}</p><ul>${items.join("")}</ul>` : "";
+    const fl = sub("Notes", notes.map(li)) + sub("Practice", prints.map(li)) + sub(sims.length > 1 ? "Simulations" : "Simulation", sims.map(x => `<li><a ${ext(x.file)}>${esc(x.title)}</a></li>`));
     // drop a type-name prefix that most of the section's types share ("Vectors: ")
     const cnt = {}; exs.forEach(([n]) => { const m = n.match(/^([^:]+): /); if (m) cnt[m[1]] = (cnt[m[1]] || 0) + 1; });
     const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0], pre = top && top[1] > 1 ? top[0] + ": " : "";
@@ -1310,8 +1312,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const exHtml = exs.length ? `<ul class="exlist">${exs.map(([n, ex]) => `<li>${esc(short(n))}<ul><li>${ordered(ex).map(exLink).join(", ")}</li></ul></li>`).join("")}</ul>` : "";
     const mh = moreHelp(c, it), nmh = (mh.match(/<li>/g) || []).length;
     return `<div class="hub sp1">
-      ${card("Notes and Practice", fl ? `<ul>${fl}</ul>` : "")}
-      ${card("Online Practice", types.length ? `<ul>${types.map(k => `<li><a href="#${c.id}-${itemId(it)}-practice.${k}">${esc(PRACTICE[k].name)}</a></li>`).join("")}${mix ? `<li>${mix}</li>` : ""}</ul>` : "")}
+      ${card("Class Resources", fl)}
+      ${card("Online Practice", types.length ? `${mix ? `<p class="crmix">${mix}</p>` : ""}<ul>${types.map(k => `<li><a href="#${c.id}-${itemId(it)}-practice.${k}">${esc(PRACTICE[k].name)}</a></li>`).join("")}</ul>` : "")}
       ${card("Worked Examples", exHtml)}
     </div>${mh ? `<details class="spmore"><summary>More Help (${nmh} outside link${nmh === 1 ? "" : "s"})</summary>${mh}</details>` : ""}${days.length ? `<p class="small spdays"><b>In class:</b> ${days.map(r => `${esc(fmtDate(r[0]))} ${esc(r[1])}`).join("; ")}</p>` : ""}`;
   }
@@ -1329,7 +1331,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const sims = it.sims || [];
     const days = ((u.schedule || {}).days || []).filter(r => r[0] !== "break" && r[3] === itemId(it));
     const card = (h, body) => body ? `<div class="hcard2"><h2>${h}</h2>${body}</div>` : "";
-    // Riley 12-14: section pages = three compact cards (Notes and Practice, Online Practice, Worked Examples), More Help folded, In class line.
+    // Riley 12-14: section pages = three compact cards (Class Resources, Online Practice, Worked Examples), More Help folded, In class line.
     if (it.kind === "section") return sectionCards({ c, it, notes: N1.out, prints: [...P1.out, ...N1.left, ...(it.online || [])], exs, sims, days, card });
     const list = ls => ls.length ? `<ul>${ls.map(l => `<li>${lk(l)}${l.keys && l.keys.length ? `<ul class="keys">${l.keys.map(k => `<li>${lk(k)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>` : "";
     return `<div class="hub">
