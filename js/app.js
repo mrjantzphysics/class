@@ -2157,10 +2157,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <p class="mpw">${esc(X.mc)}</p>
           <p>On the practice test, the dots show how hard each question is:</p>
           <ul class="mdots"><li>${dots(1)}<span><b>Basic:</b> like the easier midterm questions</span></li><li>${dots(2)}<span><b>Target:</b> like the harder midterm questions</span></li><li>${dots(3)}<span><b>Advanced:</b> harder than the midterm, on purpose</span></li></ul>
-          ${window.HG_MC_VIEW ? `<div class="mvers mpvers">
-            <a href="#${c.id}-midterm-test-core"><b>Practice Test: Midterm Level ›</b><span>${dots(1)} Basic and ${dots(2)} Target only, like the real midterm</span></a>
-            <a href="#${c.id}-midterm-test"><b>Practice Test: With Advanced ›</b><span>Adds a few ${dots(3)} questions harder than the midterm.</span><small class="mbat">Like warming up with a weighted bat: when you swing the real one, it feels lighter.</small></a>
-          </div>` : ""}
+          
         </div></div>
         <div class="mpart"><div class="mph"><span>Part 2 · ${X.points.lab} points</span>Lab Practical with a Partner</div><div class="mpb">
           <p class="mpw">${esc(X.lab)}</p>
