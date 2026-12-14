@@ -1139,13 +1139,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   function topicList(u, c) {
     const rows = [];
     u.topics.forEach(g => {
-      if (g.secs) g.secs.forEach(([n, ti, href]) => rows.push([n, ti, href, false]));
+      if (g.secs) g.secs.forEach(([n, ti, href, subs]) => rows.push([n, ti, href, false, subs]));
       else rows.push(["", g.title, g.href, true]);
     });
     const tc = s => { const o = String(s).split(" "); return titleCase(s).split(" ").map((w, i) => o[i] && o[i].length === 1 ? o[i] : w).join(" "); };   // keep "x and y"
     // Riley 12-08: a basic table like the other tabs (Section | Topic link).
     const arw = t => { const w = String(t).split(" "), last = w.pop(); return `${esc(w.join(" "))}${w.length ? " " : ""}<span class="nowrap">${esc(last)}&nbsp;<span aria-hidden="true">›</span></span>`; };
-    const tr = ([n, ti, href]) => `<tr><td class="nowrap">${esc(n)}</td><td><a class="topic" href="${href}">${arw(tc(ti))}</a></td></tr>`;
+    const tr = ([n, ti, href, , subs]) => `<tr><td class="nowrap">${esc(n)}</td><td><a class="topic" href="${href}">${arw(tc(ti))}</a>${subs && subs.length ? `<div class="tsubs">${subs.map(x => esc(tc(x))).join(" · ")}</div>` : ""}</td></tr>`;
     const secs = rows.filter(r => r[2] && !r[3]), other = rows.filter(r => r[2] && r[3]);
     // Riley 12-08: review and test rows go in their own table below the sections.
     return `<table class="seq sched topics tsimple"><tr><th>Section</th><th>Topic</th></tr>${secs.map(tr).join("")}</table>
@@ -1237,10 +1237,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   function wbLine(c, it) {
     if (it.kind !== "section") return "";
     const wb = ((SITE.workbook || {})[c.id]) || {};
-    const [a, b] = it.sec.split("–");
     const secs = [];
+    (it.olds || [it.sec]).forEach(sec => { const [a, b] = sec.split("–");
     if (!b) secs.push(a);
-    else { const [ua, la] = a.split(".").map(Number), lb = +b.split(".")[1]; for (let k = la; k <= lb; k++) secs.push(`${ua}.${k}`); }
+    else { const [ua, la] = a.split(".").map(Number), lb = +b.split(".")[1]; for (let k = la; k <= lb; k++) secs.push(`${ua}.${k}`); } });
     const rows = secs.filter(s => wb[s]).map(s => {
       const m = wb[s], part = (name, arr) => arr.length ? `${name}: ${arr.join(", ")}` : "";
       return `${secs.length > 1 ? `<b>${s} Workbook</b> ` : "<b>Workbook</b> "}${[part("● Core", m.C), part("○ More practice", m.P), part("★ Challenge", m.X)].filter(Boolean).join(" &nbsp;·&nbsp; ")}`;
@@ -1283,7 +1283,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
   // Outside sites for this section (js/morehelp.js, Riley 12-13): link + site name only.
   function moreHelp(c, it) {
-    const ls = ((SITE.moreHelp || {})[c.id] || {})[it.sec] || [];
+    const mh = (SITE.moreHelp || {})[c.id] || {}, ls = [];
+    (it.olds || [it.sec]).forEach(sec => (mh[sec] || []).forEach(l => ls.some(x => x.url === l.url) || ls.push(l)));
     const own = splitHelp(c, it.practice || []) ? [`<li><a href="#${c.id}-split">Splitting into Components</a></li>`] : [];
     const out = ls.map(l => `<li><a ${ext(l.url)}>${esc(l.title)}</a> <span class="small">(${esc(l.site)})</span></li>`);
     return own.length || out.length ? `<ul>${own.join("")}${out.join("")}</ul>` : "";

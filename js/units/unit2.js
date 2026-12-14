@@ -140,6 +140,50 @@ Gn.items = [
 ];
 Gn.printables = [P.gEqSheet, P.gCatchUp, P.gExtension];
 
+// MOCK-UP (Riley 12-14 "only 4 or 5 sections"): ?u2=A keeps the old numbers as ranges, B renumbers 2.1-2.4, C = B + old section names under each row.
+const U2MODE = (typeof location !== "undefined" && new URLSearchParams(location.search).get("u2")) || "";
+function mergeSections(U, groups) {
+  if (!U2MODE) return;
+  const out = [], made = {};
+  U.items.forEach(it => {
+    if (it.kind !== "section") { out.push(it); return; }
+    const gi = groups.findIndex(g => g.decks.includes(it.deck)), g = groups[gi];
+    let m = made[gi];
+    if (!m) {
+      m = made[gi] = { kind: "section", sec: "", title: g.title, deck: g.decks[0], videos: [], sims: [], printables: [], practice: [], subs: [], olds: [], summary: g.summary };
+      out.push(m);
+    }
+    m.olds.push(it.sec); m.subs.push(it.title);
+    (it.videos || []).forEach(v => m.videos.includes(v) || m.videos.push(v));
+    (it.sims || []).forEach(v => m.sims.includes(v) || m.sims.push(v));
+    (it.practice || []).forEach(v => m.practice.includes(v) || m.practice.push(v));
+    (it.printables || []).forEach(f => {
+      if (m.printables.some(x => x.file === f.file)) return;
+      if (U2MODE !== "A" && f.full) {   // renumbered: workbook parts named by the old topic
+        const n = f.title.replace(" Workbook", ""), t = U.items.find(x => x.sec && x.sec.split("–").includes(n)) || it;
+        m.printables.push({ ...f, title: `Workbook: ${t.title}${/–/.test(t.sec) ? ` (part ${t.sec.split("–").indexOf(n) + 1})` : ""}`, fullTitle: `Workbook: ${t.title}${/–/.test(t.sec) ? ` (part ${t.sec.split("–").indexOf(n) + 1})` : ""} Full Solutions` });
+      } else m.printables.push(f);
+    });
+  });
+  let k = 1;
+  out.filter(x => x.olds).forEach(m => {
+    const first = m.olds[0].split("–")[0], last = m.olds[m.olds.length - 1].split("–").pop();
+    m.sec = U2MODE === "A" ? (first === last ? first : `${first}–${last}`) : `2.${k++}`;
+    if (U2MODE !== "C") delete m.subs;
+  });
+  U.items = out;
+}
+mergeSections(H, [
+  { decks: ["h2vec"], title: "Vectors", summary: "" },
+  { decks: ["h2rel"], title: "Relative Velocity", summary: "" },
+  { decks: ["h79"], title: "Horizontal Launches", summary: "" },
+  { decks: ["h10"], title: "Angled Launches", summary: "" }]);
+mergeSections(Gn, [
+  { decks: ["g2vec"], title: "Vectors", summary: "" },
+  { decks: ["g2rel"], title: "Relative Velocity", summary: "" },
+  { decks: ["g2hor", "g09"], title: "Horizontal Launches", summary: "" },
+  { decks: ["g2ang"], title: "Angled Launches", summary: "" }]);
+
 // Workbook problems by section, from the workbook's problem marks:
 // C = ● Core, P = ○ More practice, X = ★ Challenge.
 // Workbook problems by section, from the workbook's problem marks:
@@ -169,13 +213,13 @@ function topics(U, cls, wb) {
       practice.push(...pendingLab.splice(0));
       const last = out[out.length - 1];
       if (last && last.deck && last.deck === it.deck) {   // same deck: add the section to that group
-        last.secs.push([it.sec, it.title, href]); last.more.push(gens);
+        last.secs.push([it.sec, it.title, href, it.subs]); last.more.push(gens);
         last.notes.forEach(n => { n.title = `${last.secs[0][0].split("–")[0]}–${it.sec.split("–").pop()} Slides`; });
         // Riley 12-08: the slides span the group, but Practice and Answers stay in their own section's row.
         last.psec.push(practice.filter(x => !last.psec.flat().some(y => y.url === x.url))); last.ksec.push(full);   // a shared handout is listed once, in its first section
         return;
       }
-      out.push({ deck: it.deck, secs: [[it.sec, it.title, href]],
+      out.push({ deck: it.deck, secs: [[it.sec, it.title, href, it.subs]],
         notes: it.deck && deckHref(it.deck) ? [{ title: `${it.sec} Slides`, url: deckHref(it.deck) }] : [],
         practice, keys: full, psec: [practice.slice()], ksec: [full], more: [gens] });
     } else if (it.id.startsWith("quiz")) {
