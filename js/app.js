@@ -97,11 +97,18 @@
       if (mct && window.HG_MC_VIEW && (window.MIDTERM || {})[c.id]) return { view: "hgmc", c, only: mct[1] ? +mct[1] : 0 };
       // Riley 12-13: lab practical practice by station theme (js/practice-lab.js); #<cls>-midterm-lab-practice.<type> opens one
       if (hash === `${c.id}-midterm-lab` && (window.MIDTERM || {})[c.id] && (window.LAB_PRACTICE || {})[c.id]) return { view: "hgmid", c, tab: tab === "practice" ? "practice" : "lab", lab: true };
+      // Riley 12-13: ways to practice: one of each station (-run), a random problem (-random), every problem type of one station (-s<N>)
+      const lset = hash.match(new RegExp(`^${c.id}-midterm-lab-(run|random|s(\\d))$`));
+      if (lset && (window.MIDTERM || {})[c.id] && (window.LAB_PRACTICE || {})[c.id]) return { view: "hgmid", c, tab: "set", lab: true, mode: lset[1], sn: lset[2] ? +lset[2] : 0 };
+      // Riley 12-13: a worked example of each lab problem type (#<cls>-midterm-lab-example.<type>)
+      const lex = hash.match(new RegExp(`^${c.id}-midterm-lab-example\\.(\\w+)$`));
+      if (lex && (window.MIDTERM || {})[c.id] && (window.LAB_PRACTICE || {})[c.id]) return { view: "hgmid", c, tab: "example", lab: true, ex: lex[1] };
       const mu = hash.match(new RegExp(`^${c.id}-midterm-u(\\d)$`));
       if (mu && (window.MIDTERM || {})[c.id]) return { view: "hgmid", c, tab: tab === "practice" ? "practice" : "menu", un: +mu[1] };
       if (hash === `${c.id}-midterm` && c.midterm) return { view: "midterm", c };
       // Riley 12-08: past AP FRQs are their own page, linked in the top bar next to Midterm review.
       if (hash === `${c.id}-frq` && c.id === "apc" && window.APC_FRQ) return { view: "frqpage", c };
+      if (hash === `${c.id}-mc` && c.id === "apc" && window.APC_MC && window.APC_FRQ) return { view: "mcpage", c };   // Riley 12-13: Past AP MC
       if (hash === `${c.id}-labs` && (SITE.labs || {})[c.id]) return { view: "labs", c };   // Riley 12-12: Labs page
       // AP exam prep page (js/units/apc-ap.js), linked in the top bar as "AP Exam".
       if (hash === `${c.id}-ap` && c.id === "apc" && window.APC_AP) return { view: "apprep", c };
@@ -165,9 +172,11 @@
     const notes = decks.length ? decks.map(([d, t]) => `<li><a ${ext(deckHref(d))}>${esc(t)}</a></li>`).join("")
       : M && M.files[0] ? `<li><a ${ext(M.files[0].url)}>Review guide</a></li>` : "";
     const row = (h, body) => body ? `<tr><th>${h}</th></tr><tr><td><ul>${body}</ul></td></tr>` : "";
+    // Riley 12-13: each lab practice problem links its worked example
+    const labEx = ((window.LAB_PRACTICE || {})[c.id] || []).some(([, ks]) => ks.includes(k)) ? `<li><a ${ext(`#${c.id}-midterm-lab-example.${k}`)}>Worked Example</a></li>` : "";
     return `<table class="helpbox"><caption>Need Help?</caption>
       ${row("Notes", notes)}
-      ${row("Examples", ex.map(([d, pg, name]) => `<li><a ${ext(deckHref(d) + "#page=" + pg)}>${esc(name)}</a> <span class="small">(${deckSec(c, d)} slide ${pg})</span></li>`).join(""))}
+      ${row("Examples", labEx + ex.map(([d, pg, name]) => `<li><a ${ext(deckHref(d) + "#page=" + pg)}>${esc(name)}</a> <span class="small">(${deckSec(c, d)} slide ${pg})</span></li>`).join(""))}
       ${row("Tools", every.map(f => `<li><a ${ext(fileHref(f))}>${esc(f.title)}</a></li>`).join(""))}
     </table>`;
   };
@@ -228,9 +237,10 @@
       if ((window.MIDTERM || {})[c.id]) ls.push(f.view === "hgmid" ? `<b>Midterm review</b>` : f.view === "hgmc" && !f.only ? `<a href="#${c.id}-midterm">Midterm review</a> › <b>Multiple Choice Practice</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       else if (c.midterm) ls.push(f.view === "midterm" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       if (!c.ps && c.id !== "apc" && window.PRACTICE) ls.push(f.view === "onlinehub" ? `<b>Online Practice</b>` : `<a href="#${c.id}-online">Online Practice</a>`);
-      if (c.id === "apc" && window.APC_FRQ) ls.push(f.view === "frqpage" ? `<b>Past AP FRQs</b>` : `<a href="#${c.id}-frq">Past AP FRQs</a>`);
       if (!c.ps && (SITE.labs || {})[c.id]) ls.push(f.view === "labs" ? `<b>Labs</b>` : `<a href="#${c.id}-labs">Labs</a>`);
-      if (c.id === "apc" && window.APC_AP) ls.push(f.view === "apprep" ? `<b>AP Exam</b>` : `<a href="#${c.id}-ap">AP Exam</a>`);
+      // Riley 12-14: one "AP Exam" item; its page has tabs for exam info, past FRQs and past MC (apTabs).
+      if (c.id === "apc" && apTabList(c).length) { const on = apTabList(c).some(t => t[0] === f.view), first = apTabList(c)[0][2];
+        ls.push(on ? `<b>AP Exam</b>` : `<a href="${first}">AP Exam</a>`); }
       row2 = `<div class="nav2">${ls.join('<span class="sep">|</span>')}</div>`;
     }
     navEl.innerHTML = `
@@ -274,6 +284,21 @@
       </table>`;
   }
 
+  // AP Exam hub (Riley 12-14): the exam page, Past AP FRQs and Past AP MC share one menu item and a tab strip.
+  // Each tab keeps its own address (#apc-ap, #apc-frq, #apc-mc), so old links still work.
+  function apTabList(c) {
+    const t = [];
+    if (window.APC_AP) t.push(["apprep", "The Exam", `#${c.id}-ap`]);
+    if (window.APC_FRQ) t.push(["frqpage", "Past AP FRQs", `#${c.id}-frq`]);
+    if (window.APC_MC && window.APC_FRQ) t.push(["mcpage", "Past AP MC", `#${c.id}-mc`]);
+    return t;
+  }
+  function apTabs(c, cur) {
+    const t = apTabList(c);
+    return `<h2 class="first">AP Physics C: Mechanics Exam</h2>
+      ${t.length < 2 ? "" : `<div class="tabs" role="tablist">${t.map(([id, label, href]) => id === cur ? `<span class="on">${label}</span>` : `<span><a href="${href}">${label}</a></span>`).join("")}</div>`}`;
+  }
+
   // Past AP FRQs index (Riley 12-13): every Mechanics FRQ we have, one row each, sorted by CED unit and topic.
   // Data: APC_FRQ.index in js/units/apc-frq.js. Each row lists its CED topics (main topic first) and opens the question,
   // its Scoring Guidelines (College Board, public) and, for questions from Riley's work-energy packet, our Full Solutions.
@@ -291,7 +316,7 @@
     const extra = (F.extra || []).map(f => `<li><a href="${f.url}" target="_blank" rel="noopener">${esc(f.title)}</a>${f.note ? ` <span class="small">(${esc(f.note)})</span>` : ""}${(f.keys || []).map(k => ` · ${linkList([k], "")}`).join("")}</li>`).join("");
     const opts = Object.keys(U).filter(u => used.some(k => unitOf(k) === +u)).map(u => `<optgroup label="Unit ${u}: ${esc(U[u])}">
         <option value="u${u}">Unit ${u}: all topics</option>${used.filter(k => unitOf(k) === +u).map(k => `<option value="${k}">${esc(tname(k))}</option>`).join("")}</optgroup>`).join("");
-    app.innerHTML = `<h2 class="first">Past AP Free-Response Questions</h2>
+    app.innerHTML = `${apTabs(c, "frqpage")}
       <p>Every past AP Physics C: Mechanics free-response question, sorted by the units and topics of the College Board course description (CED). Each question is listed under its main topic, and the CED topics column lists every topic it uses. Open a question, then check your work with its scoring guidelines. Time yourself: about 20–25 minutes per question.</p>
       <h3>All past FRQs</h3>
       <p class="frqctl">Topic <select id="fTopic"><option value="">All units and topics</option>${opts}<option value="lab">Lab questions (any unit)</option></select>
@@ -362,6 +387,63 @@
     draw();
   }
 
+  // Past AP multiple choice (Riley 12-13): the few official AP C Mechanics MC questions College Board posts publicly
+  // (1998 released exam, 2012 public practice exam, CED samples), one row each, tagged by 2026 CED topic like the FRQ index.
+  // Rows link to College Board's own PDFs (never copies). Data: window.APC_MC in js/units/apc-mc.js; topic names from APC_FRQ.
+  function mcPageView({ c }) {
+    document.title = `${c.name} · Past AP MC`;
+    const M = window.APC_MC, S = M.sources, rows = M.index, T = window.APC_FRQ.topicNames || {}, U = window.APC_FRQ.units || {};
+    const key = k => { const [u, t] = k.split(".").map(Number); return u * 100 + t; };
+    const unitOf = k => +k.split(".")[0];
+    const used = [...new Set(rows.flatMap(r => r.codes))].sort((a, b) => key(a) - key(b));
+    const st = { topic: "", src: "", q: "" };
+    const tname = k => `${k} ${T[k] || ""}`;
+    const name = r => r.src === "CED" ? `CED sample ${r.n}` : `${r.src} Q${r.n}`;
+    const order = { CED: 0, "2012": 1, "1998": 2 };
+    const opts = Object.keys(U).filter(u => used.some(k => unitOf(k) === +u)).map(u => `<optgroup label="Unit ${u}: ${esc(U[u])}">
+        <option value="u${u}">Unit ${u}: all topics</option>${used.filter(k => unitOf(k) === +u).map(k => `<option value="${k}">${esc(tname(k))}</option>`).join("")}</optgroup>`).join("");
+    const n = s => rows.filter(r => r.src === s).length;
+    app.innerHTML = `${apTabs(c, "mcpage")}
+      <div class="box"><b class="t">Why there are so few</b>
+        <p>College Board almost never releases AP multiple-choice questions. They reuse them on later exams and in AP Classroom, so they keep them secure. The only official AP Physics C: Mechanics multiple-choice questions that College Board posts publicly are the ones below: one released exam from 1998, one public practice exam from 2012, and the sample questions in the course description. That is ${rows.length} questions in all.</p>
+        <p>For more multiple-choice practice, use the Topic Questions and Progress Checks in AP Classroom and the problem sets on each unit page.</p></div>
+      <h3>The sources</h3>
+      <table class="seq sched"><tr><th>Source</th><th>Questions</th><th>Where to look</th></tr>
+        ${["CED", "2012", "1998"].map(s => `<tr><td><a href="${S[s].url}" target="_blank" rel="noopener"><b>${esc(S[s].title)}</b></a></td><td class="nowrap">${n(s)} (${S[s].choices} choices each)</td><td>${esc(S[s].where)}</td></tr>`).join("")}
+      </table>
+      <p class="small">The 1998 and 2012 questions have five choices (A–E). Today's exam has four.</p>
+      <h3>Questions by topic</h3>
+      <p class="frqctl">Topic <select id="mTopic"><option value="">All units and topics</option>${opts}</select>
+        Source <select id="mSrc"><option value="">All sources</option>${["CED", "2012", "1998"].map(s => `<option value="${s}">${s === "CED" ? "CED samples" : s}</option>`).join("")}</select>
+        <input type="search" id="mQ" placeholder="Search, e.g. spring or collision"></p>
+      <p class="small" id="mCount"></p>
+      <table class="seq frqidx"><thead><tr><th>Question</th><th>What it's about</th><th>CED topics</th></tr></thead><tbody id="mBody"></tbody></table>`;
+    const row = r => `<tr>
+        <td class="nowrap"><a href="${S[r.src].url}" target="_blank" rel="noopener"><b>${esc(name(r))}</b></a></td>
+        <td>${esc(r.about)}${r.note ? ` <span class="small">(${esc(r.note)})</span>` : ""}</td>
+        <td class="nowrap">${r.codes.map(esc).join(", ")}</td></tr>`;
+    const draw = () => {
+      const q = st.q.trim().toLowerCase(), t = st.topic;
+      const list = rows.filter(r => (!st.src || r.src === st.src)
+        && (!t || (t[0] === "u" ? r.codes.some(k => unitOf(k) === +t.slice(1)) : r.codes.includes(t)))
+        && (!q || `${name(r)} ${r.about} ${r.codes.map(tname).join(" ")}`.toLowerCase().includes(q)));
+      list.sort((a, b) => key(a.codes[0]) - key(b.codes[0]) || order[a.src] - order[b.src] || a.n - b.n);
+      $("#mCount").textContent = list.length === rows.length ? `${rows.length} questions` : `${list.length} of ${rows.length} questions`;
+      let html = "", lastU = 0, lastT = "";
+      list.forEach(r => {
+        const m = r.codes[0], u = unitOf(m);
+        if (u !== lastU) { html += `<tr class="uhead"><td colspan="3">Unit ${u}: ${esc(U[u] || "")}</td></tr>`; lastU = u; }
+        if (m !== lastT) { html += `<tr class="thead"><td colspan="3">${esc(tname(m))}</td></tr>`; lastT = m; }
+        html += row(r);
+      });
+      $("#mBody").innerHTML = html || `<tr><td colspan="3" class="gray">No questions match.</td></tr>`;
+    };
+    $("#mTopic").onchange = e => { st.topic = e.target.value; draw(); };
+    $("#mSrc").onchange = e => { st.src = e.target.value; draw(); };
+    $("#mQ").oninput = e => { st.q = e.target.value; draw(); };
+    draw();
+  }
+
   // ---------- AP exam prep page (#apc-ap) ----------
   // Facts and wording in js/units/apc-ap.js. "Practice by unit" comes from each live unit's Review row (its AP problem set
   // and keys), so new units show up without editing this page.
@@ -374,7 +456,7 @@
     const rev = u => { const g = u.topics.find(g => g.label === "Review"); const pr = g ? g.practice || [] : []; return g ? [...pr.slice(0, 1), ...(g.keys || []), ...pr.slice(1)] : []; };   // keys belong to the first set
     const tbl = (head, rows) => `<table class="seq sched"><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</table>`;
     app.innerHTML = `
-      <h2 class="first">AP Physics C: Mechanics Exam</h2>
+      ${apTabs(c, "apprep")}
       <p class="examwhen"><b>Exam:</b> ${esc(A.when)}${left > 0 ? ` <span class="small">(${left} day${left === 1 ? "" : "s"} away)</span>` : ""}<br><b>Review session:</b> ${esc(A.session)}</p>
       <h3>The exam</h3>
       ${tbl(["Section", "Questions", "Time", "Score"], A.format.map(r => r.map(esc)))}
@@ -399,7 +481,6 @@
       </table>
       <h3>More practice</h3>
       <ul class="cell">
-        ${window.APC_FRQ ? `<li><a href="#${c.id}-frq">Past AP FRQs</a>, sorted by unit</li>` : ""}
         ${c.midterm ? `<li><a href="#${c.id}-midterm">Midterm Review</a> (Units 1–3)</li>` : ""}
         ${[...((SITE.everyday || {})[c.id] || []).filter(f => /equation/i.test(f.title)), ...((SITE.landingLinks || {})[c.id] || []), ...(A.links || [])].map(f => `<li>${fileLink(f)}</li>`).join("")}
       </ul>`;
@@ -520,6 +601,7 @@
       });
       if ((window.MIDTERM || {})[c.id] || c.midterm) out.push({ c, title: "Midterm review", crumb: c.midterm ? c.midterm.title : "Midterm", href: `#${c.id}-midterm`, words: "midterm review guide practice", groups: [] });
       if (c.id === "apc" && window.APC_FRQ) out.push({ c, title: "Past AP FRQs", crumb: "Free-response questions by unit", href: `#${c.id}-frq`, words: "frq free response past exam ap practice", groups: [] });
+      if (c.id === "apc" && window.APC_MC && window.APC_FRQ) out.push({ c, title: "Past AP MC", crumb: "Multiple-choice questions by topic", href: `#${c.id}-mc`, words: "mc mcq multiple choice past exam ap practice", groups: [] });
     }
     out.forEach(e => { e.head = sNorm([e.n, e.title, e.words].join(" ")); e.all = e.head; });
     return (SIDX = out);
@@ -1554,25 +1636,28 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       prob.parts = stepOn && prob.stepwise && !test ? prob.stepwise : prob.base;
       cur.n = prob.parts.length;
       const steps = stepOn && prob.stepwise && !test;
+      const partChk = !!(prob.lab && !test);   // Riley 12-14: lab practice shows every part at once, each with its own Check
       prob_of = el => prob.parts[+el.closest(".part").dataset.j];
       header();
-      const box = B();
+      const box = B(), lbls = partLbls(prob.parts);
       box.innerHTML = `
         <div class="prob">
           ${prob.diagram ? `<div class="pstem"><p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p><div class="pdiag">${prob.diagram}</div></div>` : `<p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>`}
+          ${varsTable(prob.vars)}
           ${prob.anim ? animBlock(prob.anim) : ""}
-          ${prob.lab && window.LABSIM ? LABSIM.demoHtml(prob.lab) : ""}
-          ${prob.parts.map((pt, j) => `${pt.labData && window.LABSIM ? LABSIM.html(prob.lab) : ""}${pt.labCheck && window.LABSIM ? LABSIM.checkHtml(prob.lab) : ""}${pt.sec ? `<p class="lsec">${esc(pt.sec)}</p>` : ""}${steps && pt.step ? `<p class="stepl${j ? " locked" : ""}" data-sj="${j}">${esc(pt.step)}</p>` : ""}<div class="part${pt.type === "num" || pt.type === "expr" || pt.type === "rank" ? "" : " mc"}${steps && j ? " locked" : ""}" data-j="${j}">(${String.fromCharCode(97 + j)}) ${/\$/.test(pt.ask) ? renderMath(esc(pt.ask)) : esc(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}
+          ${prob.lab && window.LABSIM ? (prob.lab.trials ? LABSIM.html(prob.lab) : LABSIM.demoHtml(prob.lab)) : ""}
+          ${prob.parts.map((pt, j) => `${pt.labCheck && window.LABSIM ? LABSIM.checkHtml(prob.lab) : ""}${pt.sec ? `<p class="lsec">${esc(pt.sec)}</p>` : ""}${steps && pt.step ? `<p class="stepl${j ? " locked" : ""}" data-sj="${j}">${esc(pt.step)}</p>` : ""}<div class="part${pt.type === "num" || pt.type === "expr" || pt.type === "rank" ? "" : " mc"}${pt.join ? " pjoin" : ""}${steps && j ? " locked" : ""}" data-j="${j}">${lbls[j]} ${/\$/.test(pt.ask) ? renderMath(esc(pt.ask)) : esc(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}
             ${pt.type === "rank" ? `<span class="fb" aria-live="polite"></span>${rankBuilder(pt, j)}` : pt.type === "expr" ? exprBuilder(pt, `${rid}-${j}`) : pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
               ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${rid}-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}</span>`
               : pt.type === "sketch" ? sketchBuilder(pt)
               : `<span class="fb" aria-live="polite"></span><div class="opts${pt.graphs ? " graphs" : pt.options.every(o => o.length <= 14) ? " row" : pt.options.length >= 5 ? " cols" : ""}">${pt.options.map((o, k) => `<label class="opt"><input type="radio" name="c${rid}-${j}" value="${k}"><span class="ltr">${"ABCDEFGH"[k]}</span><span>${pt.graphs ? o : pt.math ? renderMath(o) : /\$/.test(o) ? renderMath(esc(o)) : esc(o)}</span></label>`).join("")}</div>`}
-            ${pt.type !== "choice" && pt.type !== "rank" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
+            ${partChk && (pt.type === "num" || pt.type === "expr") ? `<span class="pbar"><button type="button" class="pb1 pchk" data-pc="${j}">Check</button></span>` : ""}${pt.type !== "choice" && pt.type !== "rank" ? `<span class="fb" aria-live="polite"></span>` : ""}</div>`).join("")}
           ${prob.lab && window.LABSIM && !prob.parts.some(pt => pt.labCheck) ? LABSIM.checkHtml(prob.lab) : ""}
-          <p class="btns pbtns"><button class="pb1" data-a="check">Check</button> <button class="pb2" data-a="sol">Show solution</button><span class="pbgap"></span>${mixing && !seq ? `<button class="pb2" data-a="same">↻ Same type, new scenario</button> ` : ""}<button class="pb3" data-a="new">${seq ? (si >= seq.length ? "Finish" : "Next problem ›") : mixing ? "Next problem ›" : "↻ New problem"}</button></p>
+          <p class="btns pbtns">${partChk ? "" : `<button class="pb1" data-a="check">Check</button> <button class="pb2" data-a="sol">Show solution</button>`}<span class="pbgap"></span>${mixing && !seq ? `<button class="pb2" data-a="same">↻ Same type, new scenario</button> ` : ""}<button class="pb3" data-a="new">${seq ? (si >= seq.length ? "Finish" : "Next problem ›") : mixing ? "Next problem ›" : "↻ New problem"}</button></p>
           <div class="sol hidden"></div>
         </div>`;
-      box.querySelectorAll("input[type=text]:not(.lin):not(.lcell)").forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
+      const partOf = el => partChk && el.closest(".part") ? +el.closest(".part").dataset.j : undefined;   // lab practice: Enter checks that part
+      box.querySelectorAll("input[type=text]:not(.lin):not(.lcell)").forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") check(partOf(inp)); }));
       // Riley 12-10: ranking tasks wait for Check (ranking + Why? marked together); other choices mark right away
       const waitCheck = prob.parts.some(pt => pt.type === "rank") || !!(test && it.go);   // Riley 12-10: Extended Response marks nothing until Check
       box.querySelectorAll("input[type=radio]").forEach(r => r.addEventListener("change", () => { const pr = r.closest(".part"); if (!waitCheck) return check(+pr.dataset.j); pr.querySelectorAll(".opt").forEach(l => l.classList.remove("right", "wrong")); const fb = pr.querySelector(".fb"); fb.textContent = ""; fb.className = "fb"; }));
@@ -1580,64 +1665,78 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       box.querySelectorAll(".part").forEach(el => { if (el.querySelector(".rkline")) { wireRank(el); el.addEventListener("change", e => { if (e.target === el) { const fb = el.querySelector(".fb"); fb.textContent = ""; fb.className = "fb"; el.querySelector(".rkline").classList.remove("right", "wrong"); } }); } });
       box.querySelectorAll(".fbdb").forEach(el => { wireFbd(el); el.addEventListener("fbdchange", () => { if (!(test && it.go)) check(+el.closest(".part").dataset.j, true); }); });
       box.querySelectorAll(".skb").forEach(wireSketch);
-      box.querySelectorAll(".xwrap").forEach(el => wireExpr(el, prob.parts[+el.closest(".part").dataset.j], () => check()));
+      box.querySelectorAll(".xwrap").forEach(el => wireExpr(el, prob.parts[+el.closest(".part").dataset.j], () => check(partOf(el))));
+      box.querySelectorAll(".pchk").forEach(b => b.onclick = () => check(+b.dataset.pc));
       if (prob.anim) wireAnim(box.querySelector(".anim"), prob.anim);
       if (prob.lab && window.LABSIM) {   // Riley 12-13: virtual data collection (js/labsim.js), one step at a time
-        Object.assign(prob.lab, { demoed: false, got: false, ran: false, onState: () => labSeq(true) });
+        Object.assign(prob.lab, { demoed: false, got: false, ran: false, onState: () => B().querySelectorAll(".pstepsol:not(.hidden)").forEach(d => d._fill && d._fill()) });
         LABSIM.wire(box.querySelector(".prob"), prob.lab);
-        labSeq();
       }
-      box.querySelector('[data-a="check"]').onclick = check;
+      const ckB = box.querySelector('[data-a="check"]'); if (ckB) ckB.onclick = check;
       box.querySelector('[data-a="new"]').onclick = () => fresh();
       const sm = box.querySelector('[data-a="same"]'); if (sm) sm.onclick = () => fresh(true);
-      box.querySelector('[data-a="sol"]').onclick = e => {
-        const s = box.querySelector(".sol");
-        if (prob.lab && prob.lab.ready && !prob.lab.ready() && s.classList.contains("hidden")) { prob.lab.warn(); return; }
+      const solB = box.querySelector('[data-a="sol"]'); if (solB) solB.onclick = e => {
+        const s = box.querySelector(".prob > .sol");
+        const sw = box.querySelector(".lsolw");
+        if (prob.lab && prob.lab.ready && !prob.lab.ready() && s.classList.contains("hidden")) {
+          const m = prob.lab.warn();
+          if (m) { const w = sw || Object.assign(document.createElement("span"), { className: "lwarn lsolw" }); w.textContent = m; if (!sw) e.target.after(w); }
+          return;
+        }
+        // Riley 12-13 (lab practice): the solution shows only the parts the student has checked so far
+        const show = solParts();
+        if (!show.length && s.classList.contains("hidden")) {
+          const w = sw || Object.assign(document.createElement("span"), { className: "lwarn lsolw" }); w.textContent = "Check a part first. The solution shows the parts you have checked."; if (!sw) e.target.after(w);
+          return;
+        }
+        if (sw) sw.remove();
         if (s.classList.toggle("hidden")) { e.target.textContent = "Show solution"; return; }
         e.target.textContent = "Hide solution";
-        s.innerHTML = (window.SOL ? window.SOL.layout(prob) : prob.steps).map(st => `<div class="step">${renderMath(st)}</div>`).join("") +
-          `<p><b>Answers:</b> ${prob.parts.map(pt => pt.type === "rank" ? `${esc(pt.ask)}: ${pt.order}` : pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}${/\?$/.test(pt.ask) ? "" : ":"} ${renderMath(esc(pt.options[pt.answer]))}`).join("; ")}</p>`;
+        s.innerHTML = solSteps(show).map(st => `<div class="step">${renderMath(st)}</div>`).join("") +
+          `<p><b>Answers:</b> ${prob.parts.filter((pt, j) => show.includes(j)).map(pt => pt.type === "rank" ? `${esc(pt.ask)}: ${pt.order}` : pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}${/\?$/.test(pt.ask) ? "" : ":"} ${renderMath(esc(pt.options[pt.answer]))}`).join("; ")}</p>`;
       };
     }
-    // Riley 12-13 (lab practice): students check each step before the next one opens, in the real practical's order:
-    // demo, (honors) derive, collect the data, solve or calculate, check run. A wrong step is not a new problem.
-    function labSeq(scroll) {
-      if (!prob.lab || test) return;
-      const root = B().querySelector(".prob");
-      if (!root) return;
-      let open = !!prob.lab.demoed, first = null;
-      [...root.children].forEach(el => {
-        const c = el.classList, step = c.contains("part") || c.contains("lcollect") || c.contains("lchk") || c.contains("lsec");
-        if (!step) return;
-        if (open && c.contains("lk") && !first) first = el;
-        c.toggle("lk", !open);
-        if (c.contains("part")) open = open && el.dataset.ok === "1";
-        else if (c.contains("lcollect")) open = open && !!prob.lab.got;
-        else if (c.contains("lchk")) open = open && !!prob.lab.ran;
-      });
-      if (scroll && first) first.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    // Riley 12-14 (lab practice): every part shows at once with its own Check; its own Show solution appears after two
+    // tries, or once it's right. The solution is that part's slice of the worked solution (part (a)'s includes the setup).
+    // Riley 12-13: "If you've only submitted through part b, you should only see those solutions."
+    function solParts() {
+      const js = prob.parts.map((pt, j) => j);
+      if (!prob.lab || test) return js;
+      return js.filter(j => { const r = B().querySelector(`.part[data-j="${j}"]`); return r && r.dataset.t; });
     }
-    // after two misses on a lab step: that step's part of the worked solution, on request
+    function solSteps(show) {   // the setup before part (a), then each checked part's slice of the worked solution
+      const all = window.SOL ? window.SOL.layout(prob) : prob.steps;
+      if (show.length === prob.parts.length) return all;
+      let at = null;
+      return all.filter(st => { const js = window.SOL.pj(st); if (js) at = js; return at === null ? show.length > 0 : at.some(j => show.includes(j)); });
+    }
     function stepHelp(row, j) {
       if (row.querySelector(".pstepb")) return;
       const b = document.createElement("button"), d = document.createElement("div");
-      b.type = "button"; b.className = "pb2 pstepb"; b.textContent = "Show this step"; d.className = "pstepsol hidden";
-      b.onclick = () => {
-        if (d.classList.toggle("hidden")) { b.textContent = "Show this step"; return; }
-        b.textContent = "Hide this step";
-        const all = window.SOL ? window.SOL.layout(prob) : prob.steps, L = String.fromCharCode(97 + j);
-        const k = all.findIndex(st => st.includes(`class="spart">(${L})`));
-        let e = all.findIndex((st, i) => i > k && /class="spart"/.test(st)); if (e < 0) e = all.length;
-        d.innerHTML = (k < 0 ? [] : all.slice(j === 0 ? 0 : k + 1, e).filter(st => !/class="spart"/.test(st))).map(st => `<div class="step">${renderMath(st)}</div>`).join("");
+      b.type = "button"; b.className = "pb2 pstepb"; b.textContent = "Show solution"; d.className = "sol pstepsol hidden";   // .sol: the same key layout as the full solution
+      d._fill = () => {   // rebuilt each time it opens, and when the student's data changes, since it uses their numbers
+        const all = window.SOL ? window.SOL.layout(prob) : prob.steps, marks = all.map(st => window.SOL.pj(st));
+        const k = marks.findIndex(js => js && js.includes(j)), k0 = marks.findIndex(Boolean);
+        let e = marks.findIndex((js, i) => i > k && js); if (e < 0) e = all.length;
+        // the setup table (Set up, Split, Plan) goes with the first lettered part, not with an average or a stretch before it
+        const first = prob.parts.findIndex(pt => !pt.plain), setup = k >= 0 && marks[k].includes(first) ? all.slice(0, k0) : [];
+        d.innerHTML = (k < 0 ? [] : [...setup, ...all.slice(k + 1, e)]).map(st => `<div class="step">${renderMath(st)}</div>`).join("");
       };
-      row.append(b, d);
+      b.onclick = () => {
+        if (d.classList.toggle("hidden")) { b.textContent = "Show solution"; return; }
+        b.textContent = "Hide solution"; d._fill();
+      };
+      const bar = row.querySelector(".pbar");
+      if (bar) bar.append(b); else row.append(b);
+      row.append(d);
     }
     function check(only, auto) {   // auto: a free-body diagram just changed; mark it only once it is right (Riley 12-10)
       if (test && !test.done && !it.go) return;   // Test mode: nothing is marked until Submit (Extended Response checks as you go, Riley 12-10)
-      if (prob.lab && !test && !prob.lab.demoed && prob.lab.warn) { prob.lab.warn(); return; }   // lab practice starts with the demo run
-      // lab practice: derivations can be checked before the data; everything else uses the student's own data (js/labsim.js)
+      const one = typeof only === "number", partMsg = m => { const f = one && B().querySelector(`.part[data-j="${only}"] .fb`); if (f && m) { f.className = "fb no"; f.textContent = m; } };
+      if (prob.lab && !test && !prob.lab.demoed && prob.lab.warn) { partMsg(prob.lab.warn(one)); return; }   // lab practice starts with the demo run
+      // lab practice: every step uses the student's own data (js/labsim.js), so nothing is checked before the data
       const labWait = !!(prob.lab && prob.lab.ready && !prob.lab.ready());
-      if (labWait && !prob.parts.some(pt => pt.preData)) { prob.lab.warn(); return; }
+      if (labWait && !prob.parts.some(pt => pt.preData)) { partMsg(prob.lab.warn(one)); return; }
       if (!prob.counted) { prob.counted = true; window.countUse && window.countUse("Checked"); }   // anonymous count, once per problem
       const box = B();
       prob.parts.forEach((pt, j) => {
@@ -1714,9 +1813,9 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           r.closest(".opt").classList.add(ok ? "right" : "wrong");
         }
         if (labStep) {
-          if (ok) { row.dataset.ok = "1"; if (row.querySelector(".pstepsol.hidden")) row.querySelectorAll(".pstepb, .pstepsol").forEach(el => el.remove()); }
+          if (ok) row.dataset.ok = "1";
           else if (!again) { row.dataset.miss = nMiss + 1; row.dataset.last = sig; }
-          if (!ok && +row.dataset.miss >= 2) stepHelp(row, j);
+          if (ok || +row.dataset.miss >= 2) stepHelp(row, j);   // Riley 12-14: a part's Show solution appears after 2 tries, or once it's right
         }
         if (!row.dataset.t) { row.dataset.t = "1"; if (ok) cur.first++; }
         if (row.dataset.done !== "1") { bump(ok); if (ok) row.dataset.done = "1"; }
@@ -1726,7 +1825,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (pt.type === "fbd") fb.innerHTML = ok ? okMsg : msg; else fb.innerHTML = ok ? renderMath(esc(okMsg)) : renderMath(esc(msg)).replace(/^Misconception:(.*)$/s, '<b class="misc">Misconception:</b><span class="mtx">$1</span>').replace("{{split}}", splitHelp(c, SPLIT.types) ? `<a href="#${c.id}-split">Help with splitting ›</a>` : "");
       });
       if (labWait && typeof only !== "number") prob.lab.warn();
-      labSeq(true);
+      if (prob.lab && !test) {   // an open solution grows as more parts are checked
+        const so = B().querySelector(".prob > .sol");
+        if (so && !so.classList.contains("hidden")) { so.classList.add("hidden"); B().querySelector('[data-a="sol"]').click(); }
+      }
       if (test && it.go && !test.done) testHeader();
     }
     // end of a set (Test Prep, Spiral Skills): score, what to practice again, completion code
@@ -1872,13 +1974,86 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
 
 
+  // part labels (a), (b), ...: a part with join shares the letter above it (lab practice: honors derive, then Solve);
+  // a plain part has none (lab practice: the average and the check run, as on the real station sheets, Riley 12-14)
+  function partLbls(parts) { let n = 0; return parts.map(pt => pt.join || pt.plain ? "" : `(${String.fromCharCode(97 + n++)})`); }
+  // Riley 12-13: "much more clearly define what each variable is": [symbol, what it is, value] rows under the setup
+  const varsTable = vs => vs && vs.length ? `<table class="lvars"><tr><th>Symbol</th><th>What it is</th><th>Value</th></tr>${vs.map(([sym, what, val]) =>
+    `<tr><td class="vsym">${renderMath("$" + sym + "$")}</td><td>${/\$/.test(what) ? renderMath(esc(what)) : esc(what)}</td><td class="vval">${/\$/.test(val) ? renderMath(esc(val)) : `<i>${esc(val)}</i>`}</td></tr>`).join("")}</table>` : "";
+  // ---------- lab practical practice: a worked example of one problem type (Riley 12-13) ----------
+  // The problem in the practice's order (demo, derive, sample data, solve, check run), each part followed by its worked steps.
+  function labExample(box, prob) {
+    const lab = prob.lab, LS = window.LABSIM, all = window.SOL ? window.SOL.layout(prob) : prob.steps;
+    const setup = [], sl = prob.parts.map(() => []);
+    let at = -1;
+    // a derive-then-solve pair shares one worked solution: show it under the derive question (its "Solve:" row then has nothing of its own)
+    all.forEach(st => { const js = window.SOL.pj(st); if (js) at = js[0]; else (at < 0 || !sl[at] ? setup : sl[at]).push(st); });
+    const solBox = sts => sts.length ? `<div class="sol wsol">${sts.map(st => `<div class="step">${renderMath(st)}</div>`).join("")}</div>` : "";
+    const txt = t => /\$/.test(t) ? renderMath(esc(t)) : esc(t);
+    const dec = v => { const m = String(v).match(/\.(\d+)$/); return m ? m[1].length : 0; };
+    const data = () => {
+      if (lab.trials) {
+        const one = lab.trials.one, head = one ? `<th>Measurement</th><th>Sample reading</th>` : `<th>Trial</th><th>1</th><th>2</th><th>3</th>`;
+        return `<div class="lsim lwdata"><p class="lhead">Sample data</p>${LS && LS.sampleHtml ? LS.sampleHtml(lab) : ""}<table class="ldata${one ? " lone" : ""}"><tr>${head}</tr>${lab.trials.rows.map(r => {
+          const dp = r.dp != null ? r.dp : Math.max(2, ...r.vals.map(dec));
+          return `<tr><th>${r.label}</th>${(one ? r.vals.slice(0, 1) : r.vals).map(v => `<td>${Number(v).toFixed(dp)}</td>`).join("")}</tr>`; }).join("")}</table></div>`;
+      }
+      return LS ? LS.html(lab) : "";   // the mystery mass: record the force vs. acceleration graph and use Linear Fit
+    };
+    const kc = prob.parts.findIndex(pt => pt.labCheck), lbls = partLbls(prob.parts);
+    const pred = prob.parts.slice(0, kc < 0 ? prob.parts.length : kc).filter(pt => pt.type === "num").pop();
+    const chk = () => LS ? LS.checkHtml(lab) : "";
+    box.innerHTML = `<div class="prob wex">
+      <p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>
+      ${varsTable(prob.vars)}
+      ${LS ? LS.demoHtml(lab) : ""}
+      ${solBox(setup)}
+      ${prob.parts.map((pt, j) => `${pt.labData ? data() : ""}${pt.labCheck ? chk() : ""}${pt.sec ? `<p class="lsec">${esc(pt.sec)}</p>` : ""}
+        ${pt.join && pt.type !== "choice" && !sl[j].length ? "" : `<div class="wpart${pt.join ? " pjoin" : ""}"><p class="wq">${lbls[j]} ${txt(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}</p>
+        ${pt.type === "choice" ? `<ul class="wopts">${pt.options.map((o, i) => `<li${i === pt.answer ? ' class="ok"' : ""}>${txt(o)}${i === pt.answer ? " ✓" : ""}</li>`).join("")}</ul>` : ""}
+        ${solBox(sl[j])}</div>`}`).join("")}
+      ${kc < 0 ? chk() : ""}
+    </div>`;
+    if (!LS) return;
+    Object.assign(lab, { demoed: false, got: false, ran: false });
+    LS.wire(box.querySelector(".prob"), lab);
+    const inp = box.querySelector(".lchk .lin");   // the check run uses the example's own prediction
+    if (inp && pred) { inp.value = PRACTICE_UTIL.sf(pred.value); inp.readOnly = true; }
+  }
   // ---------- midterm review (honors + general, js/midterm.js) ----------
   // Simple page (Riley 12-07): start-here buttons, then one card per unit with three links.
-  function hgMidView({ c, tab, un, lab }) {
+  function hgMidView({ c, tab, un, lab, mode, sn, ex }) {
     const M = MIDTERM[c.id];
     if (lab) {
       const groups = LAB_PRACTICE[c.id];
-      const crumb = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › ${tab === "practice" ? `<a href="#${c.id}-midterm-lab">Lab Practical Practice</a>` : "Lab Practical Practice"}</p>`;
+      const crumb = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-midterm">Midterm Review</a> › ${tab === "practice" || tab === "set" || tab === "example" ? `<a href="#${c.id}-midterm-lab">Lab Practical Practice</a>` : "Lab Practical Practice"}</p>`;
+      const all = groups.flatMap(([, ks]) => ks), href = k => `#${c.id}-midterm-lab-practice.${k}`;
+      if (tab === "example" && all.includes(ex) && PRACTICE[ex]) {
+        // Riley 12-13: "let's create specific worked examples of each of these types of problems for the kids"
+        const nm = PRACTICE[ex].name;
+        document.title = `Worked Example · ${nm} · ${c.name}`;
+        app.innerHTML = `${crumb}<h1>Worked Example</h1><p class="sub">${esc(nm)}</p><div id="wex"></div>
+          <p class="btns pbtns"><button class="pb2" id="wexNew">↻ Another example</button> <a class="pb1 pblink" href="${href(ex)}">Try one yourself ›</a></p>
+          <p><a href="#${c.id}-midterm-lab">‹ Back to Lab Practical Practice</a></p>`;
+        const draw = () => labExample($("#wex"), PRACTICE[ex].gen());
+        $("#wexNew").onclick = () => { draw(); $("#wex").scrollIntoView({ block: "start" }); };
+        draw();
+        return;
+      }
+      if (tab === "set" && (mode !== "s" + sn || groups[sn - 1])) {
+        // Riley 12-13: one of each station (in the real practical's order), a random problem each time, or every problem type of one station
+        const pick = ks => ks[Math.floor(Math.random() * ks.length)];
+        const title = mode === "run" ? "One of Each Station" : mode === "random" ? "Random Problem" : `${groups[sn - 1][2] ? "Extra Practice" : `Station ${sn}`}: ${groups[sn - 1][0]}`;
+        document.title = `${title} · Lab Practical Practice · ${c.name}`;
+        app.innerHTML = `${crumb}<h1>${esc(title)}</h1><div id="panel"></div><p><a href="#${c.id}-midterm-lab">‹ Back to Lab Practical Practice</a></p>`;
+        if (mode === "random") { practicePanel($("#panel"), { kind: "event", id: "midterm-lab-random", title, practice: all, mix: true }, c); return; }
+        // Riley 12-14: "One of Each Station" draws from the setups both classes share (core); honors-only types are extras
+        const core = ks => ks.filter(k => PRACTICE[k] && PRACTICE[k].core);
+        const mk = mode === "run" ? () => groups.filter(g => !g[2]).map(([, ks]) => pick(core(ks).length ? core(ks) : ks)) : () => [...groups[sn - 1][1]];
+        const sq = mk();
+        practicePanel($("#panel"), { kind: "event", id: `midterm-lab-${mode}`, title, setTitle: title, practice: [...new Set(all)], seq: sq, reseq: mk, href }, c);
+        return;
+      }
       if (tab === "practice") {
         document.title = `Lab Practical Practice · ${c.name}`;
         app.innerHTML = `${crumb}<h1>Lab Practical Practice</h1><p class="sub">New sample data every time, with worked solutions.</p><div id="panel"></div>`;
@@ -1888,7 +2063,14 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       document.title = `Lab Practical Practice · ${c.name}`;
       app.innerHTML = `${crumb}<h1>Lab Practical Practice</h1>
         <p class="sub">Pick a problem type. Each one gives you new sample data every time, a Check button, and a worked solution.</p>
-        <div class="mmenu lmenu">${groups.map(([theme, ks], i) => `<div class="mhd">Station ${i + 1}: ${esc(theme)}</div>${ks.map(k => `<a class="mrow" href="#${c.id}-midterm-lab-practice.${k}"><span>${esc(PRACTICE[k].name.replace(/^[^:]+:\s*/, ""))}</span><small>${esc(PRACTICE[k].blurb || "")}</small><b>›</b></a>`).join("")}`).join("")}</div>
+        <div class="mlist lways">
+          <a class="mr" href="#${c.id}-midterm-lab-run"><span class="n">1</span><span class="t">One of Each Station</span><span class="d">${groups.filter(g => !g[2]).length} problems in station order, like the real practical</span><span class="go">›</span></a>
+          <a class="mr" href="#${c.id}-midterm-lab-random"><span class="n">2</span><span class="t">Random Problem</span><span class="d">A different problem type each time</span><span class="go">›</span></a>
+          ${M.lab ? `<a class="mr" href="${M.lab[0].url}" target="_blank" rel="noopener"><span class="n">3</span><span class="t">Printed Practice</span><span class="d">Projectile, ramp, and quick measurement skills on paper</span><span class="go">›</span></a>
+          <div class="mk">Check your work: <a href="${M.lab[1].url}" target="_blank" rel="noopener">Answer Key</a></div>` : ""}
+        </div>
+        <h2 class="mh">By station</h2>
+        <div class="mmenu lmenu">${groups.map(([theme, ks, extra], i) => `<div class="mhd lhd"><span>${extra ? "Extra Practice" : `Station ${i + 1}`}: ${esc(theme)}</span>${ks.length > 1 ? `<a class="lall" href="#${c.id}-midterm-lab-s${i + 1}">Do all ${ks.length} ›</a>` : ""}</div>${ks.map(k => `<div class="lrow"><a class="mrow" href="#${c.id}-midterm-lab-practice.${k}"><span>${esc(PRACTICE[k].name.replace(/^[^:]+:\s*/, ""))}</span><small>${esc(PRACTICE[k].blurb || "")}</small><b>›</b></a><a class="lexl" href="#${c.id}-midterm-lab-example.${k}">Worked example</a></div>`).join("")}`).join("")}</div>
         <p><a href="#${c.id}-midterm">‹ Back to Midterm Review</a></p>`;
       return;
     }
@@ -1919,10 +2101,35 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       ? `<a class="mrow" href="${href}"${ext(href)}><span>${esc(label)}</span>${note ? `<small>${esc(note)}</small>` : ""}<b>›</b></a>`
       : `<div class="mrow off"><span>${esc(label)}</span><small>${esc(note || "Coming soon")}</small></div>`;
     const unitPage = n => { const u = unit(c.id, n); return u && isLive(u) ? `#${c.id}-unit-${n}${u.topics ? "-topics" : ""}` : null; };
+    // Riley 12-14: the exam's two parts from the board, the practice test's difficulty dots, and a worked example for each station
+    const X = M.exam, hg = c.id === "honors" ? "H" : "G", wex = k => `#${c.id}-midterm-lab-example.lab${k}${hg}`;
+    const dots = n => `<span class="lvl" aria-label="Difficulty ${n} of 3">${"●".repeat(n)}<span class="off">${"●".repeat(3 - n)}</span></span>`;
+    const quick = X ? X.quick.map(([t, k], i, a) => `${i === a.length - 1 ? "or " : ""}${typeof k === "number"
+      ? `<a href="${M.lab[0].url}#page=${k}" target="_blank" rel="noopener">${esc(t)}</a>` : `<a href="${wex(k)}">${esc(t)}</a>`}`).join(", ") : "";
+    const parts = X ? `<div class="mparts">
+        <div class="mpart"><div class="mph"><span>Part 1 · ${X.points.mc} points</span>Multiple Choice by Yourself</div><div class="mpb">
+          <p class="mpw">${esc(X.mc)}</p>
+          <p>On the practice test, the dots show how hard each question is:</p>
+          <ul class="mdots"><li>${dots(1)}<span><b>Basic:</b> like the easier midterm questions</span></li><li>${dots(2)}<span><b>Target:</b> like the harder midterm questions</span></li><li>${dots(3)}<span><b>Advanced:</b> harder than the midterm, on purpose</span></li></ul>
+          ${window.HG_MC_VIEW ? `<a class="mpgo" href="#${c.id}-midterm-test">Multiple Choice Practice Test ›</a>` : ""}
+        </div></div>
+        <div class="mpart"><div class="mph"><span>Part 2 · ${X.points.lab} points</span>Lab Practical with a Partner</div><div class="mpb">
+          <p class="mpw">${esc(X.lab)}</p>
+          <ul class="msta">
+            <li><b>Projectile Station</b><a href="${wex("Proj")}">Worked example ›</a></li>
+            <li><b>Ramp Station</b><a href="${wex("RampF")}">Worked example ›</a></li>
+            <li><b>Quick Measurement Station</b><span>You could be asked to measure ${quick}.</span></li>
+          </ul>
+          <p class="mpat">At each station:</p>
+          <ul class="mstar">${X.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+          ${(window.LAB_PRACTICE || {})[c.id] ? `<a class="mpgo" href="#${c.id}-midterm-lab">Lab Practical Practice ›</a>` : ""}
+        </div></div>
+      </div>` : "";
     app.innerHTML = `
       <div class="mid">
         <h1>Midterm Review</h1>${examLine(c)}
-        <p class="sub">Units 1 to 3 · about 1.5 hours: multiple choice first, then lab practical stations. Bring your equation sheet and a calculator.</p>
+        <p class="sub">Units 1 to 3 · about 1.5 hours${X ? ` · graded out of ${X.points.mc + X.points.lab} points, like any other test` : ": multiple choice first, then lab practical stations"}. Bring your equation sheet and a calculator.</p>
+        ${parts}
         <h2 class="mh">Start here</h2>
         <div class="mlist">
           <a class="mr" href="${M.files[0].url}" target="_blank" rel="noopener"><span class="n">1</span><span class="t">Review Guide</span><span class="d">What to know for each unit</span><span class="go">›</span></a>
@@ -1960,7 +2167,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
     document.body.dataset.cls = f.c ? f.c.id : "";
-    ({ home, midterm: midtermView, frqpage: frqPageView, labs: labsView, apprep: apPrepView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, split: splitView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
+    ({ home, midterm: midtermView, frqpage: frqPageView, mcpage: mcPageView, labs: labsView, apprep: apPrepView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, split: splitView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
       psmc: f => window.PS_MC_VIEW(app, f.c),
       hgmc: f => window.HG_MC_VIEW(app, f.c, f.only),
       psquiz: f => window.PS_PRACTICE_VIEW(app, f.c, null, 0, { title: "Midterm Review Quiz", gen: () => window.PS_QUIZ_SET((window.PS_UNITS || []).map(u => u.n)),

@@ -39,20 +39,34 @@
   const qg = (s, u) => `${s}${u}`; // a given, already formatted
 
   // x/y table. rows: [symbolTeX, valueTeX, kind] kind: "a" always true, "q" from the question, "g" goal, "" unknown
+  // Riley 12-14: "showing all the variables even if they're not used. It helps for them to see the variables we care about and
+  // don't care about." Every kinematics table lists the full set in the class order; a variable the problem doesn't need stays blank.
+  const FULL = { x: ["x_i", "x_f", "v_{ix}", "v_{fx}", "a_x"], y: ["y_i", "y_f", "v_{iy}", "v_{fy}", "a_y"],
+    x1: ["x_i", "x_f", "v_i", "v_f", "a", "t"], y1: ["y_i", "y_f", "v_i", "v_f", "a", "t"] };
+  const fullRows = (rows, order) => [...order.map(s => rows.find(r => r && r[0] === s) || [s, "", ""]), ...rows.filter(r => r && !order.includes(r[0]))];
+  const XY_KEY = `<div class="xy-key"><span class="k a"></span>always true <span class="k q"></span>from the question <span class="k g"></span>goal</div>`;
+  const xyCell = r => {
+    if (!r) return "<td></td><td></td>";
+    const [s, v, k] = r;
+    return `<td class="sym">$${s}$</td><td class="val ${k || ""}">${v ? "$" + v + "$" : ""}</td>`;
+  };
   function xyTable(xRows, yRows, tRow) {
-    const cell = r => {
-      if (!r) return "<td></td><td></td>";
-      const [s, v, k] = r;
-      return `<td class="sym">$${s}$</td><td class="val ${k || ""}">${v ? "$" + v + "$" : ""}</td>`;
-    };
-    const n = Math.max(xRows.length, yRows.length);
+    const X = fullRows(xRows, FULL.x), Y = fullRows(yRows, FULL.y), T = tRow || ["", ""];
+    const n = Math.max(X.length, Y.length);
     let rows = "";
-    for (let i = 0; i < n; i++) rows += `<tr>${cell(xRows[i])}${cell(yRows[i])}</tr>`;
-    const t = tRow
-      ? `<tr class="trow"><td class="sym">$t$</td><td class="val ${tRow[1]}" colspan="3">${tRow[0] ? "$" + tRow[0] + "$" : ""}</td></tr>`
-      : "";
+    for (let i = 0; i < n; i++) rows += `<tr>${xyCell(X[i])}${xyCell(Y[i])}</tr>`;
+    const t = `<tr class="trow"><td class="sym">$t$</td><td class="val ${T[1] || ""}" colspan="3">${T[0] ? "$" + T[0] + "$" : ""}</td></tr>`;
     return `<table class="xy"><thead><tr><th colspan="2">x-world</th><th colspan="2">y-world</th></tr></thead><tbody>${rows}${t}</tbody></table>
-      <div class="xy-key"><span class="k a"></span>always true <span class="k q"></span>from the question <span class="k g"></span>goal</div>`;
+      ${XY_KEY}`;
+  }
+  // one motion along a line (x, or y when the rows use y_i): x_i, x_f, v_i, v_f, a, t
+  const varTable = (title, rows) => `<table class="xy"><thead><tr><th colspan="2">${title}</th></tr></thead><tbody>${
+    fullRows(rows, rows.some(r => r && r[0] === "y_i") ? FULL.y1 : FULL.x1).map(r => `<tr>${xyCell(r)}</tr>`).join("")}</tbody></table>${XY_KEY}`;
+  // two objects (or two parts of one trip) side by side, each with the full set of variables
+  function pairTable(aTitle, aRows, bTitle, bRows) {
+    const y = [...aRows, ...bRows].some(r => r && r[0] === "y_i"), A = fullRows(aRows, y ? FULL.y1 : FULL.x1), B = fullRows(bRows, y ? FULL.y1 : FULL.x1);
+    return `<table class="xy"><thead><tr><th colspan="2">${aTitle}</th><th colspan="2">${bTitle}</th></tr></thead><tbody>${
+      A.map((r, i) => `<tr>${xyCell(r)}${xyCell(B[i])}</tr>`).join("")}</tbody></table>${XY_KEY}`;
   }
 
   const num = (ask, sym, unit, value, extra = {}) => ({ type: "num", ask, sym, unit, value, ...extra });
@@ -946,5 +960,5 @@
     cliffAngled: { name: "Angled Launch: From a Height", gen: cliffAngled },
     workBackward: { name: "Angled Launch: Work Backward", gen: workBackward },
   };
-  window.PRACTICE_UTIL = { sf };
+  window.PRACTICE_UTIL = { sf, xyTable, varTable, pairTable, fullRows };
 })();
