@@ -889,6 +889,9 @@ table.lvars td.vval i { color: #555; }
 /* Misconception Check */
 .cmcard { border: 1px solid #999; margin: 0 0 16px; display: grid; grid-template-columns: minmax(0, 1fr) 190px; }
 .cmain { padding: 10px 14px; }
+/* the picture shows the answer, so it stays hidden until they agree or disagree (Riley 12-14) */
+.cmcard.cpre { grid-template-columns: minmax(0, 1fr); }
+.cmcard.cpre .cpic { display: none; }
 .cpic { border-left: 1px solid #999; display: flex; align-items: flex-start; padding-top: 24px !important; justify-content: center; padding: 8px; background: #f6f6f6; }
 .cclaim { font-size: 19px; margin: 4px 0; }
 .cchain { margin: 6px 0; padding: 0; list-style: none; }

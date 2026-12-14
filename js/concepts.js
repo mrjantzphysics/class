@@ -28,7 +28,8 @@
     book: GROUND() + `<rect x="40" y="62" width="100" height="6" fill="currentColor"/>` + BOX(72, 40, 36, 22) + T(56, 24, "v = 0 and a = 0"),
     signsSlow: GROUND() + BOX(70, 66, 40, 26) + arrow(115, 46, 165, 46, B) + T(132, 40, "v (+)", B) + arrow(65, 46, 15, 46, R) + T(22, 40, "a (−)", R) + T(30, 120, "opposite signs: slowing", undefined, 11),
     signsFast: GROUND() + BOX(70, 66, 40, 26) + arrow(65, 46, 15, 46, B) + T(22, 40, "v (−)", B) + arrow(65, 24, 25, 24, R) + T(30, 18, "a (−)", R) + T(30, 120, "same signs: speeding up", undefined, 11),
-    drop: GROUND(114) + [20, 46, 72, 98].map(y => ball(60, y, 4) + `<circle cx="120" cy="${y}" r="7" fill="currentColor"/><line x1="40" y1="${y}" x2="140" y2="${y}" stroke="${L}" stroke-dasharray="2 3"/>`).join("") + T(44, 10, "light", undefined, 11) + T(110, 10, "heavy", undefined, 11),
+    // equal time steps, gaps grow (y = 6 + 6.4 n^2) so the balls visibly speed up (Riley 12-14)
+    drop: GROUND(116) + [1, 2, 3, 4].map(n => 6 + 6.4 * n * n).map(y => ball(60, y, 4) + `<circle cx="120" cy="${y}" r="7" fill="currentColor"/><line x1="40" y1="${y}" x2="140" y2="${y}" stroke="${L}" stroke-dasharray="2 3"/>`).join("") + T(60, 125, "light", undefined, 11, "middle") + T(120, 125, "heavy", undefined, 11, "middle"),
     disp: GROUND(80) + arrow(20, 40, 160, 40, B) + arrow(160, 62, 104, 62, B) + T(80, 32, "5 m") + T(118, 76, "2 m") + T(10, 104, "distance 7 m, displacement 3 m", undefined, 11),
     straight: GROUND(80) + arrow(20, 56, 160, 56, B) + T(80, 48, "5 m") + T(10, 104, "distance 5 m, displacement 5 m", undefined, 11),
     lap: `<ellipse cx="90" cy="60" rx="70" ry="36" fill="none" stroke="currentColor" stroke-width="2"/>` + `<circle cx="90" cy="96" r="5" fill="${R}"/>` + T(70, 118, "start = finish", R, 11) + arrow(130, 30, 150, 44),
@@ -436,7 +437,7 @@
       body = [1, 2, 3].map(n => `<div class="cunit${n === u ? "" : " coff"}"><h2>${UNITS[n]}</h2><div class="clist">${IDEAS[n].map(r => `<div class="crow">${sv(r[2])}<div class="ctx"><p>${r[0]}</p><div class="cmis"><b>Misconception:</b> ${r[1]}</div></div></div>`).join("")}</div></div>`).join("");
     } else if (kind === "misconceptions") {
       body = `<h2>${UNITS[u]}</h2>` + CARDS[u].filter(x => keep(cls, x)).map((x, i) => `
-        <div class="cmcard" data-i="${i}"><div class="cmain">
+        <div class="cmcard cpre" data-i="${i}"><div class="cmain">
           <p class="cclaim">“${x.claim}”</p>
           <div class="cbtns"><button class="cb" data-ag="1">Agree</button><button class="cb" data-ag="0">Disagree</button></div>
           <div class="chide crev">
@@ -504,7 +505,7 @@
           card.querySelector(".cagr").innerHTML = b.dataset.ag === "0"
             ? `<span class="cok">✓ Right to disagree.</span> This is a common misconception.`
             : `<span class="cbad">✗ It sounds right, but it's a common misconception.</span>`;
-          card.querySelector(".crev").classList.remove("chide");
+          card.querySelector(".crev").classList.remove("chide"); card.classList.remove("cpre");
           return;
         }
       });
