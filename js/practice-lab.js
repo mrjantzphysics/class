@@ -27,11 +27,8 @@
   // steps and tables as the Unit 1-3 online keys), knowns written as symbols, then the parts are solved.
   const DG = window.DIAG, sb = DG.sub;
   const fig = svg => `<div class="sfig"><figure>${svg}</figure></div>`;
-  const XYKEY = `<div class="xy-key"><span class="k a"></span>always true <span class="k q"></span>from the question <span class="k g"></span>goal</div>`;
-  const cell = r => r ? `<td class="sym">$${r[0]}$</td><td class="val ${r[2] || ""}">${r[1] ? "$" + r[1] + "$" : ""}</td>` : "<td></td><td></td>";
-  const vtab = (title, rows) => `<table class="xy"><thead><tr><th colspan="2">${title}</th></tr></thead><tbody>${rows.map(r => `<tr>${cell(r)}</tr>`).join("")}</tbody></table>${XYKEY}`;
-  const xytab = (xr, yr, t) => `<table class="xy"><thead><tr><th colspan="2">x-world</th><th colspan="2">y-world</th></tr></thead><tbody>${xr.map((r, i) => `<tr>${cell(r)}${cell(yr[i])}</tr>`).join("")}` +
-    `<tr class="trow"><td class="sym">$t$</td><td class="val ${t[1] || ""}" colspan="3">${t[0] ? "$" + t[0] + "$" : ""}</td></tr></tbody></table>${XYKEY}`;
+  // Riley 12-14: "showing all the variables even if they're not used" -> the shared tables (js/practice.js) list the full set; blank = not needed
+  const vtab = window.PRACTICE_UTIL.varTable, xytab = window.PRACTICE_UTIL.xyTable;
   const EQS = (...e) => S.lines(e) + S.say("From your equation sheet.");
   const KEQ = { pos: "x_f = \\tfrac{1}{2}at^2 + v_i t + x_i", vel: "v_f = at + v_i", v2: "v_f^2 = v_i^2 + 2a(x_f - x_i)" };
   const YEQ = { pos: "y_f = \\tfrac{1}{2}at^2 + v_i t + y_i" };
@@ -256,11 +253,11 @@
     const p = { title: "Calculate the buggy's speed", intro: `A buggy drives at a steady speed between two tape marks ${M(d)} apart ($d$). You time it from the first mark to the second ($t$).` };
     const build = rows => { const tt = rows[0][0], v = d / tt;
       return sheet().setup(setup1("Origin at the first tape mark, forward is +. It drives at a steady speed, so $a = 0$.",
-          vtab("Variables", [["x_i", "0", "q"], ["x_f", "d", "q"], ["v", "?", "g"], ["a", "0", "q"], ["t", "t", "q"]]),
+          vtab("Variables", [["x_i", "0", "q"], ["x_f", "d", "q"], ["v_i", "?", "g"], ["a", "0", "q"], ["t", "t", "q"]]),
           "Steady speed: the position equation with $a = 0$ gives $v$.", [KEQ.pos]))
         .G("Speed", tg(num("Calculate the buggy's speed ($v$)", "v", U.ms, v), vTraps(d, tt),
         ["Not quite. How far does it go, and how long does that take?", "Steady speed: $x_f = vt + x_i$. It goes $d$ in your time $t$, so $d = vt$."]),
-        [S.say("Start from the position equation. Use the table: $x_f = d$, and $a = 0$ at a steady speed:"), S.lines([KEQ.pos, "d = vt"]),
+        [S.say("Start from the position equation. Use the table: $x_f = d$, $a = 0$ at a steady speed, and the speed $v_i$ is $v$:"), S.lines([KEQ.pos, "d = vt"]),
           S.say("Solve for $v$. Then substitute your distance and time:"), S.lines(["v = \\dfrac{d}{t}", `v = \\dfrac{${F(d, 2)}}{${F(tt, 2)}}`, `v = ${q(v, U.ms)}`])]).done(); };
     return withLab(p, build, { kind: "track", d, len: d + 0.3, meas: "stopwatch", runBtn: "Start the buggy", demoBtn: "Start the buggy",
       trials: { one: true, rows: [{ label: "Time from the first mark to the second, <i>t</i> (s)", vals: [+(d / v0).toFixed(2)] }] } });
