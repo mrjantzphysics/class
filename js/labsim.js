@@ -80,10 +80,12 @@
   SC.table = (lab, api) => {
     // Riley 12-14: a bigger ramp at the left end of the table; the marble starts at its top and rolls down it, then has room
     // on the tabletop before the first tape mark, so there's time to press Release and then start the stopwatch
-    const RW = 0.45, RH = 0.20, A0 = RW + 0.45, W = 640, H = 255, fy = 230, Lt = A0 + lab.roll + 0.20;
+    const RW = 0.45, RH = 0.20, A0 = RW + 0.90, W = 640, H = 255, fy = 230, Lt = A0 + lab.roll + 0.20;
     const sc = Math.min(165 / lab.hmax, (W - 50) / (Lt + lab.xmax));
     const ex = 20 + Lt * sc, X = m => ex + m * sc, Y = m => fy - m * sc, TX = m => 20 + m * sc;
-    const SLOW = 4, h = lab.h, rr = 5, Ls = Math.hypot(RW, RH), sx0 = 0.04;   // sx0: the start spot, measured down the slope from the top
+    const T0 = lab.trials.rows[0].vals, v0 = lab.roll / (T0.reduce((a, b) => a + b, 0) / T0.length);   // the marble's true tabletop speed
+    const SLOW = 4, h = lab.h, rr = 5, Ls = Math.hypot(RW, RH), sx0 = Math.max(0.02, Ls - 0.7 * v0 * v0 / G * Ls / RH);   // sx0: the start spot, measured down the slope from the top
+    const keep = lab.check && lab.check.actual ? lab.check.actual / (v0 * Math.sqrt(2 * lab.h / G)) : 1;   // the speed kept after friction on the last stretch of tabletop
     const onRamp = sl => { const f = sl / Ls, cs = RW / Ls, sn = RH / Ls;   // the marble's center a distance sl down the slope
       return [TX(f * RW) + rr * sn, Y(h) - (1 - f) * RH * sc - rr * cs]; };
     // Riley 12-13: the marble starts from the same spot on the small ramp, so every trial leaves at the same speed
@@ -98,13 +100,15 @@
     const start = () => ball(...onRamp(sx0));
     // the marble rolls down the small ramp and along the tabletop (real time, so the stopwatch works), then flies off the edge in slow motion
     const fly = (vx, extra, done) => {
-      const rampT = 2 * (Ls - sx0) / vx, rollT = rampT + (Lt - RW) / vx, tEnd = Math.sqrt(2 * h / G), dur = rollT + tEnd * SLOW;
+      const ve = vx * keep, x2 = A0 + lab.roll, tDec = 2 * (Lt - x2) / (vx + ve), ad = (vx - ve) / tDec;
+      const rampT = 2 * (Ls - sx0) / vx, t2 = rampT + (x2 - RW) / vx, rollT = t2 + tDec, tEnd = Math.sqrt(2 * h / G), dur = rollT + tEnd * SLOW;
       let slow = false;
       play(api.el, dur, 1, t => {
         let x, y;
         if (t < rampT) [x, y] = onRamp(sx0 + 0.5 * (vx / rampT) * t * t);   // speeding up down the slope, from rest to v_x
-        else if (t < rollT) { x = TX(RW + vx * (t - rampT)); y = Y(h) - rr; }
-        else { if (!slow) { slow = true; api.note("Slow motion in the air"); } const tt = (t - rollT) / SLOW; x = X(vx * tt); y = Math.min(Y(h - 0.5 * G * tt * tt) - 5, fy - 5); }
+        else if (t < t2) { x = TX(RW + vx * (t - rampT)); y = Y(h) - rr; }
+        else if (t < rollT) { const u = t - t2; x = TX(x2 + vx * u - 0.5 * ad * u * u); y = Y(h) - rr; }
+        else { if (!slow) { slow = true; api.note("Slow motion in the air"); } const tt = (t - rollT) / SLOW; x = X(ve * tt); y = Math.min(Y(h - 0.5 * G * tt * tt) - 5, fy - 5); }
         api.draw(extra(t >= dur - 1e-9) + ball(x, y));
       }, done);
     };
@@ -118,7 +122,7 @@
         // off the paper, it still lands somewhere: mark it, so the student can read it and see how far off the prediction was
         const dot = on ? `<circle cx="${X(c.actual)}" cy="${fy - 4}" r="2.6" fill="#222"/>` : `<path d="M${X(c.actual) - 4} ${fy - 8} l8 8 M${X(c.actual) + 4} ${fy - 8} l-8 8" stroke="${RED}" stroke-width="2"/>`;
         api.note("");
-        fly(c.actual / tf, end => paper + (end ? dot : ""), () => {
+        fly(v0, end => paper + (end ? dot : ""), () => {
           api.draw(paper + dot + zoomH(c.actual, 70, fy - 112, 260, on ? "Zoom: meter stick at the dot" : "Zoom: meter stick where it landed"));
           done(on ? "The marble left a dot on the paper. Read the meter stick at the dot (zoomed in), then record it in (d)."
             : "The marble missed the paper and landed at the ×. Read the meter stick where it landed (zoomed in), then record it in (d).");
@@ -239,7 +243,7 @@
       for (let i = 0; i < n; i++) d += ` L${hx + (i % 2 ? -8 : 8)},${(top + 8 + (i + 0.5) * zl).toFixed(1)}`;
       return `<path d="${d} L${hx},${yb - 8} L${hx},${yb}" fill="none" stroke="#333" stroke-width="1.6"/>`; };
     const mass = len => { const yb = top + len * px; return ln(hx, yb, hx, yb + 6, { w: 1.4 }) + `<rect x="${hx - 17}" y="${yb + 6}" width="34" height="30" rx="2" fill="#9aa5b1" stroke="#000"/>` + tx(hx, yb + 26, "m", { s: 13, i: 1, c: "#fff" }) + tx(hx - 24, yb + 26, `${F(lab.m, 3)} kg`, { s: 10, a: "end", c: "#555" }); };
-    const osc = t => lab.L1 - (lab.L1 - lab.L0) * Math.exp(-2.2 * t) * Math.cos(2 * Math.PI * 1.4 * t);
+    const osc = t => lab.L1 - (lab.L1 - lab.L0) * Math.exp(-2.2 * t) * Math.cos(Math.sqrt(G / (lab.L1 - lab.L0)) * t);
     const draw = (len, hung, read) => api.draw(spring(len) + (hung ? mass(len) : "") + (read ? ln(hx + 2, top + len * px, sx, top + len * px, { c: RED, w: 1.2, d: 1 }) + zoomV(len, 380, 30, 220, "Zoom: meter stick at the bottom of the spring", "bottom of the spring", -1) : ""));
     return {
       W, H, base, idle: () => draw(lab.L0, false, false),
@@ -324,19 +328,22 @@
     const cellAt = (r, i) => dataEl.querySelector(`.lcell[data-r="${r}"][data-i="${i}"]`);
     const cells = dataEl ? [...dataEl.querySelectorAll(".lcell")] : [];
     const rows = () => lab.trials.rows.map((r, j) => [...Array(nc).keys()].map(i => parseFloat((cellAt(j, i).value || "").replace(/[−–]/g, "-"))));
-    const full = () => !lab.trials || rows().every(r => r.every(v => isFinite(v) && v > 0));
+    // physics check 12-14: a length typed in centimeters (16.5 for 0.165 m) is caught instead of giving an impossible answer
+    const tooBig = () => !!lab.trials && rows().some((r, j) => lab.trials.rows[j].max && r.some(v => isFinite(v) && v > lab.trials.rows[j].max));
+    const METERS = "Enter lengths in meters: for example, 16.5 cm is 0.165 m.";
+    const full = () => !lab.trials || (!tooBig() && rows().every(r => r.every(v => isFinite(v) && v > 0)));
     // Show solution (Riley 12-13): every lab problem opens it only after the demo and the student's own data
     lab.ready = () => !!lab.demoed && (!dataEl || full());
     const warn = dataEl ? dataEl.querySelector(".lwarn") : null;
     lab.warn = quiet => {   // says what to do first; returns the message so the page can show it by the button too (quiet: no scrolling)
       if (!lab.demoed) { const w = demoEl.querySelector(".lwarn"); w.textContent = "Watch the demo run first."; if (!quiet) w.scrollIntoView({ block: "nearest" }); return "Watch the demo run first."; }
       if (!dataEl) return "";
-      const m = nc === 1 ? "Take your measurements and fill in the table first. The answers and the solution use your data." : "Collect your 3 trials and fill in the table first. The answers and the solution use your data.";
+      const m = tooBig() ? METERS : nc === 1 ? "Take your measurements and fill in the table first. The answers and the solution use your data." : "Collect your 3 trials and fill in the table first. The answers and the solution use your data.";
       warn.textContent = m; if (!quiet) warn.scrollIntoView({ block: "nearest" }); return m;
     };
     if (dataEl) {
       Dc = scene(dataEl, lab, "data", W => sw ? `<g class="lswg">${lcd(W - 150, 6, "Stopwatch (s)", F(swNow(), 2))}</g>` : "");
-      const changed = () => { if (full()) { lab.update(rows()); warn.textContent = ""; lab.got = true; state(); } };
+      const changed = () => { if (full()) { lab.update(rows()); warn.textContent = ""; lab.got = true; state(); } else if (tooBig()) warn.textContent = METERS; };
       cells.forEach(c => c.addEventListener("input", changed));
       const flash = c => { c.classList.add("new"); setTimeout(() => c.classList.remove("new"), 800); };
       const runs = {};
