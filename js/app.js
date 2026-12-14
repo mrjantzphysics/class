@@ -232,10 +232,10 @@
       if ((window.MIDTERM || {})[c.id]) ls.push(f.view === "hgmid" ? `<b>Midterm review</b>` : f.view === "hgmc" && !f.only ? `<a href="#${c.id}-midterm">Midterm review</a> › <b>Multiple Choice Practice</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       else if (c.midterm) ls.push(f.view === "midterm" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       if (!c.ps && c.id !== "apc" && window.PRACTICE) ls.push(f.view === "onlinehub" ? `<b>Online Practice</b>` : `<a href="#${c.id}-online">Online Practice</a>`);
-      if (c.id === "apc" && window.APC_FRQ) ls.push(f.view === "frqpage" ? `<b>Past AP FRQs</b>` : `<a href="#${c.id}-frq">Past AP FRQs</a>`);
-      if (c.id === "apc" && window.APC_MC && window.APC_FRQ) ls.push(f.view === "mcpage" ? `<b>Past AP MC</b>` : `<a href="#${c.id}-mc">Past AP MC</a>`);
       if (!c.ps && (SITE.labs || {})[c.id]) ls.push(f.view === "labs" ? `<b>Labs</b>` : `<a href="#${c.id}-labs">Labs</a>`);
-      if (c.id === "apc" && window.APC_AP) ls.push(f.view === "apprep" ? `<b>AP Exam</b>` : `<a href="#${c.id}-ap">AP Exam</a>`);
+      // Riley 12-14: one "AP Exam" item; its page has tabs for exam info, past FRQs and past MC (apTabs).
+      if (c.id === "apc" && apTabList(c).length) { const on = apTabList(c).some(t => t[0] === f.view), first = apTabList(c)[0][2];
+        ls.push(on ? `<b>AP Exam</b>` : `<a href="${first}">AP Exam</a>`); }
       row2 = `<div class="nav2">${ls.join('<span class="sep">|</span>')}</div>`;
     }
     navEl.innerHTML = `
@@ -279,6 +279,21 @@
       </table>`;
   }
 
+  // AP Exam hub (Riley 12-14): the exam page, Past AP FRQs and Past AP MC share one menu item and a tab strip.
+  // Each tab keeps its own address (#apc-ap, #apc-frq, #apc-mc), so old links still work.
+  function apTabList(c) {
+    const t = [];
+    if (window.APC_AP) t.push(["apprep", "The Exam", `#${c.id}-ap`]);
+    if (window.APC_FRQ) t.push(["frqpage", "Past AP FRQs", `#${c.id}-frq`]);
+    if (window.APC_MC && window.APC_FRQ) t.push(["mcpage", "Past AP MC", `#${c.id}-mc`]);
+    return t;
+  }
+  function apTabs(c, cur) {
+    const t = apTabList(c);
+    return `<h2 class="first">AP Physics C: Mechanics Exam</h2>
+      ${t.length < 2 ? "" : `<div class="tabs" role="tablist">${t.map(([id, label, href]) => id === cur ? `<span class="on">${label}</span>` : `<span><a href="${href}">${label}</a></span>`).join("")}</div>`}`;
+  }
+
   // Past AP FRQs index (Riley 12-13): every Mechanics FRQ we have, one row each, sorted by CED unit and topic.
   // Data: APC_FRQ.index in js/units/apc-frq.js. Each row lists its CED topics (main topic first) and opens the question,
   // its Scoring Guidelines (College Board, public) and, for questions from Riley's work-energy packet, our Full Solutions.
@@ -296,7 +311,7 @@
     const extra = (F.extra || []).map(f => `<li><a href="${f.url}" target="_blank" rel="noopener">${esc(f.title)}</a>${f.note ? ` <span class="small">(${esc(f.note)})</span>` : ""}${(f.keys || []).map(k => ` · ${linkList([k], "")}`).join("")}</li>`).join("");
     const opts = Object.keys(U).filter(u => used.some(k => unitOf(k) === +u)).map(u => `<optgroup label="Unit ${u}: ${esc(U[u])}">
         <option value="u${u}">Unit ${u}: all topics</option>${used.filter(k => unitOf(k) === +u).map(k => `<option value="${k}">${esc(tname(k))}</option>`).join("")}</optgroup>`).join("");
-    app.innerHTML = `<h2 class="first">Past AP Free-Response Questions</h2>
+    app.innerHTML = `${apTabs(c, "frqpage")}
       <p>Every past AP Physics C: Mechanics free-response question, sorted by the units and topics of the College Board course description (CED). Each question is listed under its main topic, and the CED topics column lists every topic it uses. Open a question, then check your work with its scoring guidelines. Time yourself: about 20–25 minutes per question.</p>
       <h3>All past FRQs</h3>
       <p class="frqctl">Topic <select id="fTopic"><option value="">All units and topics</option>${opts}<option value="lab">Lab questions (any unit)</option></select>
@@ -383,7 +398,7 @@
     const opts = Object.keys(U).filter(u => used.some(k => unitOf(k) === +u)).map(u => `<optgroup label="Unit ${u}: ${esc(U[u])}">
         <option value="u${u}">Unit ${u}: all topics</option>${used.filter(k => unitOf(k) === +u).map(k => `<option value="${k}">${esc(tname(k))}</option>`).join("")}</optgroup>`).join("");
     const n = s => rows.filter(r => r.src === s).length;
-    app.innerHTML = `<h2 class="first">Past AP Multiple-Choice Questions</h2>
+    app.innerHTML = `${apTabs(c, "mcpage")}
       <div class="box"><b class="t">Why there are so few</b>
         <p>College Board almost never releases AP multiple-choice questions. They reuse them on later exams and in AP Classroom, so they keep them secure. The only official AP Physics C: Mechanics multiple-choice questions that College Board posts publicly are the ones below: one released exam from 1998, one public practice exam from 2012, and the sample questions in the course description. That is ${rows.length} questions in all.</p>
         <p>For more multiple-choice practice, use the Topic Questions and Progress Checks in AP Classroom and the problem sets on each unit page.</p></div>
@@ -436,7 +451,7 @@
     const rev = u => { const g = u.topics.find(g => g.label === "Review"); const pr = g ? g.practice || [] : []; return g ? [...pr.slice(0, 1), ...(g.keys || []), ...pr.slice(1)] : []; };   // keys belong to the first set
     const tbl = (head, rows) => `<table class="seq sched"><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</table>`;
     app.innerHTML = `
-      <h2 class="first">AP Physics C: Mechanics Exam</h2>
+      ${apTabs(c, "apprep")}
       <p class="examwhen"><b>Exam:</b> ${esc(A.when)}${left > 0 ? ` <span class="small">(${left} day${left === 1 ? "" : "s"} away)</span>` : ""}<br><b>Review session:</b> ${esc(A.session)}</p>
       <h3>The exam</h3>
       ${tbl(["Section", "Questions", "Time", "Score"], A.format.map(r => r.map(esc)))}
@@ -461,8 +476,6 @@
       </table>
       <h3>More practice</h3>
       <ul class="cell">
-        ${window.APC_FRQ ? `<li><a href="#${c.id}-frq">Past AP FRQs</a>, sorted by unit</li>` : ""}
-        ${window.APC_MC ? `<li><a href="#${c.id}-mc">Past AP MC</a>, the few public multiple-choice questions, by topic</li>` : ""}
         ${c.midterm ? `<li><a href="#${c.id}-midterm">Midterm Review</a> (Units 1–3)</li>` : ""}
         ${[...((SITE.everyday || {})[c.id] || []).filter(f => /equation/i.test(f.title)), ...((SITE.landingLinks || {})[c.id] || []), ...(A.links || [])].map(f => `<li>${fileLink(f)}</li>`).join("")}
       </ul>`;
