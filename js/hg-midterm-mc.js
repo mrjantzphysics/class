@@ -1224,7 +1224,7 @@
         if (n >= want) break;
         let made = null; for (let k = 0; k < 6 && !made; k++) made = b.make();
         if (!made) continue;
-        const cap = Math.min(want - n, cls === "general" && LEVEL(b) === 2 ? 1 : 2);   // at most 2 questions from one figure per test (general Target: 1, Riley 12-14), so a test covers more ideas
+        const cap = Math.min(want - n, 2);   // at most 2 questions from one figure per test, so a test covers more ideas
         made.qs.forEach((q, i) => { q.qi = i; });
         if (made.qs.length > cap) { const keep = shuf(made.qs.map((_, i) => i)).slice(0, cap).sort((x, y) => x - y); made.qs = keep.map(i => made.qs[i]); }
         if (chal) made.qs.forEach(q => { q.chal = true; });
@@ -1245,12 +1245,7 @@
       const first = order.filter(b => GRAPH.has(b.id)).slice(0, gmin);
       const hmin = cls === "honors" ? Math.max(0, (HMIN[u] || 0) - first.filter(b => b.lv === "h").length) : 0;
       const firstH = order.filter(b => b.lv === "h" && !first.includes(b)).slice(0, hmin);
-      let rest = order.filter(b => !first.includes(b) && !firstH.includes(b));
-      // Riley 12-14: "shade general towards more basic questions". After the graph minimum, general takes Basic before Target
-      // (fresh Basic, fresh Target, then ones already seen), so Target questions come mostly from the graph-reading ones.
-      if (cls === "general") { const B = x => LEVEL(x) === 1, f = rest.filter(x => fresh.includes(x));
-        const o = rest.filter(x => !fresh.includes(x)); rest = [...f.filter(B), ...f.filter(x => !B(x)), ...o.filter(B), ...o.filter(x => !B(x))]; }
-      const list = [...first, ...firstH, ...rest];
+      const list = [...first, ...firstH, ...order.filter(b => !first.includes(b) && !firstH.includes(b))];
       take(list, quota[u] - cgot, u, false);
     });
     const out = shuf(groups);
