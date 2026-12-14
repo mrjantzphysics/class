@@ -32,7 +32,7 @@
     g: vr("g", "g", [0, 1, -2], 9.8, 9.8), h: vr("h", "h", [0, 1, 0], 0.8, 1.1), h2: vr("h_2", "h_2", [0, 1, 0], 0.3, 0.6, ["h2"]), hc: vr("h_c", "h_c", [0, 1, 0], 0.05, 0.3, ["hc"]),
     dx: vr("Δx", "\\Delta x", [0, 1, 0], 0.3, 1, ["dx", "Deltax"]), vx: vr("v_x", "v_x", [0, 1, -1], 0.6, 1.6, ["vx"]),
     F: vr("F", "F", [1, 1, -2], 1, 3), m: vr("m", "m", [1, 0, 0], 0.5, 1.5),
-    mc: vr("m_c", "m_c", [1, 0, 0], 0.25, 1, ["mc"]), mh: vr("m_h", "m_h", [1, 0, 0], 0.03, 0.15, ["mh"]), mX: vr("m_X", "m_X", [1, 0, 0], 0.2, 0.9, ["mX", "mx", "m_x"]),
+    mc: vr("m_c", "m_c", [1, 0, 0], 0.25, 1, ["mc"]), mh: vr("m_h", "m_h", [1, 0, 0], 0.03, 0.15, ["mh"]), mX: vr("m_b", "m_b", [1, 0, 0], 0.2, 0.9, ["mb", "mB", "m_B"]),
   };
 
   // the experiment's true trial values (a little run-to-run scatter); the student measures these
@@ -540,27 +540,27 @@
     const fit = fitLine(pts), m = +F(fit.m, 3), mXc = m - mc;
     const actual = +(mX * (1 + sgn() * rnd(0.005, 0.04, 3))).toFixed(3);
     const p = { title: "Calculate a mass from force and acceleration data",
-      intro: `Mystery mass X sits on a Smart Cart with a mass of $${kgU(mc)}$ ($m_c$). You record a graph of force vs. acceleration while the group pushes and pulls the cart by its force sensor hook, then use Linear Fit. Ignore friction.`,
+      intro: `A block of unknown mass ($m_b$) sits on a Smart Cart with a mass of $${kgU(mc)}$ ($m_c$). You record a graph of force vs. acceleration while the group pushes and pulls the cart by its force sensor hook, then use Linear Fit. Ignore friction.`,
       target: "within 10%" };
     const build = () => {
-      const s = sheet().pre(S.say("Net force on the cart with X (+ in the direction of the push): $\\Sigma F_x = F = (m_c + m_X)a$. On a force vs. acceleration graph, that is a straight line through the origin."));
-      if (H) s.H("The slope", { ask: "Derive an expression for the slope of the force vs. acceleration line in terms of $m_c$ and $m_X$, then use Linear Fit to solve", sym: "\\text{slope}", tex: "m_c + m_X", vars: [X.mc, X.mX], f: x => x["m_c"] + x["m_X"], u: [1, 0, 0],
-          traps: [[x => x["m_X"], "The push accelerates the cart and X together, so the slope is the total mass."], [x => 1 / (x["m_c"] + x["m_X"]), "Upside down: force is on the vertical axis, so the slope is force divided by acceleration."]],
-          guide: ["Not quite. Start from the net force equation for the cart with X on it.", "$F = (m_c + m_X)a$ has the form $y = mx$, with force on the vertical axis and acceleration on the horizontal axis."],
-          steps: [S.say("Start from the net force equation. It has the form $y = mx$ with $F$ on the vertical axis and $a$ on the horizontal axis:"), S.lines(["F = (m_c + m_X)a", "\\text{slope} = m_c + m_X"])] },
+      const s = sheet().pre(S.say("Net force on the cart and block (+ in the direction of the push): $\\Sigma F_x = F = (m_c + m_b)a$. On a force vs. acceleration graph, that is a straight line through the origin."));
+      if (H) s.H("The slope", { ask: "Derive an expression for the slope of the force vs. acceleration line in terms of $m_c$ and $m_b$, then use Linear Fit to solve", sym: "\\text{slope}", tex: "m_c + m_b", vars: [X.mc, X.mX], f: x => x["m_c"] + x["m_b"], u: [1, 0, 0],
+          traps: [[x => x["m_b"], "The push accelerates the cart and block together, so the slope is the total mass."], [x => 1 / (x["m_c"] + x["m_b"]), "Upside down: force is on the vertical axis, so the slope is force divided by acceleration."]],
+          guide: ["Not quite. Start from the net force equation for the cart and block.", "$F = (m_c + m_b)a$ has the form $y = mx$, with force on the vertical axis and acceleration on the horizontal axis."],
+          steps: [S.say("Start from the net force equation. It has the form $y = mx$ with $F$ on the vertical axis and $a$ on the horizontal axis:"), S.lines(["F = (m_c + m_b)a", "\\text{slope} = m_c + m_b"])] },
         { unit: U.kg, value: m, o: { tol: 0.01 }, traps: [[1 / m, "Upside down: the slope is rise over run, force divided by acceleration."]], lines: [`\\text{slope} = ${q(m, U.kg)}`] });
-      else s.G("What the slope means", Object.assign(choice("What does the slope of the force vs. acceleration line tell you?", ["The total mass of the cart and X", "The mass of X alone", "The net force", "The acceleration"], 0),
-            { why: [null, "The cart moves too. The push accelerates the cart and X together.", "Force is on the vertical axis. The slope is rise over run: force divided by acceleration.", "Acceleration is on the horizontal axis. The slope is rise over run: force divided by acceleration."] }),
-          [S.say("Start from the net force equation and solve for the total mass:"), S.lines(["F = (m_c + m_X)a", "m_c + m_X = \\dfrac{F}{a}"]), S.say("Force divided by acceleration is rise over run on this graph, so the slope is the total mass of the cart and X.")])
+      else s.G("What the slope means", Object.assign(choice("What does the slope of the force vs. acceleration line tell you?", ["The total mass of the cart and block", "The mass of the block alone", "The net force", "The acceleration"], 0),
+            { why: [null, "The cart moves too. The push accelerates the cart and block together.", "Force is on the vertical axis. The slope is rise over run: force divided by acceleration.", "Acceleration is on the horizontal axis. The slope is rise over run: force divided by acceleration."] }),
+          [S.say("Start from the net force equation and solve for the total mass:"), S.lines(["F = (m_c + m_b)a", "m_c + m_b = \\dfrac{F}{a}"]), S.say("Force divided by acceleration is rise over run on this graph, so the slope is the total mass of the cart and block.")])
         .G("The slope", tg(num("Use Linear Fit. What is the slope?", "\\text{slope}", U.kg, m, { tol: 0.01 }), [[1 / m, "Upside down: the slope is rise over run, force divided by acceleration."]], ["Not quite. Click Linear Fit and read the slope from its box.", "The slope is the m value in the Linear Fit box."]),
           [S.say("Linear Fit gives the slope of the force vs. acceleration line:"), S.lines([`\\text{slope} = ${q(m, U.kg)}`])]);
-      s.G("Mystery mass", tg(num("Calculate the mystery mass ($m_X$)", "m_X", U.kg, mXc, { tol: 0.02 }), [[m, "That's the total mass of the cart and X. Subtract the cart's mass."], [m + mc, "The slope already includes the cart. Subtract the cart's mass; don't add it."]],
-          ["Not quite. The slope is the total mass. Which part of it is X?", "$\\text{slope} = m_c + m_X$, so $m_X = \\text{slope} - m_c$."]),
-        [S.lines(["\\text{slope} = m_c + m_X", "m_X = \\text{slope} - m_c", `m_X = ${F(m, 3)} - ${F(mc, 3)}`, `m_X = ${q(mXc, U.kg)}`])]);
+      s.G("Mass of the block", tg(num("Calculate the mass of the block ($m_b$)", "m_b", U.kg, mXc, { tol: 0.02 }), [[m, "That's the total mass of the cart and block. Subtract the cart's mass."], [m + mc, "The slope already includes the cart. Subtract the cart's mass; don't add it."]],
+          ["Not quite. The slope is the total mass. Which part of it is the block?", "$\\text{slope} = m_c + m_b$, so $m_b = \\text{slope} - m_c$."]),
+        [S.lines(["\\text{slope} = m_c + m_b", "m_b = \\text{slope} - m_c", `m_b = ${F(m, 3)} - ${F(mc, 3)}`, `m_b = ${q(mXc, U.kg)}`])]);
       return s.check({ pred: mXc, actual, dpA: 3, kind: "pct", limit: 10 }).done();
     };
     return withLab(p, build, { kind: "sparkFA", pts, fit: { m, b: fit.b }, Fmax: Math.max(1, Math.ceil(m0 * 2.6 * 2) / 2),
-      check: { actual, ask: "Put X on the balance.", btn: "Weigh X" } });
+      check: { actual, ask: "Put the block on the balance.", btn: "Weigh the block" } });
   }
 
   // 4C. Acceleration and tension for a cart pulled by a hanging mass (honors; check run: the Smart Cart's v-t graph, within 10%)
