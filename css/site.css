@@ -943,4 +943,3 @@ a.mpgo { margin-top: auto; padding-top: 6px; font-weight: bold; color: var(--acc
 .mpb p.mpat { margin: 6px 0 2px; font-weight: bold; }
 .mstar li { margin: 3px 0; padding-left: 1.3em; text-indent: -1.3em; }
 .mstar li::before { content: "★ "; color: var(--acc); }
-.tsubs{font-size:13px;color:#666;margin-top:2px;font-weight:normal}

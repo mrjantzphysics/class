@@ -1031,7 +1031,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       "2.8": "horizLaunch perpWalk fromComponents", "2.9": "horizLaunch speedUp", "2.10": "components trigSides", "2.11": "angledSplit tossUp horizLaunch",
       "3.1": "components scalarVector", "3.2": "speedUp normalForce drawFBD", "3.3": "components levelPull speedUp", "3.4": "levelPull speedUp rampFrictionless" }
   };
-  const warmTypes = (c, it) => (((WARM[c.id] || {})[it.sec] || "").split(" ")).filter(k => PRACTICE[k]);
+  const warmTypes = (c, it) => {   // a merged section (it.olds, Unit 2) uses its old sections' skills, minus what it teaches itself
+    const w = WARM[c.id] || {}, ks = [...new Set((it.olds || [it.sec]).flatMap(s => (w[s] || "").split(" ")))];
+    return ks.filter(k => PRACTICE[k] && !(it.olds && (it.practice || []).includes(k)));
+  };
   // three problems, one each from three of the section's older skills (all of them when there are three or fewer)
   const warmSeq = (c, it) => { const ks = shuffle(warmTypes(c, it)); return ks.length >= 3 ? ks.slice(0, 3) : ks.length ? [...ks, ...shuffle(ks)].slice(0, Math.max(2, ks.length)) : []; };
   const warmName = it => `Warm-Up: Skills ${it.sec} Uses`;
@@ -1139,13 +1142,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   function topicList(u, c) {
     const rows = [];
     u.topics.forEach(g => {
-      if (g.secs) g.secs.forEach(([n, ti, href, subs]) => rows.push([n, ti, href, false, subs]));
+      if (g.secs) g.secs.forEach(([n, ti, href]) => rows.push([n, ti, href, false]));
       else rows.push(["", g.title, g.href, true]);
     });
     const tc = s => { const o = String(s).split(" "); return titleCase(s).split(" ").map((w, i) => o[i] && o[i].length === 1 ? o[i] : w).join(" "); };   // keep "x and y"
     // Riley 12-08: a basic table like the other tabs (Section | Topic link).
     const arw = t => { const w = String(t).split(" "), last = w.pop(); return `${esc(w.join(" "))}${w.length ? " " : ""}<span class="nowrap">${esc(last)}&nbsp;<span aria-hidden="true">›</span></span>`; };
-    const tr = ([n, ti, href, , subs]) => `<tr><td class="nowrap">${esc(n)}</td><td><a class="topic" href="${href}">${arw(tc(ti))}</a>${subs && subs.length ? `<div class="tsubs">${subs.map(x => esc(tc(x))).join(" · ")}</div>` : ""}</td></tr>`;
+    const tr = ([n, ti, href]) => `<tr><td class="nowrap">${esc(n)}</td><td><a class="topic" href="${href}">${arw(tc(ti))}</a></td></tr>`;
     const secs = rows.filter(r => r[2] && !r[3]), other = rows.filter(r => r[2] && r[3]);
     // Riley 12-08: review and test rows go in their own table below the sections.
     return `<table class="seq sched topics tsimple"><tr><th>Section</th><th>Topic</th></tr>${secs.map(tr).join("")}</table>
@@ -1301,7 +1304,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const exs = examplesByType(c, it);
     const online = practiceLinks(c.id, itemId(it), it.practice);
     const sims = it.sims || [];
-    const days = ((u.schedule || {}).days || []).filter(r => r[0] !== "break" && r[3] === itemId(it));
+    const ali = (SITE.idAlias || {})[c.id] || {}, days = ((u.schedule || {}).days || []).filter(r => r[0] !== "break" && (ali[r[3]] || r[3]) === itemId(it));
     const card = (h, body) => body ? `<div class="hcard2"><h2>${h}</h2>${body}</div>` : "";
     const list = ls => ls.length ? `<ul>${ls.map(l => `<li>${lk(l)}${l.keys && l.keys.length ? `<ul class="keys">${l.keys.map(k => `<li>${lk(k)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>` : "";
     return `<div class="hub">
@@ -2174,6 +2177,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     }
     const h0 = decodeURIComponent(raw);
     if (/-3-3-3-4/.test(h0)) { location.replace("#" + h0.replace("-3-3-3-4", "-3-3")); return; }   // 3.3 and 3.4 were one page until 12-08
+    const al = (SITE.idAlias || {}), m0 = h0.match(/^([a-z]+)-(.*)$/);   // merged sections (Unit 2, 12-14): old page links redirect
+    if (m0 && al[m0[1]]) for (const k of Object.keys(al[m0[1]]).sort((x, y) => y.length - x.length)) {
+      const rest = m0[2];
+      if (rest === k || rest.startsWith(k + "-practice") || rest === k + "-mix" || rest === k + "-warmup") { location.replace(`#${m0[1]}-${al[m0[1]][k]}${rest.slice(k.length)}`); return; }
+    }
     const f = find(h0);
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
