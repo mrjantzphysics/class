@@ -111,6 +111,14 @@ window.DECKS = {
  },
  "g2ang": {
   "pdf": "general/unit2/Sections_2.10-2.11_Angled_Launches_General.pdf"
+ },
+ "h2dts": {
+  "pdf": "honors/unit2/Unit2_Derive_Then_Solve_Honors.pdf",
+  "name": "Derive, Then Solve"
+ },
+ "g2dts": {
+  "pdf": "general/unit2/Unit2_Derive_Then_Solve_General.pdf",
+  "name": "Derive, Then Solve"
  }
 };
 window.deckHref = id => DECKS[id] ? "files/" + DECKS[id].pdf : null;
