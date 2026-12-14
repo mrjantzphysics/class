@@ -30,7 +30,7 @@
       Q("On a velocity–time graph, Phoebe's line and Ivy's line cross at t = 3 s. Which must be true at t = 3 s?", ["they are side by side", "they have the same velocity", "they have the same acceleration", "they have both stopped"], 1,
         [["Crossing lines mean the same place.", "That's for an x–t graph. On a v–t graph, crossing means the same velocity."], null, ["Crossing means the same slope.", "The lines cross at an angle, so the slopes (accelerations) are different."], ["Crossing means $v = 0$.", "They only stop if the lines cross on the time axis."]]),
       Q("On a position–time graph, the lines for two runners cross at t = 6 s. At t = 6 s, the runners", ["are at the same place", "have the same velocity", "have the same acceleration", "have both stopped"], 0,
-        [null, ["Crossing always means the same velocity.", "On an x–t graph, crossing means the same position. Velocity is the slope."], ["Crossing means the same acceleration.", "An x–t graph shows position. Crossing lines mean the same position."], ["Crossing means they stop.", "Neither line is flat there, so neither runner has stopped."]]),
+        [null, ["Crossing always means the same velocity.", "On an x–t graph, crossing means the same position. Velocity is the slope."], ["Crossing means the same acceleration.", "An x–t graph shows position. Crossing lines mean the same position."], ["Crossing means they stop.", "Crossing means the same position, not the same velocity or a stop."]]),
     ],
     xtFlat: [
       Q("Which graph shows an object at rest?", ["a flat line on a velocity–time graph, above the axis", "a flat line on a position–time graph", "a straight, sloped line on a position–time graph", "a straight, sloped line on a velocity–time graph"], 1,
@@ -45,7 +45,7 @@
         [["Add every step for displacement.", "That's distance. Displacement is start to finish: 10 − 4 = 6 m east."], null, ["The last move sets the direction.", "She ends up 6 m east of where she started."], ["Only the last move counts.", "Displacement compares start and finish: 6 m east."]]),
     ],
     xtSteep: [
-      Q("Two straight lines on a position–time graph start at the same point. Line A is steeper than line B. Which is true?", ["A has the bigger velocity", "A has the bigger acceleration", "B has the bigger velocity", "both have the same velocity"], 0,
+      Q("Two straight lines on a position–time graph start at the same point. Both slope up, and line A is steeper than line B. Which is true?", ["A is moving faster", "A has the bigger acceleration", "B has the bigger velocity", "both have the same velocity"], 0,
         [null, ["Steeper means more acceleration.", "Slope on an x–t graph is velocity. Straight lines mean $a = 0$."], ["The flatter line is faster.", "Flatter means less position change each second, so B is slower."], ["Same start, same velocity.", "Different slopes mean different velocities."]]),
       Q("On a position–time graph, a straight line goes up steeply from 0 s to 2 s, then less steeply from 2 s to 6 s. The object", ["slowed down at 2 s", "sped up at 2 s", "stopped at 2 s", "turned around at 2 s"], 0,
         [null, ["A change in the line means speeding up.", "The slope got smaller, so the velocity got smaller."], ["A bend means it stopped.", "The line still slopes up after 2 s, so it's still moving."], ["A bend means it turned around.", "The line still goes up, so it's still moving the same way."]]),
@@ -69,16 +69,16 @@
         [null, ["Crossing the axis means nothing changes.", "Crossing the time axis means $v$ changes sign: it turns around."], ["A line going down means speeding up.", "At t = 4 s, $v = 0$: it's stopped for an instant."], ["Zero velocity means zero acceleration.", "The line still slopes down, so $a$ isn't zero."]]),
     ],
     dropDist: [
-      Q("A rock dropped from rest falls 5 m in its first second. How far does it fall during the next second (from 1 s to 2 s)?", ["5 m", "10 m", "15 m", "20 m"], 2,
-        [["It falls the same distance each second.", "It's speeding up, so it covers more each second."], ["Each second it falls 5 m more than the second before.", "After 2 s it has fallen 20 m in total, so the second second covers 20 − 5 = 15 m."], null, ["20 m is the distance in the second second.", "20 m is the total after 2 s. Subtract the first 5 m."]]),
+      Q("A rock dropped from rest falls 4.9 m in its first 1.0 s. How far does it fall during the next second (from 1.0 s to 2.0 s)?", ["4.9 m", "9.8 m", "14.7 m", "19.6 m"], 2,
+        [["It falls the same distance each second.", "It's speeding up, so it covers more each second."], ["It falls twice as far in the second second.", "After 2.0 s it has fallen 19.6 m in total, so the second second covers 19.6 − 4.9 = 14.7 m."], null, ["19.6 m is the distance in the second second.", "19.6 m is the total after 2.0 s. Subtract the first 4.9 m."]]),
       Q("A ball dropped from rest falls for 3 s. Compared with how far it falls in the first 1 s, how far has it fallen in 3 s?", ["3 times as far", "6 times as far", "9 times as far", "the same distance"], 2,
-        [["Three times the time, three times the distance.", "Distance depends on $t^2$: $3^2 = 9$."], ["Double it for each extra second.", "Distance depends on $t^2$: $3^2 = 9$."], null, ["It falls a set distance.", "The longer it falls, the farther it goes."]]),
+        [["Three times the time, three times the distance.", "Distance depends on $t^2$: $3^2 = 9$."], ["Twice the time per second, so $2 \\times 3 = 6$.", "Distance depends on $t^2$: $3^2 = 9$."], null, ["It falls a set distance.", "The longer it falls, the farther it goes."]]),
     ],
     vtRect: [
       Q("A cart's velocity–time line goes from 0 m/s to 6 m/s in 3 s. What does the area under the line give?", ["the acceleration, 2 m/s²", "the displacement, 9 m", "the velocity, 6 m/s", "the displacement, 18 m"], 1,
         [["Area gives acceleration.", "Slope gives $a$. Area is displacement: $\\dfrac{1}{2}(3)(6) = 9$ m."], null, ["Area gives velocity.", "Velocity is the height of the line. Area is displacement."], ["Area is base times height.", "The shape is a triangle: $\\dfrac{1}{2}(3)(6) = 9$ m."]]),
-      Q("On a velocity–time graph, what does the slope of the line give?", ["displacement", "acceleration", "position", "distance"], 1,
-        [["Slope gives displacement.", "Area gives displacement. Slope gives acceleration."], null, ["Slope gives position.", "Position comes from an x–t graph."], ["Slope gives distance.", "Distance comes from area, not slope."]]),
+      Q("On a velocity–time graph, what does the area under the line give?", ["displacement", "acceleration", "position", "velocity"], 0,
+        [null, ["Area gives acceleration.", "Slope gives acceleration. Area gives displacement."], ["Area gives where it is.", "Area gives how far it moved (displacement), not where it started."], ["Area gives velocity.", "Velocity is the height of the line. Area is velocity × time = displacement."]]),
     ],
     speed: [
       Q("Mr. Graham's golf cart has a velocity of −6 m/s. Its speed is", ["−6 m/s", "6 m/s", "0 m/s", "36 m/s"], 1,
@@ -107,7 +107,7 @@
     /* ---------------- Unit 2 ---------------- */
     marb: [
       Q("Mr. Madigan throws a baseball horizontally off a cliff at the same moment he drops a second baseball. Ignore air resistance. Which hits the ground first?", ["the thrown ball", "the dropped ball", "they land at the same time", "it depends on how hard he throws"], 2,
-        [["Throwing it makes it fall faster.", "Both start with $v_{iy} = 0$ and fall with $a_y = -g$."], ["The dropped ball takes the short way down.", "Both fall the same height with the same y-world, so the same time."], null, ["A harder throw changes the time.", "A harder throw only changes $v_x$, which is the x-world."]]),
+        [["Throwing it makes it fall faster.", "Both start with $v_{iy} = 0$ and fall with $a_y = -g$."], ["The dropped ball takes the short way down.", "Both fall the same height with $v_{iy} = 0$ and $a_y = -g$, so they take the same time."], null, ["A harder throw changes the time.", "A harder throw only changes $v_x$, which is the x-world."]]),
       Q("A marble rolls off a table at 0.5 m/s and takes 0.40 s to land. If it rolls off the same table at 1.5 m/s, it takes", ["0.13 s", "0.40 s", "1.2 s", "0.80 s"], 1,
         [["A faster marble lands sooner.", "Time comes from the y-world: same height, same $v_{iy} = 0$, same time."], null, ["A faster marble stays up longer.", "$v_x$ doesn't change the fall. It's still 0.40 s."], ["Speed changes the time somehow.", "The table and $v_{iy}$ are the same, so the time is the same."]]),
     ],
@@ -149,7 +149,7 @@
     ],
     compSides: [
       Q("A force of 50 N pulls on a box at an angle above the horizontal. Its horizontal part could be", ["60 N", "50 N", "40 N", "100 N"], 2,
-        [["A component can be bigger than the vector.", "A component is a leg of the triangle, so it's less than 50 N."], ["At an angle, a component can equal the whole vector.", "Only a horizontal pull has its whole 50 N horizontal."], null, ["Two components add up to twice the vector.", "A leg can't be longer than the hypotenuse."]]),
+        [["A component can be bigger than the vector.", "A component is a leg of the triangle, so it's less than 50 N."], ["At an angle, a component can equal the whole vector.", "Only a horizontal pull has its whole 50 N horizontal."], null, ["Each component is twice the vector.", "A component is a leg of the triangle, so it's less than 50 N."]]),
       Q("A velocity of 10 m/s is split into $v_x$ and $v_y$. Which is true?", ["$v_x + v_y = 10$ m/s always", "$v_x$ and $v_y$ are each 10 m/s or less", "one of them is always more than 10 m/s", "$v_x = v_y$ always"], 1,
         [["The components add like regular numbers.", "They add as legs of a right triangle: $v_x^2 + v_y^2 = 10^2$."], null, ["A component can be bigger than the vector.", "Each leg is shorter than the hypotenuse."], ["The parts are always equal.", "They're only equal at 45°."]]),
     ],
@@ -168,8 +168,8 @@
     sym: [
       Q("A ball is kicked on level ground and is in the air for 2.4 s. How long does it take to reach its highest point?", ["2.4 s", "1.2 s", "less than 1.2 s", "more than 1.2 s"], 1,
         [["The top comes at the end.", "Up and down take the same time: half of 2.4 s."], null, ["Rising is faster than falling.", "$v_y$ changes at $g$ both ways, so each half takes 1.2 s."], ["Rising takes longer.", "$v_y$ changes at $g$ both ways, so each half takes 1.2 s."]]),
-      Q("A ball launched from the ground at an angle lands at the same height. Compared with its launch speed, its landing speed is", ["bigger", "smaller", "the same", "zero"], 2,
-        [["It speeds up on the way down.", "It gains back exactly the $v_y$ it lost, and $v_x$ never changed."], ["It slows down over the flight.", "Without air, it lands as fast as it was launched."], null, ["It stops when it lands.", "We mean just before it lands."]]),
+      Q("A ball launched from the ground at an angle lands at the same height. Compared with its launch speed, its speed just before it lands is", ["bigger", "smaller", "the same", "zero"], 2,
+        [["It speeds up on the way down.", "It gains back exactly the $v_y$ it lost, and $v_x$ never changed."], ["It slows down over the flight.", "Without air, it lands as fast as it was launched."], null, ["It stops when it lands.", "It's still moving just before it lands."]]),
     ],
     marb2: [
       Q("Mr. Lehman drives off a flat cliff at 10 m/s and lands 20 m from the base. If he drives off at 20 m/s, he lands", ["20 m out", "40 m out", "80 m out", "10 m out"], 1,
