@@ -824,3 +824,28 @@ details.frqpick[open] summary { border-bottom: 1px solid #ccc; margin-bottom: 4p
 .mmenu .lhd .lall { margin-left: auto; font-weight: bold; font-size: 14px; color: #1a4fb0; text-decoration: none; }
 .mmenu .lhd .lall:hover { text-decoration: underline; }
 .mlist.lways { margin: 6px 0 22px; }
+/* Riley 12-13: worked example of each lab practice problem type (#<cls>-midterm-lab-example.<type>) */
+.prob.wex { padding: 10px 16px 14px; }
+.wex .wpart { margin: 10px 0 14px; }
+.wex .wq { font-weight: bold; margin: 8px 0 2px; }
+.wex .wsol { margin-top: 4px; }
+.wex ul.wopts { margin: 4px 0 4px 6px; padding-left: 18px; }
+.wex ul.wopts li.ok { font-weight: bold; color: #1a6b2f; }
+.wex .lchk input.lin[readonly] { background: #f3f3f3; }
+.pbtns a.pblink { display: inline-block; padding: 6px 14px; border-radius: 4px; text-decoration: none; font-size: 15px; }
+.mmenu .lrow { display: flex; align-items: center; border-top: 1px solid #e2e2e2; }
+.mmenu .lrow a.mrow { flex: 1 1 auto; border-top: 0; min-width: 0; }
+.mmenu .lrow a.lexl { flex: 0 0 auto; align-self: stretch; display: flex; align-items: center; padding: 0 14px; border-left: 1px solid #e2e2e2; font-size: 14px; font-weight: bold; color: #1a4fb0; text-decoration: none; white-space: nowrap; }
+.mmenu .lrow a.lexl:hover { background: #f1f5fc; text-decoration: underline; }
+@media (max-width: 700px) { .mmenu .lrow { flex-wrap: wrap; } .mmenu .lrow a.lexl { padding: 0 14px 10px; border-left: 0; } }
+/* Riley 12-13: each lab practice problem defines every symbol */
+table.lvars { border-collapse: collapse; margin: 8px 0 6px; font-size: 15px; }
+table.lvars th, table.lvars td { border: 1px solid #c8c8c8; padding: 4px 10px; text-align: left; vertical-align: middle; }
+table.lvars th { background: #f0f3f9; font-weight: bold; font-size: 14px; }
+table.lvars td.vsym { text-align: center; color: #1a4fb0; font-size: 16px; white-space: nowrap; }
+table.lvars td.vval { white-space: nowrap; }
+table.lvars td.vval i { color: #555; }
+.prob p.ltarget { margin: 4px 0 8px; }
+/* Riley 12-14: lab practice matches the station sheets: honors "Solve" sits under its derivation's letter */
+.part.pjoin, .wpart.pjoin { margin-left: 26px; }
+.lchk .lhead .ltgt { font-weight: normal; color: #444; }
