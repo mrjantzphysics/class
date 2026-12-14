@@ -1642,7 +1642,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       box.innerHTML = `
         <div class="prob">
           ${prob.diagram ? `<div class="pstem"><p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p><div class="pdiag">${prob.diagram}</div></div>` : `<p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>`}
-          ${varsTable(prob.vars)}${prob.target ? `<p class="ltarget"><b>Target:</b> ${esc(prob.target)}</p>` : ""}
+          ${varsTable(prob.vars)}
           ${prob.anim ? animBlock(prob.anim) : ""}
           ${prob.lab && window.LABSIM ? LABSIM.demoHtml(prob.lab) : ""}
           ${prob.parts.map((pt, j) => `${pt.labData && window.LABSIM ? LABSIM.html(prob.lab) : ""}${pt.labCheck && window.LABSIM ? LABSIM.checkHtml(prob.lab) : ""}${pt.sec ? `<p class="lsec">${esc(pt.sec)}</p>` : ""}${steps && pt.step ? `<p class="stepl${j ? " locked" : ""}" data-sj="${j}">${esc(pt.step)}</p>` : ""}<div class="part${pt.type === "num" || pt.type === "expr" || pt.type === "rank" ? "" : " mc"}${pt.join ? " pjoin" : ""}${steps && j ? " locked" : ""}" data-j="${j}">${lbls[j]} ${/\$/.test(pt.ask) ? renderMath(esc(pt.ask)) : esc(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}
@@ -2009,7 +2009,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const chk = () => LS ? LS.checkHtml(lab) : "";
     box.innerHTML = `<div class="prob wex">
       <p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>
-      ${varsTable(prob.vars)}${prob.target ? `<p class="ltarget"><b>Target:</b> ${esc(prob.target)}</p>` : ""}
+      ${varsTable(prob.vars)}
       ${LS ? LS.demoHtml(lab) : ""}
       ${solBox(setup)}
       ${prob.parts.map((pt, j) => `${pt.labData ? data() : ""}${pt.labCheck ? chk() : ""}${pt.sec ? `<p class="lsec">${esc(pt.sec)}</p>` : ""}
@@ -2047,13 +2047,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       if (tab === "set" && (mode !== "s" + sn || groups[sn - 1])) {
         // Riley 12-13: one of each station (in the real practical's order), a random problem each time, or every problem type of one station
         const pick = ks => ks[Math.floor(Math.random() * ks.length)];
-        const title = mode === "run" ? "One of Each Station" : mode === "random" ? "Random Problem" : `Station ${sn}: ${groups[sn - 1][0]}`;
+        const title = mode === "run" ? "One of Each Station" : mode === "random" ? "Random Problem" : `${groups[sn - 1][2] ? "Extra Practice" : `Station ${sn}`}: ${groups[sn - 1][0]}`;
         document.title = `${title} · Lab Practical Practice · ${c.name}`;
         app.innerHTML = `${crumb}<h1>${esc(title)}</h1><div id="panel"></div><p><a href="#${c.id}-midterm-lab">‹ Back to Lab Practical Practice</a></p>`;
         if (mode === "random") { practicePanel($("#panel"), { kind: "event", id: "midterm-lab-random", title, practice: all, mix: true }, c); return; }
         // Riley 12-14: "One of Each Station" draws from the setups both classes share (core); honors-only types are extras
         const core = ks => ks.filter(k => PRACTICE[k] && PRACTICE[k].core);
-        const mk = mode === "run" ? () => groups.map(([, ks]) => pick(core(ks).length ? core(ks) : ks)) : () => [...groups[sn - 1][1]];
+        const mk = mode === "run" ? () => groups.filter(g => !g[2]).map(([, ks]) => pick(core(ks).length ? core(ks) : ks)) : () => [...groups[sn - 1][1]];
         const sq = mk();
         practicePanel($("#panel"), { kind: "event", id: `midterm-lab-${mode}`, title, setTitle: title, practice: [...new Set(all)], seq: sq, reseq: mk, href }, c);
         return;
@@ -2068,11 +2068,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       app.innerHTML = `${crumb}<h1>Lab Practical Practice</h1>
         <p class="sub">Pick a problem type. Each one gives you new sample data every time, a Check button, and a worked solution.</p>
         <div class="mlist lways">
-          <a class="mr" href="#${c.id}-midterm-lab-run"><span class="n">1</span><span class="t">One of Each Station</span><span class="d">${groups.length} problems in station order, like the real practical</span><span class="go">›</span></a>
+          <a class="mr" href="#${c.id}-midterm-lab-run"><span class="n">1</span><span class="t">One of Each Station</span><span class="d">${groups.filter(g => !g[2]).length} problems in station order, like the real practical</span><span class="go">›</span></a>
           <a class="mr" href="#${c.id}-midterm-lab-random"><span class="n">2</span><span class="t">Random Problem</span><span class="d">A different problem type each time</span><span class="go">›</span></a>
         </div>
         <h2 class="mh">By station</h2>
-        <div class="mmenu lmenu">${groups.map(([theme, ks], i) => `<div class="mhd lhd"><span>Station ${i + 1}: ${esc(theme)}</span>${ks.length > 1 ? `<a class="lall" href="#${c.id}-midterm-lab-s${i + 1}">Do all ${ks.length} ›</a>` : ""}</div>${ks.map(k => `<div class="lrow"><a class="mrow" href="#${c.id}-midterm-lab-practice.${k}"><span>${esc(PRACTICE[k].name.replace(/^[^:]+:\s*/, ""))}</span><small>${esc(PRACTICE[k].blurb || "")}</small><b>›</b></a><a class="lexl" href="#${c.id}-midterm-lab-example.${k}">Worked example</a></div>`).join("")}`).join("")}</div>
+        <div class="mmenu lmenu">${groups.map(([theme, ks, extra], i) => `<div class="mhd lhd"><span>${extra ? "Extra Practice" : `Station ${i + 1}`}: ${esc(theme)}</span>${ks.length > 1 ? `<a class="lall" href="#${c.id}-midterm-lab-s${i + 1}">Do all ${ks.length} ›</a>` : ""}</div>${ks.map(k => `<div class="lrow"><a class="mrow" href="#${c.id}-midterm-lab-practice.${k}"><span>${esc(PRACTICE[k].name.replace(/^[^:]+:\s*/, ""))}</span><small>${esc(PRACTICE[k].blurb || "")}</small><b>›</b></a><a class="lexl" href="#${c.id}-midterm-lab-example.${k}">Worked example</a></div>`).join("")}`).join("")}</div>
         <p><a href="#${c.id}-midterm">‹ Back to Midterm Review</a></p>`;
       return;
     }

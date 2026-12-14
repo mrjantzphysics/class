@@ -846,3 +846,4 @@ table.lvars td.vval i { color: #555; }
 .prob p.ltarget { margin: 4px 0 8px; }
 /* Riley 12-14: lab practice matches the station sheets: honors "Solve" sits under its derivation's letter */
 .part.pjoin, .wpart.pjoin { margin-left: 26px; }
+.lchk .lhead .ltgt { font-weight: normal; color: #444; }

@@ -79,7 +79,7 @@
   // (all 3 group members' stopwatches = 3 trials), the average, then (a), (b), (c), then ONE check run.
   function withLab(p, build, lab) {
     const r = build(lab.trials ? lab.trials.rows.map(x => x.vals) : []);
-    p.parts = r.parts; p.steps = r.steps; p.lab = lab;
+    p.parts = r.parts; p.steps = r.steps; p.lab = lab; lab.target = p.target;
     if (p.parts[0]) p.parts[0].labData = true;   // the Collect the data block goes right above the first part
     if (lab.trials) lab.update = rows => { const q2 = build(rows); p.parts.forEach((pt, j) => Object.assign(pt, q2.parts[j])); p.steps = q2.steps; };
     return p;
@@ -252,7 +252,7 @@
     const d1 = pick([0.60, 0.80, 1.00]), d2 = pick([1.20, 1.40, 1.60]), t1 = rnd(1.3, 2.0, 2), a0 = 2 * d1 / (t1 * t1), t2T = Math.sqrt(2 * d2 / a0);
     const actual = +(t2T * (1 + sgn() * rnd(0.003, 0.02, 3))).toFixed(2);
     const p = { title: "Calculate the acceleration from rest, then predict a new time",
-      intro: `A cart rolls from rest down a ramp. Your group times how long it takes to roll from the start line to a mark ${M(d1)} ($d_1$) down the ramp. The check mark is ${M(d2)} ($d_2$) from the start line.`,
+      intro: `A cart rolls from rest down a ramp. Your group times how long it takes to roll from the start line to a mark ${M(d1)} ($d_1$) down the ramp. Another mark is ${M(d2)} ($d_2$) from the start line.`,
       target: "within 10%" };
     const build = rows => {
       const A = avg(rows[0], 2), a = 2 * d1 / (A.v * A.v), t2 = Math.sqrt(2 * d2 / a), vf = a * t2, s = sheet().avg("Average time from the start line to the $d_1$ mark", "t_1", U.s, A, "Average time");
@@ -262,12 +262,12 @@
           traps: [[x => x["d_1"] / (x["t_1"] * x["t_1"]), "Check the $\\tfrac{1}{2}$ in $x_f = \\tfrac{1}{2}at^2 + v_i t + x_i$."], [x => 2 * x["d_1"] / x["t_1"], "Square the time."]],
           guide: ["Not quite. It starts from rest. Which kinematic equation links distance, time, and acceleration?", "Start from $x_f = \\tfrac{1}{2}at^2 + v_i t + x_i$ with $v_i = 0$ and $x_f = d_1$."], steps: aSteps },
         { unit: U.ms2, value: a, traps: aTraps, lines: [`a = \\dfrac{2(${F(d1, 2)})}{(${A.s})^2}`, `a = ${q(a, U.ms2)}`] })
-        .H("Time to the check mark", { ask: "Derive an expression for the time to roll from rest to the $d_2$ mark ($t_2$) in terms of $d_2$ and $a$, then solve. This is your prediction for the check run", sym: "t_2", tex: "\\sqrt{\\dfrac{2d_2}{a}}", vars: [X.d2, X.a], f: x => Math.sqrt(2 * x["d_2"] / x.a), u: [0, 0, 1],
+        .H("Time to the second mark", { ask: "Derive an expression for the time to roll from rest to the $d_2$ mark ($t_2$) in terms of $d_2$ and $a$, then solve", sym: "t_2", tex: "\\sqrt{\\dfrac{2d_2}{a}}", vars: [X.d2, X.a], f: x => Math.sqrt(2 * x["d_2"] / x.a), u: [0, 0, 1],
           traps: [[x => 2 * x["d_2"] / x.a, "Take the square root at the end: you solved for $t_2^2$."], [x => Math.sqrt(x["d_2"] / x.a), "Check the $\\tfrac{1}{2}$."]],
           guide: ["Not quite. Same acceleration, from rest to the $d_2$ mark. Which equation links distance and time?", "$d_2 = \\tfrac{1}{2}at_2^2$. Solve for $t_2$."],
           steps: [S.say("Same acceleration, from rest to the $d_2$ mark:"), S.lines(["d_2 = \\tfrac{1}{2}at_2^2", "t_2 = \\sqrt{\\dfrac{2d_2}{a}}"])] },
         { unit: U.s, value: t2, traps: [...tRest(d2, a), [A.v * d2 / d1, "It speeds up, so the time doesn't grow in step with the distance."]], lines: [`t_2 = \\sqrt{\\dfrac{2(${F(d2, 2)})}{${sf(a)}}}`, `t_2 = ${q(t2, U.s)}`] })
-        .H("Speed at the check mark", { ask: "Use your expressions from (a) and (b) to derive an expression for the cart's speed at the $d_2$ mark ($v_f$) in terms of $d_1$, $d_2$, and $t_1$ only, then solve", sym: "v_f", tex: "\\dfrac{2\\sqrt{d_1 d_2}}{t_1}", vars: [X.t1, X.d1, X.d2], f: x => 2 * Math.sqrt(x["d_1"] * x["d_2"]) / x["t_1"], u: [0, 1, -1],
+        .H("Speed at the second mark", { ask: "Use your expressions from (a) and (b) to derive an expression for the cart's speed at the $d_2$ mark ($v_f$) in terms of $d_1$, $d_2$, and $t_1$ only, then solve", sym: "v_f", tex: "\\dfrac{2\\sqrt{d_1 d_2}}{t_1}", vars: [X.t1, X.d1, X.d2], f: x => 2 * Math.sqrt(x["d_1"] * x["d_2"]) / x["t_1"], u: [0, 1, -1],
           traps: [[x => Math.sqrt(x["d_1"] * x["d_2"]) / x["t_1"], "That's the average velocity. It speeds up from rest, so use $v_f = at_2 + v_i$."], [x => 2 * x["d_1"] / x["t_1"], "That's the speed at the $d_1$ mark. You need the speed at the $d_2$ mark."]],
           guide: ["Not quite. Start from $v_f = at + v_i$ at the $d_2$ mark, then replace $a$ and $t_2$.", "Use $a$ from (a) and $t_2$ from (b). Multiply them and simplify."],
           steps: [S.say("Start from the velocity equation at the $d_2$ mark. Use (a) and (b), then simplify:"), S.lines(["v_f = at_2 + v_i", "v_f = \\dfrac{2d_1}{t_1^2}\\sqrt{\\dfrac{2d_2 t_1^2}{2d_1}}", "v_f = \\dfrac{2\\sqrt{d_1 d_2}}{t_1}"])] },
@@ -275,10 +275,10 @@
       else s.G("Acceleration", tg(num("Calculate the cart's acceleration ($a$)", "a", U.ms2, a), aTraps,
             ["Not quite. It starts from rest. Which kinematic equation links distance, time, and acceleration?", "Start from $x_f = \\tfrac{1}{2}at^2 + v_i t + x_i$ with $v_i = 0$ and $x_f = d_1$, then solve for $a$."]),
           [S.say("Start from the position equation. From rest, so $v_i = 0$:"), S.lines(["x_f = \\tfrac{1}{2}at^2 + v_i t + x_i", `${F(d1, 2)} = \\tfrac{1}{2}a(${A.s})^2`, `a = \\dfrac{2(${F(d1, 2)})}{(${A.s})^2}`, `a = ${q(a, U.ms2)}`])])
-        .G("Time to the check mark", tg(num("Calculate the time to roll from rest to the $d_2$ mark ($t_2$). This is your prediction for the check run", "t_2", U.s, t2), [...tRest(d2, a), [A.v * d2 / d1, "It speeds up, so the time doesn't grow in step with the distance. Use your acceleration."]],
+        .G("Time to the second mark", tg(num("Calculate the time to roll from rest to the $d_2$ mark ($t_2$)", "t_2", U.s, t2), [...tRest(d2, a), [A.v * d2 / d1, "It speeds up, so the time doesn't grow in step with the distance. Use your acceleration."]],
             ["Not quite. Same acceleration, from rest to the $d_2$ mark. Which equation links distance and time?", "Use $d_2 = \\tfrac{1}{2}at_2^2$ and solve for $t_2$ (take the square root at the end)."]),
           [S.say("Same acceleration, from rest to the $d_2$ mark:"), S.lines([`${F(d2, 2)} = \\tfrac{1}{2}(${sf(a)})t_2^2`, `t_2 = \\sqrt{\\dfrac{2(${F(d2, 2)})}{${sf(a)}}}`, `t_2 = ${q(t2, U.s)}`])])
-        .G("Speed at the check mark", tg(num("Calculate the cart's speed at the $d_2$ mark ($v_f$)", "v_f", U.ms, vf), [[a * A.v, "Use the time to the $d_2$ mark from (b), not $t_1$."], [d2 / t2, "That's the average velocity. It speeds up from rest, so the final speed is bigger."]], vfG("b")),
+        .G("Speed at the second mark", tg(num("Calculate the cart's speed at the $d_2$ mark ($v_f$)", "v_f", U.ms, vf), [[a * A.v, "Use the time to the $d_2$ mark from (b), not $t_1$."], [d2 / t2, "That's the average velocity. It speeds up from rest, so the final speed is bigger."]], vfG("b")),
           [S.say("Start from the velocity equation:"), S.lines(["v_f = at + v_i", `v_f = (${sf(a)})(${sf(t2)}) + 0`, `v_f = ${q(vf, U.ms)}`])]);
       return s.check({ pred: t2, actual, dpA: 2, kind: "pct", limit: 10 }).done();
     };
@@ -331,12 +331,12 @@
     const a0 = rnd(0.30, 0.60, 2), R = fanRuns(a0), aAct = a0 * (1 + sgn() * rnd(0.004, 0.02, 3));
     const v1 = rnd(0.25, 0.45, 2), dd = pick([0.50, 0.60, 0.70]), S0 = 0.30, actual = +Math.sqrt(v1 * v1 + 2 * aAct * dd).toFixed(2);
     const p = { title: "Fan cart: calculate the speed and time between two points (not from rest)",
-      intro: `${fanIntro} In the check run, the cart's spring launcher gives it a speed of $${F(v1, 2)}\\text{ m/s}$ ($v_1$) at the start mark. The second mark is ${M(dd)} ($d$) past the start mark.`,
+      intro: `${fanIntro} Then the cart's spring launcher gives it a speed of $${F(v1, 2)}\\text{ m/s}$ ($v_1$) at the start mark. The second mark is ${M(dd)} ($d$) past the start mark.`,
       target: "within 10%" };
     const build = rows => {
       const A = avg(rows[0], 2), a = A.v, v2 = Math.sqrt(v1 * v1 + 2 * a * dd), tt = (v2 - v1) / a;
       return sheet().avg("Average acceleration", "a", U.ms2, A, "Average acceleration")
-        .H("Speed at the second mark", { ask: "Derive an expression for the speed at the second mark ($v_2$) in terms of $v_1$, $a$, and $d$, then solve. This is your prediction for the check run", sym: "v_2", tex: "\\sqrt{v_1^2 + 2ad}", vars: [X.v1, X.a, X.d], f: x => Math.sqrt(x["v_1"] * x["v_1"] + 2 * x.a * x.d), u: [0, 1, -1],
+        .H("Speed at the second mark", { ask: "Derive an expression for the speed at the second mark ($v_2$) in terms of $v_1$, $a$, and $d$, then solve", sym: "v_2", tex: "\\sqrt{v_1^2 + 2ad}", vars: [X.v1, X.a, X.d], f: x => Math.sqrt(x["v_1"] * x["v_1"] + 2 * x.a * x.d), u: [0, 1, -1],
           traps: [[x => Math.sqrt(2 * x.a * x.d), "That's from rest. The cart already has $v_1$ at the start mark."], [x => x["v_1"] * x["v_1"] + 2 * x.a * x.d, "Take the square root at the end."], [x => x["v_1"] + Math.sqrt(2 * x.a * x.d), "Keep $v_1^2$ inside the square root."]],
           guide: ["Not quite. No time is given. Which kinematic equation doesn't need the time?", "Start from $v_f^2 = v_i^2 + 2a(x_f - x_i)$ with $v_i = v_1$ and $x_f - x_i = d$."],
           steps: [S.say("No time is given, so start from the $v^2$ equation. This time $v_i$ is not zero:"), S.lines(["v_f^2 = v_i^2 + 2a(x_f - x_i)", "v_2^2 = v_1^2 + 2ad", "v_2 = \\sqrt{v_1^2 + 2ad}"])] },
@@ -376,7 +376,7 @@
         .H("Fall time", { ask: "Derive an expression for the fall time ($t$) in terms of $h$ and $g$, then solve", sym: "t", tex: "\\sqrt{\\dfrac{2h}{g}}", vars: [X.h, X.g], f: x => Math.sqrt(2 * x.h / x.g), u: [0, 0, 1],
           traps: [[x => 2 * x.h / x.g, "Take the square root at the end."], [x => Math.sqrt(x.h / x.g), "Check the $\\tfrac{1}{2}$."]], guide: fallG("h"), steps: yLines("0", "h") },
         { unit: U.s, value: t, traps: [[A.v, "That's the time on the tabletop. The fall time comes from the y-world."], ...fallT(h)], lines: [`t = \\sqrt{\\dfrac{2(${F(h, 3)})}{9.8}}`, `t = ${q(t, U.s)}`] })
-        .H("Where it lands", { ask: "Use your expressions from (a) and (b) to derive an expression for where it lands ($\\Delta x$) in terms of $d$, $t_d$, $h$, and $g$ only, then solve. This is your prediction for the check run", sym: "\\Delta x", tex: "\\dfrac{d}{t_d}\\sqrt{\\dfrac{2h}{g}}", vars: [X.d, X.td, X.h, X.g], f: x => x.d / x["t_d"] * Math.sqrt(2 * x.h / x.g), u: [0, 1, 0],
+        .H("Where it lands", { ask: "Use your expressions from (a) and (b) to derive an expression for where it lands ($\\Delta x$) in terms of $d$, $t_d$, $h$, and $g$ only, then solve", sym: "\\Delta x", tex: "\\dfrac{d}{t_d}\\sqrt{\\dfrac{2h}{g}}", vars: [X.d, X.td, X.h, X.g], f: x => x.d / x["t_d"] * Math.sqrt(2 * x.h / x.g), u: [0, 1, 0],
           traps: [[x => x["t_d"] / x.d * Math.sqrt(2 * x.h / x.g), "Check the launch speed from (a)."], [x => x.d / x["t_d"] * x["t_d"], "Use the fall time from (b), not the tabletop time."]],
           guide: ["Not quite. In the air it keeps its launch speed. How long is it in the air?", "x-world: $\\Delta x = v_x t$. Replace $v_x$ with (a) and $t$ with (b)."],
           steps: [S.say("x-world, no horizontal acceleration. Use (a) and (b):"), S.lines(["\\Delta x = v_x t", "\\Delta x = \\dfrac{d}{t_d}\\sqrt{\\dfrac{2h}{g}}"])] },
@@ -385,7 +385,7 @@
           [S.say("On the tabletop it rolls at a steady speed:"), S.lines(["x_f = v_x t + x_i", "d = v_x t_d", `v_x = \\dfrac{${F(d, 2)}}{${A.s}}`, `v_x = ${q(vx, U.ms)}`])])
         .G("Fall time", tg(num("Calculate the marble's fall time ($t$) from the table edge to the floor", "t", U.s, t), [[A.v, "That's the time on the tabletop. The fall time comes from the y-world."], ...fallT(h)], fallG("h")),
           [S.say(`y-world: $y_i = h$, $y_f = 0$, $v_{iy} = 0$, $a_y = -g$:`), S.lines(["y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i", `0 = \\tfrac{1}{2}(-9.8)t^2 + 0 + ${F(h, 3)}`, `t = \\sqrt{\\dfrac{2(${F(h, 3)})}{9.8}}`, `t = ${q(t, U.s)}`])])
-        .G("Where it lands", tg(num("Calculate where it lands ($\\Delta x$). This is your prediction for the check run", "\\Delta x", U.m, dx), [[vx * A.v, "Use the fall time from (b), not the tabletop time."], [vx / t, "Multiply: $\\Delta x = v_x t$."]],
+        .G("Where it lands", tg(num("Calculate where it lands ($\\Delta x$)", "\\Delta x", U.m, dx), [[vx * A.v, "Use the fall time from (b), not the tabletop time."], [vx / t, "Multiply: $\\Delta x = v_x t$."]],
             ["Not quite. In the air it keeps its launch speed. How long is it in the air?", "x-world: $\\Delta x = v_x t$, with $v_x$ from (a) and the fall time from (b)."]),
           [S.say("x-world, no horizontal acceleration:"), S.lines(["\\Delta x = v_x t", `\\Delta x = (${sf(vx)})(${sf(t)})`, `\\Delta x = ${q(dx, U.m)}`])]);
       return s.check({ pred: dx, actual, dpA: 3, kind: "cm", limit: 5, reasons: miss ? missReasons : null, order }).done();
@@ -575,7 +575,7 @@
       ["Human error", "Too vague: say what physically changed the motion."], ["The tension pulled the cart harder than predicted", "A bigger pull would make the acceleration larger, not smaller."]];
     const order = shuffle(3);
     const p = { title: "Predict the acceleration and tension for a cart pulled by a hanging mass",
-      intro: `A Smart Cart with a mass bar has a mass of $${kgU(mc)}$ ($m_c$) on a level track. A light string over a pulley connects it to a hanging mass of $${kgU(mh)}$ ($m_h$). It starts from rest. In the check run, the Smart Cart records its velocity and you use Linear Fit.`,
+      intro: `A Smart Cart with a mass bar has a mass of $${kgU(mc)}$ ($m_c$) on a level track. A light string over a pulley connects it to a hanging mass of $${kgU(mh)}$ ($m_h$). It starts from rest.`,
       target: "within 10%" };
     const setup = S.setup([["Set up", fig([D.fbd([[0, 60, sb("F", "T")], [90, 50, sb("F", "N")], [270, 50, sb("m", "c") + "g"]], { note: "Cart (+ toward the pulley)" }), ""],
         [D.fbd([[90, 45, sb("F", "T")], [270, 70, sb("m", "h") + "g"]], { note: "Hanging mass (+ down)" }), ""]) + `<p class="small">Positive turns around the pulley: toward the pulley for the cart, down for the hanging mass.</p>`],
@@ -583,7 +583,7 @@
       ["Net force equations", S.lines([`\\Sigma F_{sys} = m_h g - \\cancel{F_T} + \\cancel{F_T} = (m_c + m_h)a`, `\\text{Cart: } \\Sigma F_x = F_T = m_c a`, `\\text{Hanging: } \\Sigma F_y = m_h g - F_T = m_h a`])],
       ["Plan", "Acceleration: use the system (the tension pair is internal and cancels). Tension: use one object."]]);
     const build = () => sheet().pre(setup)
-      .H("Acceleration", { ask: "Derive an expression for the acceleration ($a$) in terms of $m_c$, $m_h$, and $g$, then solve. This is your prediction for the check run", sym: "a", tex: "\\dfrac{m_h g}{m_c + m_h}", vars: [X.mc, X.mh, X.g], f: x => x["m_h"] * x.g / (x["m_c"] + x["m_h"]), u: [0, 1, -2],
+      .H("Acceleration", { ask: "Derive an expression for the acceleration ($a$) in terms of $m_c$, $m_h$, and $g$, then solve", sym: "a", tex: "\\dfrac{m_h g}{m_c + m_h}", vars: [X.mc, X.mh, X.g], f: x => x["m_h"] * x.g / (x["m_c"] + x["m_h"]), u: [0, 1, -2],
         traps: [[x => x["m_h"] * x.g / x["m_c"], "The hanging mass speeds up too. Divide by the mass of the whole system."], [x => x.g, "The hanging mass's weight has to accelerate the whole system, so $a$ is less than $g$."]],
         guide: ["Not quite. Use the system: which force drives it, and how much mass does it accelerate?", "System: $m_h g = (m_c + m_h)a$ (the tension is internal and cancels). Solve for $a$."],
         steps: [S.say("Start from the system equation. $F_T$ is internal, so it cancels. Solve for $a$:"), S.lines(["m_h g = (m_c + m_h)a", "a = \\dfrac{m_h g}{m_c + m_h}"])] },
@@ -602,9 +602,6 @@
   // Riley 12-14: both classes practice the same setups as the station sheets (honors derive, general calculate);
   // "One of Each Station" draws from the types both classes share (core); honors-only types are extra practice.
   const TYPES = [
-    ["Constant Velocity", [["Pos", labPos, "HG", "Speed, Then Predict a Position", "Time one run: the speed, how far it moves, then where it is at a new time."],
-      ["Time", labTime, "HG", "Predict the Time to Reach a Spot", "Time one run: the speed, how far it travels, then the time to reach a target."],
-      ["Meet", labMeet, "H", "Predict Where Two Buggies Meet", "Time two buggies, then predict where they meet driving toward each other."]]],
     ["Constant Acceleration", [["Ramp", labRamp, "HG", "Acceleration from Rest, Then Predict a New Time", "Time a cart from rest down a ramp: its acceleration, the time to a farther mark, then its speed there."],
       ["Fan", labFan, "HG", "Fan Cart: Time Between Two Marks", "Use Linear Fit for the acceleration, then the time to each mark and between them."],
       ["FanPush", labFanPush, "H", "Fan Cart: Speed and Time Between Two Points (Not from Rest)", "Measure a fan cart's acceleration, then predict its speed and time after a launch."]]],
@@ -615,16 +612,19 @@
     ["Forces", [["FanForce", labFanForce, "HG", "Fan Cart: Predict the Acceleration from the Force", "Read the fan's force: a free-body diagram, the acceleration, then the time to a mark."],
       ["Mass", labMass, "HG", "Mass from Force and Acceleration Data", "Record force vs. acceleration and use Linear Fit to calculate a mass."],
       ["Pulley", labPulley, "H", "Cart Pulled by a Hanging Mass", "Predict the acceleration and tension, then record the Smart Cart's velocity graph to check it."]]],
+    ["Constant Velocity", [["Pos", labPos, "HG", "Speed, Then Predict a Position", "Time one run: the speed, how far it moves, then where it is at a new time."],
+      ["Time", labTime, "HG", "Predict the Time to Reach a Spot", "Time one run: the speed, how far it travels, then the time to reach a target."],
+      ["Meet", labMeet, "H", "Predict Where Two Buggies Meet", "Time two buggies, then predict where they meet driving toward each other."]], true],
   ];
   const reg = {}, groups = { honors: [], general: [] };
-  TYPES.forEach(([theme, list]) => {
+  TYPES.forEach(([theme, list, extra]) => {
     const keys = { honors: [], general: [] };
     list.forEach(([id, gen, cls, name, blurb]) => {
-      const core = cls === "HG";
+      const core = cls === "HG" && !extra;
       if (cls.includes("H")) { reg[`lab${id}H`] = { name: `${theme}: ${name}`, blurb, core, gen: () => gen(true) }; keys.honors.push(`lab${id}H`); }
       if (cls.includes("G")) { reg[`lab${id}G`] = { name: `${theme}: ${name}`, blurb, core, gen: () => gen(false) }; keys.general.push(`lab${id}G`); }
     });
-    groups.honors.push([theme, keys.honors]); groups.general.push([theme, keys.general]);
+    groups.honors.push([theme, keys.honors, !!extra]); groups.general.push([theme, keys.general, !!extra]);
   });
   Object.assign(window.PRACTICE, reg);
   window.LAB_PRACTICE = groups;   // #<cls>-midterm-lab lists these by station theme

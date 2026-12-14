@@ -347,7 +347,7 @@
     const C = lab.check;
     if (!C) return "";
     const own = lab.kind !== "sparkFA";   // the mystery mass is checked on a balance, in the Collect drawing
-    return `<div class="lchk"><p class="lhead">Check run<span class="lnote"></span></p>${own ? `<div class="lscene"></div>` : ""}<p>${km(C.ask)}${C.input ? ` <input type="text" inputmode="decimal" autocomplete="off" class="lin" aria-label="Your prediction"> ${km(C.unit)}` : ""}</p>
+    return `<div class="lchk"><p class="lhead">Check run${lab.target ? ` <span class="ltgt">· Target: ${lab.target}</span>` : ""}<span class="lnote"></span></p>${own ? `<div class="lscene"></div>` : ""}<p>${km(C.ask)}${C.input ? ` <input type="text" inputmode="decimal" autocomplete="off" class="lin" aria-label="Your prediction"> ${km(C.unit)}` : ""}</p>
       <p class="lctl"><button type="button" class="pb1 lgo">${C.btn || "Run the check"}</button>${C.record ? ` <button type="button" class="pb2 lcfit" disabled>Linear Fit</button>` : ""}</p>
       <p class="lres" aria-live="polite"></p></div>`;
   }
