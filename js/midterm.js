@@ -15,6 +15,14 @@
       "<b>Part 2: Lab practical.</b> At each station, derive an expression in symbols, measure what you need, solve, make a prediction, then check it with a measurement.",
       "Bring your equation sheet and a calculator.",
     ],
+    // Riley 12-14 (from the board): the exam's two parts, shown under the exam date on #<class>-midterm.
+    // quick: measurements students could be asked to make; a type id links its online worked example, a number is a page of the printed practice.
+    exam: {
+      mc: "25 questions in 40–45 minutes",
+      lab: "3 stations, 10–15 minutes each",
+      quick: [["the speed of a buggy", "QBuggy"], ["your reaction time", "QRuler"], ["a spring constant", "QSpring"],
+        ["a coefficient of friction", 6], ["g from a dropped ball", 6], ["the displacement of a walk", 6]],
+    },
     u1: ["outBack", "speedUp", "readGraph", "matchGraphs", "predictGraphs", "xtGraph", "vtGraph", "atGraph", "dropped", "tossUp"],
   };
   window.MIDTERM = {
@@ -23,6 +31,7 @@
       files: [F("Midterm Review Guide", "honors/midterm/Midterm_Review_Guide.pdf", "One page: what to know for each unit"),
         F("Midterm Practice", "honors/midterm/Midterm_Practice.pdf", "Warm-up by unit, then mixed practice. Answers are on the last two pages.")],
       keys: [F("Answers", "honors/midterm/Midterm_Practice_Answers.pdf"), F("Full Solutions", "honors/midterm/Midterm_Practice_Key.pdf")],
+      exam: { ...common.exam, steps: ["Make quick measurements", "Derive, then solve", "Verify with an experimental test"] },
       lab: [F("Lab Practical Practice", "honors/midterm/Lab_Practical_Practice.pdf"), F("Answer Key", "honors/midterm/Lab_Practical_Practice_Key.pdf")],   // Riley 12-14: printed practice approved
       units: [
         { n: 1, title: "1D Kinematics", topics: "Distance and displacement, speed and velocity, acceleration, the kinematic equations, motion graphs, free fall",
@@ -40,6 +49,7 @@
       files: [F("Midterm Review Guide", "general/midterm/Midterm_Review_Guide.pdf", "One page: what to know for each unit"),
         F("Midterm Practice", "general/midterm/Midterm_Practice.pdf", "Warm-up by unit, then mixed practice. Answers are on the last two pages.")],
       keys: [F("Answers", "general/midterm/Midterm_Practice_Answers.pdf"), F("Full Solutions", "general/midterm/Midterm_Practice_Key.pdf")],
+      exam: { ...common.exam, steps: ["Make quick measurements", "Calculate from your measurements", "Verify with an experimental test"] },   // general calculates, honors derives
       lab: [F("Lab Practical Practice", "general/midterm/Lab_Practical_Practice.pdf"), F("Answer Key", "general/midterm/Lab_Practical_Practice_Key.pdf")],   // Riley 12-14: printed practice approved
       units: [
         { n: 1, title: "1D Kinematics", topics: "Distance and displacement, speed and velocity, acceleration, the kinematic equations, motion graphs, free fall",

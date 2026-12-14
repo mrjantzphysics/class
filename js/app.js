@@ -2100,10 +2100,34 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       ? `<a class="mrow" href="${href}"${ext(href)}><span>${esc(label)}</span>${note ? `<small>${esc(note)}</small>` : ""}<b>›</b></a>`
       : `<div class="mrow off"><span>${esc(label)}</span><small>${esc(note || "Coming soon")}</small></div>`;
     const unitPage = n => { const u = unit(c.id, n); return u && isLive(u) ? `#${c.id}-unit-${n}${u.topics ? "-topics" : ""}` : null; };
+    // Riley 12-14: the exam's two parts from the board, the practice test's difficulty dots, and a worked example for each station
+    const X = M.exam, hg = c.id === "honors" ? "H" : "G", wex = k => `#${c.id}-midterm-lab-example.lab${k}${hg}`;
+    const dots = n => `<span class="lvl" aria-label="Difficulty ${n} of 3">${"●".repeat(n)}<span class="off">${"●".repeat(3 - n)}</span></span>`;
+    const quick = X ? X.quick.map(([t, k], i, a) => `${i === a.length - 1 ? "or " : ""}${typeof k === "number"
+      ? `<a href="${M.lab[0].url}#page=${k}" target="_blank" rel="noopener">${esc(t)}</a>` : `<a href="${wex(k)}">${esc(t)}</a>`}`).join(", ") : "";
+    const parts = X ? `<div class="mparts">
+        <div class="mpart"><div class="mph"><span>Part 1</span>Multiple Choice</div><div class="mpb">
+          <p class="mpw">${esc(X.mc)}</p>
+          <p>On the practice test, the dots show how hard each question is:</p>
+          <ul class="mdots"><li>${dots(1)}<span><b>Basic:</b> like the easier midterm questions</span></li><li>${dots(2)}<span><b>Target:</b> like the harder midterm questions</span></li><li>${dots(3)}<span><b>Advanced:</b> harder than the midterm, on purpose</span></li></ul>
+          ${window.HG_MC_VIEW ? `<a class="mpgo" href="#${c.id}-midterm-test">Multiple Choice Practice Test ›</a>` : ""}
+        </div></div>
+        <div class="mpart"><div class="mph"><span>Part 2</span>Lab Practical with a Partner</div><div class="mpb">
+          <p class="mpw">${esc(X.lab)}</p>
+          <ul class="msta">
+            <li><b>Projectile Station</b><a href="${wex("Proj")}">Worked example ›</a></li>
+            <li><b>Ramp Station</b><a href="${wex("RampF")}">Worked example ›</a></li>
+            <li><b>Quick Measurement Station</b><span>You could be asked to measure ${quick}.</span></li>
+          </ul>
+          <p class="mpat">At each station:</p>
+          <ul class="mstar">${X.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+        </div></div>
+      </div>` : "";
     app.innerHTML = `
       <div class="mid">
         <h1>Midterm Review</h1>${examLine(c)}
-        <p class="sub">Units 1 to 3 · about 1.5 hours: multiple choice first, then lab practical stations. Bring your equation sheet and a calculator.</p>
+        <p class="sub">Units 1 to 3 · about 1.5 hours${X ? "" : ": multiple choice first, then lab practical stations"}. Bring your equation sheet and a calculator.</p>
+        ${parts}
         <h2 class="mh">Start here</h2>
         <div class="mlist">
           <a class="mr" href="${M.files[0].url}" target="_blank" rel="noopener"><span class="n">1</span><span class="t">Review Guide</span><span class="d">What to know for each unit</span><span class="go">›</span></a>

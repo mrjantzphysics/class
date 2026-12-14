@@ -865,3 +865,26 @@ table.lvars td.vval i { color: #555; }
 .part .pb2 { background: #fff; color: var(--acc, #1a4fb0); border: 1px solid var(--acc, #1a4fb0); }
 .part > .pstepb { display: block; margin: 6px 0 0; }
 .part .pstepsol { margin: 8px 0 4px; }
+/* Riley 12-14: the midterm's two parts (from the board) under the exam date */
+.mparts { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; max-width: 1040px; margin: 4px 0 8px; }
+@media (max-width: 760px) { .mparts { grid-template-columns: 1fr; } }
+.mpart { border: 1.5px solid var(--acc); border-radius: 6px; overflow: hidden; background: #fff; }
+.mph { padding: 9px 16px; background: var(--acc); color: #fff; font-weight: bold; font-size: 18px; }
+.mph span { display: block; font-size: 12px; font-weight: normal; opacity: .9; text-transform: uppercase; letter-spacing: .5px; }
+.mpart { display: flex; flex-direction: column; }
+.mpb { padding: 10px 16px 12px; flex: 1; display: flex; flex-direction: column; }
+.mpb p { margin: 0 0 8px; }
+.mpb p.mpw { font-weight: bold; font-size: 17px; }
+.mpb ul { margin: 0 0 8px; padding: 0; list-style: none; }
+.mdots li { display: flex; align-items: baseline; gap: 10px; margin: 5px 0; }
+.mdots .lvl { flex: none; margin: 0; font-size: 1em; }
+a.mpgo { margin-top: auto; padding-top: 6px; font-weight: bold; color: var(--acc); }
+.msta li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 7px 0; border-top: 1px solid #e2e2e2; }
+.msta li:first-child { border-top: 0; padding-top: 2px; }
+.msta li b::before { content: "\2192\00a0"; color: var(--acc); font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif; font-weight: normal; }
+.msta li > a { margin-left: auto; font-weight: bold; color: var(--acc); white-space: nowrap; }
+.msta li > span { flex-basis: 100%; padding-left: 1.3em; font-size: 15px; color: #444; }
+.msta li > span a { color: var(--acc); }
+.mpb p.mpat { margin: 6px 0 2px; font-weight: bold; }
+.mstar li { margin: 3px 0; padding-left: 1.3em; text-indent: -1.3em; }
+.mstar li::before { content: "★ "; color: var(--acc); }
