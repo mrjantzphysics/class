@@ -190,7 +190,7 @@ function rows(cls, n) {
   });
 }
 const assessOf = days => days.filter(r => r[4]).map(r => [r[0], r[1], "", "", true]);
-const fill = (U, days) => { if (!U || U.schedule) return; U.schedule = { days: days.map(r => [r[0], r[1], r[2] || "", r[3] || "", !!r[4], r[5] || [], r[6] || []]), assess: assessOf(days), note: "" }; };
+const fill = (U, days) => { if (!U || U.schedule) return; U.schedule = { days: days.map(r => [r[0], r[1], r[2] || "", (U.idMap || {})[r[3]] || r[3] || "", !!r[4], r[5] || [], r[6] || []]), assess: assessOf(days), note: "" }; };
 ["honors", "general"].forEach(cls => {
   [0, 1, 2].forEach(n => fill(unit(cls, n), rows(cls, n)));
 });

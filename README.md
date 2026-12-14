@@ -34,7 +34,8 @@ The site is the class hub (it replaced Canvas, 12-07). When Riley approves a stu
 4. Sims: copy the HTML to `sims/`, add `SIM.name = { file, title, blurb }` in the unit file, list it in `sims`.
 5. Unit pages look like the AP pages (Riley 12-07): By topic (`U.topics`: Section | Topic | Notes | Practice | Answers | More practice) and By day
    (`U.schedule.days`, materials and HW links filled in by `build()` in unit3.js). Unit 2 builds its topics from `items` (topics() in unit2.js);
-   a restyled deck replaces the old one by pointing its decks.js entry at the new PDF. Keys are labeled "Answers" (short key) or "Full Solutions" (worked key).
+   a restyled deck replaces the old one by pointing its decks.js entry at the new PDF. Unit 2 (Riley 12-14) = four sections 2.1–2.4, one per deck:
+   mergeSections() in unit2.js folds the old sections (it.olds) together and redirects old page links (SITE.idAlias); joined workbook PDFs come from tools/join_unit2_workbooks.py. Keys are labeled "Answers" (short key) or "Full Solutions" (worked key).
    Schedule: edit `X.schedule` in the unit file (ISO dates). Announcements: add a line to `js/announcements.js`.
 6. Event ids must be unique across a class's units (use "unit4-test", not "test"). A new unit: copy `js/units/unit3.js` to `unitN.js`, change the unit number, add a `<script>` line in index.html.
 7. Check: `node tools/test_gen.js` (if practice changed) and open index.html through `python3 -m http.server` (add `?today=YYYY-MM-DD` to test the schedule).

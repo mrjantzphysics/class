@@ -818,7 +818,7 @@
     const k = id.replace(/^(u\d|q)-/, ""), row = SECS.find(r => r[0][0] === String(u) && r[2].split(" ").includes(k));
     const want = row ? row[cls === "general" ? 1 : 0] : null;
     const C = (window.CLASSES || []).find(x => x.id === cls), unit = C && (C.units || []).find(x => x.num === u);
-    const it = want && unit && unit.items.find(i => i.sec && (i.sec === want || i.sec.split("–")[0] === want));
+    const it = want && unit && unit.items.find(i => i.sec && (i.olds || [i.sec]).some(s => s === want || s.split("–")[0] === want));   // Unit 2 sections merged 12-14 (i.olds)
     if (!it) return [`Unit ${u}`, `${cls}-midterm-u${u}`, u * 100, "", `${cls}-unit-${u}`];
     const [a, b] = it.sec.split("–")[0].split(".").map(Number), sl = `${cls}-${it.sec.replace(/[.–]/g, "-").replace(/-+/g, "-")}`;
     return [it.title, `${sl}-practice`, a * 100 + b, it.sec, sl];
@@ -1073,7 +1073,7 @@
     q.ch = [...sh.map(x => x[0]), ...q.ch.slice(q.ch.length - tail)]; q.ans = sh.findIndex(x => x[1]); return q;
   }
 
-  function buildTest(cls, seen, only) {
+  function buildTest(cls, seen, only, core) {   // core (Riley 12-14): no Advanced questions, Basic and Target only
     const quota = only ? { [only]: ONLY_N } : QUOTA[cls];
     const lv = cls === "honors" ? ["b", "h"] : ["b"];
     const groups = [];
@@ -1095,7 +1095,7 @@
     Object.keys(quota).map(Number).forEach(u => {
       // challenge questions first (fresh ones before ones already seen)
       const cpool = BANK.filter(b => b.u === u && b.lv === SLV(cls));
-      const cwant = only ? STRETCH_ONLY : STRETCH[cls][u] || 0;
+      const cwant = core ? 0 : only ? STRETCH_ONLY : STRETCH[cls][u] || 0;
       const cgot = take([...shuf(cpool.filter(b => !seen.includes(b.id))), ...shuf(cpool.filter(b => seen.includes(b.id)))], cwant, u, true);
       const pool = BANK.filter(b => b.u === u && lv.includes(b.lv) && !(only && CALC.has(b.id)));
       const fresh = shuf(pool.filter(b => !seen.includes(b.id))), old = shuf(pool.filter(b => seen.includes(b.id)));
@@ -1178,16 +1178,16 @@
   const setSeen = (cls, a) => { try { localStorage.setItem(KEY(cls), JSON.stringify(a)); } catch (e) { } };
   const UNIT_NAMES = { 1: "1D Kinematics", 2: "Vectors and Projectile Motion", 3: "Forces and Newton's Laws" };
 
-  window.HG_MC_VIEW = function (app, c, only) {
-    const N = only ? ONLY_N : TOTAL, title = only ? `Unit ${only} Multiple Choice Practice` : "Midterm Multiple Choice Practice";
+  window.HG_MC_VIEW = function (app, c, only, core) {   // core: #<cls>-midterm-test-core, no Advanced questions (Riley 12-14)
+    const N = only ? ONLY_N : TOTAL, title = only ? `Unit ${only} Multiple Choice Practice` : core ? "Midterm Multiple Choice Practice: Midterm Level" : "Midterm Multiple Choice Practice";
     document.title = `${title} · ${c.name}`;
     let groups = [], flat = [];
     const draw = () => {
-      const pool = BANK.filter(b => (c.id === "honors" ? ["b", "h", "hs"] : ["b", "gs"]).includes(b.lv) && (!only || (b.u === only && !CALC.has(b.id)))).map(b => b.id);
+      const pool = BANK.filter(b => (c.id === "honors" ? ["b", "h", ...(core ? [] : ["hs"])] : ["b", ...(core ? [] : ["gs"])]).includes(b.lv) && (!only || (b.u === only && !CALC.has(b.id)))).map(b => b.id);
       const all = getSeen(c.id);
       let seen = all.filter(id => pool.includes(id));
       if (pool.length - seen.length < N) seen = [];   // used up the bank: start over
-      groups = buildTest(c.id, seen, only);
+      groups = buildTest(c.id, seen, only, core);
       setSeen(c.id, [...new Set([...all.filter(id => !pool.includes(id)), ...seen, ...groups.map(gp => gp.id)])]);
       flat = []; groups.forEach(gp => gp.qs.forEach(q => flat.push({ ...q, u: gp.u, id: gp.id })));
       let n = 0;
@@ -1202,7 +1202,7 @@
       }).join("");
       app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › ${only ? `<a href="#${c.id}-unit-${only}">Unit ${only}</a>` : `<a href="#${c.id}-midterm">Midterm Review</a>`} › Multiple Choice Practice</p>
         <h1>${title}</h1>
-        <p class="sub">${only ? `${N} quick questions on Unit ${only}: ${UNIT_NAMES[only]}, like the multiple choice on the unit test.` : `${N} questions from Units 1 to 3, like the multiple choice on the midterm.`} Each question shows its difficulty: ${mark(1)} Basic, ${mark(2)} Target, ${mark(3)} Advanced. Advanced questions are harder than the real ${only ? "test" : "midterm"} on purpose, so the real one feels easier. Use your equation sheet and a calculator. Flag any question you want to come back to, and press Submit at the end. Take it again for new questions.</p>
+        <p class="sub">${only ? `${N} quick questions on Unit ${only}: ${UNIT_NAMES[only]}, like the multiple choice on the unit test.` : `${N} questions from Units 1 to 3, like the multiple choice on the midterm.`} ${core ? `Each question shows its difficulty: ${mark(1)} Basic or ${mark(2)} Target. This version leaves out the ${mark(3)} Advanced questions, so every question is at the level of the real midterm. Ready for more? Try the <a href="#${c.id}-midterm-test">version with Advanced questions</a>.` : `Each question shows its difficulty: ${mark(1)} Basic, ${mark(2)} Target, ${mark(3)} Advanced. Advanced questions are harder than the real ${only ? "test" : "midterm"} on purpose, like warming up with a weighted bat, so the real one feels easier.${only ? "" : ` Want only midterm-level questions? Try the <a href="#${c.id}-midterm-test-core">Midterm Level version</a>.`}`} Use your equation sheet and a calculator. Flag any question you want to come back to, and press Submit at the end. Take it again for new questions.</p>
         <div class="mctest prob">${body}</div>
         <div class="tmres-src tmpost"><p class="btns"><span class="score" aria-live="polite"></span> <button data-a="new">New test</button></p>
         <div class="unitscore"></div></div>`;
