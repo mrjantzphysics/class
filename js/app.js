@@ -2121,6 +2121,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           </ul>
           <p class="mpat">At each station:</p>
           <ul class="mstar">${X.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+          ${(window.LAB_PRACTICE || {})[c.id] ? `<a class="mpgo" href="#${c.id}-midterm-lab">Lab Practical Practice ›</a>` : ""}
         </div></div>
       </div>` : "";
     app.innerHTML = `
