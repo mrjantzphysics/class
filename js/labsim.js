@@ -85,7 +85,7 @@
     const ex = 20 + Lt * sc, X = m => ex + m * sc, Y = m => fy - m * sc, TX = m => 20 + m * sc;
     const T0 = lab.trials.rows[0].vals, v0 = lab.roll / (T0.reduce((a, b) => a + b, 0) / T0.length);   // the marble's true tabletop speed
     const SLOW = 4, h = lab.h, rr = 5, Ls = Math.hypot(RW, RH), sx0 = Math.max(0.02, Ls - 0.7 * v0 * v0 / G * Ls / RH);   // sx0: the start spot, measured down the slope from the top
-    const keep = lab.check && lab.check.actual ? lab.check.actual / (v0 * Math.sqrt(2 * lab.h / G)) : 1;   // the speed kept after friction on the last stretch of tabletop
+    const keep = lab.keep || (lab.check && lab.check.actual ? lab.check.actual / (v0 * Math.sqrt(2 * lab.h / G)) : 1);   // the speed kept after friction on the last stretch of tabletop
     const onRamp = sl => { const f = sl / Ls, cs = RW / Ls, sn = RH / Ls;   // the marble's center a distance sl down the slope
       return [TX(f * RW) + rr * sn, Y(h) - (1 - f) * RH * sc - rr * cs]; };
     // Riley 12-13: the marble starts from the same spot on the small ramp, so every trial leaves at the same speed
@@ -96,6 +96,8 @@
     for (let k = 0; k <= Math.round(lab.xmax * 20); k++) base += ln(X(k / 20), fy, X(k / 20), fy + (k % 2 ? 4 : 7), { w: 1, c: "#6b5a1e" }) + (k % 4 ? "" : tx(X(k / 20), fy + 19, F(k / 20, 1), { s: 9, c: "#555" }));
     base += tx(X(lab.xmax) + 8, fy + 19, "m", { s: 9, c: "#555" });
     if (api.role !== "check") base += dimH(X(0), X(lab.labels.xf), fy - 16, sub("x", "f"));
+    // Riley 12-14 (more practice): the landing spot read every trial off a long strip of carbon paper along the floor
+    const strip = lab.land ? `<rect x="${X(lab.labels.xf - 0.25)}" y="${fy - 4}" width="${0.5 * sc}" height="4" fill="#fff" stroke="#000" stroke-width="0.8"/>` : "";
     const ball = (x, y) => `<circle cx="${x}" cy="${y}" r="${rr}" fill="${RED}" stroke="#000"/>`;
     const start = () => ball(...onRamp(sx0));
     // the marble rolls down the small ramp and along the tabletop (real time, so the stopwatch works), then flies off the edge in slow motion
@@ -115,8 +117,23 @@
     const tf = Math.sqrt(2 * h / G);
     return {
       W, H, base, idle: () => api.draw(start()),
-      trial(r, n, done) { api.note(""); fly(lab.roll / tv(lab.trials.rows[0], n), () => "", () => { api.draw(""); done(); }); },
+      trial(r, n, done) {
+        api.note("");
+        if (!lab.land) { fly(lab.roll / tv(lab.trials.rows[0], n), () => "", () => { api.draw(""); done(); }); return; }
+        const xl = tv(lab.trials.rows[1], n), dot = `<circle cx="${X(xl)}" cy="${fy - 4}" r="2.6" fill="#222"/>`;
+        fly(lab.roll / tv(lab.trials.rows[0], n), end => strip + (end ? dot : ""), () => {
+          api.draw(strip + dot + zoomH(xl, 70, fy - 112, 260, "Zoom: meter stick at this trial's dot"));
+          api.note("Read the dot, then type it in the table"); done(); });
+      },
       check(p, done) {
+        if (lab.check.mode === "stick") {   // measure the table's height: a meter stick stands on the floor at the table edge
+          const x = ex + 8, stick = f => { const top = fy - 1.0 * sc * f; let st = `<rect x="${x}" y="${top}" width="10" height="${fy - top}" fill="#f6e7a8" stroke="#a08a3a"/>`;
+            if (f >= 1) for (let k = 0; k <= 20; k++) { const yy = fy - k / 20 * sc; st += ln(x, yy, x + (k % 2 ? 4 : 7), yy, { w: 0.8, c: "#3a3010" }); } return st; };
+          play(api.el, 0.6, 1, t => api.draw(stick(t / 0.6)), () => {
+            api.draw(stick(1) + ln(ex - 12, Y(h), x + 14, Y(h), { c: PUR, w: 1.2, d: 1 }) + zoomV(h, 300, 4, 200, "Zoom: meter stick at the tabletop", "tabletop", 1));
+            done("Read the meter stick at the tabletop (zoomed in), then record it in (d)."); });
+          return;
+        }
         const c = lab.check, on = Math.abs(p - c.actual) <= 0.13;
         const paper = `<rect x="${X(p - 0.14)}" y="${fy - 4}" width="${0.28 * sc}" height="4" fill="#fff" stroke="#000" stroke-width="0.8"/>${ln(X(p - 0.14), fy - 4, X(p + 0.14), fy - 4, { w: 2, c: "#333" })}` + tx(X(p), fy - 10, "paper", { s: 10, c: "#333" });
         // off the paper, it still lands somewhere: mark it, so the student can read it and see how far off the prediction was
@@ -164,24 +181,34 @@
     const vAt = t => t < t0 ? 0 : t <= tH + 1e-9 ? a * (t - t0) : t <= tH + dt + 1e-9 ? -0.12 : 0;
     const pts = []; for (let k = 0; k * dt <= T + 1e-9; k++) pts.push([k * dt, vAt(k * dt)]);
     const vmax = Math.max(0.6, Math.ceil(act * 1.25 * 5) / 5), g = graph(410, 14, 250, 150, [0, T], [-0.2, vmax], "Time (s)", "Velocity (m/s)", [0.5, vmax > 1.2 ? 0.5 : 0.2]);
-    if (api.role === "check") base += g.s;
+    const gRole = lab.swap ? "data" : "check";   // lab.swap: the velocity graph is the data, and the meter stick verifies
+    if (api.role === gRole) base += g.s;
     const dotsSvg = n => `<g class="lval">${pts.slice(0, n).map(([t, v]) => `<circle cx="${g.Xg(t)}" cy="${g.Yg(v)}" r="2.2" fill="${BL}"/>`).join("")}</g>`;
     const callout = () => { const x = g.Xg(tH), y = g.Yg(act), bx = x - 156 < 412 ? x + 10 : x - 156;
       return `<g class="lval"><circle cx="${x}" cy="${y}" r="5" fill="none" stroke="${RED}" stroke-width="2"/><rect x="${bx}" y="${y + 6}" width="146" height="34" rx="3" fill="#fffbe6" stroke="#c9a400"/>${tx(bx + 6, y + 19, "Coordinates", { s: 10, a: "start", b: 1 })}${tx(bx + 6, y + 34, `${F(tH, 2)} s, ${F(act, 2)} m/s`, { s: 11, a: "start" })}</g>`; };
     return {
       W, H, base, top: role => role === "demo" ? Math.max(0, Math.floor(ey - 70)) : 0,
-      idle: () => api.draw(cart(lab.L) + (api.role === "check" ? lcd(14, 10, "Velocity (m/s)", DASH) : "")),
+      idle: () => api.draw(cart(lab.L) + (api.role === gRole ? lcd(14, 10, "Velocity (m/s)", DASH) : "")),
       demo(fin) { play(api.el, tb + 0.4, 1, t => api.draw(cart(sAt(t))), fin); },
       trial(r, n, done) {   // stand the meter stick on the tabletop at the start line, then read it (zoomed in)
+        if (lab.swap) { this.spark(() => { api.note("Read the highest point, then type it in the table"); done(); }); return; }
         play(api.el, 0.6, 1, t => api.draw(stickH(t / 0.6) + cart(lab.L)), () => {
           api.draw(stickH(1) + cart(lab.L) + ln(qx, qy, qx + 22, qy, { c: PUR, w: 1.2, d: 1 }) + zoomV(lab.hT, 436, 6, 200, "Zoom: meter stick at the start line", "start line", 1));
           done(); });
       },
-      check(p, done) {
+      spark(fin) {
         play(api.el, T, 0.6, t => { const n = pts.filter(q => q[0] <= t + 1e-9).length;
           api.draw(cart(t < t0 ? lab.L : sAt(t - t0)) + dotsSvg(n) + lcd(14, 10, "Velocity (m/s)", F(n ? Math.max(0, pts[n - 1][1]) : 0, 2))); },
-        () => { api.draw(cart(0) + dotsSvg(pts.length) + callout() + lcd(14, 10, "Velocity (m/s)", F(0, 2)));
-          done("The highest point is the cart's speed just before it hit the stopper. Read it in the coordinates box, then record it in (d)."); });
+        () => { api.draw(cart(0) + dotsSvg(pts.length) + callout() + lcd(14, 10, "Velocity (m/s)", F(0, 2))); fin(); });
+      },
+      check(p, done) {
+        if (lab.swap) {
+          play(api.el, 0.6, 1, t => api.draw(stickH(t / 0.6) + cart(lab.L)), () => {
+            api.draw(stickH(1) + cart(lab.L) + ln(qx, qy, qx + 22, qy, { c: PUR, w: 1.2, d: 1 }) + zoomV(lab.hT, 436, 6, 200, "Zoom: meter stick at the start line", "start line", 1));
+            done("Read the meter stick at the start line (zoomed in), then record it in (d)."); });
+          return;
+        }
+        this.spark(() => done("The highest point is the cart's speed just before it hit the stopper. Read it in the coordinates box, then record it in (d)."));
       },
     };
   };
@@ -251,6 +278,67 @@
       trial(r, n, done) {
         if (r === 0) { play(api.el, 0.5, 1, () => draw(lab.L0, false, false), () => { draw(lab.L0, false, true); done(); }); return; }
         play(api.el, 2.2, 1, t => draw(osc(t), true, false), () => { draw(lab.L1, true, true); done(); });
+      },
+    };
+  };
+
+  // ---------------- Quick measurements: pull a block at a steady speed with a spring scale (friction) ----------------
+  // A zoomed-in spring scale, read to 0.05 N, while the block slides at a steady speed.
+  const zoomN = (f, x, y, w, title) => {
+    const c = Math.round(f * 10) / 10, lo = c - 0.5, pxn = w / 1.0, Z = v => x + (v - lo) * pxn;
+    let z = `<rect x="${x}" y="${y}" width="${w}" height="86" fill="#fff" stroke="#333"/>${tx(x + 6, y + 13, title, { s: 10, a: "start", c: "#555" })}<rect x="${x}" y="${y + 30}" width="${w}" height="30" fill="#e8eef7"/>`;
+    for (let k = 0; k <= 20; k++) { const v = lo + k * 0.05, big = k % 2 === 0; z += ln(Z(v), y + 30, Z(v), y + 30 + (big ? 15 : 8), { w: big ? 1.4 : 0.8, c: "#1d2b4a" }) + (big ? tx(Z(v), y + 58, F(v, 1), { s: 10 }) : ""); }
+    return `<g class="lval">${z}${ln(Z(f), y + 26, Z(f), y + 50, { c: RED, w: 2.4 })}${tx(Z(f), y + 79, "pointer", { s: 9, c: RED })}</g>`;
+  };
+  SC.pull = (lab, api) => {
+    const W = 640, H = 220, ty = 190, px = 160;
+    const base = `<rect x="20" y="${ty}" width="600" height="10" fill="#c8a777" stroke="#000"/>` + tx(320, ty + 24, "tabletop", { s: 10, c: "#555" });
+    const scene = (m, read) => { const bx = 60 + m * px, sx = bx + 70;
+      return `<rect x="${bx}" y="${ty - 36}" width="64" height="36" fill="#9aa5b1" stroke="#000"/>` + tx(bx + 32, ty - 14, `${F(lab.m, 3)} kg`, { s: 10, c: "#fff" }) +
+        ln(bx + 64, ty - 18, sx, ty - 18, { w: 1.2 }) + `<rect x="${sx}" y="${ty - 25}" width="70" height="14" rx="3" fill="#e8eef7" stroke="#1d2b4a"/>` + tx(sx + 35, ty - 31, "spring scale", { s: 9, c: "#555" }) +
+        ln(sx + 70, ty - 18, sx + 92, ty - 18, { w: 1.2 }) + `<rect x="${sx + 92}" y="${ty - 30}" width="16" height="24" rx="6" fill="#f1c9a5" stroke="#9c6b44"/>` +
+        (read ? zoomN(lab.F, 300, 14, 300, "Zoom: the spring scale while the block slides at a steady speed") : ""); };
+    return {
+      W, H, base, idle: () => api.draw(scene(0, false)),
+      demo(fin) { play(api.el, 2.2, 1, t => api.draw(scene(t < 0.4 ? 0 : 0.6 * (t - 0.4), false)), fin); },
+      trial(r, n, done) { play(api.el, 2.2, 1, t => api.draw(scene(t < 0.4 ? 0 : 0.6 * (t - 0.4), t > 0.9)), () => { api.draw(scene(1.08, true)); done(); }); },
+    };
+  };
+
+  // ---------------- Quick measurements: time a dropped ball (g) ----------------
+  // The ball is let go from rest d above the floor after a short "Ready... Drop!"; the student starts and stops the stopwatch.
+  SC.drop = (lab, api) => {
+    const W = 640, H = 300, fy = 280, px = 240 / lab.d, bx = 250, Yb = m => fy - m * px;
+    let base = ln(6, fy, W - 6, fy, { w: 2 }) + `<rect x="${bx + 40}" y="${Yb(lab.d) - 6}" width="12" height="${lab.d * px + 6}" fill="#f6e7a8" stroke="#a08a3a"/>` +
+      ln(bx - 30, Yb(lab.d), bx + 56, Yb(lab.d), { c: PUR, w: 1.5, d: 1 }) + dimV(bx - 40, Yb(lab.d), fy, "d");
+    const ball = (y, hand) => (hand ? `<rect x="${bx - 14}" y="${Yb(lab.d) - 26}" width="28" height="12" rx="6" fill="#f1c9a5" stroke="#9c6b44"/>` : "") + `<circle cx="${bx}" cy="${y}" r="8" fill="${RED}" stroke="#000"/>`;
+    const top = Yb(lab.d) - 8;
+    const fall = (t0, done) => play(api.el, Math.sqrt(2 * lab.d / G) + 0.4, 1, t => api.draw(ball(Math.min(top + 0.5 * G * t * t * px, fy - 8), false)), done);
+    return {
+      W, H, base, idle: () => api.draw(ball(top, true)),
+      demo(fin) { fall(0, fin); },
+      trial(r, n, done) {   // Ready... then Drop! (start the stopwatch on Drop!)
+        api.note("Ready…"); api.draw(ball(top, true));
+        setTimeout(() => { if (!document.body.contains(api.el)) return; api.note("Drop!"); fall(0, () => { api.note(""); done(); }); }, 1200);
+      },
+    };
+  };
+
+  // ---------------- Quick measurements: walk two legs and measure each with a measuring wheel (vectors) ----------------
+  SC.walk = (lab, api) => {
+    const W = 640, H = 300, px = 200 / Math.max(lab.E, lab.N), ox = 120, oy = 270, P = (e, nn) => [ox + e * px, oy - nn * px];
+    let base = `<rect x="20" y="10" width="600" height="280" fill="#f7f7f2" stroke="#bbb"/>`;
+    for (let k = 1; k < 30; k++) base += ln(20 + k * 20, 10, 20 + k * 20, 290, { c: "#e4e4dc", w: 1 }) + (k < 14 ? ln(20, 10 + k * 20, 620, 10 + k * 20, { c: "#e4e4dc", w: 1 }) : "");
+    base += `<g>${ln(560, 60, 560, 26, { w: 1.5 })}${head(560, 26, -Math.PI / 2, "#000")}${tx(560, 74, "N", { s: 12, b: 1 })}</g>` + `<circle cx="${ox}" cy="${oy}" r="4" fill="#000"/>` + tx(ox, oy + 16, "start", { s: 10 });
+    const at = (r, f) => r === 0 ? P(lab.E * f, 0) : P(lab.E, lab.N * f);
+    const legs = (r, f) => (r === 0 ? ln(...P(0, 0), ...at(0, f), { c: BL, w: 2.5 }) : ln(...P(0, 0), ...P(lab.E, 0), { c: BL, w: 2.5 }) + ln(...P(lab.E, 0), ...at(1, f), { c: BL, w: 2.5 }));
+    const walker = ([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#f1c9a5" stroke="#9c6b44"/>`;
+    const wheel = (r, f, final) => lcd(430, 210, "Measuring wheel (m)", F((r === 0 ? lab.E : lab.N) * f, 2), 170);
+    return {
+      W, H, base, idle: () => api.draw(walker(P(0, 0))),
+      demo(fin) { play(api.el, 3, 1, t => { const r = t < 1.5 ? 0 : 1, f = Math.min(1, (t - r * 1.5) / 1.4); api.draw(legs(r, f) + walker(at(r, f))); }, fin); },
+      trial(r, n, done) {   // walk one leg; the measuring wheel counts the distance
+        play(api.el, 2.2, 1, t => { const f = Math.min(1, t / 2); api.draw(legs(r, f) + walker(at(r, f)) + wheel(r, f)); }, () => { api.draw(legs(r, 1) + walker(at(r, 1)) + wheel(r, 1)); done(); });
       },
     };
   };
@@ -407,7 +495,7 @@
   };
   function sampleHtml(lab) {
     const Z = ZOOMS[lab.kind], R = lab.trials && lab.trials.rows;
-    if (!Z || !R) return "";
+    if (!Z || !R || lab.swap) return "";
     const [title, mark, up, caps] = Z;
     return `<div class="lzooms">${R.map((r, i) => { const v = +r.vals[0], cap = `${caps[i]}: ${F(v, 3)} m`;
       return `<figure><svg viewBox="-1 -1 234 222" width="234" height="222" role="img" aria-label="${cap}" xmlns="http://www.w3.org/2000/svg"><g font-family="Cambria, Caladea, serif" font-size="12">${zoomV(v, 0, 0, 220, title, mark, up)}</g></svg><figcaption>${cap}</figcaption></figure>`; }).join("")}</div>`;

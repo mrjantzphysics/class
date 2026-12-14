@@ -22,7 +22,7 @@
       lab: "3 stations, 10–15 minutes each",
       points: { mc: 50, lab: 50 },   // Riley 12-14: out of 100 in the gradebook like any other test
       quick: [["the speed of a buggy", "QBuggy"], ["your reaction time", "QRuler"], ["a spring constant", "QSpring"],
-        ["a coefficient of friction", 6], ["g from a dropped ball", 6], ["the displacement of a walk", 6]],
+        ["a coefficient of friction", "QFric"], ["the acceleration due to gravity from a dropped ball", "QDrop"], ["the displacement of a walk", "QWalk"]],
     },
     u1: ["outBack", "speedUp", "readGraph", "matchGraphs", "predictGraphs", "xtGraph", "vtGraph", "atGraph", "dropped", "tossUp"],
   };
