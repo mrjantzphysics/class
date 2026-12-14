@@ -2106,7 +2106,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const quick = X ? X.quick.map(([t, k], i, a) => `${i === a.length - 1 ? "or " : ""}${typeof k === "number"
       ? `<a href="${M.lab[0].url}#page=${k}" target="_blank" rel="noopener">${esc(t)}</a>` : `<a href="${wex(k)}">${esc(t)}</a>`}`).join(", ") : "";
     const parts = X ? `<div class="mparts">
-        <div class="mpart"><div class="mph"><span>Part 1</span>Multiple Choice</div><div class="mpb">
+        <div class="mpart"><div class="mph"><span>Part 1</span>Multiple Choice by Yourself</div><div class="mpb">
           <p class="mpw">${esc(X.mc)}</p>
           <p>On the practice test, the dots show how hard each question is:</p>
           <ul class="mdots"><li>${dots(1)}<span><b>Basic:</b> like the easier midterm questions</span></li><li>${dots(2)}<span><b>Target:</b> like the harder midterm questions</span></li><li>${dots(3)}<span><b>Advanced:</b> harder than the midterm, on purpose</span></li></ul>
