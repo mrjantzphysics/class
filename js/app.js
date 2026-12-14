@@ -105,6 +105,7 @@
       if (hash === `${c.id}-midterm` && c.midterm) return { view: "midterm", c };
       // Riley 12-08: past AP FRQs are their own page, linked in the top bar next to Midterm review.
       if (hash === `${c.id}-frq` && c.id === "apc" && window.APC_FRQ) return { view: "frqpage", c };
+      if (hash === `${c.id}-mc` && c.id === "apc" && window.APC_MC && window.APC_FRQ) return { view: "mcpage", c };   // Riley 12-13: Past AP MC
       if (hash === `${c.id}-labs` && (SITE.labs || {})[c.id]) return { view: "labs", c };   // Riley 12-12: Labs page
       // AP exam prep page (js/units/apc-ap.js), linked in the top bar as "AP Exam".
       if (hash === `${c.id}-ap` && c.id === "apc" && window.APC_AP) return { view: "apprep", c };
@@ -232,6 +233,7 @@
       else if (c.midterm) ls.push(f.view === "midterm" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       if (!c.ps && c.id !== "apc" && window.PRACTICE) ls.push(f.view === "onlinehub" ? `<b>Online Practice</b>` : `<a href="#${c.id}-online">Online Practice</a>`);
       if (c.id === "apc" && window.APC_FRQ) ls.push(f.view === "frqpage" ? `<b>Past AP FRQs</b>` : `<a href="#${c.id}-frq">Past AP FRQs</a>`);
+      if (c.id === "apc" && window.APC_MC && window.APC_FRQ) ls.push(f.view === "mcpage" ? `<b>Past AP MC</b>` : `<a href="#${c.id}-mc">Past AP MC</a>`);
       if (!c.ps && (SITE.labs || {})[c.id]) ls.push(f.view === "labs" ? `<b>Labs</b>` : `<a href="#${c.id}-labs">Labs</a>`);
       if (c.id === "apc" && window.APC_AP) ls.push(f.view === "apprep" ? `<b>AP Exam</b>` : `<a href="#${c.id}-ap">AP Exam</a>`);
       row2 = `<div class="nav2">${ls.join('<span class="sep">|</span>')}</div>`;
@@ -365,6 +367,63 @@
     draw();
   }
 
+  // Past AP multiple choice (Riley 12-13): the few official AP C Mechanics MC questions College Board posts publicly
+  // (1998 released exam, 2012 public practice exam, CED samples), one row each, tagged by 2026 CED topic like the FRQ index.
+  // Rows link to College Board's own PDFs (never copies). Data: window.APC_MC in js/units/apc-mc.js; topic names from APC_FRQ.
+  function mcPageView({ c }) {
+    document.title = `${c.name} · Past AP MC`;
+    const M = window.APC_MC, S = M.sources, rows = M.index, T = window.APC_FRQ.topicNames || {}, U = window.APC_FRQ.units || {};
+    const key = k => { const [u, t] = k.split(".").map(Number); return u * 100 + t; };
+    const unitOf = k => +k.split(".")[0];
+    const used = [...new Set(rows.flatMap(r => r.codes))].sort((a, b) => key(a) - key(b));
+    const st = { topic: "", src: "", q: "" };
+    const tname = k => `${k} ${T[k] || ""}`;
+    const name = r => r.src === "CED" ? `CED sample ${r.n}` : `${r.src} Q${r.n}`;
+    const order = { CED: 0, "2012": 1, "1998": 2 };
+    const opts = Object.keys(U).filter(u => used.some(k => unitOf(k) === +u)).map(u => `<optgroup label="Unit ${u}: ${esc(U[u])}">
+        <option value="u${u}">Unit ${u}: all topics</option>${used.filter(k => unitOf(k) === +u).map(k => `<option value="${k}">${esc(tname(k))}</option>`).join("")}</optgroup>`).join("");
+    const n = s => rows.filter(r => r.src === s).length;
+    app.innerHTML = `<h2 class="first">Past AP Multiple-Choice Questions</h2>
+      <div class="box"><b class="t">Why there are so few</b>
+        <p>College Board almost never releases AP multiple-choice questions. They reuse them on later exams and in AP Classroom, so they keep them secure. The only official AP Physics C: Mechanics multiple-choice questions that College Board posts publicly are the ones below: one released exam from 1998, one public practice exam from 2012, and the sample questions in the course description. That is ${rows.length} questions in all.</p>
+        <p>Copies of other AP exams you may find online were leaked from secure practice exams, so they aren't listed here. For more multiple-choice practice, use the Topic Questions and Progress Checks in AP Classroom and the problem sets on each unit page.</p></div>
+      <h3>The sources</h3>
+      <table class="seq sched"><tr><th>Source</th><th>Questions</th><th>Where to look</th></tr>
+        ${["CED", "2012", "1998"].map(s => `<tr><td><a href="${S[s].url}" target="_blank" rel="noopener"><b>${esc(S[s].title)}</b></a></td><td class="nowrap">${n(s)} (${S[s].choices} choices each)</td><td>${esc(S[s].where)}</td></tr>`).join("")}
+      </table>
+      <p class="small">The 1998 and 2012 questions have five choices (A–E). Today's exam has four.</p>
+      <h3>Questions by topic</h3>
+      <p class="frqctl">Topic <select id="mTopic"><option value="">All units and topics</option>${opts}</select>
+        Source <select id="mSrc"><option value="">All sources</option>${["CED", "2012", "1998"].map(s => `<option value="${s}">${s === "CED" ? "CED samples" : s}</option>`).join("")}</select>
+        <input type="search" id="mQ" placeholder="Search, e.g. spring or collision"></p>
+      <p class="small" id="mCount"></p>
+      <table class="seq frqidx"><thead><tr><th>Question</th><th>What it's about</th><th>CED topics</th></tr></thead><tbody id="mBody"></tbody></table>`;
+    const row = r => `<tr>
+        <td class="nowrap"><a href="${S[r.src].url}" target="_blank" rel="noopener"><b>${esc(name(r))}</b></a></td>
+        <td>${esc(r.about)}${r.note ? ` <span class="small">(${esc(r.note)})</span>` : ""}</td>
+        <td class="nowrap">${r.codes.map(esc).join(", ")}</td></tr>`;
+    const draw = () => {
+      const q = st.q.trim().toLowerCase(), t = st.topic;
+      const list = rows.filter(r => (!st.src || r.src === st.src)
+        && (!t || (t[0] === "u" ? r.codes.some(k => unitOf(k) === +t.slice(1)) : r.codes.includes(t)))
+        && (!q || `${name(r)} ${r.about} ${r.codes.map(tname).join(" ")}`.toLowerCase().includes(q)));
+      list.sort((a, b) => key(a.codes[0]) - key(b.codes[0]) || order[a.src] - order[b.src] || a.n - b.n);
+      $("#mCount").textContent = list.length === rows.length ? `${rows.length} questions` : `${list.length} of ${rows.length} questions`;
+      let html = "", lastU = 0, lastT = "";
+      list.forEach(r => {
+        const m = r.codes[0], u = unitOf(m);
+        if (u !== lastU) { html += `<tr class="uhead"><td colspan="3">Unit ${u}: ${esc(U[u] || "")}</td></tr>`; lastU = u; }
+        if (m !== lastT) { html += `<tr class="thead"><td colspan="3">${esc(tname(m))}</td></tr>`; lastT = m; }
+        html += row(r);
+      });
+      $("#mBody").innerHTML = html || `<tr><td colspan="3" class="gray">No questions match.</td></tr>`;
+    };
+    $("#mTopic").onchange = e => { st.topic = e.target.value; draw(); };
+    $("#mSrc").onchange = e => { st.src = e.target.value; draw(); };
+    $("#mQ").oninput = e => { st.q = e.target.value; draw(); };
+    draw();
+  }
+
   // ---------- AP exam prep page (#apc-ap) ----------
   // Facts and wording in js/units/apc-ap.js. "Practice by unit" comes from each live unit's Review row (its AP problem set
   // and keys), so new units show up without editing this page.
@@ -403,6 +462,7 @@
       <h3>More practice</h3>
       <ul class="cell">
         ${window.APC_FRQ ? `<li><a href="#${c.id}-frq">Past AP FRQs</a>, sorted by unit</li>` : ""}
+        ${window.APC_MC ? `<li><a href="#${c.id}-mc">Past AP MC</a>, the few public multiple-choice questions, by topic</li>` : ""}
         ${c.midterm ? `<li><a href="#${c.id}-midterm">Midterm Review</a> (Units 1–3)</li>` : ""}
         ${[...((SITE.everyday || {})[c.id] || []).filter(f => /equation/i.test(f.title)), ...((SITE.landingLinks || {})[c.id] || []), ...(A.links || [])].map(f => `<li>${fileLink(f)}</li>`).join("")}
       </ul>`;
@@ -523,6 +583,7 @@
       });
       if ((window.MIDTERM || {})[c.id] || c.midterm) out.push({ c, title: "Midterm review", crumb: c.midterm ? c.midterm.title : "Midterm", href: `#${c.id}-midterm`, words: "midterm review guide practice", groups: [] });
       if (c.id === "apc" && window.APC_FRQ) out.push({ c, title: "Past AP FRQs", crumb: "Free-response questions by unit", href: `#${c.id}-frq`, words: "frq free response past exam ap practice", groups: [] });
+      if (c.id === "apc" && window.APC_MC && window.APC_FRQ) out.push({ c, title: "Past AP MC", crumb: "Multiple-choice questions by topic", href: `#${c.id}-mc`, words: "mc mcq multiple choice past exam ap practice", groups: [] });
     }
     out.forEach(e => { e.head = sNorm([e.n, e.title, e.words].join(" ")); e.all = e.head; });
     return (SIDX = out);
@@ -2008,7 +2069,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
     document.body.dataset.cls = f.c ? f.c.id : "";
-    ({ home, midterm: midtermView, frqpage: frqPageView, labs: labsView, apprep: apPrepView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, split: splitView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
+    ({ home, midterm: midtermView, frqpage: frqPageView, mcpage: mcPageView, labs: labsView, apprep: apPrepView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, split: splitView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
       psmc: f => window.PS_MC_VIEW(app, f.c),
       hgmc: f => window.HG_MC_VIEW(app, f.c, f.only),
       psquiz: f => window.PS_PRACTICE_VIEW(app, f.c, null, 0, { title: "Midterm Review Quiz", gen: () => window.PS_QUIZ_SET((window.PS_UNITS || []).map(u => u.n)),
