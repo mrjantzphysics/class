@@ -33,7 +33,7 @@
     const t0 = performance.now();
     const step = now => {
       if (!document.body.contains(el)) return;
-      const t = Math.min((now - t0) / 1000 * speed, dur);
+      const t = Math.max(0, Math.min((now - t0) / 1000 * speed, dur));
       frame(t);
       if (t < dur) requestAnimationFrame(step); else if (done) done();
     };
@@ -78,27 +78,32 @@
   // lab.roll = d: two tape marks d apart on the tabletop; the student times the marble between them (it rolls at a steady speed).
   // Verify (Riley's station sheet): tape the paper at your x_f with carbon paper on top, release once, read the dot.
   SC.table = (lab, api) => {
-    const W = 640, H = 255, fy = 230, Lt = lab.roll + 0.30;
+    // Riley 12-14: a bigger ramp at the left end of the table; the marble starts at its top and rolls down it, then has room
+    // on the tabletop before the first tape mark, so there's time to press Release and then start the stopwatch
+    const RW = 0.45, RH = 0.20, A0 = RW + 0.45, W = 640, H = 255, fy = 230, Lt = A0 + lab.roll + 0.20;
     const sc = Math.min(165 / lab.hmax, (W - 50) / (Lt + lab.xmax));
     const ex = 20 + Lt * sc, X = m => ex + m * sc, Y = m => fy - m * sc, TX = m => 20 + m * sc;
-    const SLOW = 4, A0 = 0.10, x0 = 0.03, h = lab.h;
-    // Riley 12-13: the marble starts from the same spot on a small ramp, so every trial leaves at the same speed
-    const table = `<rect x="20" y="${Y(h)}" width="${ex - 20}" height="7" fill="#ddd" stroke="#000"/><path d="M4,${Y(h)} L${TX(x0) + 2},${Y(h)} L4,${Y(h) - 18} Z" fill="#e9dcc0" stroke="#000" stroke-width="1"/>` +
+    const SLOW = 4, h = lab.h, rr = 5, Ls = Math.hypot(RW, RH), sx0 = 0.04;   // sx0: the start spot, measured down the slope from the top
+    const onRamp = sl => { const f = sl / Ls, cs = RW / Ls, sn = RH / Ls;   // the marble's center a distance sl down the slope
+      return [TX(f * RW) + rr * sn, Y(h) - (1 - f) * RH * sc - rr * cs]; };
+    // Riley 12-13: the marble starts from the same spot on the small ramp, so every trial leaves at the same speed
+    const table = `<rect x="20" y="${Y(h)}" width="${ex - 20}" height="7" fill="#ddd" stroke="#000"/><path d="M${TX(0)},${Y(h)} L${TX(RW)},${Y(h)} L${TX(0)},${Y(h) - RH * sc} Z" fill="#e9dcc0" stroke="#000" stroke-width="1"/>` +
       ln(32, Y(h) + 7, 32, fy, { w: 3 }) + ln(ex - 12, Y(h) + 7, ex - 12, fy, { w: 3 }) +
       [A0, A0 + lab.roll].map(m => ln(TX(m), Y(h) - 12, TX(m), Y(h), { c: PUR, w: 2 })).join("") + dimV(ex - 40, Y(h) + 7, fy, "h") + dimH(TX(A0), TX(A0 + lab.roll), Y(h) - 30, "d");
     let base = ln(0, fy, W, fy, { w: 2 }) + `<rect x="${ex}" y="${fy}" width="${X(lab.xmax) - ex}" height="9" fill="#f6e7a8" stroke="#a08a3a" stroke-width="0.8"/>` + table;
     for (let k = 0; k <= Math.round(lab.xmax * 20); k++) base += ln(X(k / 20), fy, X(k / 20), fy + (k % 2 ? 4 : 7), { w: 1, c: "#6b5a1e" }) + (k % 4 ? "" : tx(X(k / 20), fy + 19, F(k / 20, 1), { s: 9, c: "#555" }));
     base += tx(X(lab.xmax) + 8, fy + 19, "m", { s: 9, c: "#555" });
     if (api.role !== "check") base += dimH(X(0), X(lab.labels.xf), fy - 16, sub("x", "f"));
-    const ball = (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="${RED}" stroke="#000"/>`;
-    const start = () => ball(TX(x0), Y(h) - 5);
-    // the marble rolls along the tabletop (real time, so the stopwatch works), then flies off the edge in slow motion
+    const ball = (x, y) => `<circle cx="${x}" cy="${y}" r="${rr}" fill="${RED}" stroke="#000"/>`;
+    const start = () => ball(...onRamp(sx0));
+    // the marble rolls down the small ramp and along the tabletop (real time, so the stopwatch works), then flies off the edge in slow motion
     const fly = (vx, extra, done) => {
-      const rollT = (Lt - x0) / vx, tEnd = Math.sqrt(2 * h / G), dur = rollT + tEnd * SLOW;
+      const rampT = 2 * (Ls - sx0) / vx, rollT = rampT + (Lt - RW) / vx, tEnd = Math.sqrt(2 * h / G), dur = rollT + tEnd * SLOW;
       let slow = false;
       play(api.el, dur, 1, t => {
         let x, y;
-        if (t < rollT) { x = TX(x0 + vx * t); y = Y(h) - 5; }
+        if (t < rampT) [x, y] = onRamp(sx0 + 0.5 * (vx / rampT) * t * t);   // speeding up down the slope, from rest to v_x
+        else if (t < rollT) { x = TX(RW + vx * (t - rampT)); y = Y(h) - rr; }
         else { if (!slow) { slow = true; api.note("Slow motion in the air"); } const tt = (t - rollT) / SLOW; x = X(vx * tt); y = Math.min(Y(h - 0.5 * G * tt * tt) - 5, fy - 5); }
         api.draw(extra(t >= dur - 1e-9) + ball(x, y));
       }, done);
@@ -114,7 +119,7 @@
         const dot = on ? `<circle cx="${X(c.actual)}" cy="${fy - 4}" r="2.6" fill="#222"/>` : `<path d="M${X(c.actual) - 4} ${fy - 8} l8 8 M${X(c.actual) + 4} ${fy - 8} l-8 8" stroke="${RED}" stroke-width="2"/>`;
         api.note("");
         fly(c.actual / tf, end => paper + (end ? dot : ""), () => {
-          api.draw(paper + dot + zoomH(c.actual, W - 270, 8, 260, on ? "Zoom: meter stick at the dot" : "Zoom: meter stick where it landed"));
+          api.draw(paper + dot + zoomH(c.actual, 70, fy - 112, 260, on ? "Zoom: meter stick at the dot" : "Zoom: meter stick where it landed"));
           done(on ? "The marble left a dot on the paper. Read the meter stick at the dot (zoomed in), then record it in (d)."
             : "The marble missed the paper and landed at the ×. Read the meter stick where it landed (zoomed in), then record it in (d).");
         });
@@ -249,10 +254,10 @@
   // ---------------- the three blocks ----------------
   function demoHtml(lab) {
     return `<div class="lsim ldemo"><p class="lhead">Watch it<span class="lnote"></span></p><div class="lscene"></div>
-      <p class="lctl"><button type="button" class="pb2 ldgo">▶ Watch a demo run</button></p><p class="lwarn" aria-live="polite"></p></div>`;
+      <p class="lctl"><button type="button" class="pb2 ldgo">▶ ${lab.demoBtn || "Watch a demo run"}</button></p><p class="lwarn" aria-live="polite"></p></div>`;
   }
   const nCells = lab => lab.trials && lab.trials.one ? 1 : 3;
-  function html(lab) {   // Collect the data
+  function html(lab) {   // Watch it, then Collect the data, in one box
     const T = lab.trials;
     if (!T) return "";
     const sw = lab.meas === "stopwatch", nc = nCells(lab), one = nc === 1;
@@ -260,8 +265,10 @@
     const table = `<table class="ldata${one ? " lone" : ""}"><tr>${headRow}</tr>${T.rows.map((r, j) => `<tr><th>${r.label}</th>${[...Array(nc).keys()].map(i => `<td><input type="text" inputmode="decimal" autocomplete="off" class="lcell" data-r="${j}" data-i="${i}" aria-label="${r.label.replace(/<[^>]+>/g, "")}${one ? "" : `, trial ${i + 1}`}"></td>`).join("")}</tr>`).join("")}</table>`;
     const ctl = lab.kind === "ruler" ? `<button type="button" class="pb1 lready">Get ready</button> <button type="button" class="pb1 lcatch" disabled>Catch!</button>`
       : T.rows.filter(r => !r.manual).map(r => `<button type="button" class="pb1 lrun" data-r="${T.rows.indexOf(r)}">${r.btn || lab.runBtn || "Run a trial"}</button>`).join(" ") + (sw ? ` <button type="button" class="pb2 lsw">Stopwatch: Start</button>` : "");
-    return `<div class="lsim lcollect"><p class="lhead">Collect the data<span class="lnote"></span></p><div class="lscene"></div>
-      <p class="lctl">${ctl}</p>${table}<p class="lwarn" aria-live="polite"></p></div>`;
+    // Riley 12-14: "why does the demo appear twice?" One picture: it plays the demo once (readings hidden), then the same box collects the data.
+    return `<div class="lsim lcollect lwatch" data-demo="1"><p class="lhead"><span class="lttl">Watch it</span><span class="lnote"></span></p><div class="lscene"></div>
+      <p class="lctl lctl-demo"><button type="button" class="pb2 ldgo">▶ ${lab.demoBtn || "Watch a demo run"}</button></p>
+      <p class="lctl lctl-data">${ctl}</p>${table}<p class="lwarn" aria-live="polite"></p></div>`;
   }
   function checkHtml(lab) {   // Verify: one run, as on the station sheet (Riley 12-14)
     const C = lab.check;
@@ -288,19 +295,28 @@
     return { sc, api };
   }
   function wire(root, lab) {
-    const demoEl = root && root.querySelector(".ldemo");
+    const demoEl = root && (root.querySelector(".ldemo") || root.querySelector(".lcollect[data-demo]"));
     if (!demoEl) return;
-    const dataEl = root.querySelector(".lcollect"), chkEl = root.querySelector(".lchk"), sw = lab.meas === "stopwatch", nc = nCells(lab);
+    const dataEl = root.querySelector(".lcollect"), merged = demoEl === dataEl, chkEl = root.querySelector(".lchk"), sw = lab.meas === "stopwatch", nc = nCells(lab);
     let busy = false;
-    // Riley 12-13: each step opens once the one before it is done (app.js lab steps); tell the page when this block finishes
+    // tell the page when the demo, the data or the verify run changes (an open solution uses the student's data)
     const state = () => { if (lab.onState) lab.onState(); };
     const lock = on => { busy = on; root.querySelectorAll(".lrun, .lgo, .lready").forEach(b => b.disabled = on); };   // the stopwatch stays live
-    // ----- the demo: the setup runs once; readings are hidden -----
-    const Dm = scene(demoEl, lab, "demo"), dBtn = demoEl.querySelector(".ldgo");
+    // ----- the demo: the setup runs once; readings are hidden. In the practice it plays in the data box itself, which then
+    // turns into Collect the data; the worked example keeps a separate demo box above its sample data.
+    let Dc = null;
+    const Dm = merged ? null : scene(demoEl, lab, "demo"), dBtn = demoEl.querySelector(".ldgo");
     dBtn.onclick = () => {
-      dBtn.disabled = true; Dm.api.note("");
-      const fin = () => { dBtn.disabled = false; dBtn.textContent = "▶ Watch it again"; demoEl.querySelector(".lwarn").textContent = ""; lab.demoed = true; state(); };
-      if (Dm.sc.demo) Dm.sc.demo(fin); else Dm.sc.trial(0, 0, fin);
+      const D = Dm || Dc;
+      if (busy) return;
+      dBtn.disabled = true; D.api.note("");
+      const fin = () => {
+        dBtn.disabled = false; demoEl.querySelector(".lwarn").textContent = ""; lab.demoed = true;
+        if (merged) { demoEl.classList.remove("lwatch"); demoEl.querySelector(".lttl").textContent = "Collect the data"; D.api.note(""); D.sc.idle(); }
+        else dBtn.textContent = `▶ ${lab.demoBtn ? lab.demoBtn + " again" : "Watch it again"}`;
+        state();
+      };
+      if (D.sc.demo) D.sc.demo(fin); else D.sc.trial(0, 0, fin);
     };
     // ----- Collect the data: the student's readings go in the table -----
     let swOn = false, swT0 = 0, swVal = 0, pending = null;
@@ -312,15 +328,14 @@
     // Show solution (Riley 12-13): every lab problem opens it only after the demo and the student's own data
     lab.ready = () => !!lab.demoed && (!dataEl || full());
     const warn = dataEl ? dataEl.querySelector(".lwarn") : null;
-    lab.warn = () => {   // says what to do first; returns the message so the page can show it by the button too
-      if (!lab.demoed) { const w = demoEl.querySelector(".lwarn"); w.textContent = "Watch the demo run first."; w.scrollIntoView({ block: "nearest" }); return "Watch the demo run first."; }
+    lab.warn = quiet => {   // says what to do first; returns the message so the page can show it by the button too (quiet: no scrolling)
+      if (!lab.demoed) { const w = demoEl.querySelector(".lwarn"); w.textContent = "Watch the demo run first."; if (!quiet) w.scrollIntoView({ block: "nearest" }); return "Watch the demo run first."; }
       if (!dataEl) return "";
-      if (dataEl.classList.contains("lk")) return "Finish the steps above first. The solution uses your data.";
       const m = nc === 1 ? "Take your measurements and fill in the table first. The answers and the solution use your data." : "Collect your 3 trials and fill in the table first. The answers and the solution use your data.";
-      warn.textContent = m; warn.scrollIntoView({ block: "nearest" }); return m;
+      warn.textContent = m; if (!quiet) warn.scrollIntoView({ block: "nearest" }); return m;
     };
     if (dataEl) {
-      const Dc = scene(dataEl, lab, "data", W => sw ? lcd(W - 150, 6, "Stopwatch (s)", F(swNow(), 2)) : "");
+      Dc = scene(dataEl, lab, "data", W => sw ? `<g class="lswg">${lcd(W - 150, 6, "Stopwatch (s)", F(swNow(), 2))}</g>` : "");
       const changed = () => { if (full()) { lab.update(rows()); warn.textContent = ""; lab.got = true; state(); } };
       cells.forEach(c => c.addEventListener("input", changed));
       const flash = c => { c.classList.add("new"); setTimeout(() => c.classList.remove("new"), 800); };
@@ -337,6 +352,7 @@
         if (busy) return;
         const n = runs[r] = (runs[r] || 0); runs[r]++;
         lock(true); warn.textContent = ""; pending = sw ? r : null;
+        if (swB) swB.focus({ preventScroll: true });   // Space or Enter then works the stopwatch
         Dc.sc.trial(r, n, () => { lock(false); if (!sw && cellAt(r, 0) && !cellAt(r, 0).value) cellAt(r, 0).focus({ preventScroll: true }); });
       };
       dataEl.querySelectorAll(".lrun").forEach(b => b.onclick = () => runTrial(+b.dataset.r));
@@ -375,5 +391,19 @@
     };
     if (inp) inp.addEventListener("keydown", e => { if (e.key === "Enter") goB.click(); });
   }
-  window.LABSIM = { demoHtml, html, checkHtml, wire };
+  // the worked example's sample data shows where each reading comes from (Riley 12-14): the zoomed-in meter stick at each
+  // sample reading. Stopwatch times come straight off the stopwatch, so those stay a table.
+  const ZOOMS = {
+    spring: ["Zoom: meter stick at the bottom of the spring", "bottom of the spring", -1, ["Without the mass", "With the mass"]],
+    rampF: ["Zoom: meter stick at the start line", "start line", 1, ["Height of the start line"]],
+    ruler: ["Zoom: meter stick at your fingers", "your fingers", 1, ["Where you caught it"]],
+  };
+  function sampleHtml(lab) {
+    const Z = ZOOMS[lab.kind], R = lab.trials && lab.trials.rows;
+    if (!Z || !R) return "";
+    const [title, mark, up, caps] = Z;
+    return `<div class="lzooms">${R.map((r, i) => { const v = +r.vals[0], cap = `${caps[i]}: ${F(v, 3)} m`;
+      return `<figure><svg viewBox="-1 -1 234 222" width="234" height="222" role="img" aria-label="${cap}" xmlns="http://www.w3.org/2000/svg"><g font-family="Cambria, Caladea, serif" font-size="12">${zoomV(v, 0, 0, 220, title, mark, up)}</g></svg><figcaption>${cap}</figcaption></figure>`; }).join("")}</div>`;
+  }
+  window.LABSIM = { demoHtml, html, checkHtml, wire, sampleHtml };
 })();
