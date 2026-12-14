@@ -1191,7 +1191,7 @@
   const GRAPH = new Set(["hs-u1-vt-return", "hs-u1-xt-race", "gs-u1-vt-total", "u1-xt-read", "u1-vt-read", "u1-pick-xt", "u1-pick-vt", "u1-two-cars-vt", "u1-two-xt", "u1-a-graph", "u1-xt-segs", "u1-vt-turn", "u1-two-lines-xt", "u3-fa-graph", "u1-xt-tangent"]);
   const GMIN = { 1: 4, 3: 1 }, GMIN_ONLY = {};
   // Riley 12-14: honors tests lean on honors-only ideas. At least HMIN honors-only templates per unit (graph ones count).
-  const HMIN = { 1: 2, 2: 1, 3: 3 };
+  const HMIN = { 1: 3, 2: 2, 3: 5 };   // Riley 12-14 "let's up the minimum honors questions" (was 2/1/3)
   // calculation-heavy templates are left out of the one-unit (Unit 3 test) practice: Riley wants quick concept questions there
   const CALC = new Set(["u3-hang-accel", "u3-elevator-calc", "u3-newton2", "u3-weight-calc", "u3-ramp-gx", "u3-ramp-a", "u3-system-a", "u3-system-T", "u3-static-friction", "u3-kinetic-calc", "u3-fn-scale", "u3-fa-graph", "u3-xnet-eq", "u3-xnet-angled", "u3-hang-system", "u3-atwood-max"]);   // graph templates per test (most give 2 questions)
   const ONLY_N = 10;
