@@ -944,6 +944,8 @@ table.lvars td.vval i { color: #555; }
 .mdots li { display: flex; align-items: baseline; gap: 10px; margin: 5px 0; }
 .mdots .lvl { flex: none; margin: 0; font-size: 1em; }
 a.mpgo { margin-top: auto; padding-top: 6px; font-weight: bold; color: var(--acc); }
+.mpvers { margin-top: auto; padding-top: 10px; flex-direction: column; gap: 10px; }
+.mpvers a { min-width: 0; }
 .msta li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 7px 0; border-top: 1px solid #e2e2e2; }
 .msta li:first-child { border-top: 0; padding-top: 2px; }
 .msta li b::before { content: "\2192\00a0"; color: var(--acc); font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif; font-weight: normal; }
