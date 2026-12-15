@@ -430,7 +430,7 @@
       ["A tractor pulls on a boulder that does not move.", "the boulder on the tractor", "the tractor on the boulder"],
       ["Mr. Madigan's bat hits a baseball.", "the ball on the bat", "the bat on the ball"]]);
     return { qs: [{ q: `${s[0]} How does the force exerted by ${s[1]} compare to the force exerted by ${s[2]}?`, ch: ["They are equal in size and opposite in direction.", `The force exerted by ${s[2]} is bigger.`, `The force exerted by ${s[1]} is bigger.`, "It depends on whether anything is moving."],
-      why: "Newton's third law: the two forces in an interaction pair are always equal in size and opposite in direction, no matter the masses or the motion." }] };
+      why: "Newton's third law: the two forces in a third law pair are always equal in size and opposite in direction, no matter the masses or the motion." }] };
   });
   add("u3-mosquito", 3, "b", () => {
     const w = pick(["force", "acc"]);
@@ -748,7 +748,7 @@
       why: `Third law: the pushes are equal in size. Second law: $a = \\dfrac{F}{m}$, so ${times} less mass gives ${times} the acceleration.` }] };
     return { qs: [{ q: `${a} and ${b} ${where} Which statement is true while they push?`,
       ch: [`The pushes are equal in size, and ${small} has the larger acceleration.`, `The pushes are equal in size, and the accelerations are equal.`, `${big[0].toUpperCase() + big.slice(1)} pushes harder, and the accelerations are equal.`, "The lighter one pushes harder, because it has less mass."],
-      why: "Third law: the two pushes are an interaction pair, so they are equal in size. Second law: the same force on less mass gives a larger acceleration." }] };
+      why: "Third law: the two pushes are a third law pair, so they are equal in size. Second law: the same force on less mass gives a larger acceleration." }] };
   });
   add("q-rough-ramp-mass", 3, "h", () => {
     const s = pick([
