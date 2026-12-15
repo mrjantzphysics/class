@@ -814,10 +814,10 @@
         ch: ["$\\Delta x = \\dfrac{v^2}{2a}$", "$\\Delta x = \\dfrac{v^2}{a}$", "$\\Delta x = \\dfrac{v}{2a}$", "$\\Delta x = \\dfrac{2v^2}{a}$"],
         sol: ["#pick the equation|no time given or asked for", "v_f^2 = v_i^2 + 2a(x_f - x_i)", "~Substitute $v_f = 0$, $v_i = v$, and $-a$ (it slows down):", "0 = v^2 + 2(-a)\\Delta x", "~Solve for $\\Delta x$:", "!\\Delta x = \\dfrac{v^2}{2a}"],
         why: "No time, so use $v_f^2 = v_i^2 + 2a(x_f - x_i)$: $0 = v^2 - 2a\\Delta x$, so $\\Delta x = \\dfrac{v^2}{2a}$." },
-      height: { q: "A ball is thrown straight up at speed $v$. Derive an equation for its maximum height above the release point ($\\Delta y$) in terms of $v$ and physical constants, as appropriate. Which is correct?",
-        ch: ["$\\Delta y = \\dfrac{v^2}{2g}$", "$\\Delta y = \\dfrac{v^2}{g}$", "$\\Delta y = \\dfrac{v}{2g}$", "$\\Delta y = \\dfrac{2v^2}{g}$"],
-        sol: ["#pick the equation|at the top $v_f = 0$; no time given or asked for", "v_f^2 = v_i^2 + 2a(y_f - y_i)", "~Substitute $v_f = 0$, $v_i = v$, and $a = -g$:", "0 = v^2 + 2(-g)\\Delta y", "~Solve for $\\Delta y$:", "!\\Delta y = \\dfrac{v^2}{2g}"],
-        why: "At the top $v_f = 0$. No time, so $0 = v^2 - 2g\\Delta y$, and $\\Delta y = \\dfrac{v^2}{2g}$." },
+      height: { q: "A ball is thrown straight up at speed $v$. Set the release point as $y_i = 0$. Derive an equation for its maximum height ($y_f$) in terms of $v$ and physical constants, as appropriate. Which is correct?",
+        ch: ["$y_f = \\dfrac{v^2}{2g}$", "$y_f = \\dfrac{v^2}{g}$", "$y_f = \\dfrac{v}{2g}$", "$y_f = \\dfrac{2v^2}{g}$"],
+        sol: ["#pick the equation|at the top $v_f = 0$; no time given or asked for", "v_f^2 = v_i^2 + 2a(y_f - y_i)", "~Substitute $v_f = 0$, $v_i = v$, $y_i = 0$, and $a = -g$:", "0 = v^2 + 2(-g)y_f", "~Solve for $y_f$:", "!y_f = \\dfrac{v^2}{2g}"],
+        why: "At the top $v_f = 0$. No time, so $0 = v^2 - 2gy_f$, and $y_f = \\dfrac{v^2}{2g}$." },
       fall: { q: "A rock is dropped from rest from a height $h$. Derive an equation for the time ($t$) it takes to hit the ground in terms of $h$ and physical constants, as appropriate. Which is correct?",
         ch: ["$t = \\sqrt{\\dfrac{2h}{g}}$", "$t = \\dfrac{2h}{g}$", "$t = \\sqrt{\\dfrac{h}{2g}}$", "$t = \\sqrt{2gh}$"],
         sol: ["#pick the equation|three knowns: $y_i = h$, $y_f = 0$, $v_i = 0$; we don't care about $v_f$", "y_f = \\tfrac{1}{2}at^2 + v_i t + y_i", "~Substitute $y_f = 0$, $a = -g$, $v_i = 0$, $y_i = h$:", "0 = -\\tfrac{1}{2}gt^2 + h", "~Solve for $t$:", "!t = \\sqrt{\\dfrac{2h}{g}}"],
@@ -888,8 +888,8 @@
     }
     const H = vy * vy / (2 * g), r = nums(H, [v * v / (2 * g), Math.pow(v * Math.cos(rad(th)), 2) / (2 * g), vy * vy / g, vy / (2 * g) * 2], "m");
     return { fig, qs: [{ ...r, q: `${who} throws a ball from level ground at ${v} m/s, ${th}° above the horizontal. Calculate the ball's maximum height.`,
-      sol: ["#pick the equation|at the top $v_{fy} = 0$; no time given or asked for", "v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i)", "~Substitute $v_{fy} = 0$, $v_{iy} = v_i\\sin\\theta$, $a_y = -g$:", "0 = (v_i\\sin\\theta)^2 + 2(-g)\\Delta y", "\\Delta y = \\dfrac{(v_i\\sin\\theta)^2}{2g}", `\\Delta y = \\dfrac{((${v})\\sin ${th}°)^2}{2(9.8)}`, `!\\Delta y = ${sf(H)}\\text{ m}`],
-      why: `Only the y-world matters for height. $v_{iy} = (${v})\\sin ${th}° = ${sf(vy)}$ m/s. At the top $v_{fy} = 0$: $0 = v_{iy}^2 - 2g\\Delta y$, so $\\Delta y = \\dfrac{(${sf(vy)})^2}{2(9.8)} = ${sf(H)}$ m.` }] };
+      sol: ["#pick the equation|at the top $v_{fy} = 0$; no time given or asked for", "v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i)", "~Substitute $v_{fy} = 0$, $v_{iy} = v_i\\sin\\theta$, $y_i = 0$, $a_y = -g$:", "0 = (v_i\\sin\\theta)^2 + 2(-g)y_f", "y_f = \\dfrac{(v_i\\sin\\theta)^2}{2g}", `y_f = \\dfrac{((${v})\\sin ${th}°)^2}{2(9.8)}`, `!y_f = ${sf(H)}\\text{ m}`],
+      why: `Only the y-world matters for height. $v_{iy} = (${v})\\sin ${th}° = ${sf(vy)}$ m/s. At the top $v_{fy} = 0$: $0 = v_{iy}^2 - 2gy_f$, so $y_f = \\dfrac{(${sf(vy)})^2}{2(9.8)} = ${sf(H)}$ m.` }] };
   });
   // Riley 12-15: "the tricky derive ones in symbols can be in the 3 dot problems. anything not in the packet goes to advanced"
   add("hs-u2-derive-launch", 2, "hs", () => {
@@ -903,10 +903,10 @@
         ch: ["$t = \\dfrac{2v\\sin\\theta}{g}$", "$t = \\dfrac{v\\sin\\theta}{g}$", "$t = \\dfrac{2v\\cos\\theta}{g}$", "$t = \\dfrac{2v}{g}$"],
         sol: ["#solve for $t$|we don't care about $v_{fy}$; the y-world has three knowns, so use the position equation", "y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i", "~Substitute $y_f = y_i = 0$, $a_y = -g$, $v_{iy} = v\\sin\\theta$:", "0 = -\\tfrac{1}{2}gt^2 + v\\sin\\theta\\, t", "~Divide by $t$ (the other answer, $t = 0$, is the launch):", "!t = \\dfrac{2v\\sin\\theta}{g}"],
         why: "$v_{iy} = v\\sin\\theta$. Position equation: $0 = -\\tfrac{1}{2}gt^2 + v\\sin\\theta\\,t$, so $t = \\dfrac{2v\\sin\\theta}{g}$. ($\\dfrac{v\\sin\\theta}{g}$ is only the time to the top.)" },
-      height: { q: "A ball is launched from level ground at speed $v$ and angle $\\theta$ above the horizontal. Derive an equation for its maximum height ($\\Delta y$) in terms of $v$, $\\theta$, and physical constants, as appropriate. Which is correct?",
-        ch: ["$\\Delta y = \\dfrac{v^2\\sin^2\\theta}{2g}$", "$\\Delta y = \\dfrac{v^2}{2g}$", "$\\Delta y = \\dfrac{v^2\\cos^2\\theta}{2g}$", "$\\Delta y = \\dfrac{v\\sin\\theta}{2g}$"],
-        sol: ["#pick the equation|at the top $v_{fy} = 0$; no time given or asked for", "v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i)", "~Substitute $v_{fy} = 0$, $v_{iy} = v\\sin\\theta$, $a_y = -g$:", "0 = (v\\sin\\theta)^2 + 2(-g)\\Delta y", "~Solve for $\\Delta y$:", "!\\Delta y = \\dfrac{v^2\\sin^2\\theta}{2g}"],
-        why: "Only the y-world matters for height. At the top $v_{fy} = 0$: $0 = (v\\sin\\theta)^2 - 2g\\Delta y$, so $\\Delta y = \\dfrac{v^2\\sin^2\\theta}{2g}$." },
+      height: { q: "A ball is launched from level ground at speed $v$ and angle $\\theta$ above the horizontal. Set the launch point as $y_i = 0$. Derive an equation for its maximum height ($y_f$) in terms of $v$, $\\theta$, and physical constants, as appropriate. Which is correct?",
+        ch: ["$y_f = \\dfrac{v^2\\sin^2\\theta}{2g}$", "$y_f = \\dfrac{v^2}{2g}$", "$y_f = \\dfrac{v^2\\cos^2\\theta}{2g}$", "$y_f = \\dfrac{v\\sin\\theta}{2g}$"],
+        sol: ["#pick the equation|at the top $v_{fy} = 0$; no time given or asked for", "v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i)", "~Substitute $v_{fy} = 0$, $v_{iy} = v\\sin\\theta$, $y_i = 0$, $a_y = -g$:", "0 = (v\\sin\\theta)^2 + 2(-g)y_f", "~Solve for $y_f$:", "!y_f = \\dfrac{v^2\\sin^2\\theta}{2g}"],
+        why: "Only the y-world matters for height. At the top $v_{fy} = 0$: $0 = (v\\sin\\theta)^2 - 2gy_f$, so $y_f = \\dfrac{v^2\\sin^2\\theta}{2g}$." },
     }[w];
     return { qs: [S] };
   });
@@ -1303,7 +1303,9 @@
       ch: [`Both read ${W} N.`, `Each reads ${W / 2} N.`, `The top reads ${2 * W} N and the bottom reads ${W} N.`, `The top reads ${W} N and the bottom reads 0 N.`], fixed: true, a: 0,
       why: `The bottom scale holds up the ${W} N weight, so it reads ${W} N. The top scale holds up the bottom scale plus the weight; the light scale adds nothing, so it also reads ${W} N.` }] };
   });
-  twin("u3-xnet-eq", () => ({ qs: [{ q: "A box of mass $m$ slides to the LEFT across a level floor (coefficient of kinetic friction $\\mu_k$) while a rope pulls it to the RIGHT with force $F_A$, so it slows down. With right as +, which is the net force equation for the x-direction?",
+  twin("u3-xnet-eq", () => ({   // Riley 12-15 "let's use a diagram here": setup only (rope pull + sliding velocity), no friction arrow
+    fig: DIAG() ? DIAG().pull({ m: "m", sub: "A", note: "rough floor" }).replace("</g></svg>", `<line x1="150" y1="84" x2="82" y2="84" stroke="#1a4fb0" stroke-width="2" marker-end="url(#ahb)"/><text x="116" y="76" text-anchor="middle" fill="#1a4fb0" font-size="12">sliding <tspan font-style="italic">v</tspan></text></g></svg>`) : "",
+    qs: [{ q: "A box of mass $m$ slides to the LEFT across a level floor (coefficient of kinetic friction $\\mu_k$) while a rope pulls it to the RIGHT with force $F_A$, so it slows down. With right as +, which is the net force equation for the x-direction?",
     ch: ["$F_A + \\mu_k mg = ma_x$", "$F_A - \\mu_k mg = ma_x$", "$-F_A - \\mu_k mg = ma_x$", "$F_N + \\mu_k mg = ma_x$"],
     why: "Kinetic friction opposes the sliding. The box slides left, so friction points right, the same way as $F_A$: both are +. With no vertical acceleration $F_N = mg$, so $F_{kf} = \\mu_k mg$." }] }));
   twin("u3-mass-friction", () => ({ qs: [{ q: "A crate slides across a level floor. If the same crate slides across the same floor twice as fast, how does the kinetic friction force ($F_{kf}$) change?", ch: ["It does not change.", "It doubles.", "It is cut in half.", "It increases four times."],
