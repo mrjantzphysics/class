@@ -127,7 +127,7 @@
   const CARDS = {
     1: [
       { fig: "toss", claim: "If an object's velocity is zero, its acceleration is zero.",
-        chain: ["Acceleration is how fast the velocity changes, not how fast the object is going.", "Example: a ball tossed straight up stops for an instant at the top ($v = 0$).", "Gravity is still pulling it down, so its velocity is still changing.", "So $a = g = 9.8\\ \\text{m/s}^2$ down, even at the top."],
+        chain: ["Acceleration means the velocity is changing: speeding up, slowing down, or changing direction.", "Example: a ball tossed straight up stops for an instant at the top ($v = 0$).", "It is changing direction there: going up a moment ago, coming down a moment later.", "So $a = g = 9.8\\ \\text{m/s}^2$ down, even at the top."],
         q: "Mrs. Luksic tosses a softball straight up. At its highest point, the ball's acceleration is",
         ch: ["zero", "9.8 m/s² down", "9.8 m/s² up", "it depends on how hard she tossed it"], a: 1,
         miss: [["Zero velocity means zero acceleration.", "The velocity is still changing: up a moment ago, down a moment later."], null, ["Gravity flips at the top.", "Gravity pulls down the whole flight, so $a$ never points up."], ["A harder toss means a bigger acceleration.", "A harder toss changes $v_i$, not $a$. Only gravity acts, so $a = g$."]] },
@@ -164,7 +164,7 @@
         miss: [["A steeper x–t line means more acceleration.", "Slope on an x–t graph is velocity. Straight lines mean $a = 0$ for both."], null, ["Straight lines mean the same velocity.", "Different slopes mean different velocities."], ["The less steep line is faster.", "A steeper x–t line covers more distance each second, so Ivy is faster."]] },
       { fig: "vtLine", pool: "vtSlope", t: true, claim: "The slope of a velocity–time graph is the acceleration.", chain: ["Slope is rise over run.", "On a v–t graph, the rise is the change in velocity and the run is the time.", "Change in velocity over time is acceleration.", "So the slope gives the acceleration."] },
       { fig: "constV", claim: "An object moving fast must have a big acceleration.",
-        chain: ["Acceleration is how fast the velocity changes.", "Example: a train cruising at a steady 30 m/s.", "Its velocity isn't changing.", "So $a = 0$, no matter how fast it goes."],
+        chain: ["Acceleration means the velocity is changing: speeding up, slowing down, or changing direction.", "Example: a train cruising at a steady 30 m/s in a straight line.", "It isn't speeding up, slowing down, or turning.", "So $a = 0$, no matter how fast it goes."],
         q: "Mr. Madigan's train moves along a straight track at a constant 30 m/s. Its acceleration is",
         ch: ["30 m/s²", "0 m/s²", "9.8 m/s²", "it depends on how long it travels"], a: 1,
         miss: [["Fast means a big acceleration.", "Speed and acceleration are different. The velocity doesn't change, so $a = 0$."], null, ["Every moving object has $a = g$.", "$g$ is for free fall. The train isn't falling."], ["Acceleration builds up over time.", "The velocity stays 30 m/s the whole time, so $a = 0$ the whole time."]] },
@@ -330,7 +330,7 @@
       ["The size of an object's displacement equals the distance it travels.", "S", "Only if it moves in one direction without turning around.", [["True: one direction", "straight", 1], ["False: turns around", "disp", 0]]],
       ["A flat, horizontal line on a position–time graph means the object is at rest.", "A", "Flat means the position isn't changing. The slope is the velocity, so $v = 0$.", [["Always: flat x–t means $v = 0$", "xtFlat", 1]]],
       ["An object's speed is a negative number.", "N", "Speed is how fast, with no direction, so it's never negative. Velocity can be negative.", [["Never: speed has no sign", "speedNum", 0]]],
-      ["An object moving at a constant velocity has zero acceleration.", "A", "Acceleration is how fast the velocity changes. Constant velocity means no change, so $a = 0$.", [["Always: same $v$, $a = 0$", "constV", 1]]],
+      ["An object moving at a constant velocity has zero acceleration.", "A", "Acceleration means speeding up, slowing down, or changing direction. Constant velocity means none of those, so $a = 0$.", [["Always: same $v$, $a = 0$", "constV", 1]]],
       ["The slope of a velocity–time graph gives the acceleration.", "A", "The slope is the change in velocity over time, which is the acceleration.", [["Always: slope = $a$", "vtArea", 1]], true],
       ["An object that is speeding up has a positive acceleration.", "S", "Only when it moves in the + direction. Speeding up in the − direction means a negative acceleration.", [["True: $v$ +, $a$ +", "signsUp", 1], ["False: $v$ −, $a$ −", "signsFast", 0]]],
       ["The area under a velocity–time graph gives the displacement.", "A", "The area is velocity × time, which is displacement.", [["Always: area = Δx", "vtRect", 1]]],
