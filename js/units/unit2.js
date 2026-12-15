@@ -140,6 +140,46 @@ Gn.items = [
 ];
 Gn.printables = [P.gEqSheet, P.gCatchUp, P.gExtension];
 
+// Riley 12-14: four sections per class, one per slide deck, renumbered 2.1-2.4 like Unit 3 (Riley picked B). The old sections' files, practice and links merge into one page; old page links redirect.
+SITE.idAlias = SITE.idAlias || {};
+function mergeSections(U, cls, groups) {
+  const out = [], made = {}, Cap = cls === "honors" ? "Honors" : "General";
+  U.items.forEach(it => {
+    if (it.kind !== "section") { out.push(it); return; }
+    const gi = groups.findIndex(g => g.decks.includes(it.deck)), g = groups[gi];
+    let m = made[gi];
+    if (!m) { m = made[gi] = { kind: "section", sec: "", title: g.title, deck: g.decks[0], videos: [], sims: [], printables: [], practice: [], olds: [], parts: [], summary: g.summary }; out.push(m); }
+    m.olds.push(it.sec); m.parts.push({ title: it.title, practice: it.practice || [] });
+    ["videos", "sims", "practice"].forEach(k => (it[k] || []).forEach(v => m[k].includes(v) || m[k].push(v)));
+    (it.printables || []).forEach(f => { if (!f.full && !m.printables.some(x => x.file === f.file)) m.printables.push(f); });
+  });
+  let k = 1;
+  U.idMap = {};
+  out.filter(x => x.olds).forEach(m => {
+    m.sec = `2.${k++}`;
+    const fn = m.title.replace(/ /g, "_");
+    // one workbook per section: the old sections' workbook PDFs joined in order (tools/join_unit2_workbooks.py)
+    m.printables.unshift({ file: `${cls}/unit2/workbook/${Cap}_Unit2_${m.sec}_${fn}_Workbook.pdf`, title: `${m.sec} Workbook`, note: "Problems, then answers at the end",
+      full: `${cls}/unit2/workbook/${Cap}_Unit2_${m.sec}_${fn}_Full_Solutions.pdf`, fullTitle: `${m.sec} Workbook Full Solutions` });
+    const id = m.sec.replace(".", "-");
+    m.olds.forEach(o => { U.idMap[o.replace(/[.–]/g, "-")] = id; });
+  });
+  // old page links redirect, except old ids that are also new ids (2.1-2.4)
+  const news = out.filter(x => x.olds).map(x => x.sec.replace(".", "-"));
+  Object.entries(U.idMap).forEach(([o, n]) => { if (!news.includes(o)) (SITE.idAlias[cls] = SITE.idAlias[cls] || {})[o] = n; });
+  U.items = out;
+}
+mergeSections(H, "honors", [
+  { decks: ["h2vec"], title: "Vectors", summary: "" },
+  { decks: ["h2rel"], title: "Relative Velocity", summary: "" },
+  { decks: ["h79"], title: "Horizontal Launches", summary: "" },
+  { decks: ["h10"], title: "Angled Launches", summary: "" }]);
+mergeSections(Gn, "general", [
+  { decks: ["g2vec"], title: "Vectors", summary: "" },
+  { decks: ["g2rel"], title: "Relative Velocity", summary: "" },
+  { decks: ["g2hor", "g09"], title: "Horizontal Launches", summary: "" },
+  { decks: ["g2ang"], title: "Angled Launches", summary: "" }]);
+
 // Workbook problems by section, from the workbook's problem marks:
 // C = ● Core, P = ○ More practice, X = ★ Challenge.
 // Workbook problems by section, from the workbook's problem marks:

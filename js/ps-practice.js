@@ -178,7 +178,7 @@
           ${printed(u, lv)}
           <p class="small">${lv === 1 ? "Level 1 is the unit's vocabulary." : `These questions are set up like the Level ${lv} part of the unit assessment.`} Flag any question you want to come back to, and press Submit at the end. New questions gives you a fresh set.</p>`}
           <div class="tmq">${set.map((s, n) => (s.unitHead ? `<h3 class="qunit">${esc(s.unitHead)}</h3>` : "") + sectionHTML(s, n)).join("")}</div>
-          <div class="tmr"><p class="btns"><span class="tmpost"><span class="score" aria-live="polite"></span> <button data-a="check">Check again</button> <button data-a="show">Show answers</button></span> <button data-a="new">New questions</button></p>
+          <div class="tmr"><p class="btns pbtns"><span class="tmpost"><span class="score" aria-live="polite"></span> <button class="pb1" data-a="check">Check again</button> <button class="pb2" data-a="show">Show answers</button></span><span class="pbgap"></span><button class="pb3" data-a="new">↻ New questions</button></p>
           <div class="unitscore"></div></div>
         </div>`;
       app.querySelector('[data-a="check"]').onclick = check;
