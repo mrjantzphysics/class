@@ -2162,6 +2162,14 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const dots = n => `<span class="lvl" aria-label="Difficulty ${n} of 3">${"●".repeat(n)}<span class="off">${"●".repeat(3 - n)}</span></span>`;
     const quick = X ? X.quick.map(([t, k], i, a) => `${i === a.length - 1 ? "or " : ""}${typeof k === "number"
       ? `<a href="${M.lab[0].url}#page=${k}" target="_blank" rel="noopener">${esc(t)}</a>` : `<a href="${wex(k)}">${esc(t)}</a>`}`).join(", ") : "";
+    // Riley 12-15: the printed files live inside the two part boxes as plain text links
+    const printedMC = `<ul class="mtext">
+            <li><a href="${M.files[0].url}" target="_blank" rel="noopener">Review Guide</a>: what to know for each unit</li>
+            <li><a href="${M.files[1].url}" target="_blank" rel="noopener">Multiple Choice Practice (printed)</a>: warm-up by unit, then mixed practice. Check your work: <a href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a> · <a href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></li>
+          </ul>`;
+    const printedLab = M.lab ? `<ul class="mtext">
+            <li><a href="${M.lab[0].url}" target="_blank" rel="noopener">Lab Practical Practice (printed)</a>: projectile, ramp, and quick measurement skills. Check your work: <a href="${M.lab[1].url}" target="_blank" rel="noopener">Full Solutions</a></li>
+          </ul>` : "";
     const parts = X ? `<div class="mparts">
         <div class="mpart"><div class="mph"><span>Part 1 · ${X.points.mc} points</span>Multiple Choice by Yourself</div><div class="mpb">
           <p class="mpw">${esc(X.mc)}</p>
@@ -2171,6 +2179,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
             <a href="#${c.id}-midterm-test-core"><b>Practice Test: Midterm Level ›</b><span>${dots(1)} Basic and ${dots(2)} Target only, like the real midterm</span></a>
             <a href="#${c.id}-midterm-test"><b>Practice Test: With Advanced ›</b><span>Adds a few ${dots(3)} questions harder than the midterm.</span><small class="mbat">Like warming up with a weighted bat: when you swing the real one, it feels lighter.</small></a>
           </div>` : ""}
+          ${printedMC}
         </div></div>
         <div class="mpart"><div class="mph"><span>Part 2 · ${X.points.lab} points</span>Lab Practical with a Partner</div><div class="mpb">
           <p class="mpw">${esc(X.lab)}</p>
@@ -2182,17 +2191,14 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           <p class="mpat">At each station:</p>
           <ul class="mstar">${X.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
           ${(window.LAB_PRACTICE || {})[c.id] ? `<div class="mvers mpvers"><a href="#${c.id}-midterm-lab"><b>Lab Practical Practice ›</b><span>Problem types for each station, with new sample data each time</span></a></div>` : ""}
+          ${printedLab}
         </div></div>
       </div>` : "";
     app.innerHTML = `
       <div class="mid">
         <h1>Midterm Review</h1>${examLine(c)}
         <p class="sub">Units 1 to 3 · about 1.5 hours${X ? ` · graded out of ${X.points.mc + X.points.lab} points, like any other test` : ": multiple choice first, then lab practical stations"}. Bring your equation sheet and a calculator.</p>
-        <ul class="mtext">
-          <li><a href="${M.files[0].url}" target="_blank" rel="noopener">Review Guide</a>: what to know for each unit</li>
-          <li><a href="${M.files[1].url}" target="_blank" rel="noopener">Multiple Choice Practice (printed)</a>: warm-up by unit, then mixed practice. Check your work: <a href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a> · <a href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></li>
-          ${M.lab ? `<li><a href="${M.lab[0].url}" target="_blank" rel="noopener">Lab Practical Practice (printed)</a>: projectile, ramp, and quick measurement skills. Check your work: <a href="${M.lab[1].url}" target="_blank" rel="noopener">Full Solutions</a></li>` : ""}
-        </ul>
+        ${parts ? "" : printedMC + printedLab}
         ${parts ? `<h2 class="mh">What's on the midterm</h2>${parts}` : ""}
         <h2 class="mh">Extra help</h2>
         <p class="small">Stuck on a unit? Reread its slides, use its review sheet, or try online practice with new numbers every time.</p>
