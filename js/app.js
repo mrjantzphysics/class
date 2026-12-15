@@ -2182,7 +2182,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const grp = (h, main, sub) => `<div class="mgrp"><h4>${h}</h4><div class="mmain">${main}</div>${sub ? `<div class="mkeys2">${sub}</div>` : ""}</div>`;
     const printedMC = grp("Practice on paper", xl(M.files[1].url, "Multiple Choice Practice"), `${xl(M.keys[0].url, "Answers")} · ${xl(M.keys[1].url, "Full Solutions")}`);
     const printedLab = M.lab ? grp("Practice on paper", xl(M.lab[0].url, "Lab Practical Practice"), xl(M.lab[1].url, "Full Solutions")) : "";
-    const learnMC = window.CONCEPT_VIEW ? grp("Learn it", `<div class="mpair"><a href="#${c.id}-midterm-misconceptions">Misconception Check</a><span>Spot the wrong idea, then see why</span></div><div class="mpair"><a href="#${c.id}-midterm-asn">Always, Sometimes, Never</a><span>Decide when a statement is true</span></div>`, "") : "";
+    const learnMC = window.CONCEPT_VIEW ? grp("Learn it", `<div class="mpair"><a href="#${c.id}-midterm-misconceptions">Misconception Check</a><span>True or false? Then see why</span></div><div class="mpair"><a href="#${c.id}-midterm-asn">Always, Sometimes, Never</a><span>Decide when a statement is true</span></div>`, "") : "";
     const parts = X ? `<div class="mparts">
         <div class="mpart"><div class="mph"><span>Part 1 · ${X.points.mc} points</span>Multiple Choice by Yourself</div><div class="mpb">
           <p class="mpw">${esc(X.mc)}</p>
