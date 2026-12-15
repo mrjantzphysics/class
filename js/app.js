@@ -1688,7 +1688,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${varsTable(prob.vars)}
           ${prob.anim ? animBlock(prob.anim) : ""}
           ${prob.lab && window.LABSIM ? (prob.lab.trials ? LABSIM.html(prob.lab) : LABSIM.demoHtml(prob.lab)) : ""}
-          ${prob.parts.map((pt, j) => `${pt.labCheck && window.LABSIM ? LABSIM.checkHtml(prob.lab) : ""}${pt.sec ? `<p class="lsec">${esc(pt.sec)}</p>` : ""}${steps && pt.step ? `<p class="stepl${j ? " locked" : ""}" data-sj="${j}">${esc(pt.step)}</p>` : ""}<div class="part${pt.type === "num" || pt.type === "expr" || pt.type === "rank" ? "" : " mc"}${pt.join ? " pjoin" : ""}${steps && j ? " locked" : ""}" data-j="${j}">${lbls[j]} ${/\$/.test(pt.ask) ? renderMath(esc(pt.ask)) : esc(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}
+          ${prob.parts.map((pt, j) => `${pt.labCheck && window.LABSIM ? LABSIM.checkHtml(prob.lab) : ""}${pt.sec ? `<p class="lsec">${esc(pt.sec)}</p>` : ""}${steps && pt.step ? `<p class="stepl${j ? " locked" : ""}" data-sj="${j}">${esc(pt.step)}</p>` : ""}<div class="part${pt.type === "num" || pt.type === "expr" || pt.type === "rank" ? "" : " mc"}${pt.join ? " pjoin" : ""}${steps && j ? " locked" : ""}" data-j="${j}">${lbls[j]} ${/\$/.test(pt.ask) ? renderMath(esc(pt.ask)) : esc(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}${pt.tip ? `<span class="ptip">${renderMath(esc(pt.tip))}</span>` : ""}
             ${pt.type === "rank" ? `<span class="fb" aria-live="polite"></span>${rankBuilder(pt, j)}` : pt.type === "expr" ? exprBuilder(pt, `${rid}-${j}`) : pt.type === "fbd" ? fbdBuilder(pt) : pt.type === "num"
               ? `<span class="nowrap">${renderMath("$" + pt.sym + " =$")} <input type="text" inputmode="decimal" autocomplete="off" id="ans-${rid}-${j}" aria-label="${esc(pt.ask)}"> ${renderMath(pt.unit ? "$" + pt.unit.replace(/^\\text\{ /, "\\text{") + "$" : "")}${pt.dirs ? ` <select class="pdir" aria-label="Direction"><option value="">pick a direction</option>${pt.dirs.map((d, k) => `<option value="${k}">${esc(d[0])}</option>`).join("")}</select>` : ""}</span>`
               : pt.type === "sketch" ? sketchBuilder(pt)
@@ -2068,7 +2068,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       ${LS ? LS.demoHtml(lab) : ""}
       ${solBox(setup)}
       ${prob.parts.map((pt, j) => `${pt.labData ? data() : ""}${pt.labCheck ? chk() : ""}${pt.sec ? `<p class="lsec">${esc(pt.sec)}</p>` : ""}
-        ${pt.join && pt.type !== "choice" && !sl[j].length ? "" : `<div class="wpart${pt.join ? " pjoin" : ""}"><p class="wq">${lbls[j]} ${txt(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}</p>
+        ${pt.join && pt.type !== "choice" && !sl[j].length ? "" : `<div class="wpart${pt.join ? " pjoin" : ""}"><p class="wq">${lbls[j]} ${txt(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}${pt.tip ? `<span class="ptip">${txt(pt.tip)}</span>` : ""}</p>
         ${pt.type === "choice" ? `<ul class="wopts">${pt.options.map((o, i) => `<li${i === pt.answer ? ' class="ok"' : ""}>${txt(o)}${i === pt.answer ? " ✓" : ""}</li>`).join("")}</ul>` : ""}
         ${solBox(sl[j])}</div>`}`).join("")}
       ${kc < 0 ? chk() : ""}
