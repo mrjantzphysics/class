@@ -1663,6 +1663,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const bump = ok => { const s = store.get(statsKey, { right: 0, tried: 0 }); s.tried++; if (ok) s.right++; store.set(statsKey, s); header(); };
     function fresh(same) {
       if (test) return startTest();
+      if (cur) p.dispatchEvent(new CustomEvent("pleave"));   // the optional timer logs the problem that is ending
       if (seq) { if (si >= seq.length) return summary(); shown = seq[si++]; }
       else if (mixing && same === true) { /* Riley 12-10: a new version of the same kind of problem */ }
       else if (mixing) { const pool = types.length > 1 ? types.filter(k => k !== shown) : types; shown = pool[Math.floor(Math.random() * pool.length)]; } else shown = type;
@@ -1670,6 +1671,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       prob.base = prob.parts;
       cur = { k: shown, first: 0, n: 0 }; log.push(cur);
       render();
+      p.dispatchEvent(new CustomEvent("pnew", { detail: { k: shown, i: seq ? si : 0, n: seq ? seq.length : 0 } }));   // the optional timer (js/timer.js) starts a new station
     }
     function render() {
       const rid = ++RID;
@@ -1892,6 +1894,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const done = log.filter(x => x.n), right = done.reduce((a, x) => a + x.first, 0), tot = done.reduce((a, x) => a + x.n, 0);
       const miss = [...new Set(done.filter(x => x.first < x.n).map(x => x.k))];
       $(".ptypes", p).innerHTML = `<p class="ptmix"><b>${esc(it.setTitle)}</b> · Finished</p>`;
+      p.dispatchEvent(new CustomEvent("pdone"));
       const pt0 = $("#ptools"); if (pt0) pt0.innerHTML = "";
       const box = $("#prob", p);
       box.innerHTML = `<div class="prob setsum"><h2>Finished</h2>
@@ -2078,6 +2081,15 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
   // ---------- midterm review (honors + general, js/midterm.js) ----------
   // Simple page (Riley 12-07): start-here buttons, then one card per unit with three links.
+  // Riley 12-15: optional timer on lab practice, one countdown per problem like the real practical's station rotation
+  function labTimer(panel) {
+    if (!window.PTIMER) return;
+    const T = PTIMER.mount($(".ptimer"), { mode: "station", minutes: [10, 12, 15], def: 12, real: "The real lab practical gives you about 12 minutes at each station.",
+      progress: () => { const ps = panel.querySelectorAll("#prob .part"); return ps.length ? [panel.querySelectorAll('#prob .part[data-ok="1"]').length, ps.length] : null; } });
+    panel.addEventListener("pnew", e => { const d = e.detail, nm = (PRACTICE[d.k] || {}).name || ""; T.next(d.n ? `Problem ${d.i}: ${nm}` : nm); });
+    panel.addEventListener("pleave", () => T.leave());
+    panel.addEventListener("pdone", () => T.finish());
+  }
   function hgMidView({ c, tab, un, lab, mode, sn, ex }) {
     const M = MIDTERM[c.id];
     if (lab) {
@@ -2101,7 +2113,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         const pick = ks => ks[Math.floor(Math.random() * ks.length)];
         const title = mode === "run" ? "One of Each Station" : mode === "random" ? "Random Problem" : `${groups[sn - 1][2] ? "Extra Practice" : `Station ${sn}`}: ${groups[sn - 1][0]}`;
         document.title = `${title} · Lab Practical Practice · ${c.name}`;
-        app.innerHTML = `${crumb}<h1>${esc(title)}</h1><div id="panel"></div><p><a href="#${c.id}-midterm-lab">‹ Back to Lab Practical Practice</a></p>`;
+        app.innerHTML = `${crumb}<h1>${esc(title)}</h1><div class="ptimer"></div><div id="panel"></div><p><a href="#${c.id}-midterm-lab">‹ Back to Lab Practical Practice</a></p>`;
+        labTimer($("#panel"));
         if (mode === "random") { practicePanel($("#panel"), { kind: "event", id: "midterm-lab-random", title, practice: all, mix: true }, c); return; }
         // Riley 12-14: "One of Each Station" draws from the setups both classes share (core); honors-only types are extras
         const core = ks => ks.filter(k => PRACTICE[k] && PRACTICE[k].core);
@@ -2112,13 +2125,14 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       }
       if (tab === "practice") {
         document.title = `Lab Practical Practice · ${c.name}`;
-        app.innerHTML = `${crumb}<h1>Lab Practical Practice</h1><p class="sub">New sample data every time, with worked solutions.</p><div id="panel"></div>`;
+        app.innerHTML = `${crumb}<h1>Lab Practical Practice</h1><p class="sub">New sample data every time, with worked solutions.</p><div class="ptimer"></div><div id="panel"></div>`;
+        labTimer($("#panel"));
         practicePanel($("#panel"), { kind: "event", id: "midterm-lab", title: "Lab Practical Practice", practice: groups.flatMap(([, ks]) => ks) }, c);
         return;
       }
       document.title = `Lab Practical Practice · ${c.name}`;
       app.innerHTML = `${crumb}<h1>Lab Practical Practice</h1>
-        <p class="sub">Pick a problem type. Each one gives you new sample data every time, a Check button, and a worked solution.</p>
+        <p class="sub">Pick a problem type. Each one gives you new sample data every time, a Check button, and a worked solution. Want to practice under time pressure? Each practice page has an optional ⏱ timer, about 12 minutes a problem like the real stations.</p>
         <div class="mlist lways">
           <a class="mr" href="#${c.id}-midterm-lab-run"><span class="n">1</span><span class="t">One of Each Station</span><span class="d">${groups.filter(g => !g[2]).length} problems in station order, like the real practical</span><span class="go">›</span></a>
           <a class="mr" href="#${c.id}-midterm-lab-random"><span class="n">2</span><span class="t">Random Problem</span><span class="d">A different problem type each time</span><span class="go">›</span></a>
