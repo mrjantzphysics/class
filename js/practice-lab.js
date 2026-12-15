@@ -417,7 +417,7 @@
       else s.G("Acceleration", tg(num("Use your measurement to calculate the cart's acceleration ($a$)", "a", U.ms2, a), aTr, aG),
           [S.say("Start from the $v^2$ equation. Use the knowns table: $v_i = 0$ and $x_f - x_i = L$:"), S.lines([KEQ.v2, "v_f^2 = 0 + 2aL"]),
             S.say("Solve for $a$. Then substitute your $v_f$ and $L$:"), S.lines(["a = \\dfrac{v_f^2}{2L}", `a = \\dfrac{(${F(vf, 2)})^2}{2(${F(L, 2)})}`, `a = ${q(a, U.ms2)}`])]);
-      s.G("Angle of the ramp", tg(num("Use your acceleration to calculate the angle of the ramp ($\\theta$)", "\\theta", U.deg, thD),
+      s.G("Angle of the ramp", tg(num("Use your acceleration to calculate the angle of the ramp ($\\theta$)", "\\theta", U.deg, thD, { tip: "Hint: + down the ramp. Write the net force equation along the ramp (only $F_{gx} = mg\\sin\\theta$ points along it), then solve for $\\theta$." }),
           [[th, "That's in radians. Set your calculator to degrees."], [Math.acos(Math.min(a / G, 1)) * 180 / Math.PI, "Down the ramp it's $g\\sin\\theta$, so use inverse sine."]],
           ["Not quite. Which force pulls the cart down the ramp? Write the net force equation along the ramp.", "+ down the ramp: $mg\\sin\\theta = ma$, so $a = g\\sin\\theta$. Solve for $\\theta$."]),
         [S.say("Start from the x equation (down the ramp). Substitute $F_{gx} = mg\\sin\\theta$, and the mass cancels:"), S.lines(["F_{gx} = ma", "mg\\sin\\theta = ma", "a = g\\sin\\theta"]),

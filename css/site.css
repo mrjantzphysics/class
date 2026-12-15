@@ -1068,3 +1068,6 @@ table.ptlog .ok { color: #2e7d32; } table.ptlog .no { color: #b23b3b; }
 /* Riley 12-15: Learn it links same size, one-line description */
 .mid .mgrp .mpair { margin: 2px 0 8px; }
 .mid .mgrp .mpair span { display: block; font-size: .88em; color: #555; font-weight: normal; }
+
+/* a part's printed hint (Riley 12-15: ramp angle) */
+.ptip { display: block; color: #555; font-size: .92em; margin: 3px 0 5px; }
