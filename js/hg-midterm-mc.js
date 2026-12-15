@@ -400,7 +400,7 @@
   });
   add("hs-u2-land-speed", 2, "hs", () => ({ qs: [{ q: "A ball is launched from level ground at an angle and lands back on level ground. Ignore air resistance. Compared to its launch speed, its landing speed is", ch: ["The same", "Greater", "Less", "Unable to determine"], tail: 1,
     why: "The x-world velocity never changes, and the y-world velocity comes back down to the same size (just pointing down), so the speed is the same." }] }));
-  add("hs-u2-vertical-shot", 2, "hs", () => ({ fig: DIAG() ? DIAG().cartShot() : "", qs: [{ q: `${name()} rides a cart moving at a constant velocity and shoots a ball straight up (relative to the cart). Ignore air resistance. Where does the ball land?`, ch: ["Back in the cart", "Behind the cart", "In front of the cart", "It depends on the cart's speed"],
+  add("u2-vertical-shot", 2, "h", /* Riley 12-15: "this could also be a midterm question", back to Target */ () => ({ fig: DIAG() ? DIAG().cartShot() : "", qs: [{ q: `${name()} rides a cart moving at a constant velocity and shoots a ball straight up (relative to the cart). Ignore air resistance. Where does the ball land?`, ch: ["Back in the cart", "Behind the cart", "In front of the cart", "It depends on the cart's speed"],
     why: "The ball keeps the cart's horizontal velocity while it is in the air, so it moves forward with the cart and lands back in it." }] }));
 
   add("u2-signs", 2, "b", () => {
