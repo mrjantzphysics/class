@@ -2162,35 +2162,24 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const dots = n => `<span class="lvl" aria-label="Difficulty ${n} of 3">${"●".repeat(n)}<span class="off">${"●".repeat(3 - n)}</span></span>`;
     const quick = X ? X.quick.map(([t, k], i, a) => `${i === a.length - 1 ? "or " : ""}${typeof k === "number"
       ? `<a href="${M.lab[0].url}#page=${k}" target="_blank" rel="noopener">${esc(t)}</a>` : `<a href="${wex(k)}">${esc(t)}</a>`}`).join(", ") : "";
-    // Riley 12-15: the printed files live inside the two part boxes as plain text links
-    const printedMC = `<ul class="mtext">
-            <li>Concepts and Misconceptions<div class="mkeys2"><a href="#${c.id}-midterm-ideas">Big Ideas Sheet</a> · <a href="#${c.id}-midterm-misconceptions">Misconception Check</a> · <a href="#${c.id}-midterm-asn">Always, Sometimes, Never</a></div></li>
-            <li><a href="${M.files[1].url}" target="_blank" rel="noopener">Multiple Choice Practice (printed)</a><div class="mkeys2"><a href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a> · <a href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></div></li>
-          </ul>`;
-    const printedLab = M.lab ? `<ul class="mtext">
-            <li><a href="${M.lab[0].url}" target="_blank" rel="noopener">Lab Practical Practice (printed)</a><div class="mkeys2"><a href="${M.lab[1].url}" target="_blank" rel="noopener">Full Solutions</a></div></li>
-          </ul>` : "";
+    // Riley 12-15: two columns kept; each part box = short format + the same three groups (Learn it / Practice online / Practice on paper)
+    const xl = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+    const grp = (h, main, sub) => `<div class="mgrp"><h4>${h}</h4><div class="mmain">${main}</div>${sub ? `<div class="mkeys2">${sub}</div>` : ""}</div>`;
+    const printedMC = grp("Practice on paper", xl(M.files[1].url, "Multiple Choice Practice"), `${xl(M.keys[0].url, "Answers")} · ${xl(M.keys[1].url, "Full Solutions")}`);
+    const printedLab = M.lab ? grp("Practice on paper", xl(M.lab[0].url, "Lab Practical Practice"), xl(M.lab[1].url, "Full Solutions")) : "";
+    const learnMC = window.CONCEPT_VIEW ? grp("Learn it", `<a href="#${c.id}-midterm-ideas">Big Ideas Sheet</a>`, `<a href="#${c.id}-midterm-misconceptions">Misconception Check</a> · <a href="#${c.id}-midterm-asn">Always, Sometimes, Never</a>`) : "";
     const parts = X ? `<div class="mparts">
         <div class="mpart"><div class="mph"><span>Part 1 · ${X.points.mc} points</span>Multiple Choice by Yourself</div><div class="mpb">
           <p class="mpw">${esc(X.mc)}</p>
-          <p>On the practice test, the dots show how hard each question is:</p>
-          <ul class="mdots"><li>${dots(1)}<span><b>Basic:</b> like the easier midterm questions</span></li><li>${dots(2)}<span><b>Target:</b> like the harder midterm questions</span></li><li>${dots(3)}<span><b>Advanced:</b> harder than the midterm, on purpose</span></li></ul>
-          ${window.HG_MC_VIEW ? `<div class="mvers mpvers">
-            <a href="#${c.id}-midterm-test-core"><b>Practice Test: Midterm Level ›</b><span>${dots(1)} Basic and ${dots(2)} Target only, like the real midterm</span></a>
-            <a href="#${c.id}-midterm-test"><b>Practice Test: With Advanced ›</b><span>Adds a few ${dots(3)} questions harder than the midterm.</span><small class="mbat">Like warming up with a weighted bat: when you swing the real one, it feels lighter.</small></a>
-          </div>` : ""}
+          ${learnMC}
+          ${window.HG_MC_VIEW ? grp("Practice online", `<a href="#${c.id}-midterm-test-core">Practice Test</a>`, `<a href="#${c.id}-midterm-test">Harder version</a> (a few questions harder than the midterm, on purpose)`) : ""}
           ${printedMC}
         </div></div>
         <div class="mpart"><div class="mph"><span>Part 2 · ${X.points.lab} points</span>Lab Practical with a Partner</div><div class="mpb">
-          <p class="mpw">${esc(X.lab)}</p>
-          <ul class="msta">
-            <li><b>Projectile Station</b><a href="${wex("Proj")}">Worked example ›</a></li>
-            <li><b>Ramp Station</b><a href="${wex("RampF")}">Worked example ›</a></li>
-            <li><b>Quick Measurement Station</b><span>You could be asked to measure ${quick}.</span></li>
-          </ul>
-          <p class="mpat">At each station:</p>
-          <ul class="mstar">${X.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-          ${(window.LAB_PRACTICE || {})[c.id] ? `<div class="mvers mpvers"><a href="#${c.id}-midterm-lab"><b>Lab Practical Practice ›</b><span>Problem types for each station, with new sample data each time</span></a></div>` : ""}
+          <p class="mpw">${esc(X.lab)}: Projectile, Ramp, Quick Measurement</p>
+          <p class="mline">At each station: ${X.steps.map(t => esc(t).toLowerCase().replace(/^./, m => m)).join(" → ")}</p>
+          ${grp("Learn it", `<a href="${wex("Proj")}">Projectile Worked Example</a> · <a href="${wex("RampF")}">Ramp Worked Example</a>`, `<details class="mquick"><summary>Quick measurements you might do</summary>${quick}</details>`)}
+          ${(window.LAB_PRACTICE || {})[c.id] ? grp("Practice online", `<a href="#${c.id}-midterm-lab">Lab Practical Practice</a>`, "") : ""}
           ${printedLab}
         </div></div>
       </div>` : "";
@@ -2199,7 +2188,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <h1>Midterm Review</h1>${examLine(c)}
         <p class="sub">Units 1 to 3 · about 1.5 hours${X ? ` · graded out of ${X.points.mc + X.points.lab} points, like any other test` : ": multiple choice first, then lab practical stations"}. Bring your equation sheet and a calculator.</p>
         <p class="mguide"><a href="${M.files[0].url}" target="_blank" rel="noopener">Review Guide</a></p>
-        ${parts ? "" : printedMC + printedLab}
+        ${parts ? "" : learnMC + printedMC + printedLab}
         ${parts ? `<h2 class="mh">What's on the midterm</h2>${parts}` : ""}
         <h2 class="mh">Extra help</h2>
         <p class="small">Stuck on a unit? Reread its slides, use its review sheet, or try online practice with new numbers every time.</p>

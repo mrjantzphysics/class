@@ -987,3 +987,12 @@ details.spmore summary{cursor:pointer;color:var(--acc,#1a4fb0);font-weight:bold}
 .mid ul.mtext li { font-weight: bold; color: var(--acc); }
 .mid ul.mtext .mkeys2 { font-weight: normal; }
 .mid .mpb ul.mtext li + li { margin-top: 12px; }
+/* Riley 12-15: grouped part boxes */
+.mid .mgrp { margin-top: 18px; }
+.mid .mgrp h4 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #667; font-weight: normal; }
+.mid .mgrp .mmain a { font-weight: bold; color: var(--acc); font-size: 1.08em; }
+.mid .mgrp .mkeys2 { padding-left: 0; margin-top: 2px; font-size: .88em; }
+.mid .mline { margin: 6px 0 0; font-size: .95em; }
+.mid details.mquick { margin-top: 4px; }
+.mid details.mquick summary { cursor: pointer; color: var(--acc); }
+.mid .mgrp .mkeys2 a, .mid ul.mtext .mkeys2 a { color: var(--acc); }
