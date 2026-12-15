@@ -1763,7 +1763,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         let e = marks.findIndex((js, i) => i > k && js); if (e < 0) e = all.length;
         // the setup table (Set up, Split, Plan) goes with the first lettered part, not with an average or a stretch before it
         const first = prob.parts.findIndex(pt => !pt.plain), setup = k >= 0 && marks[k].includes(first) ? all.slice(0, k0) : [];
-        d.innerHTML = (k < 0 ? [] : [...setup, ...all.slice(k + 1, e)]).map(st => `<div class="step">${renderMath(st)}</div>`).join("");
+        d.innerHTML = (k < 0 ? [] : [...setup, ...all.slice(k, e)]).map(st => `<div class="step">${renderMath(st)}</div>`).join("");
       };
       b.onclick = () => {
         if (d.classList.toggle("hidden")) { b.textContent = "Show solution"; return; }
