@@ -177,30 +177,30 @@
       ["The scale adds up both pulls.", "The other end just holds the scale in place, like a wall would."],
       ["The weight splits between two strings.", "Each string holds up its own weight, so the tension is the full weight."]] };
 
-  // ---------- third law: interaction pairs ----------
+  // ---------- third law: third law pairs ----------
   C["u3-third-law"] = {
-    chain: ["The two objects push on each other", "interaction pair", "equal size, opposite direction"],
-    miss: (oi, t) => /depends/.test(t) ? ["The pair is only equal when nothing moves.", "An interaction pair is equal in size every time, moving or not."]
+    chain: ["The two objects push on each other", "third law pair", "equal size, opposite direction"],
+    miss: (oi, t) => /depends/.test(t) ? ["The pair is only equal when nothing moves.", "A third law pair is equal in size every time, moving or not."]
       : ["One object in the pair pushes harder.", "Mass and speed change the accelerations, not the forces in the pair."] };
   C["u3-mosquito"] = {
-    chain: q => /Which experiences/.test(q.q) ? ["The car and mosquito push on each other", "interaction pair", "equal size"]
-      : ["The car and mosquito push on each other", "interaction pair, equal size", "same force, tiny mass", "huge acceleration for the mosquito ($a = \\dfrac{\\Sigma F}{m}$)"],
-    miss: (oi, t) => /^The mosquito$|bigger force because|force on it is bigger/.test(t) ? ["The smaller object feels the bigger force.", "The forces in an interaction pair are always equal. Mass changes the acceleration, not the force."]
-      : /^The car$/.test(t) ? ["The bigger object feels the bigger force.", "The forces in an interaction pair are always equal."]
-      : /because it is moving/.test(t) ? ["A moving object feels less force.", "Motion does not change an interaction pair: equal size every time."]
-      : ["You need the masses to compare the forces.", "The forces in an interaction pair are always equal, whatever the masses."] };
+    chain: q => /Which experiences/.test(q.q) ? ["The car and mosquito push on each other", "third law pair", "equal size"]
+      : ["The car and mosquito push on each other", "third law pair, equal size", "same force, tiny mass", "huge acceleration for the mosquito ($a = \\dfrac{\\Sigma F}{m}$)"],
+    miss: (oi, t) => /^The mosquito$|bigger force because|force on it is bigger/.test(t) ? ["The smaller object feels the bigger force.", "The forces in a third law pair are always equal. Mass changes the acceleration, not the force."]
+      : /^The car$/.test(t) ? ["The bigger object feels the bigger force.", "The forces in a third law pair are always equal."]
+      : /because it is moving/.test(t) ? ["A moving object feels less force.", "Motion does not change a third law pair: equal size every time."]
+      : ["You need the masses to compare the forces.", "The forces in a third law pair are always equal, whatever the masses."] };
   C["q-earth-pair"] = {
-    chain: ["Earth and the object pull on each other", "interaction pair", "equal size, opposite direction", "it pulls Earth up with the same force"],
+    chain: ["Earth and the object pull on each other", "third law pair", "equal size, opposite direction", "it pulls Earth up with the same force"],
     miss: [null, ["The two forces in a pair point the same way.", "Earth pulls it down, so it pulls Earth up."],
       ["Small objects can't pull on big ones.", "Every pull comes in a pair. Earth barely moves because its mass is huge."],
       ["The smaller object exerts the smaller force.", "The forces are equal. Earth's huge mass is why Earth barely moves."]] };
   C["u3-runner"] = {
-    chain: ["It pushes backward on the ground", "the ground pushes forward on it (interaction pair)", "static friction forward on its FBD", "net force forward", "it speeds up"],
+    chain: ["It pushes backward on the ground", "the ground pushes forward on it (third law pair)", "static friction forward on its FBD", "net force forward", "it speeds up"],
     miss: [null, ["The force I exert is a force on me.", "That force acts on the ground. Only forces exerted on the runner (or car) go on its FBD."],
       ["The normal force pushes things forward.", "The normal force from the ground points up, not forward."],
       ["Any friction while moving is kinetic.", "The foot (or tire) does not slip on the ground, so the friction is static."]] };
   C["q-propel"] = {
-    chain: ["It pushes backward (or down) on something else", "that thing pushes forward (or up) on it (interaction pair)", "only that push goes on its FBD", "net force forward (or up)"],
+    chain: ["It pushes backward (or down) on something else", "that thing pushes forward (or up) on it (third law pair)", "only that push goes on its FBD", "net force forward (or up)"],
     miss: [null, ["The force I exert is a force on me.", "That push acts on the other object. Only forces exerted on the swimmer, rocket, jumper, or boat go on its FBD."],
       ["Weight can push things forward or up.", "Gravity always pulls down."],
       ["Things can start moving without a force.", "To start moving, something has to push on it."]] };
@@ -375,12 +375,12 @@
       : [null, ["It slows down faster than it speeds up, so rising takes longer.", "It slows quickly on the way up, so rising is the short trip."],
         ["Up and down always take the same time.", "That is only true with no air resistance."], ["Heavier objects fall faster.", "The question is about one ball. Compare its acceleration up and down."]][oi] };
   C["q-push-apart"] = {
-    chain: q => /acceleration compare/.test(q.q) ? ["They push on each other", "interaction pair, equal size", "same force, less mass", "bigger acceleration ($a = \\dfrac{F}{m}$)"]
-      : ["They push on each other", "interaction pair, equal size", "same force, less mass", "bigger acceleration for the lighter one"],
+    chain: q => /acceleration compare/.test(q.q) ? ["They push on each other", "third law pair, equal size", "same force, less mass", "bigger acceleration ($a = \\dfrac{F}{m}$)"]
+      : ["They push on each other", "third law pair, equal size", "same force, less mass", "bigger acceleration for the lighter one"],
     miss: (oi, t, q) => /acceleration compare/.test(q.q) ? [null, ["Equal forces mean equal accelerations.", "Equal forces on different masses give different accelerations."],
         ["The bigger object has the bigger acceleration.", "Less mass is easier to speed up, so the lighter one accelerates more."], ["The change gets squared.", "$a = \\dfrac{F}{m}$ has no squares in it."]][oi]
       : [null, ["Equal forces mean equal accelerations.", "Equal forces on different masses give different accelerations."],
-        ["The bigger object pushes harder.", "The two pushes are an interaction pair, so they are equal."], ["The smaller object pushes harder.", "The two pushes are an interaction pair, so they are equal."]][oi] };
+        ["The bigger object pushes harder.", "The two pushes are a third law pair, so they are equal."], ["The smaller object pushes harder.", "The two pushes are a third law pair, so they are equal."]][oi] };
   C["q-rough-ramp-mass"] = {
     chain: ["More mass", "more gravity along the ramp AND more friction AND more inertia", "the mass cancels", "$a$ has no $m$ in it, so nothing changes"],
     miss: (oi, t, q) => /distance/.test(q.q) ? [null, ["Heavier objects are harder to stop.", "More mass also means more gravity and more friction slowing it, so the mass cancels."],

@@ -28,7 +28,8 @@
     book: GROUND() + `<rect x="40" y="62" width="100" height="6" fill="currentColor"/>` + BOX(72, 40, 36, 22) + T(56, 24, "v = 0 and a = 0"),
     signsSlow: GROUND() + BOX(70, 66, 40, 26) + arrow(115, 46, 165, 46, B) + T(132, 40, "v (+)", B) + arrow(65, 46, 15, 46, R) + T(22, 40, "a (−)", R) + T(30, 120, "opposite signs: slowing", undefined, 11),
     signsFast: GROUND() + BOX(70, 66, 40, 26) + arrow(65, 46, 15, 46, B) + T(22, 40, "v (−)", B) + arrow(65, 24, 25, 24, R) + T(30, 18, "a (−)", R) + T(30, 120, "same signs: speeding up", undefined, 11),
-    drop: GROUND(114) + [20, 46, 72, 98].map(y => ball(60, y, 4) + `<circle cx="120" cy="${y}" r="7" fill="currentColor"/><line x1="40" y1="${y}" x2="140" y2="${y}" stroke="${L}" stroke-dasharray="2 3"/>`).join("") + T(44, 10, "light", undefined, 11) + T(110, 10, "heavy", undefined, 11),
+    // equal time steps, gaps grow (y = 6 + 6.4 n^2) so the balls visibly speed up (Riley 12-14)
+    drop: GROUND(116) + [1, 2, 3, 4].map(n => 6 + 6.4 * n * n).map(y => ball(60, y, 4) + `<circle cx="120" cy="${y}" r="7" fill="currentColor"/><line x1="40" y1="${y}" x2="140" y2="${y}" stroke="${L}" stroke-dasharray="2 3"/>`).join("") + T(60, 125, "light", undefined, 11, "middle") + T(120, 125, "heavy", undefined, 11, "middle"),
     disp: GROUND(80) + arrow(20, 40, 160, 40, B) + arrow(160, 62, 104, 62, B) + T(80, 32, "5 m") + T(118, 76, "2 m") + T(10, 104, "distance 7 m, displacement 3 m", undefined, 11),
     straight: GROUND(80) + arrow(20, 56, 160, 56, B) + T(80, 48, "5 m") + T(10, 104, "distance 5 m, displacement 5 m", undefined, 11),
     lap: `<ellipse cx="90" cy="60" rx="70" ry="36" fill="none" stroke="currentColor" stroke-width="2"/>` + `<circle cx="90" cy="96" r="5" fill="${R}"/>` + T(70, 118, "start = finish", R, 11) + arrow(130, 30, 150, 44),
@@ -115,7 +116,7 @@
       ["<b>Vector:</b> size and direction.<br><b>Scalar:</b> size only.", "Speed and velocity are the same thing.", "vec"]],
     3: [["<b>Net force changes velocity.</b><br><b>Balanced forces:</b> velocity stays the same (at rest or constant velocity).", "Moving takes a force. Zero net force means at rest.", "cruise"],
       ["<b>Where forces come from:</b> anything touching it, plus gravity. When contact ends, the force ends.", "A force stays with an object after it leaves your hand.", "thrown"],
-      ["<b>Interaction pair:</b> equal and opposite, on different objects, so they never cancel.", "The bigger object pushes harder.", "pair"],
+      ["<b>Third law pair:</b> equal and opposite, on different objects, so they never cancel.", "The bigger object pushes harder.", "pair"],
       ["<b>Normal force:</b> not always $mg$. Check the y-direction on ramps, in elevators, and with angled pushes or pulls.", "The normal force always equals the weight.", "ramp"],
       ["<b>Mass:</b> more mass with the same net force means less acceleration. On a frictionless ramp or in free fall, mass cancels.", "Mass always changes the acceleration.", "ramp2"],
       ["<b>Friction:</b> along the surface, against sliding.", "Friction points the way the object moves.", "fric"]],
@@ -255,10 +256,10 @@
         ch: ["gravity, normal force, and a force to the right", "gravity and normal force only", "gravity only", "a force to the right only"], a: 1,
         miss: [["A force stays with an object after contact ends.", "The stick stopped touching it. Nothing pushes it forward, and it keeps moving anyway."], null, ["Ice doesn't push on things.", "The ice holds the puck up, so there is a normal force."], ["Moving takes a force.", "With balanced forces, a moving object keeps moving. Gravity and the normal force still act."]] },
       { fig: "crash", claim: "In a crash, the truck pushes harder on the car than the car pushes on the truck.",
-        chain: ["They push on each other", "That's an interaction pair", "Equal size, opposite directions", "The car accelerates more because it has less mass"],
+        chain: ["They push on each other", "That's a third law pair", "Equal size, opposite directions", "The car accelerates more because it has less mass"],
         q: "Mr. Lehman's truck hits a small parked car. During the crash, the force of the truck on the car is",
         ch: ["greater than the force of the car on the truck", "less than the force of the car on the truck", "equal to the force of the car on the truck", "zero, because the car isn't moving"], a: 2,
-        miss: [["The bigger or faster object pushes harder.", "They push on each other, so the forces are an interaction pair and equal."], ["The car takes more damage, so it pushes harder.", "Damage comes from the car's larger acceleration, not a larger force."], null, ["A parked object can't push back.", "Anything that gets pushed pushes back with an equal force."]] },
+        miss: [["The bigger or faster object pushes harder.", "They push on each other, so the forces are a third law pair and equal."], ["The car takes more damage, so it pushes harder.", "Damage comes from the car's larger acceleration, not a larger force."], null, ["A parked object can't push back.", "Anything that gets pushed pushes back with an equal force."]] },
       { fig: "elevUp", claim: "The normal force on an object always equals its weight.",
         chain: ["The elevator speeds up going up", "So $a$ points up", "Net force points up", "$F_N$ must be bigger than $F_g$"],
         q: "Mr. Jantz stands on a scale in an elevator that is moving up and speeding up. Compared with his weight ($F_g$), the scale reading ($F_N$) is",
@@ -294,11 +295,11 @@
         q: "Margot's backpack has a mass of 6 kg on Earth. On the Moon, its mass is",
         ch: ["6 kg", "about 1 kg", "0 kg", "more than 6 kg"], a: 0,
         miss: [null, ["Mass and weight are the same thing.", "Its weight is about one-sixth as big. Its mass stays 6 kg."], ["There's no gravity on the Moon.", "The Moon has gravity, just weaker. Mass doesn't depend on gravity anyway."], ["Less gravity makes things bigger.", "Mass doesn't depend on where the object is."]] },
-      { fig: "pairBook", claim: "The normal force and gravity on a book resting on a table are an interaction pair.",
-        chain: ["An interaction pair is A on B and B on A", "$F_N$ and $F_g$ both act on the book", "So they can't be a pair", "The partner of Earth pulling down on the book: the book pulling up on Earth"],
-        q: "Earth pulls down on a book resting on a table. The interaction partner of that force is",
+      { fig: "pairBook", claim: "The normal force and gravity on a book resting on a table are a third law pair.",
+        chain: ["A third law pair is A on B and B on A", "$F_N$ and $F_g$ both act on the book", "So they can't be a pair", "The partner of Earth pulling down on the book: the book pulling up on Earth"],
+        q: "Earth pulls down on a book resting on a table. The third law partner of that force is",
         ch: ["the table pushing up on the book", "the book pulling up on Earth", "the book pushing down on the table", "nothing, because the book is at rest"], a: 1,
-        miss: [["Equal and opposite forces on one object are a pair.", "Both act on the book. A pair acts on two different objects."], null, ["Any force from the book is the partner.", "That's the partner of the table pushing up on the book. Gravity's partner involves Earth."], ["Objects at rest have no interaction pairs.", "Every force has a partner, moving or not."]] },
+        miss: [["Equal and opposite forces on one object are a pair.", "Both act on the book. A pair acts on two different objects."], null, ["Any force from the book is the partner.", "That's the partner of the table pushing up on the book. Gravity's partner involves Earth."], ["Objects at rest have no third law pairs.", "Every force has a partner, moving or not."]] },
       { fig: "elevConst", claim: "When an elevator moves down, the scale reads less than your weight.",
         chain: ["It moves down at a constant speed", "Constant velocity: $a = 0$", "The forces are balanced", "$F_N = F_g$: the scale reads her weight"],
         q: "Mrs. McCarthy stands on a scale in an elevator moving down at a constant speed. Compared with her weight ($F_g$), the scale reading ($F_N$) is",
@@ -349,7 +350,7 @@
     3: [["If the net force on an object is zero, the object is at rest.", "S", "It could also be moving at constant velocity. Misconception: zero net force means at rest.", [["True: at rest", "rest", 1], ["False: sliding at constant $v$", "slide", 0]]],
       ["The normal force on an object equals its weight.", "S", "True on a level floor with no other vertical forces. False on a ramp, in an accelerating elevator, or with an angled push or pull.", [["True: level floor", "level", 1], ["False: on a ramp", "ramp", 0]]],
       ["An object speeding up in a straight line has a net force in the direction of its velocity.", "A", "Speeding up means $a$ points along $v$, and the net force points along $a$.", [["Always: $F_{net}$ along $v$", "speedUp", 1]]],
-      ["The two forces in an interaction pair cancel each other.", "N", "They act on different objects, so they never cancel. Misconception: equal and opposite means they cancel.", [["Never: one force on each object", "pair", 0]]],
+      ["The two forces in a third law pair cancel each other.", "N", "They act on different objects, so they never cancel. Misconception: equal and opposite means they cancel.", [["Never: one force on each object", "pair", 0]]],
       ["On the same frictionless ramp, a heavier box has a larger acceleration.", "N", "$a = g\\sin\\theta$. The mass cancels.", [["Never: same ramp, same $a$", "ramp2", 0]]],
       ["Kinetic friction points opposite the direction an object slides along the surface.", "A", "Kinetic friction always opposes sliding.", [["Always: against sliding", "fric", 1]]],
       ["A force from a throw keeps acting on a ball after it leaves the hand.", "N", "Once contact ends, so does the force. Only gravity acts. Misconception: a force stays with an object after contact ends.", [["Never: only gravity after release", "thrown", 0]]],
@@ -360,7 +361,7 @@
       ["Friction points opposite the direction an object moves.", "S", "True for a box sliding across the floor. False when you start running: static friction on your shoe points forward.", [["True: sliding box", "fric", 1], ["False: running start", "shoe", 0]], true],
       ["The scale reading in an elevator equals your weight.", "S", "True at rest or at constant velocity. False while the elevator speeds up or slows down.", [["True: constant velocity", "elevConst", 1], ["False: speeding up going up", "elevUp", 0]]],
       ["An object with a net force on it is accelerating.", "A", "$a = \\dfrac{F_{net}}{m}$, so any net force gives an acceleration.", [["Always: net force, acceleration", "speedUp", 1]]],
-      ["The normal force and gravity on a book resting on a table are an interaction pair.", "N", "Both act on the book. An interaction pair acts on two different objects.", [["Never: both on the book", "pairBook", 0]]],
+      ["The normal force and gravity on a book resting on a table are a third law pair.", "N", "Both act on the book. A third law pair acts on two different objects.", [["Never: both on the book", "pairBook", 0]]],
       ["If the net force on a moving object becomes zero, the object stops.", "N", "With zero net force, $a = 0$, so it keeps moving at the same velocity.", [["Never: it keeps sliding", "puck", 0]]]],
   };
 
@@ -436,7 +437,7 @@
       body = [1, 2, 3].map(n => `<div class="cunit${n === u ? "" : " coff"}"><h2>${UNITS[n]}</h2><div class="clist">${IDEAS[n].map(r => `<div class="crow">${sv(r[2])}<div class="ctx"><p>${r[0]}</p><div class="cmis"><b>Misconception:</b> ${r[1]}</div></div></div>`).join("")}</div></div>`).join("");
     } else if (kind === "misconceptions") {
       body = `<h2>${UNITS[u]}</h2>` + CARDS[u].filter(x => keep(cls, x)).map((x, i) => `
-        <div class="cmcard" data-i="${i}"><div class="cmain">
+        <div class="cmcard cpre" data-i="${i}"><div class="cmain">
           <p class="cclaim">“${x.claim}”</p>
           <div class="cbtns"><button class="cb" data-ag="1">Agree</button><button class="cb" data-ag="0">Disagree</button></div>
           <div class="chide crev">
@@ -504,7 +505,7 @@
           card.querySelector(".cagr").innerHTML = b.dataset.ag === "0"
             ? `<span class="cok">✓ Right to disagree.</span> This is a common misconception.`
             : `<span class="cbad">✗ It sounds right, but it's a common misconception.</span>`;
-          card.querySelector(".crev").classList.remove("chide");
+          card.querySelector(".crev").classList.remove("chide"); card.classList.remove("cpre");
           return;
         }
       });
