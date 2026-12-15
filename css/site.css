@@ -921,9 +921,10 @@ table.lvars td.vval i { color: #555; }
 .cpic { border: 1px solid #e2e2e2; border-radius: 6px; padding: 10px; background: #fff; }
 .cpic svg + svg { margin-top: 8px; padding-top: 8px; border-top: 1px solid #eee; }
 .cphys > div > b { display: block; font-size: 17px; margin-bottom: 2px; }
-.cchain { margin: 6px 0; padding: 0; list-style: none; }
-.cchain li { margin: 5px 0; }
-.cchain li + li::before { content: "→ "; color: var(--cblue); font-family: system-ui, sans-serif; font-weight: bold; }
+.cchain { margin: 6px 0; }
+.cchain .cnote { margin: 8px 0 2px; color: #222; }
+.cchain .ceq { text-align: center; margin: 2px 0; }
+.cchain .ceq { font-size: 1.08em; }
 .ctest { margin-top: 14px; padding: 12px 14px; background: #f5f7fb; border-radius: 6px; }
 .cchoices { display: grid; gap: 6px; margin: 8px 0; }
 .con .cchoices .cb { display: block; text-align: left; border-radius: 6px; border-color: #bbb; }
