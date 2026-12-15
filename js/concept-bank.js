@@ -76,9 +76,9 @@
     ],
     vtRect: [
       Q("A cart's velocity–time line goes from 0 m/s to 6 m/s in 3 s. What does the area under the line give?", ["the acceleration, 2 m/s²", "the displacement, 9 m", "the velocity, 6 m/s", "the displacement, 18 m"], 1,
-        [["Area gives acceleration.", "Slope gives $a$. Area is displacement: $\\dfrac{1}{2}(3)(6) = 9$ m."], null, ["Area gives velocity.", "Velocity is the height of the line. Area is displacement."], ["Area is base times height.", "The shape is a triangle: $\\dfrac{1}{2}(3)(6) = 9$ m."]]),
+        [["Area gives acceleration.", "Slope gives $a$. Area is displacement: $\\dfrac{1}{2}(3)(6) = 9$ m."], null, ["Area gives velocity.", "Velocity is the y-value of the line. Area is displacement."], ["Area is base times height.", "The shape is a triangle: $\\dfrac{1}{2}(3)(6) = 9$ m."]]),
       Q("On a velocity–time graph, what does the area under the line give?", ["displacement", "acceleration", "position", "velocity"], 0,
-        [null, ["Area gives acceleration.", "Slope gives acceleration. Area gives displacement."], ["Area gives where it is.", "Area gives how far it moved (displacement), not where it started."], ["Area gives velocity.", "Velocity is the height of the line. Area is velocity × time = displacement."]]),
+        [null, ["Area gives acceleration.", "Slope gives acceleration. Area gives displacement."], ["Area gives where it is.", "Area gives how far it moved (displacement), not where it started."], ["Area gives velocity.", "Velocity is the y-value of the line. Area is velocity × time = displacement."]]),
     ],
     speed: [
       Q("Mr. Graham's golf cart has a velocity of −6 m/s. Its speed is", ["−6 m/s", "6 m/s", "0 m/s", "36 m/s"], 1,
