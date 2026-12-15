@@ -2163,11 +2163,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const quick = X ? X.quick.map(([t, k], i, a) => `${i === a.length - 1 ? "or " : ""}${typeof k === "number"
       ? `<a href="${M.lab[0].url}#page=${k}" target="_blank" rel="noopener">${esc(t)}</a>` : `<a href="${wex(k)}">${esc(t)}</a>`}`).join(", ") : "";
     // Riley 12-15: two columns kept; each part box = short format + the same three groups (Learn it / Practice online / Practice on paper)
+    const quickLi = X ? X.quick.map(([t, k]) => `<li>${typeof k === "number" ? `<a href="${M.lab[0].url}#page=${k}" target="_blank" rel="noopener">${esc(t)}</a>` : `<a href="${wex(k)}">${esc(t)}</a>`}</li>`).join("") : "";
     const xl = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
     const grp = (h, main, sub) => `<div class="mgrp"><h4>${h}</h4><div class="mmain">${main}</div>${sub ? `<div class="mkeys2">${sub}</div>` : ""}</div>`;
     const printedMC = grp("Practice on paper", xl(M.files[1].url, "Multiple Choice Practice"), `${xl(M.keys[0].url, "Answers")} · ${xl(M.keys[1].url, "Full Solutions")}`);
     const printedLab = M.lab ? grp("Practice on paper", xl(M.lab[0].url, "Lab Practical Practice"), xl(M.lab[1].url, "Full Solutions")) : "";
-    const learnMC = window.CONCEPT_VIEW ? grp("Learn it", `<a href="#${c.id}-midterm-ideas">Big Ideas Sheet</a>`, `<a href="#${c.id}-midterm-misconceptions">Misconception Check</a> · <a href="#${c.id}-midterm-asn">Always, Sometimes, Never</a>`) : "";
+    const learnMC = window.CONCEPT_VIEW ? grp("Learn it", `<a href="#${c.id}-midterm-misconceptions">Misconception Check</a>`, `<a href="#${c.id}-midterm-asn">Always, Sometimes, Never</a>`) : "";
     const parts = X ? `<div class="mparts">
         <div class="mpart"><div class="mph"><span>Part 1 · ${X.points.mc} points</span>Multiple Choice by Yourself</div><div class="mpb">
           <p class="mpw">${esc(X.mc)}</p>
@@ -2178,7 +2179,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <div class="mpart"><div class="mph"><span>Part 2 · ${X.points.lab} points</span>Lab Practical with a Partner</div><div class="mpb">
           <p class="mpw">${esc(X.lab)}: Projectile, Ramp, Quick Measurement</p>
           <p class="mline">At each station: ${X.steps.map(t => esc(t).toLowerCase().replace(/^./, m => m)).join(" → ")}</p>
-          ${grp("Learn it", `<a href="${wex("Proj")}">Projectile Worked Example</a> · <a href="${wex("RampF")}">Ramp Worked Example</a>`, `<details class="mquick"><summary>Quick measurements you might do</summary>${quick}</details>`)}
+          ${grp("Learn it", `<a href="${wex("Proj")}">Projectile Worked Example</a> · <a href="${wex("RampF")}">Ramp Worked Example</a>`, "")}
+          ${X.quick ? `<div class="mqm"><h4>Quick Measurement Station: you could be asked to measure</h4><ul>${quickLi}</ul></div>` : ""}
           ${(window.LAB_PRACTICE || {})[c.id] ? grp("Practice online", `<a href="#${c.id}-midterm-lab">Lab Practical Practice</a>`, "") : ""}
           ${printedLab}
         </div></div>
@@ -2201,8 +2203,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${row("Online Practice", `#${c.id}-midterm-u${u.n}`, `${u.practice.filter(k => PRACTICE[k]).length} problem types`)}
         </div>`).join("")}${window.CONCEPT_VIEW ? `<div class="mcard">
           <div class="mhead ucon"><span>Units 1 to 3</span>Concepts and Misconceptions</div>
-          ${row("Big Ideas Sheet", `#${c.id}-midterm-ideas`, "")}
-          ${M.ideasPdf ? `<p class="msub">Print it: <a href="${M.ideasPdf}" target="_blank" rel="noopener">PDF</a></p>` : ""}
+          ${/* Riley 12-15: Big Ideas Sheet hidden until finalized */ ""}
           ${row("Misconception Check", `#${c.id}-midterm-misconceptions`, "")}
           ${row("Always, Sometimes, Never", `#${c.id}-midterm-asn`, "")}
         </div>` : ""}</div>
