@@ -829,7 +829,7 @@
     }[w];
     return { qs: [S] };
   });
-  add("hs-u1-xt-tangent", 1, "hs", () => {
+  add("u1-xt-tangent", 1, "h", () => {   // Riley 12-15: "this could be a midterm question", back to Target
     // Riley 12-14: don't mention "tangent"; students estimate the velocity from the slope between two points on either side.
     const up = Math.random() < 0.5;   // speeding up (x = t²/2) or slowing down (x = 8t - t², stops at 4 s)
     const pts = curve(up ? t => 0.5 * t * t : t => 8 * t - t * t, 4, 32);
