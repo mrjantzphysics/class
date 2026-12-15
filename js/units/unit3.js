@@ -89,7 +89,7 @@ H.items = [
     printables: [P.hP313], practice: ["rampFrictionless", "rampFriction", "staticKinetic", "rampPushConst", "deriveRamp"],
     summary: "Tilt the axes on a ramp." },
   { kind: "section", sec: "3.4", title: "Interacting Objects", deck: "h34", videos: [V.pairs], sims: [SIM.fbd],
-    printables: [P.hP34], practice: ["thirdLaw", "cartHanger", "twoBlocks", "deriveCart"],
+    printables: [P.hP34], practice: ["thirdLaw", "cartHanger", "twoBlocks", "deriveCart", "roughTable", "tableTrain", "rampHanger", "sledsRamp", "stackedBlocks"],
     summary: "Third-law pairs. For connected objects, use the system for acceleration and one object for the internal forces." },
   { kind: "event", id: "quiz-2", title: "Quiz 2: Sections 3.2–3.3", printables: [P.hP313], practice: ["levelPull", "angledPull", "rampFriction", "thirdLaw"],
     summary: "Full-period quiz on the second law, ramps and third-law concepts." },
