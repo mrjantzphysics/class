@@ -79,10 +79,11 @@
       : ["Balanced forces just means it is moving.", "Its velocity is changing, so there is a net force."] };
   C["u3-inertia"] = {
     chain: ["Inertia depends only on mass", "more mass", "harder to change its velocity"],
-    miss: (oi, t) => /Velocity|faster/.test(t) ? ["Faster objects have more inertia.", "Speed does not matter. Inertia depends only on mass."]
+    miss: (oi, t) => /Velocity|faster|speeds/.test(t) ? ["Faster objects have more inertia.", "Speed does not matter. Inertia depends only on mass."]
       : /^Acceleration/.test(t) ? ["Inertia is how fast something speeds up.", "Inertia is how hard it is to change the velocity, and that depends on mass."]
       : /Weight on the Moon/.test(t) ? ["Inertia is weight.", "Weight changes from place to place. Mass, and inertia, do not."]
-      : ["Inertia depends on speed.", "Inertia depends only on mass. Pick the bigger mass."] };
+      : /same inertia/.test(t) ? ["Everything has the same inertia.", "Inertia depends on mass, and these masses are different."]
+      : ["Inertia depends on how it is moving.", "Speed does not matter. Inertia depends only on mass, so the bigger mass has more."] };
   C["u3-first-law"] = {
     chain: ["No net force on the object", "its velocity stays the same", "it keeps doing what it was doing while things around it change"],
     miss: [null, ["A big force made it happen.", "Nothing pushes the object. It keeps its velocity while things around it change."],
