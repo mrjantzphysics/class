@@ -2164,11 +2164,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       ? `<a href="${M.lab[0].url}#page=${k}" target="_blank" rel="noopener">${esc(t)}</a>` : `<a href="${wex(k)}">${esc(t)}</a>`}`).join(", ") : "";
     // Riley 12-15: the printed files live inside the two part boxes as plain text links
     const printedMC = `<ul class="mtext">
-            <li><a href="${M.files[0].url}" target="_blank" rel="noopener">Review Guide</a>: what to know for each unit</li>
-            <li><a href="${M.files[1].url}" target="_blank" rel="noopener">Multiple Choice Practice (printed)</a>: warm-up by unit, then mixed practice. Check your work: <a href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a> · <a href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></li>
+            <li><a href="${M.files[1].url}" target="_blank" rel="noopener">Multiple Choice Practice (printed)</a> · Check your work: <a href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a> · <a href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></li>
           </ul>`;
     const printedLab = M.lab ? `<ul class="mtext">
-            <li><a href="${M.lab[0].url}" target="_blank" rel="noopener">Lab Practical Practice (printed)</a>: projectile, ramp, and quick measurement skills. Check your work: <a href="${M.lab[1].url}" target="_blank" rel="noopener">Full Solutions</a></li>
+            <li><a href="${M.lab[0].url}" target="_blank" rel="noopener">Lab Practical Practice (printed)</a> · Check your work: <a href="${M.lab[1].url}" target="_blank" rel="noopener">Full Solutions</a></li>
           </ul>` : "";
     const parts = X ? `<div class="mparts">
         <div class="mpart"><div class="mph"><span>Part 1 · ${X.points.mc} points</span>Multiple Choice by Yourself</div><div class="mpb">
@@ -2198,6 +2197,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <div class="mid">
         <h1>Midterm Review</h1>${examLine(c)}
         <p class="sub">Units 1 to 3 · about 1.5 hours${X ? ` · graded out of ${X.points.mc + X.points.lab} points, like any other test` : ": multiple choice first, then lab practical stations"}. Bring your equation sheet and a calculator.</p>
+        <p class="mguide"><a href="${M.files[0].url}" target="_blank" rel="noopener">Review Guide</a></p>
         ${parts ? "" : printedMC + printedLab}
         ${parts ? `<h2 class="mh">What's on the midterm</h2>${parts}` : ""}
         <h2 class="mh">Extra help</h2>
