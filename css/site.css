@@ -949,8 +949,10 @@ table.lvars td.vval i { color: #555; }
 a.mpgo { margin-top: auto; padding-top: 6px; font-weight: bold; color: var(--acc); }
 .mpvers { margin-top: auto; padding-top: 10px; flex-direction: column; gap: 10px; }
 .mpvers a { min-width: 0; flex: none; }
-.mlist.mfiles a.mr { padding-left: 18px; }
-.mlist.mfiles .mk { padding-left: 18px; }
+/* Riley 12-15: Midterm Review start = plain text with links */
+.mid ul.mtext { margin: 14px 0 4px; padding-left: 22px; line-height: 1.6; }
+.mid ul.mtext li { margin: 4px 0; }
+.mid ul.mtext a { color: var(--acc); font-weight: bold; }
 .msta li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 7px 0; border-top: 1px solid #e2e2e2; }
 .msta li:first-child { border-top: 0; padding-top: 2px; }
 .msta li b::before { content: "\2192\00a0"; color: var(--acc); font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif; font-weight: normal; }
@@ -977,3 +979,30 @@ details.spmore summary{cursor:pointer;color:var(--acc,#1a4fb0);font-weight:bold}
 @media (max-width: 600px) { .mlist.mfiles .d { padding-left: 0; } .mlist.mfiles .go { display: none; } }
 /* a direction picked from a list after the angle (lab practice walk, Riley 12-14) */
 .part select.pdir { font: inherit; font-size: 0.95em; padding: 4px 6px; margin-left: 4px; border: 1px solid #9aa7bd; border-radius: 6px; background: #fff; }
+.mid .mpb ul.mtext { list-style: none; padding-left: 0; margin-top: 16px; }
+.mid p.mguide { margin: 6px 0 4px; }
+.mid p.mguide a { color: var(--acc); font-weight: bold; }
+.mid ul.mtext .mkeys2 { padding-left: 22px; font-size: 0.85em; line-height: 1.5; }
+.mid ul.mtext .mkeys2 a { font-weight: normal; }
+.mid ul.mtext li { font-weight: bold; color: var(--acc); }
+.mid ul.mtext .mkeys2 { font-weight: normal; }
+.mid .mpb ul.mtext li + li { margin-top: 12px; }
+/* Riley 12-15: grouped part boxes */
+.mid .mgrp { margin-top: 18px; }
+.mid .mgrp h4 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #667; font-weight: normal; }
+.mid .mgrp .mmain a { font-weight: bold; color: var(--acc); font-size: 1.08em; }
+.mid .mgrp .mkeys2 { padding-left: 0; margin-top: 2px; font-size: .88em; }
+.mid .mline { margin: 6px 0 0; font-size: .95em; }
+.mid details.mquick { margin-top: 4px; }
+.mid details.mquick summary { cursor: pointer; color: var(--acc); }
+.mid .mgrp .mkeys2 a, .mid ul.mtext .mkeys2 a { color: var(--acc); }
+.mid .mqm { margin-top: 18px; background: var(--tint); border-left: 4px solid var(--acc); border-radius: 6px; padding: 12px 16px; }
+.mid .mqm h4 { margin: 0 0 6px; font-size: 1em; color: var(--acc); }
+.mid .mqm ul { margin: 0; padding-left: 20px; columns: 2; column-gap: 24px; }
+.mid .mqm li { margin: 3px 0; break-inside: avoid; }
+.mid .mqm a { color: var(--acc); }
+@media (max-width: 600px) { .mid .mqm ul { columns: 1; } }
+.mid .mqm ul { list-style: disc; } .mid .mqm li { margin-top: 0; }
+.mid details.mquick summary { font-weight: bold; }
+.mid details.mquick ul { margin: 6px 0 0; padding-left: 22px; }
+.mid details.mquick a { color: var(--acc); }
