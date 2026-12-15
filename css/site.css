@@ -1009,3 +1009,6 @@ details.spmore summary{cursor:pointer;color:var(--acc,#1a4fb0);font-weight:bold}
 .mid details.mquick summary { font-weight: bold; }
 .mid details.mquick ul { margin: 6px 0 0; padding-left: 22px; }
 .mid details.mquick a { color: var(--acc); }
+/* Riley 12-15: Learn it links same size, one-line description */
+.mid .mgrp .mpair { margin: 2px 0 8px; }
+.mid .mgrp .mpair span { display: block; font-size: .88em; color: #555; font-weight: normal; }
