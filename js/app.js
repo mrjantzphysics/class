@@ -1663,6 +1663,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const bump = ok => { const s = store.get(statsKey, { right: 0, tried: 0 }); s.tried++; if (ok) s.right++; store.set(statsKey, s); header(); };
     function fresh(same) {
       if (test) return startTest();
+      if (cur) p.dispatchEvent(new CustomEvent("pleave"));   // the optional timer logs the problem that is ending
       if (seq) { if (si >= seq.length) return summary(); shown = seq[si++]; }
       else if (mixing && same === true) { /* Riley 12-10: a new version of the same kind of problem */ }
       else if (mixing) { const pool = types.length > 1 ? types.filter(k => k !== shown) : types; shown = pool[Math.floor(Math.random() * pool.length)]; } else shown = type;
@@ -1670,6 +1671,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       prob.base = prob.parts;
       cur = { k: shown, first: 0, n: 0 }; log.push(cur);
       render();
+      p.dispatchEvent(new CustomEvent("pnew", { detail: { k: shown, i: seq ? si : 0, n: seq ? seq.length : 0 } }));   // the optional timer (js/timer.js) starts a new station
     }
     function render() {
       const rid = ++RID;
@@ -1892,6 +1894,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const done = log.filter(x => x.n), right = done.reduce((a, x) => a + x.first, 0), tot = done.reduce((a, x) => a + x.n, 0);
       const miss = [...new Set(done.filter(x => x.first < x.n).map(x => x.k))];
       $(".ptypes", p).innerHTML = `<p class="ptmix"><b>${esc(it.setTitle)}</b> · Finished</p>`;
+      p.dispatchEvent(new CustomEvent("pdone"));
       const pt0 = $("#ptools"); if (pt0) pt0.innerHTML = "";
       const box = $("#prob", p);
       box.innerHTML = `<div class="prob setsum"><h2>Finished</h2>
@@ -2078,6 +2081,15 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
   // ---------- midterm review (honors + general, js/midterm.js) ----------
   // Simple page (Riley 12-07): start-here buttons, then one card per unit with three links.
+  // Riley 12-15: optional timer on lab practice, one countdown per problem like the real practical's station rotation
+  function labTimer(panel) {
+    if (!window.PTIMER) return;
+    const T = PTIMER.mount($(".ptimer"), { mode: "station", minutes: [10, 12, 15], def: 12, real: "The real lab practical gives you about 12 minutes at each station.",
+      progress: () => { const ps = panel.querySelectorAll("#prob .part"); return ps.length ? [panel.querySelectorAll('#prob .part[data-ok="1"]').length, ps.length] : null; } });
+    panel.addEventListener("pnew", e => { const d = e.detail, nm = (PRACTICE[d.k] || {}).name || ""; T.next(d.n ? `Problem ${d.i}: ${nm}` : nm); });
+    panel.addEventListener("pleave", () => T.leave());
+    panel.addEventListener("pdone", () => T.finish());
+  }
   function hgMidView({ c, tab, un, lab, mode, sn, ex }) {
     const M = MIDTERM[c.id];
     if (lab) {
@@ -2101,7 +2113,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         const pick = ks => ks[Math.floor(Math.random() * ks.length)];
         const title = mode === "run" ? "One of Each Station" : mode === "random" ? "Random Problem" : `${groups[sn - 1][2] ? "Extra Practice" : `Station ${sn}`}: ${groups[sn - 1][0]}`;
         document.title = `${title} · Lab Practical Practice · ${c.name}`;
-        app.innerHTML = `${crumb}<h1>${esc(title)}</h1><div id="panel"></div><p><a href="#${c.id}-midterm-lab">‹ Back to Lab Practical Practice</a></p>`;
+        app.innerHTML = `${crumb}<h1>${esc(title)}</h1><div class="ptimer"></div><div id="panel"></div><p><a href="#${c.id}-midterm-lab">‹ Back to Lab Practical Practice</a></p>`;
+        labTimer($("#panel"));
         if (mode === "random") { practicePanel($("#panel"), { kind: "event", id: "midterm-lab-random", title, practice: all, mix: true }, c); return; }
         // Riley 12-14: "One of Each Station" draws from the setups both classes share (core); honors-only types are extras
         const core = ks => ks.filter(k => PRACTICE[k] && PRACTICE[k].core);
@@ -2112,13 +2125,14 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       }
       if (tab === "practice") {
         document.title = `Lab Practical Practice · ${c.name}`;
-        app.innerHTML = `${crumb}<h1>Lab Practical Practice</h1><p class="sub">New sample data every time, with worked solutions.</p><div id="panel"></div>`;
+        app.innerHTML = `${crumb}<h1>Lab Practical Practice</h1><p class="sub">New sample data every time, with worked solutions.</p><div class="ptimer"></div><div id="panel"></div>`;
+        labTimer($("#panel"));
         practicePanel($("#panel"), { kind: "event", id: "midterm-lab", title: "Lab Practical Practice", practice: groups.flatMap(([, ks]) => ks) }, c);
         return;
       }
       document.title = `Lab Practical Practice · ${c.name}`;
       app.innerHTML = `${crumb}<h1>Lab Practical Practice</h1>
-        <p class="sub">Pick a problem type. Each one gives you new sample data every time, a Check button, and a worked solution.</p>
+        <p class="sub">Pick a problem type. Each one gives you new sample data every time, a Check button, and a worked solution. Want to practice under time pressure? Each practice page has an optional ⏱ timer, about 12 minutes a problem like the real stations.</p>
         <div class="mlist lways">
           <a class="mr" href="#${c.id}-midterm-lab-run"><span class="n">1</span><span class="t">One of Each Station</span><span class="d">${groups.filter(g => !g[2]).length} problems in station order, like the real practical</span><span class="go">›</span></a>
           <a class="mr" href="#${c.id}-midterm-lab-random"><span class="n">2</span><span class="t">Random Problem</span><span class="d">A different problem type each time</span><span class="go">›</span></a>
@@ -2162,37 +2176,34 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const dots = n => `<span class="lvl" aria-label="Difficulty ${n} of 3">${"●".repeat(n)}<span class="off">${"●".repeat(3 - n)}</span></span>`;
     const quick = X ? X.quick.map(([t, k], i, a) => `${i === a.length - 1 ? "or " : ""}${typeof k === "number"
       ? `<a href="${M.lab[0].url}#page=${k}" target="_blank" rel="noopener">${esc(t)}</a>` : `<a href="${wex(k)}">${esc(t)}</a>`}`).join(", ") : "";
+    // Riley 12-15: two columns kept; each part box = short format + the same three groups (Learn it / Practice online / Practice on paper)
+    const quickLi = X ? X.quick.map(([t, k]) => `<li>${typeof k === "number" ? `<a href="${M.lab[0].url}#page=${k}" target="_blank" rel="noopener">${esc(t)}</a>` : `<a href="${wex(k)}">${esc(t)}</a>`}</li>`).join("") : "";
+    const xl = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+    const grp = (h, main, sub) => `<div class="mgrp"><h4>${h}</h4><div class="mmain">${main}</div>${sub ? `<div class="mkeys2">${sub}</div>` : ""}</div>`;
+    const printedMC = grp("Practice on paper", xl(M.files[1].url, "Multiple Choice Practice"), `${xl(M.keys[0].url, "Answers")} · ${xl(M.keys[1].url, "Full Solutions")}`);
+    const printedLab = M.lab ? grp("Practice on paper", xl(M.lab[0].url, "Lab Practical Practice"), xl(M.lab[1].url, "Full Solutions")) : "";
+    const learnMC = window.CONCEPT_VIEW ? grp("Learn it", `<div class="mpair"><a href="#${c.id}-midterm-misconceptions">Misconception Check</a><span>Spot the wrong idea, then see why</span></div><div class="mpair"><a href="#${c.id}-midterm-asn">Always, Sometimes, Never</a><span>Decide when a statement is true</span></div>`, "") : "";
     const parts = X ? `<div class="mparts">
         <div class="mpart"><div class="mph"><span>Part 1 · ${X.points.mc} points</span>Multiple Choice by Yourself</div><div class="mpb">
           <p class="mpw">${esc(X.mc)}</p>
-          <p>On the practice test, the dots show how hard each question is:</p>
-          <ul class="mdots"><li>${dots(1)}<span><b>Basic:</b> like the easier midterm questions</span></li><li>${dots(2)}<span><b>Target:</b> like the harder midterm questions</span></li><li>${dots(3)}<span><b>Advanced:</b> harder than the midterm, on purpose</span></li></ul>
-          ${window.HG_MC_VIEW ? `<div class="mvers mpvers">
-            <a href="#${c.id}-midterm-test-core"><b>Practice Test: Midterm Level ›</b><span>${dots(1)} Basic and ${dots(2)} Target only, like the real midterm</span></a>
-            <a href="#${c.id}-midterm-test"><b>Practice Test: With Advanced ›</b><span>Adds a few ${dots(3)} questions harder than the midterm.</span><small class="mbat">Like warming up with a weighted bat: when you swing the real one, it feels lighter.</small></a>
-          </div>` : ""}
+          ${learnMC}
+          ${window.HG_MC_VIEW ? grp("Practice online", `<a href="#${c.id}-midterm-test-core">Practice Test</a>`, `<a href="#${c.id}-midterm-test">Harder version</a> (a few questions harder than the midterm, on purpose)`) : ""}
+          ${printedMC}
         </div></div>
         <div class="mpart"><div class="mph"><span>Part 2 · ${X.points.lab} points</span>Lab Practical with a Partner</div><div class="mpb">
-          <p class="mpw">${esc(X.lab)}</p>
-          <ul class="msta">
-            <li><b>Projectile Station</b><a href="${wex("Proj")}">Worked example ›</a></li>
-            <li><b>Ramp Station</b><a href="${wex("RampF")}">Worked example ›</a></li>
-            <li><b>Quick Measurement Station</b><span>You could be asked to measure ${quick}.</span></li>
-          </ul>
-          <p class="mpat">At each station:</p>
-          <ul class="mstar">${X.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-          ${(window.LAB_PRACTICE || {})[c.id] ? `<div class="mvers mpvers"><a href="#${c.id}-midterm-lab"><b>Lab Practical Practice ›</b><span>Problem types for each station, with new sample data each time</span></a></div>` : ""}
+          <p class="mpw">${esc(X.lab)}: Projectile, Ramp, Quick Measurement</p>
+          <p class="mline">At each station: ${X.steps.map(t => esc(t).toLowerCase().replace(/^./, m => m)).join(" → ")}</p>
+          ${grp("Learn it", `<a href="${wex("Proj")}">Projectile Worked Example</a> · <a href="${wex("RampF")}">Ramp Worked Example</a>`, `<details class="mquick"><summary>Quick measurements you might do</summary><ul>${quickLi}</ul></details>`)}
+          ${(window.LAB_PRACTICE || {})[c.id] ? grp("Practice online", `<a href="#${c.id}-midterm-lab">Lab Practical Practice</a>`, "") : ""}
+          ${printedLab}
         </div></div>
       </div>` : "";
     app.innerHTML = `
       <div class="mid">
         <h1>Midterm Review</h1>${examLine(c)}
         <p class="sub">Units 1 to 3 · about 1.5 hours${X ? ` · graded out of ${X.points.mc + X.points.lab} points, like any other test` : ": multiple choice first, then lab practical stations"}. Bring your equation sheet and a calculator.</p>
-        <div class="mlist mfiles">
-          <a class="mr" href="${M.files[0].url}" target="_blank" rel="noopener"><span class="t">Review Guide</span><span class="d">What to know for each unit</span><span class="go">›</span></a>
-          <a class="mr" href="${M.files[1].url}" target="_blank" rel="noopener"><span class="t">Midterm Practice</span><span class="d">Warm-up by unit, then mixed practice</span><span class="go">›</span></a>
-          <div class="mk">Check your work: <a href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a> · <a href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></div>
-        </div>
+        <p class="mguide"><a href="${M.files[0].url}" target="_blank" rel="noopener">Review Guide</a></p>
+        ${parts ? "" : learnMC + printedMC + printedLab}
         ${parts ? `<h2 class="mh">What's on the midterm</h2>${parts}` : ""}
         <h2 class="mh">Extra help</h2>
         <p class="small">Stuck on a unit? Reread its slides, use its review sheet, or try online practice with new numbers every time.</p>
@@ -2205,8 +2216,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${row("Online Practice", `#${c.id}-midterm-u${u.n}`, `${u.practice.filter(k => PRACTICE[k]).length} problem types`)}
         </div>`).join("")}${window.CONCEPT_VIEW ? `<div class="mcard">
           <div class="mhead ucon"><span>Units 1 to 3</span>Concepts and Misconceptions</div>
-          ${row("Big Ideas Sheet", `#${c.id}-midterm-ideas`, "")}
-          ${M.ideasPdf ? `<p class="msub">Print it: <a href="${M.ideasPdf}" target="_blank" rel="noopener">PDF</a></p>` : ""}
+          ${/* Riley 12-15: Big Ideas Sheet hidden until finalized */ ""}
           ${row("Misconception Check", `#${c.id}-midterm-misconceptions`, "")}
           ${row("Always, Sometimes, Never", `#${c.id}-midterm-asn`, "")}
         </div>` : ""}</div>

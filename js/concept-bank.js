@@ -210,9 +210,9 @@
     ],
     crash: [
       Q("Margot (25 kg) and Mr. Jantz (80 kg) stand on skates and push off each other. Who feels the bigger force?", ["Margot", "Mr. Jantz", "the forces are equal", "neither feels a force"], 2,
-        [["The lighter person gets the bigger force.", "It's an interaction pair, so the forces are equal. Margot gets the bigger acceleration."], ["The bigger person gets the bigger force.", "It's an interaction pair, so the forces are equal."], null, ["Pushing off cancels out.", "Each one feels a force. They act on different people."]]),
+        [["The lighter person gets the bigger force.", "It's a third law pair, so the forces are equal. Margot gets the bigger acceleration."], ["The bigger person gets the bigger force.", "It's a third law pair, so the forces are equal."], null, ["Pushing off cancels out.", "Each one feels a force. They act on different people."]]),
       Q("A mosquito hits a moving windshield. Compared with the force of the windshield on the mosquito, the force of the mosquito on the windshield is", ["much smaller", "much bigger", "equal", "zero"], 2,
-        [["The smaller object pushes less.", "They push on each other, so the forces are equal. The mosquito just has much less mass."], ["The windshield is bigger, so the mosquito pushes harder.", "Interaction pairs are always equal in size."], null, ["A tiny bug can't push back.", "Anything that gets pushed pushes back equally."]]),
+        [["The smaller object pushes less.", "They push on each other, so the forces are equal. The mosquito just has much less mass."], ["The windshield is bigger, so the mosquito pushes harder.", "Third law pairs are always equal in size."], null, ["A tiny bug can't push back.", "Anything that gets pushed pushes back equally."]]),
     ],
     elevUp: [
       Q("Mr. Jantz stands on a scale in an elevator that is moving down and slowing to a stop. Compared with his weight ($F_g$), the scale reading ($F_N$) is", ["greater", "less", "equal", "zero"], 0,
@@ -257,10 +257,10 @@
         [["Weight is in kilograms.", "Weight is a force, so it's in newtons."], null, ["The force of gravity is in kilograms.", "Every force is in newtons."], ["The normal force is in kilograms.", "Every force is in newtons."]]),
     ],
     pairBook: [
-      Q("A lamp hangs at rest from a cord. The interaction partner of the cord pulling up on the lamp is", ["gravity pulling down on the lamp", "the lamp pulling down on the cord", "the ceiling pulling up on the cord", "Earth pulling down on the cord"], 1,
+      Q("A lamp hangs at rest from a cord. The third law partner of the cord pulling up on the lamp is", ["gravity pulling down on the lamp", "the lamp pulling down on the cord", "the ceiling pulling up on the cord", "Earth pulling down on the cord"], 1,
         [["Balanced forces on one object are a pair.", "Both act on the lamp. The partner is the lamp pulling on the cord."], null, ["Any force on the cord is the partner.", "The partner swaps the two objects: lamp on cord."], ["Any downward force is the partner.", "The partner swaps the two objects: lamp on cord."]]),
-      Q("Why don't the two forces in an interaction pair cancel each other?", ["they aren't really equal", "they act on different objects", "one is always bigger", "they do cancel"], 1,
-        [["Interaction pairs are different sizes.", "They are always equal. They act on different objects."], null, ["The bigger object pushes harder.", "Interaction pairs are always equal."], ["Equal and opposite always cancels.", "Only forces on the same object can cancel."]]),
+      Q("Why don't the two forces in a third law pair cancel each other?", ["they aren't really equal", "they act on different objects", "one is always bigger", "they do cancel"], 1,
+        [["Third law pairs are different sizes.", "They are always equal. They act on different objects."], null, ["The bigger object pushes harder.", "Third law pairs are always equal."], ["Equal and opposite always cancels.", "Only forces on the same object can cancel."]]),
     ],
     elevConst: [
       Q("Mr. Jantz rides an elevator up at a constant speed. Compared with his weight, the scale reading is", ["greater", "less", "equal", "zero"], 2,

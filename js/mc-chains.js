@@ -177,30 +177,30 @@
       ["The scale adds up both pulls.", "The other end just holds the scale in place, like a wall would."],
       ["The weight splits between two strings.", "Each string holds up its own weight, so the tension is the full weight."]] };
 
-  // ---------- third law: interaction pairs ----------
+  // ---------- third law: third law pairs ----------
   C["u3-third-law"] = {
-    chain: ["The two objects push on each other", "interaction pair", "equal size, opposite direction"],
-    miss: (oi, t) => /depends/.test(t) ? ["The pair is only equal when nothing moves.", "An interaction pair is equal in size every time, moving or not."]
+    chain: ["The two objects push on each other", "third law pair", "equal size, opposite direction"],
+    miss: (oi, t) => /depends/.test(t) ? ["The pair is only equal when nothing moves.", "A third law pair is equal in size every time, moving or not."]
       : ["One object in the pair pushes harder.", "Mass and speed change the accelerations, not the forces in the pair."] };
   C["u3-mosquito"] = {
-    chain: q => /Which experiences/.test(q.q) ? ["The car and mosquito push on each other", "interaction pair", "equal size"]
-      : ["The car and mosquito push on each other", "interaction pair, equal size", "same force, tiny mass", "huge acceleration for the mosquito ($a = \\dfrac{\\Sigma F}{m}$)"],
-    miss: (oi, t) => /^The mosquito$|bigger force because|force on it is bigger/.test(t) ? ["The smaller object feels the bigger force.", "The forces in an interaction pair are always equal. Mass changes the acceleration, not the force."]
-      : /^The car$/.test(t) ? ["The bigger object feels the bigger force.", "The forces in an interaction pair are always equal."]
-      : /because it is moving/.test(t) ? ["A moving object feels less force.", "Motion does not change an interaction pair: equal size every time."]
-      : ["You need the masses to compare the forces.", "The forces in an interaction pair are always equal, whatever the masses."] };
+    chain: q => /Which experiences/.test(q.q) ? ["The car and mosquito push on each other", "third law pair", "equal size"]
+      : ["The car and mosquito push on each other", "third law pair, equal size", "same force, tiny mass", "huge acceleration for the mosquito ($a = \\dfrac{\\Sigma F}{m}$)"],
+    miss: (oi, t) => /^The mosquito$|bigger force because|force on it is bigger/.test(t) ? ["The smaller object feels the bigger force.", "The forces in a third law pair are always equal. Mass changes the acceleration, not the force."]
+      : /^The car$/.test(t) ? ["The bigger object feels the bigger force.", "The forces in a third law pair are always equal."]
+      : /because it is moving/.test(t) ? ["A moving object feels less force.", "Motion does not change a third law pair: equal size every time."]
+      : ["You need the masses to compare the forces.", "The forces in a third law pair are always equal, whatever the masses."] };
   C["q-earth-pair"] = {
-    chain: ["Earth and the object pull on each other", "interaction pair", "equal size, opposite direction", "it pulls Earth up with the same force"],
+    chain: ["Earth and the object pull on each other", "third law pair", "equal size, opposite direction", "it pulls Earth up with the same force"],
     miss: [null, ["The two forces in a pair point the same way.", "Earth pulls it down, so it pulls Earth up."],
       ["Small objects can't pull on big ones.", "Every pull comes in a pair. Earth barely moves because its mass is huge."],
       ["The smaller object exerts the smaller force.", "The forces are equal. Earth's huge mass is why Earth barely moves."]] };
   C["u3-runner"] = {
-    chain: ["It pushes backward on the ground", "the ground pushes forward on it (interaction pair)", "static friction forward on its FBD", "net force forward", "it speeds up"],
+    chain: ["It pushes backward on the ground", "the ground pushes forward on it (third law pair)", "static friction forward on its FBD", "net force forward", "it speeds up"],
     miss: [null, ["The force I exert is a force on me.", "That force acts on the ground. Only forces exerted on the runner (or car) go on its FBD."],
       ["The normal force pushes things forward.", "The normal force from the ground points up, not forward."],
       ["Any friction while moving is kinetic.", "The foot (or tire) does not slip on the ground, so the friction is static."]] };
   C["q-propel"] = {
-    chain: ["It pushes backward (or down) on something else", "that thing pushes forward (or up) on it (interaction pair)", "only that push goes on its FBD", "net force forward (or up)"],
+    chain: ["It pushes backward (or down) on something else", "that thing pushes forward (or up) on it (third law pair)", "only that push goes on its FBD", "net force forward (or up)"],
     miss: [null, ["The force I exert is a force on me.", "That push acts on the other object. Only forces exerted on the swimmer, rocket, jumper, or boat go on its FBD."],
       ["Weight can push things forward or up.", "Gravity always pulls down."],
       ["Things can start moving without a force.", "To start moving, something has to push on it."]] };
@@ -375,12 +375,12 @@
       : [null, ["It slows down faster than it speeds up, so rising takes longer.", "It slows quickly on the way up, so rising is the short trip."],
         ["Up and down always take the same time.", "That is only true with no air resistance."], ["Heavier objects fall faster.", "The question is about one ball. Compare its acceleration up and down."]][oi] };
   C["q-push-apart"] = {
-    chain: q => /acceleration compare/.test(q.q) ? ["They push on each other", "interaction pair, equal size", "same force, less mass", "bigger acceleration ($a = \\dfrac{F}{m}$)"]
-      : ["They push on each other", "interaction pair, equal size", "same force, less mass", "bigger acceleration for the lighter one"],
+    chain: q => /acceleration compare/.test(q.q) ? ["They push on each other", "third law pair, equal size", "same force, less mass", "bigger acceleration ($a = \\dfrac{F}{m}$)"]
+      : ["They push on each other", "third law pair, equal size", "same force, less mass", "bigger acceleration for the lighter one"],
     miss: (oi, t, q) => /acceleration compare/.test(q.q) ? [null, ["Equal forces mean equal accelerations.", "Equal forces on different masses give different accelerations."],
         ["The bigger object has the bigger acceleration.", "Less mass is easier to speed up, so the lighter one accelerates more."], ["The change gets squared.", "$a = \\dfrac{F}{m}$ has no squares in it."]][oi]
       : [null, ["Equal forces mean equal accelerations.", "Equal forces on different masses give different accelerations."],
-        ["The bigger object pushes harder.", "The two pushes are an interaction pair, so they are equal."], ["The smaller object pushes harder.", "The two pushes are an interaction pair, so they are equal."]][oi] };
+        ["The bigger object pushes harder.", "The two pushes are a third law pair, so they are equal."], ["The smaller object pushes harder.", "The two pushes are a third law pair, so they are equal."]][oi] };
   C["q-rough-ramp-mass"] = {
     chain: ["More mass", "more gravity along the ramp AND more friction AND more inertia", "the mass cancels", "$a$ has no $m$ in it, so nothing changes"],
     miss: (oi, t, q) => /distance/.test(q.q) ? [null, ["Heavier objects are harder to stop.", "More mass also means more gravity and more friction slowing it, so the mass cancels."],
@@ -410,6 +410,41 @@
     chain: ["Constant velocity, so no acceleration", "forces balance", "the upward force equals $F_g$, moving up or down"],
     miss: [null, ["The forces point " + MOVES + ".", "Moving down (or up) at a constant speed needs no net force."],
       ["The forces point against the motion.", "Constant speed means the forces balance exactly."], ["Moving objects don't need a supporting force.", "Something must balance gravity, or it would speed up."]] };
+
+  // ---------- honors-only Target questions (Riley 12-14) ----------
+  C["u1-up-down"] = {
+    chain: q => /speeds/.test(q.q) ? ["Ball A rises, stops, and falls back", "it passes the cliff top moving down at $v$", "from there it moves just like ball B", "same landing speed"]
+      : ["Ball A goes up and comes back to the cliff top first", "then it moves just like ball B", "ball A takes longer"],
+    miss: (oi, t, q) => /speeds/.test(q.q) ? [null, ["Throwing it up gives it more speed.", "Ball A comes back past the cliff top at speed $v$, the same as ball B."],
+        ["Throwing it down makes it land faster.", "Ball A is moving down at $v$ when it passes the cliff top too."], ["You need the cliff height.", "Both balls fall the same way from the cliff top, whatever the height."]][oi]
+      : [null, ["Throwing it down is slower to start.", "Ball B heads straight for the water, while A first goes up and comes back."], ["Same speed means same time.", "They land at the same speed, but A spends extra time going up and down."], ["You need the numbers.", "A always has the extra trip up and back."]][oi] };
+  C["u1-drop-gap"] = {
+    chain: q => /distance/.test(q.q) ? ["Ball 1 has been falling longer", "it is always moving faster", "it keeps pulling ahead", "the gap grows"]
+      : ["Both gain 9.8 m/s every second", "ball 1 started 1 s earlier", "it is always 9.8 m/s faster", "the difference stays the same"],
+    miss: (oi, t, q) => /distance/.test(q.q) ? [null, ["The second ball catches up.", "Ball 2 is always the slower one, so it never gains."], ["Same acceleration means the same gap.", "Same acceleration keeps the SPEED difference the same, but ball 1 is faster, so the distance grows."], ["The gap stops growing.", "Ball 1 stays faster the whole time, so the gap keeps growing."]][oi]
+      : [null, ["The faster ball gains speed faster.", "Both gain speed at the same rate, 9.8 m/s every second."], ["The slower ball catches up in speed.", "Both gain speed at the same rate, so ball 2 never catches up."], ["Falling objects have the same speed.", "Ball 1 has been falling 1 s longer, so it is 9.8 m/s faster."]][oi] };
+  C["u2-monkey"] = {
+    chain: ["With no gravity, the dart flies straight at the monkey", "gravity pulls both down the same $\\tfrac{1}{2}gt^2$ in the same time", "the dart hits the monkey"],
+    miss: [null, ["Gravity doesn't act on the dart right away.", "The dart falls from the instant it leaves the gun, just like the monkey."],
+      ["The dart falls faster than the monkey.", "Both have the same acceleration, $g$, so they fall the same distance in the same time."],
+      ["A fast dart flies straight.", "Any dart falls the same $\\tfrac{1}{2}gt^2$ as the monkey, so as long as it gets there, it hits."]] };
+  C["u2-aim-upstream"] = {
+    chain: q => /point\?/.test(q.q) ? ["The current pushes the boat downstream", "the boat needs a velocity part against the current", "point angled upstream"]
+      : /long/.test(q.q) ? ["Some of $v_b$ now goes upstream", "only $v_b\\cos\\theta$ goes across", "less speed across", "longer crossing"] : null,
+    miss: (oi, t, q) => /point\?/.test(q.q) ? [null, ["Pointing straight across goes straight across.", "The current carries the boat downstream while it crosses."], ["Go with the current.", "That adds to the downstream drift instead of canceling it."], ["The current always wins.", "Since $v_b$ is bigger than $v_c$, angling upstream can cancel the current."]][oi]
+      : /long/.test(q.q) ? [null, ["Fighting the current makes it faster.", "Only the across part of $v_b$ moves the boat across, and it is smaller now."], ["The time is set by the boat's speed.", "The time is set by the across part of the speed, $v_b\\cos\\theta$."], ["You need the numbers.", "$v_b\\cos\\theta$ is always less than $v_b$, so it always takes longer."]][oi] : null };
+  C["u3-ramp-up-down"] = {
+    chain: q => /point\?/.test(q.q) ? ["Kinetic friction opposes the sliding", "the box slides up", "friction points down the ramp"]
+      : ["Going up: $F_{gx}$ and friction both point down the ramp", "coming down: friction points up, against $F_{gx}$", "more net force going up", "bigger acceleration going up"],
+    miss: (oi, t, q) => /point\?/.test(q.q) ? [null, ["Friction points the way it moves.", "Friction always opposes the sliding."], ["Friction pushes into the surface.", "Friction is along the surface; the normal force is the one perpendicular to it."], ["Friction only acts when it slides down.", "It is sliding, so kinetic friction acts both ways."]][oi]
+      : [null, ["Gravity helps it going down.", "Going down, friction fights $F_{gx}$; going up, they add together."], ["Friction is the same, so the acceleration is the same.", "Friction is the same size but flips direction, so the net force changes."], ["You need the numbers.", "Going up both forces add; going down they subtract, for any ramp."]][oi] };
+  // Riley 12-15: questions moved to Advanced (hs- ids) keep their explanations
+  ["u1-drop-gap", "u2-monkey", "u2-aim-upstream", "u3-ramp-up-down", "u1-double-speed", "u1-up-down", "u2-land-speed", "u2-vertical-shot", "u3-ramp-mass", "q-drag-trip", "q-rough-ramp-mass", "q-tension-compare"].forEach(k => { C["hs-" + k] = C[k]; });
+  C["u3-stacked"] = {
+    chain: q => /speed up/.test(q.q) ? ["The rope pulls only the box", "the only horizontal force on the book is friction from the box", "the book speeds up to the right", "static friction points right"]
+      : ["Third-law pair: same type of force, same two objects, opposite directions", "box's friction on the book (right)", "book's friction on the box (left)"],
+    miss: (oi, t, q) => /speed up/.test(q.q) ? [null, ["Friction always points backward.", "Friction opposes sliding between the surfaces; here it drags the book along to the right."], ["The rope pulls everything it's attached to.", "The rope touches only the box."], ["Inertia keeps it moving.", "Inertia keeps the book from speeding up on its own; a force has to do it."]][oi]
+      : [null, ["Gravity balances friction.", "Gravity is a different type of force between the book and Earth."], ["The normal force is the partner.", "The normal force is a different type of force (perpendicular to the surface)."], ["The rope pulls back on the book.", "The rope doesn't touch the book."]][oi] };
 
   window.MC_CHAINS = C;
 })();
