@@ -19,7 +19,7 @@ console.log("bank", BANK.length, "h", BANK.filter(b=>b.u).length, "general", BAN
   for (let r = 0; r < 300; r++) for (const cls of ["honors", "general"]) {
     const qs = buildTest(cls, []).flatMap(g => g.qs.map(q => ({ ...q, id: g.id })));
     const c = qs.filter(q => q.chal); if (c.length !== STRETCH[cls]) off++;
-    if (c.some(q => !q.id.startsWith(cls === "honors" ? "hs-" : "gs-"))) off++;
+    if (c.some(q => BANK.find(b => b.id === q.id).lv !== (cls === "honors" ? "hs" : "gs"))) off++;   // Riley 12-15: some Advanced ids keep their old names
     c.forEach(q => { seenIds[q.id] = 1; });
   }
   console.log("challenge count/level problems", off, "challenge templates used", Object.keys(seenIds).length, "of", BANK.filter(b => /s$/.test(b.lv)).length);
@@ -33,7 +33,7 @@ console.log("bank", BANK.length, "h", BANK.filter(b=>b.u).length, "general", BAN
 { let off = 0;
   for (let r = 0; r < 300; r++) for (const cls of ["honors", "general"]) {
     const qs = buildTest(cls, [], 0, true).flatMap(g => g.qs.map(q => ({ ...q, id: g.id })));
-    if (qs.length !== 25 || qs.some(q => q.chal || q.lvl === 3 || /^[hg]s-/.test(q.id))) { if (off++ < 5) console.log("CORE", cls, qs.length, qs.filter(q => q.lvl === 3).map(q => q.id)); }
+    if (qs.length !== 25 || qs.some(q => q.chal || q.lvl === 3 || /s$/.test(BANK.find(b => b.id === q.id).lv))) { if (off++ < 5) console.log("CORE", cls, qs.length, qs.filter(q => q.lvl === 3).map(q => q.id)); }
   }
   console.log("core (no Advanced) problems", off);
 }

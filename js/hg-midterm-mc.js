@@ -272,7 +272,7 @@
     return { qs: [{ q: `A cart has a constant acceleration of +${a} m/s². What does this mean?`, ch: [`Its velocity increases by ${a} m/s every second.`, `It moves ${a} m every second.`, `Its velocity is always ${a} m/s.`, `It moves ${a} m farther each second than ${a} s before.`],
       why: `m/s² means (m/s) per second: every second, the velocity changes by ${a} m/s.` }] };
   });
-  add("u1-double-speed", 1, "h", () => {
+  add("hs-u1-double-speed", 1, "hs", () => {
     const ask = pick(["stop", "drop"]);
     return ask === "stop" ? { qs: [{ q: "A car brakes to a stop with the same acceleration every time. If the car's starting speed is doubled, its stopping distance is multiplied by", ch: ["4", "2", "1 (it does not change)", "$\\sqrt{2}$"], fixed: true, a: 0,
       why: "Derive it: $0 = v_i^2 + 2ax_f$ gives $x_f = \\dfrac{-v_i^2}{2a}$. Distance depends on $v_i^2$, so doubling $v_i$ multiplies the distance by $2^2 = 4$." }] }
@@ -379,7 +379,7 @@
   });
   add("u2-current-faster", 2, "h", () => ({ fig: DIAG() ? DIAG().river({ vb: "", vr: "current" }) : "", qs: [{ q: "A boat points straight across a river. If the current gets faster, what happens to the time it takes to cross?", ch: ["It stays the same.", "It increases.", "It decreases.", "Unable to determine"], tail: 1,
     why: "The current is perpendicular to the boat's heading, so it only moves the boat downstream. The across velocity, and so the crossing time, does not change." }] }));
-  add("u2-plane-wind", 2, "b", () => {
+  add("u2-plane-wind", 2, "gs", () => {
     const p = pick([150, 180, 200, 220, 250]), w = pick([20, 30, 40, 50]), tail = Math.random() < 0.5;
     const ans = tail ? p + w : p - w;
     return { qs: [{ q: `A plane flies north at ${p} km/h relative to the air. The wind blows ${tail ? "north" : "south"} at ${w} km/h. What is the plane's speed relative to the ground?`,
@@ -398,9 +398,9 @@
     return { fig: DIAG() ? DIAG().launch({ v, th }) : "", qs: [{ ...r, q: `A ball is launched at ${v} m/s at ${th}° above level ground. Calculate the time it takes to reach its highest point.`,
       sol: [`#y-world only|at the top $v_{fy} = 0$, $a = -g$`, `v_{fy} = at + v_{iy}`, `0 = -gt + v_i\\sin\\theta`, `~Solve for $t$:`, `t = \\dfrac{v_i\\sin\\theta}{g}`, `t = \\dfrac{(${v})\\sin ${th}°}{9.8}`, `!t = ${sf(t)}\\text{ s}`], why: `y-world: at the top $v_{fy} = 0$. $v_{fy} = at + v_{iy}$ gives $t = \\dfrac{v_i\\sin\\theta}{g} = \\dfrac{(${v})\\sin(${th}°)}{9.8} = ${sf(t)}$ s.` }] };
   });
-  add("u2-land-speed", 2, "h", () => ({ qs: [{ q: "A ball is launched from level ground at an angle and lands back on level ground. Ignore air resistance. Compared to its launch speed, its landing speed is", ch: ["The same", "Greater", "Less", "Unable to determine"], tail: 1,
+  add("hs-u2-land-speed", 2, "hs", () => ({ qs: [{ q: "A ball is launched from level ground at an angle and lands back on level ground. Ignore air resistance. Compared to its launch speed, its landing speed is", ch: ["The same", "Greater", "Less", "Unable to determine"], tail: 1,
     why: "The x-world velocity never changes, and the y-world velocity comes back down to the same size (just pointing down), so the speed is the same." }] }));
-  add("u2-vertical-shot", 2, "h", () => ({ fig: DIAG() ? DIAG().cartShot() : "", qs: [{ q: `${name()} rides a cart moving at a constant velocity and shoots a ball straight up (relative to the cart). Ignore air resistance. Where does the ball land?`, ch: ["Back in the cart", "Behind the cart", "In front of the cart", "It depends on the cart's speed"],
+  add("hs-u2-vertical-shot", 2, "hs", () => ({ fig: DIAG() ? DIAG().cartShot() : "", qs: [{ q: `${name()} rides a cart moving at a constant velocity and shoots a ball straight up (relative to the cart). Ignore air resistance. Where does the ball land?`, ch: ["Back in the cart", "Behind the cart", "In front of the cart", "It depends on the cart's speed"],
     why: "The ball keeps the cart's horizontal velocity while it is in the air, so it moves forward with the cart and lands back in it." }] }));
 
   add("u2-signs", 2, "b", () => {
@@ -563,7 +563,7 @@
     return { fig: DIAG() ? DIAG().ramp({ m: "box", th: 30, thl: "θ", nomu: true }) : "", qs: [{ q: `A box rests on a ramp. If the ramp is made ${steeper ? "steeper" : "less steep"}, what happens to the normal force on the box?`, ch: [steeper ? "It decreases." : "It increases.", steeper ? "It increases." : "It decreases.", "It stays the same.", "It becomes zero."],
       why: `With no acceleration into the ramp, $F_N = F_{gy} = mg\\cos\\theta$. $\\cos\\theta$ gets ${steeper ? "smaller" : "bigger"} as the angle gets ${steeper ? "bigger" : "smaller"}.` }] };
   });
-  add("u3-ramp-mass", 3, "h", () => ({ fig: DIAG() ? DIAG().ramp({ m: "cart", th: 30, thl: "θ" }) : "", qs: [{ q: "Two carts, one with twice the mass of the other, roll down the same frictionless ramp. How do their accelerations compare?", ch: ["They are the same.", "The heavier cart's is twice as big.", "The lighter cart's is twice as big.", "Unable to determine"], tail: 1,
+  add("hs-u3-ramp-mass", 3, "hs", () => ({ fig: DIAG() ? DIAG().ramp({ m: "cart", th: 30, thl: "θ" }) : "", qs: [{ q: "Two carts, one with twice the mass of the other, roll down the same frictionless ramp. How do their accelerations compare?", ch: ["They are the same.", "The heavier cart's is twice as big.", "The lighter cart's is twice as big.", "Unable to determine"], tail: 1,
     why: "$a = g\\sin\\theta$: the mass cancels out of $mg\\sin\\theta = ma$." }] }));
   add("u3-hang-system", 3, "h", () => {
     const W1 = pick([5, 8, 10, 12]), W2 = pick([2, 3, 4]);
@@ -580,13 +580,13 @@
       { q: "Which change could get the blocks moving?", ch: [`Add mass to the hanging ${W2} N block`, `Add mass to the ${W1} N block`, "Use a rougher table surface", "Use a longer string"],
         why: "More hanging weight means more tension pulling the table block. If it gets bigger than the maximum static friction, $F_{sf,max} = \\mu_s F_N$, the blocks start to move. Adding mass to the table block or a rougher table increases the maximum friction instead." }] };
   });
-  add("u3-atwood-max", 3, "h", () => ({ fig: DIAG() ? DIAG().cartHanger({ m1: "A", m2: "B" }).replace(/m₁ = A kg/, "A").replace(/m₂ = B kg/, "B") : "",
+  add("hs-u3-atwood-max", 3, "hs", () => ({ fig: DIAG() ? DIAG().cartHanger({ m1: "A", m2: "B" }).replace(/m₁ = A kg/, "A").replace(/m₂ = B kg/, "B") : "",
     lead: "Block A sits on a frictionless, level table and is tied by a light string over a pulley to hanging block B. Use this situation",
     qs: [{ q: "What is the greatest acceleration this system could possibly have, no matter what the masses are?", ch: ["9.8 m/s²", "19.6 m/s²", "4.9 m/s²", "There is no limit."], fixed: true, a: 0,
       why: "With the system: $m_B g = (m_A + m_B)a$, so $a = \\dfrac{m_B g}{m_A + m_B}$. This is always less than $g$ and gets close to 9.8 m/s² only when B is much heavier than A." },
     { q: "True or false: with no friction on the table, the system accelerates even if block B is much lighter than block A.", ch: ["True", "False", "Unable to determine"], fixed: true, a: 0,
       why: "With no friction, nothing in the x-direction opposes the tension, so any hanging weight gives a net force and an acceleration (it may be small)." }] }));
-  add("u3-system-a", 3, "b", () => {
+  add("u3-system-a", 3, "gs", () => {
     const m1 = pick([2, 3, 4, 5]), m2 = pick([1, 2, 3]), F = pick([12, 15, 18, 20, 24, 30]), a = F / (m1 + m2), who = pick(["Mrs. Codding", "Mr. Peck", "Mrs. Kraus"]);
     const r = nums(a, [F / m1, F / m2, F * (m1 + m2), F / (m1 + m2) / 2], "m/s²");
     return { fig: DIAG() ? DIAG().train({ back: m2, front: m1, F, what: "sled", note: "frictionless ice" }) : "", qs: [{ ...r, q: `${who} pulls two sleds tied together across frictionless ice with a horizontal force of ${F} N. The sleds have masses of ${m1} kg and ${m2} kg. Calculate their acceleration.`,
@@ -598,7 +598,7 @@
     return { fig: DIAG() ? DIAG().train({ back: m2, front: m1, F, what: "cart" }) : "", qs: [{ ...r, q: `A ${F} N horizontal force pulls a ${m1} kg cart, which pulls a ${m2} kg cart behind it by a light string. The floor is frictionless. Calculate the tension in the string between the carts.`,
       sol: [`#solve for $a$ with the system|$F_T$ is internal, so it cancels`, `\\Sigma F_{sys} = F - \\cancel{F_T} + \\cancel{F_T} = (m_1 + m_2)a`, `a = \\dfrac{F}{m_1 + m_2}`, `a = \\dfrac{${F}}{${m1} + ${m2}}`, `a = ${sf(a)}\\text{ m/s}^2`, `#solve for $F_T$ with one object|the back cart: only the string pulls it`, `\\Sigma F_x = F_T = m_2 a`, `F_T = (${m2})(${sf(a)})`, `!F_T = ${sf(T)}\\text{ N}`, `~Check with the front cart: $F - F_T = ${F} - ${sf(T)} = ${sf(m1 * a)}$ N, and $m_1 a = (${m1})(${sf(a)}) = ${sf(m1 * a)}$ N ✓`], why: `System: $a = \\dfrac{${F}}{${m1 + m2}} = ${sf(a)}$ m/s². One object (the back cart, only the string pulls it): $F_T = m_2 a = (${m2})(${sf(a)}) = ${sf(T)}$ N.` }] };
   });
-  add("u3-internal", 3, "b", () => ({ fig: DIAG() ? DIAG().train({ back: "block 1", front: "block 2", F: null, note: "" }) : "", qs: [{ q: "Two blocks tied together are pulled across the floor. When you write one net force equation for the whole system, why does the tension in the string between them cancel out?", ch: ["It pulls forward on one block and backward on the other with the same size (an internal pair).", "Tension is always zero between two blocks.", "Tension is balanced by friction.", "Tension only acts on the hanging block."],
+  add("u3-internal", 3, "gs", () => ({ fig: DIAG() ? DIAG().train({ back: "block 1", front: "block 2", F: null, note: "" }) : "", qs: [{ q: "Two blocks tied together are pulled across the floor. When you write one net force equation for the whole system, why does the tension in the string between them cancel out?", ch: ["It pulls forward on one block and backward on the other with the same size (an internal pair).", "Tension is always zero between two blocks.", "Tension is balanced by friction.", "Tension only acts on the hanging block."],
     why: "The string pulls the back block forward and the front block backward with equal forces. Inside the system, those two cancel." }] }));
   add("u3-static-friction", 3, "b", () => {
     const m = pick([10, 15, 20, 25]), mu = pick([0.4, 0.5, 0.6]), max = mu * m * g, P = Math.round(max * pick([0.3, 0.5, 0.6]));
@@ -657,7 +657,7 @@
       ch: [`It is ${frac} as large.`, `It is ${k} times as large.`, "It is the same.", `It is ${k * k} times as large.`],
       why: `$a = \\dfrac{\\Sigma F}{m}$. Same net force and ${k} times the mass gives ${frac} the acceleration.` }] };
   });
-  add("q-both-change", 3, "h", () => {
+  add("hs-q-both-change", 3, "hs", () => {
     const [f, m] = pick([[2, 2], [2, 0.5], [3, 3], [0.5, 2], [4, 2]]), r = f / m;
     const word = x => x === 1 ? "It stays the same." : x > 1 ? `It becomes ${x} times as large.` : `It becomes ${x === 0.5 ? "half" : x === 0.25 ? "one-fourth" : sf(x)} as large.`;
     const fw = f >= 1 ? `multiplied by ${f}` : "cut in half", mw = m >= 1 ? `multiplied by ${m}` : "cut in half";
@@ -688,7 +688,8 @@
     return { qs: [{ q: s[0], ch: [s[1], s[2], s[3], "Nothing; it moves on its own"],
       why: "To move forward (or up), something else must push on you. You push backward (or down), and by the third law it pushes you forward (or up) with an equal force." }] };
   });
-  add("q-tension-ratio", 3, "h", () => {
+
+  add("hs-q-tension-ratio", 3, "hs", () => {
     const [mb, mf, ans] = pick([["m", "m", "$\\dfrac{1}{2}F$"], ["2m", "m", "$\\dfrac{2}{3}F$"], ["m", "2m", "$\\dfrac{1}{3}F$"], ["m", "3m", "$\\dfrac{1}{4}F$"]]);
     const all = ["$\\dfrac{1}{2}F$", "$\\dfrac{2}{3}F$", "$\\dfrac{1}{3}F$", "$\\dfrac{1}{4}F$", "$F$", "$2F$", "Zero"].filter(x => x !== ans);
     return { fig: DIAG() ? DIAG().train({ back: mb, front: mf, F: "F", what: "sled", note: "frictionless ice" }) : "", qs: [{ q: `Mr. Peck pulls two sleds tied together across frictionless ice with a force $F$ on the front sled. The back sled has mass $${mb}$ and the front sled has mass $${mf}$. What is the tension in the rope between them?`,
@@ -721,7 +722,7 @@
     why: "The forward part of the tension is $F_T\\cos\\theta$, which is biggest when $\\theta = 0°$ (horizontal)." }] }));
 
   // ----- Riley 12-11: gaps from the Unit 3 test MC map (skills the online practice did not cover). New situations, never the test's own items. -----
-  add("q-drag-trip", 3, "h", () => {
+  add("hs-q-drag-trip", 3, "hs", () => {
     const obj = pick(["Mr. Vincenzo tosses a beach ball", "Mrs. Luksic tosses a badminton shuttlecock", "Margot throws a foam ball", "Mr. Madigan tosses a wiffle ball"]);
     const w = pick(["Frise", "aFall", "time", "aRise"]);
     const lead = `${obj} straight up. Air resistance cannot be ignored.`;
@@ -750,7 +751,7 @@
       ch: [`The pushes are equal in size, and ${small} has the larger acceleration.`, `The pushes are equal in size, and the accelerations are equal.`, `${big[0].toUpperCase() + big.slice(1)} pushes harder, and the accelerations are equal.`, "The lighter one pushes harder, because it has less mass."],
       why: "Third law: the two pushes are an interaction pair, so they are equal in size. Second law: the same force on less mass gives a larger acceleration." }] };
   });
-  add("q-rough-ramp-mass", 3, "h", () => {
+  add("hs-q-rough-ramp-mass", 3, "hs", () => {
     const s = pick([
       ["Mr. Jantz rides a sled down a snowy hill (coefficient of kinetic friction $\\mu_k$). Margot climbs on behind him, so the sled carries more mass.", "the sled's acceleration down the hill"],
       ["Mrs. Codding lets a box of yarn slide down a rough ramp. She repeats it with the same box holding 3 times as much yarn (3 times the mass).", "the box's acceleration down the ramp"],
@@ -777,7 +778,7 @@
       ch: [`Static friction from ${under.replace(/^(an?|the) /, "the ")}, pointing ${slow ? "backward" : "forward"}`, `Static friction from ${under.replace(/^(an?|the) /, "the ")}, pointing ${slow ? "forward" : "backward"}`, `No force; it ${slow ? "slows" : "speeds up"} because of inertia`, `Kinetic friction from ${under.replace(/^(an?|the) /, "the ")}, pointing ${slow ? "backward" : "forward"}`], fixed: true, a: 0,
       why: `Only ${under.replace(/^(an?|the) /, "the ")} touches it, and the only sideways force it can exert is friction. It does not slide, so the friction is static. It ${slow ? "slows down" : "speeds up"}, so the net force (static friction) points ${slow ? "backward" : "forward"}.` }] };
   });
-  add("q-tension-compare", 3, "h", () => {
+  add("hs-q-tension-compare", 3, "hs", () => {
     const w = pick(["three", "push", "hanger"]);
     if (w === "three") return { qs: [{ q: "Mr. Peck pulls three sleds tied in a line (A in front, then B, then C) across frictionless ice with a force $F$ on sled A. They speed up together. How does the tension in the rope between A and B compare with the tension in the rope between B and C?",
         ch: ["The rope between A and B pulls harder.", "The tensions are equal.", "The rope between B and C pulls harder.", "Both tensions equal $F$."], fixed: true, a: 0,
@@ -828,7 +829,7 @@
     }[w];
     return { qs: [S] };
   });
-  add("u1-xt-tangent", 1, "h", () => {
+  add("hs-u1-xt-tangent", 1, "hs", () => {
     // Riley 12-14: don't mention "tangent"; students estimate the velocity from the slope between two points on either side.
     const up = Math.random() < 0.5;   // speeding up (x = t²/2) or slowing down (x = 8t - t², stops at 4 s)
     const pts = curve(up ? t => 0.5 * t * t : t => 8 * t - t * t, 4, 32);
@@ -839,7 +840,7 @@
       { q: "How could you estimate the object's velocity at time B?", ch: ["Find the slope between two points on the curve, one just before B and one just after B", "Divide the position at B by the time at B", "Read the position value at B", "Find the area under the curve from 0 to B"],
         why: "Velocity is the slope of the x-t graph, but on a curve the slope keeps changing. Pick two points close to B, one on each side, and find the slope between them: $\\dfrac{\\Delta x}{\\Delta t}$." }] };
   });
-  add("u1-up-down", 1, "h", () => {
+  add("hs-u1-up-down", 1, "hs", () => {
     const who = pick(["Mrs. Kraus", "Mr. Lehman", "Mr. Peck"]);
     return { lead: `${who} stands at the top of a cliff and throws ball A straight up at speed $v$, then throws ball B straight down at the same speed $v$. Ignore air resistance. Use this situation`,
       qs: [{ q: "How do the speeds of the two balls compare just before they hit the water below?", ch: ["They are the same.", "Ball A is faster.", "Ball B is faster.", "Unable to determine"], tail: 1,
@@ -847,7 +848,7 @@
       { q: "Which ball takes longer to reach the water?", ch: ["Ball A", "Ball B", "They take the same time.", "Unable to determine"], tail: 1,
         why: "Ball A spends extra time going up and coming back to the cliff top. After that it matches ball B, so A takes longer." }] };
   });
-  add("u1-drop-gap", 1, "h", () => {
+  add("hs-u1-drop-gap", 1, "hs", () => {
     const who = pick(["Mr. Jantz", "Mrs. McCarthy", "Mr. Graham"]);
     return { lead: `${who} drops ball 1 from rest off a tall bridge, then drops ball 2 from rest from the same spot 1 s later. Ignore air resistance. Use this situation`,
       qs: [{ q: "While both balls are falling, what happens to the distance between them?", ch: ["It increases.", "It decreases.", "It stays the same.", "It increases, then stays the same."],
@@ -857,7 +858,7 @@
   });
 
   // ---------- Unit 2 ----------
-  add("u2-aim-upstream", 2, "h", () => ({ lead: "A boat moves at speed $v_b$ relative to the water in a river whose current flows at speed $v_c$ (smaller than $v_b$). The driver wants to land directly across from the starting point. Use this situation",
+  add("hs-u2-aim-upstream", 2, "hs", () => ({ lead: "A boat moves at speed $v_b$ relative to the water in a river whose current flows at speed $v_c$ (smaller than $v_b$). The driver wants to land directly across from the starting point. Use this situation",
     qs: [{ q: "Which way should the boat point?", ch: ["Angled upstream", "Straight across", "Angled downstream", "It cannot land directly across."],
       why: "Pointing straight across, the current carries the boat downstream. Angling upstream gives the boat a velocity component against the current that cancels it." },
     { q: "Which expression gives the angle $\\theta$ between the boat's heading and the straight-across direction?", ch: ["$\\theta = \\sin^{-1}\\left(\\dfrac{v_c}{v_b}\\right)$", "$\\theta = \\tan^{-1}\\left(\\dfrac{v_c}{v_b}\\right)$", "$\\theta = \\cos^{-1}\\left(\\dfrac{v_c}{v_b}\\right)$", "$\\theta = \\sin^{-1}\\left(\\dfrac{v_b}{v_c}\\right)$"],
@@ -865,7 +866,33 @@
       why: "The boat's velocity $v_b$ is the hypotenuse. Its upstream component, $v_b\\sin\\theta$, must equal $v_c$, so $\\sin\\theta = \\dfrac{v_c}{v_b}$." },
     { q: "Compared to pointing straight across, how long does the crossing take?", ch: ["Longer", "Shorter", "The same", "Unable to determine"], tail: 1,
       why: "Only the across part of the boat's velocity, $v_b\\cos\\theta$, carries it across the river. That is less than $v_b$, so the crossing takes longer." }] }));
+
+  // Riley 12-15: "make sure the multiple choice matches the difficulty presented in the printed midterm review packet" and
+  // "we don't need to say derive then solve, just solve": these used to be symbol-only derive questions; now numbers + Calculate.
   add("u2-derive-launch", 2, "h", () => {
+    const w = pick(["horiz", "flight", "height"]), who = name();
+    if (w === "horiz") {
+      const h = pick([0.8, 1.0, 1.2, 1.25, 1.5]), v = pick([2, 2.5, 3, 3.5, 4]), t = Math.sqrt(2 * h / g), x = v * t;
+      const r = nums(x, [v * Math.sqrt(h / (2 * g)), 2 * v * h / g, v * h / g, v * 2 * t], "m");
+      return { fig: DIAG() ? DIAG().launch({ h, v }) : "", qs: [{ ...r, q: `${who} rolls a marble off a ${h} m high table at ${v} m/s. Calculate how far from the base of the table it lands.`,
+        sol: ["#solve for $t$|we don't care about $v_{fy}$; the y-world has three knowns, so use the position equation", "y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i", "0 = -\\tfrac{1}{2}gt^2 + h", "t = \\sqrt{\\dfrac{2h}{g}}", `t = \\sqrt{\\dfrac{2(${h})}{9.8}}`, `t = ${sf(t)}\\text{ s}`, "#solve for $x_f$|use your $t$", "x_f = v_x t + x_i", `x_f = (${v})(${sf(t)})`, `!x_f = ${sf(x)}\\text{ m}`],
+        why: `y-world: $t = \\sqrt{\\dfrac{2h}{g}} = ${sf(t)}$ s. x-world: $x_f = v_x t = (${v})(${sf(t)}) = ${sf(x)}$ m.` }] };
+    }
+    const v = pick([12, 15, 18, 20, 25]), th = pick([30, 35, 40, 50, 55, 60]), vy = v * Math.sin(rad(th));
+    const fig = DIAG() ? DIAG().launch({ v, th }) : "";
+    if (w === "flight") {
+      const t = 2 * vy / g, r = nums(t, [vy / g, 2 * v * Math.cos(rad(th)) / g, 2 * v / g, vy / (2 * g)], "s");
+      return { fig, qs: [{ ...r, q: `${who} kicks a ball from level ground at ${v} m/s, ${th}° above the horizontal, and it lands at the same height. Calculate its time in the air.`,
+        sol: ["#solve for $t$|we don't care about $v_{fy}$; the y-world has three knowns, so use the position equation", "y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i", "~Substitute $y_f = y_i = 0$, $a_y = -g$, $v_{iy} = v_i\\sin\\theta$:", "0 = -\\tfrac{1}{2}gt^2 + v_i\\sin\\theta\\, t", "~Divide by $t$ (the other answer, $t = 0$, is the launch):", "t = \\dfrac{2v_i\\sin\\theta}{g}", `t = \\dfrac{2(${v})\\sin ${th}°}{9.8}`, `!t = ${sf(t)}\\text{ s}`],
+        why: `$v_{iy} = (${v})\\sin ${th}° = ${sf(vy)}$ m/s. Position equation: $0 = -\\tfrac{1}{2}gt^2 + v_{iy}t$, so $t = \\dfrac{2v_{iy}}{g} = ${sf(t)}$ s. ($\\dfrac{v_{iy}}{g} = ${sf(vy / g)}$ s is only the time to the top.)` }] };
+    }
+    const H = vy * vy / (2 * g), r = nums(H, [v * v / (2 * g), Math.pow(v * Math.cos(rad(th)), 2) / (2 * g), vy * vy / g, vy / (2 * g) * 2], "m");
+    return { fig, qs: [{ ...r, q: `${who} throws a ball from level ground at ${v} m/s, ${th}° above the horizontal. Calculate the ball's maximum height.`,
+      sol: ["#pick the equation|at the top $v_{fy} = 0$; no time given or asked for", "v_{fy}^2 = v_{iy}^2 + 2a_y(y_f - y_i)", "~Substitute $v_{fy} = 0$, $v_{iy} = v_i\\sin\\theta$, $a_y = -g$:", "0 = (v_i\\sin\\theta)^2 + 2(-g)\\Delta y", "\\Delta y = \\dfrac{(v_i\\sin\\theta)^2}{2g}", `\\Delta y = \\dfrac{((${v})\\sin ${th}°)^2}{2(9.8)}`, `!\\Delta y = ${sf(H)}\\text{ m}`],
+      why: `Only the y-world matters for height. $v_{iy} = (${v})\\sin ${th}° = ${sf(vy)}$ m/s. At the top $v_{fy} = 0$: $0 = v_{iy}^2 - 2g\\Delta y$, so $\\Delta y = \\dfrac{(${sf(vy)})^2}{2(9.8)} = ${sf(H)}$ m.` }] };
+  });
+  // Riley 12-15: "the tricky derive ones in symbols can be in the 3 dot problems. anything not in the packet goes to advanced"
+  add("hs-u2-derive-launch", 2, "hs", () => {
     const w = pick(["horiz", "flight", "height"]);
     const S = {
       horiz: { q: "A ball rolls off a table of height $h$ with horizontal speed $v$. Derive an equation for how far from the table it lands ($\\Delta x$) in terms of $v$, $h$, and physical constants, as appropriate. Which is correct?",
@@ -894,7 +921,7 @@
     return { qs: [{ q: `A marble rolls off a table at a horizontal speed $v$ and lands a distance $d$ from the table. Ignore air resistance. A second marble ${S[0]}. How far from its table does it land?`,
       ch: list.map(x => `$${x}$`), fixed: true, a: list.indexOf(S[1]), why: S[2] }] };
   });
-  add("u2-monkey", 2, "h", () => ({ qs: [{ q: "A zookeeper aims a dart gun directly at a monkey hanging from a branch. At the instant the dart leaves the gun, the monkey lets go and falls from rest. The dart is fast enough to reach the monkey before hitting the ground. Ignore air resistance. What happens?",
+  add("hs-u2-monkey", 2, "hs", () => ({ qs: [{ q: "A zookeeper aims a dart gun directly at a monkey hanging from a branch. At the instant the dart leaves the gun, the monkey lets go and falls from rest. The dart is fast enough to reach the monkey before hitting the ground. Ignore air resistance. What happens?",
     ch: ["The dart hits the monkey.", "The dart passes above the monkey.", "The dart passes below the monkey.", "It depends on how fast the dart is."],
     why: "Without gravity, the dart would travel in a straight line right to the monkey. With gravity, the dart and the monkey both fall the same distance, $\\tfrac{1}{2}gt^2$, in the same time, so the dart still hits." }] }));
 
@@ -906,22 +933,37 @@
       sol: ["#net force equation|+ is down the ramp; the box is at rest", "\\Sigma F_x = F_{gx} - F_{sf} = 0\\quad{\\small\\text{(balanced forces, at rest)}}", "F_{sf} = mg\\sin\\theta", `F_{sf} = (${m})(9.8)\\sin ${th}°`, `!F_{sf} = ${sf(F)}\\text{ N}`, `~Not $\\mu_s F_N$: that is only the most static friction can be. It holds the box with just as much as it needs.`],
       why: `The box is at rest, so the forces along the ramp balance: $F_{sf} = mg\\sin\\theta = (${m})(9.8)\\sin ${th}° = ${sf(F)}$ N. $\\mu_s F_N = ${sf(mu * m * g * Math.cos(rad(th)))}$ N is only the maximum.` }] };
   });
-  add("u3-ramp-const-v", 3, "h", () => ({ fig: DIAG() ? DIAG().ramp({ m: "box", th: 30, thl: "θ", nomu: true }) : "", qs: [{ q: "A box slides down a rough ramp tilted at angle $\\theta$ at a constant speed. Derive an equation for the coefficient of kinetic friction ($\\mu_k$) in terms of $\\theta$. Which is correct?",
+
+  add("hs-u3-ramp-const-v", 3, "hs", () => ({ fig: DIAG() ? DIAG().ramp({ m: "box", th: 30, thl: "θ", nomu: true }) : "", qs: [{ q: "A box slides down a rough ramp tilted at angle $\\theta$ at a constant speed. Derive an equation for the coefficient of kinetic friction ($\\mu_k$) in terms of $\\theta$. Which is correct?",
     ch: ["$\\mu_k = \\tan\\theta$", "$\\mu_k = \\sin\\theta$", "$\\mu_k = \\cos\\theta$", "$\\mu_k = \\dfrac{1}{\\tan\\theta}$"],
     sol: ["#net force equations|+ is down the ramp", "\\Sigma F_y = F_N - F_{gy} = 0\\quad{\\small\\text{(balanced forces, no acceleration into the ramp)}}", "F_N = mg\\cos\\theta", "\\Sigma F_x = F_{gx} - F_{kf} = 0\\quad{\\small\\text{(balanced forces, constant speed)}}", "#solve for $\\mu_k$", "~Substitute $F_{gx} = mg\\sin\\theta$ and $F_{kf} = \\mu_k mg\\cos\\theta$:", "mg\\sin\\theta - \\mu_k mg\\cos\\theta = 0", "~$mg$ cancels:", "\\mu_k = \\dfrac{\\sin\\theta}{\\cos\\theta}", "!\\mu_k = \\tan\\theta"],
     why: "Constant speed means balanced forces along the ramp: $mg\\sin\\theta = \\mu_k mg\\cos\\theta$. The $mg$ cancels, so $\\mu_k = \\dfrac{\\sin\\theta}{\\cos\\theta} = \\tan\\theta$." }] }));
   add("u3-ramp-up-down", 3, "h", () => ({ fig: DIAG() ? DIAG().ramp({ m: "box", th: 30, thl: "θ", nomu: true }) : "",
     lead: `${pick(["Mrs. Codding", "Mr. Madigan", "Dr. Shafer"])} gives a box a quick shove up a rough ramp. It slides up, stops, and then slides back down. Use this situation`,
     qs: [{ q: "While the box is sliding UP the ramp (after the shove), which way does the kinetic friction force on it point?", ch: ["Down the ramp", "Up the ramp", "Into the ramp", "There is no friction while it moves up."],
-      why: "Kinetic friction always opposes the sliding. The box slides up, so friction points down the ramp." },
-    { q: "How does the size of the box's acceleration while sliding up compare to its acceleration while sliding down?", ch: ["It is bigger going up.", "It is bigger going down.", "It is the same both ways.", "Unable to determine"], tail: 1,
+      why: "Kinetic friction always opposes the sliding. The box slides up, so friction points down the ramp." }] }));
+  add("hs-u3-ramp-up-down", 3, "hs", () => ({ fig: DIAG() ? DIAG().ramp({ m: "box", th: 30, thl: "θ", nomu: true }) : "",   // Riley 12-15: not in the printed packet, so Advanced
+    qs: [{ q: `${pick(["Mrs. Codding", "Mr. Madigan", "Dr. Shafer"])} gives a box a quick shove up a rough ramp. It slides up, stops, and then slides back down. How does the size of the box's acceleration while sliding up compare to its acceleration while sliding down?`, ch: ["It is bigger going up.", "It is bigger going down.", "It is the same both ways.", "Unable to determine"], tail: 1,
       why: "Going up, $F_{gx}$ and friction both point down the ramp: $a = g(\\sin\\theta + \\mu_k\\cos\\theta)$. Coming down, friction points up the ramp against $F_{gx}$: $a = g(\\sin\\theta - \\mu_k\\cos\\theta)$. So it is bigger going up." }] }));
-  add("u3-stacked", 3, "h", () => ({ lead: `A book sits on top of a box on a frictionless floor. ${pick(["Mr. Jantz", "Mrs. Luksic", "Mr. White"])} pulls the box to the right with a rope, and the box and book speed up together without the book sliding. Use this situation`,
+  add("u3-stacked", 3, "h", () => ({ fig: DIAG() ? DIAG().stacked() : "", lead: `A book sits on top of a box on a frictionless floor. ${pick(["Mr. Jantz", "Mrs. Luksic", "Mr. White"])} pulls the box to the right with a rope, and the box and book speed up together without the book sliding. Use this situation`,
     qs: [{ q: "Which force makes the book speed up to the right?", ch: ["Static friction from the box, pointing right", "Static friction from the box, pointing left", "The tension in the rope", "No force: the book's inertia carries it along"],
       why: "The rope pulls only on the box. The only horizontal force on the book is friction from the box, and the book speeds up to the right, so friction on it points right. It isn't sliding, so it is static friction." },
     { q: "What is the third-law partner of the friction force the box exerts on the book?", ch: ["The friction force the book exerts on the box, pointing left", "The force of gravity on the book", "The normal force the box exerts on the book", "The tension in the rope"],
       why: "Third-law pairs are the same type of force between the same two objects, in opposite directions: the book's friction on the box, pointing left." }] }));
-  add("u3-atwood-derive", 3, "h", () => {
+  add("u3-table-hanger", 3, "h", () => {   // Riley 12-15: the packet's setup (#57-58) in place of two hanging blocks (u3-atwood-derive)
+    const [mA, mB] = pick([[3, 1], [4, 2], [2, 1], [5, 2], [3, 2], [6, 2]]), A = mB * g / (mA + mB), T = mA * A;
+    const ra = nums(A, [g, mB * g / mA, mA * g / (mA + mB), (mA - mB) * g / (mA + mB)], "m/s²"), rt = nums(T, [mB * g, mA * g, mB * A, (mA + mB) * A]);
+    rt.ch = rt.ch.map(x => x + " N");
+    return { fig: DIAG() ? DIAG().cartHanger({ m1: mA, m2: mB }) : "", lead: `Block 1 (${mA} kg) sits on a frictionless, level table. It is tied by a light string over a frictionless pulley to hanging block 2 (${mB} kg). The blocks are released from rest. Use this situation`,
+      qs: [{ ...ra, q: "Calculate the acceleration of the blocks.",
+        sol: ["#solve for $a$ with the system|+ is right for block 1, around the pulley, down for block 2; $F_T$ is internal, so it cancels", "\\Sigma F_{sys} = \\cancel{F_T} - \\cancel{F_T} + m_2 g = (m_1 + m_2)a", "a = \\dfrac{m_2 g}{m_1 + m_2}", `a = \\dfrac{(${mB})(9.8)}{${mA} + ${mB}}`, `!a = ${sf(A)}\\text{ m/s}^2`],
+        why: `Use the system. The tensions are internal and cancel, and only the hanging block's weight drives it: $m_2 g = (m_1 + m_2)a$, so $a = \\dfrac{(${mB})(9.8)}{${mA} + ${mB}} = ${sf(A)}$ m/s².` },
+      { ...rt, q: "Calculate the tension in the string.",
+        sol: ["#solve for $F_T$|use one object: block 1 (only the string pulls it sideways)", "\\Sigma F_x = F_T = m_1 a", `F_T = (${mA})(${sf(A)})`, `!F_T = ${sf(T)}\\text{ N}`, `~Check with block 2: $m_2 g - F_T = m_2 a$ gives $(${mB})(9.8) - ${sf(T)} = ${sf(mB * A)}$ ✓. The tension is less than block 2's weight, so it speeds up downward.`],
+        why: `Block 1: the only sideways force is the tension, so $F_T = m_1 a = (${mA})(${sf(A)}) = ${sf(T)}$ N. It is less than block 2's weight, ${sf(mB * g)} N, because block 2 speeds up downward.` }] };
+  });
+  // Riley 12-15: "the tricky derive ones in symbols can be in the 3 dot problems. anything not in the packet goes to advanced"
+  add("hs-u3-atwood-derive", 3, "hs", () => {
     const fig = `<svg class="mcg" viewBox="0 0 200 170" width="200" height="170" xmlns="http://www.w3.org/2000/svg"><g font-family="Cambria, Caladea, serif" font-size="13">
       <rect x="50" y="4" width="100" height="8" fill="#ddd" stroke="#000"/><line x1="100" y1="12" x2="100" y2="30" stroke="#000" stroke-width="2"/>
       <circle cx="100" cy="40" r="14" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="100" cy="40" r="2" fill="#000"/>
@@ -1429,6 +1471,9 @@
       why: "The acceleration points the same way as the net force. Acceleration along the motion speeds it up; against the motion slows it down." }] };
   });
 
+  // Riley 12-15: "anything not in the packet goes to advanced" (the printed Midterm Practice + review guide).
+  // These honors versions go beyond the packet, so they become Advanced, and honors gets the shared question back in their place.
+  ["u3-spring-scale-h", "q-push-apart-h"].forEach(id => { const b = BANK.find(x => x.id === id); b.id = "hs-" + id.replace(/-h$/, ""); b.lv = "hs"; b.adv = b.twin; delete b.twin; });
   const BY_ID = Object.fromEntries(BANK.map(b => [b.id, b]));
   // Riley 12-10: results by SECTION ("3.2 Newton's Second Law"), each with a link to that section's online practice.
   // [honors section, general section, template ids (without the u1-/u2-/u3-/q- prefix)]
@@ -1443,10 +1488,10 @@
     ["3.1", "3.1", "first-law inertia no-force net-zero-moving const-speed balanced net-const rolling-slows weight-calc weight-moon mass-weight-units fbd-count fbd-flight const-v-hang"],
     ["3.2", "3.2", "newton2 double-force net-dir mass-ratio both-change fa-graph xnet-eq xnet-angled pull-angle top-ball top-net same-fall terminal fn-angle fn-scale elevator elevator-calc elevator-force normal-rest spring-scale friction-dir kinetic-calc mass-friction static-friction static-kinetic drag-trip flight-row"],
     ["3.3", "3.3", "ramp-a ramp-fn ramp-gx ramp-mass rough-ramp-mass ramp-static ramp-const-v ramp-up-down"],
-    ["3.4", "3.4", "third-law mosquito runner earth-pair propel atwood-max hang-accel hang-system internal system-a tension-ratio push-apart riding-friction tension-compare stacked atwood-derive"],
+    ["3.4", "3.4", "third-law mosquito runner earth-pair propel atwood-max hang-accel hang-system internal system-a tension-ratio push-apart riding-friction tension-compare stacked atwood-derive table-hanger"],
   ];
   const secOf = (cls, id, u) => {
-    const k = id.replace(/-h$/, "").replace(/^(u\d|q)-/, ""), row = SECS.find(r => r[0][0] === String(u) && r[2].split(" ").includes(k));
+    const k = id.replace(/-h$/, "").replace(/^([hg]s-)?(u\d|q)-/, ""), row = SECS.find(r => r[0][0] === String(u) && r[2].split(" ").includes(k));
     const want = row ? row[cls === "general" ? 1 : 0] : null;
     const C = (window.CLASSES || []).find(x => x.id === cls), unit = C && (C.units || []).find(x => x.num === u);
     const it = want && unit && unit.items.find(i => i.sec && (i.olds || [i.sec]).some(s => s === want || s.split("–")[0] === want));   // Unit 2 sections merged 12-14 (i.olds)
@@ -1686,7 +1731,7 @@
   const SHARED_MAX = { 1: 1, 2: 1, 3: 2 };   // honors: at most this many shared (general) questions per unit, 0 to max each test
   const HMIN = { 1: 3, 2: 2, 3: 5 };   // Riley 12-14 "let's up the minimum honors questions" (was 2/1/3)
   // calculation-heavy templates are left out of the one-unit (Unit 3 test) practice: Riley wants quick concept questions there
-  const CALC = new Set(["u3-hang-accel", "u3-elevator-calc", "u3-newton2", "u3-weight-calc", "u3-ramp-gx", "u3-ramp-a", "u3-system-a", "u3-system-T", "u3-static-friction", "u3-kinetic-calc", "u3-fn-scale", "u3-fa-graph", "u3-xnet-eq", "u3-xnet-angled", "u3-hang-system", "u3-atwood-max"]);   // graph templates per test (most give 2 questions)
+  const CALC = new Set(["u3-hang-accel", "u3-elevator-calc", "u3-newton2", "u3-weight-calc", "u3-ramp-gx", "u3-ramp-a", "u3-system-a", "u3-system-T", "u3-static-friction", "u3-kinetic-calc", "u3-fn-scale", "u3-fa-graph", "u3-xnet-eq", "u3-xnet-angled", "u3-hang-system", "hs-u3-atwood-max", "u3-table-hanger"]);   // graph templates per test (most give 2 questions)
   const ONLY_N = 10;
   // Riley 12-12 (rule for every practice exam): some questions are harder than the real exam. Challenge questions per unit in each test.
   const STRETCH = { honors: { 1: 2, 2: 2, 3: 2 }, general: { 1: 1, 2: 1, 3: 2 } }, STRETCH_ONLY = 2;
