@@ -2164,6 +2164,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       ? `<a href="${M.lab[0].url}#page=${k}" target="_blank" rel="noopener">${esc(t)}</a>` : `<a href="${wex(k)}">${esc(t)}</a>`}`).join(", ") : "";
     // Riley 12-15: the printed files live inside the two part boxes as plain text links
     const printedMC = `<ul class="mtext">
+            <li>Concepts and Misconceptions<div class="mkeys2"><a href="#${c.id}-midterm-ideas">Big Ideas Sheet</a> · <a href="#${c.id}-midterm-misconceptions">Misconception Check</a> · <a href="#${c.id}-midterm-asn">Always, Sometimes, Never</a></div></li>
             <li><a href="${M.files[1].url}" target="_blank" rel="noopener">Multiple Choice Practice (printed)</a><div class="mkeys2"><a href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a> · <a href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></div></li>
           </ul>`;
     const printedLab = M.lab ? `<ul class="mtext">

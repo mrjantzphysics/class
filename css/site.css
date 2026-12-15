@@ -984,3 +984,6 @@ details.spmore summary{cursor:pointer;color:var(--acc,#1a4fb0);font-weight:bold}
 .mid p.mguide a { color: var(--acc); font-weight: bold; }
 .mid ul.mtext .mkeys2 { padding-left: 22px; font-size: 0.85em; line-height: 1.5; }
 .mid ul.mtext .mkeys2 a { font-weight: normal; }
+.mid ul.mtext li { font-weight: bold; color: var(--acc); }
+.mid ul.mtext .mkeys2 { font-weight: normal; }
+.mid .mpb ul.mtext li + li { margin-top: 12px; }
