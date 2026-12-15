@@ -2179,8 +2179,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         <div class="mpart"><div class="mph"><span>Part 2 · ${X.points.lab} points</span>Lab Practical with a Partner</div><div class="mpb">
           <p class="mpw">${esc(X.lab)}: Projectile, Ramp, Quick Measurement</p>
           <p class="mline">At each station: ${X.steps.map(t => esc(t).toLowerCase().replace(/^./, m => m)).join(" → ")}</p>
-          ${grp("Learn it", `<a href="${wex("Proj")}">Projectile Worked Example</a> · <a href="${wex("RampF")}">Ramp Worked Example</a>`, "")}
-          ${X.quick ? `<div class="mqm"><h4>Quick Measurement Station: you could be asked to measure</h4><ul>${quickLi}</ul></div>` : ""}
+          ${grp("Learn it", `<a href="${wex("Proj")}">Projectile Worked Example</a> · <a href="${wex("RampF")}">Ramp Worked Example</a>`, `<details class="mquick"><summary>Quick measurements you might do</summary><ul>${quickLi}</ul></details>`)}
           ${(window.LAB_PRACTICE || {})[c.id] ? grp("Practice online", `<a href="#${c.id}-midterm-lab">Lab Practical Practice</a>`, "") : ""}
           ${printedLab}
         </div></div>
