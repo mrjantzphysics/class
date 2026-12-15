@@ -2188,11 +2188,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <div class="mid">
         <h1>Midterm Review</h1>${examLine(c)}
         <p class="sub">Units 1 to 3 · about 1.5 hours${X ? ` · graded out of ${X.points.mc + X.points.lab} points, like any other test` : ": multiple choice first, then lab practical stations"}. Bring your equation sheet and a calculator.</p>
-        <div class="mlist mfiles">
-          <a class="mr" href="${M.files[0].url}" target="_blank" rel="noopener"><span class="t">Review Guide</span><span class="d">What to know for each unit</span><span class="go">›</span></a>
-          <a class="mr" href="${M.files[1].url}" target="_blank" rel="noopener"><span class="t">Midterm Practice</span><span class="d">Warm-up by unit, then mixed practice</span><span class="go">›</span></a>
-          <div class="mk">Check your work: <a href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a> · <a href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></div>
-        </div>
+        <ul class="mtext">
+          <li><a href="${M.files[0].url}" target="_blank" rel="noopener">Review Guide</a>: what to know for each unit</li>
+          <li><a href="${M.files[1].url}" target="_blank" rel="noopener">Midterm Practice</a>: warm-up by unit, then mixed practice. Check your work: <a href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a> · <a href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></li>
+          ${M.lab ? `<li><a href="${M.lab[0].url}" target="_blank" rel="noopener">Lab Practical Practice</a>: projectile, ramp, and quick measurement skills on paper. Check your work: <a href="${M.lab[1].url}" target="_blank" rel="noopener">Full Solutions</a></li>` : ""}
+        </ul>
         ${parts ? `<h2 class="mh">What's on the midterm</h2>${parts}` : ""}
         <h2 class="mh">Extra help</h2>
         <p class="small">Stuck on a unit? Reread its slides, use its review sheet, or try online practice with new numbers every time.</p>
