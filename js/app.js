@@ -1736,7 +1736,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (s.classList.toggle("hidden")) { e.target.textContent = "Show solution"; return; }
         e.target.textContent = "Hide solution";
         s.innerHTML = solSteps(show).map(st => `<div class="step">${renderMath(st)}</div>`).join("") +
-          `<p><b>Answers:</b> ${prob.parts.filter((pt, j) => show.includes(j)).map(pt => pt.type === "rank" ? `${esc(pt.ask)}: ${pt.order}` : pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" && pt.dirs ? renderMath(`$${pt.sym} = $`) + " " + pt.dirs.filter(e => e[1] != null).map(e => `${PRACTICE_UTIL.sf(e[1])}° ${esc(e[0])}`).join(" or ") : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}${/\?$/.test(pt.ask) ? "" : ":"} ${renderMath(esc(pt.options[pt.answer]))}`).join("; ")}</p>`;
+          (prob.parts.some((pt, j) => show.includes(j) && !((pt.type === "num" && !pt.dirs) || pt.type === "expr")) ? `<p><b>Answers:</b> ${prob.parts.filter((pt, j) => show.includes(j) && !((pt.type === "num" && !pt.dirs) || pt.type === "expr")).map(pt => pt.type === "rank" ? `${esc(pt.ask)}: ${pt.order}` : pt.type === "expr" ? renderMath(`$${pt.sym} = ${pt.tex}$`) : pt.type === "num" && pt.dirs ? renderMath(`$${pt.sym} = $`) + " " + pt.dirs.filter(e => e[1] != null).map(e => `${PRACTICE_UTIL.sf(e[1])}° ${esc(e[0])}`).join(" or ") : pt.type === "num" ? renderMath(`$${pt.sym} = ${PRACTICE_UTIL.sf(pt.value)}${pt.unit}$`) : pt.type === "sketch" && pt.shape ? `${esc(pt.ask)}: see the graphs above` : pt.type === "sketch" ? `${esc(pt.ask)}: ${pt.kind === "v" ? pt.times.map((tt, i) => `${pt.ans[i]} m/s at ${tt} s`).join(", ") : pt.ans.map((a, i) => `${a} m/s² from ${pt.times[i]} to ${pt.times[i + 1]} s`).join(", ")}` : pt.graphs ? `${esc(pt.ask)} ${"ABCD"[pt.answer]}` : pt.type === "fbd" ? `${esc(pt.ask)}: ${Object.entries(pt.forces).map(([k, a]) => `${fbdLbl(pt, k)} ${FBD_DIRS[a]}`).join(", ")}` : `${esc(pt.ask)}${/\?$/.test(pt.ask) ? "" : ":"} ${renderMath(esc(pt.options[pt.answer]))}`).join("; ")}</p>` : "");
       };
     }
     // Riley 12-14 (lab practice): every part shows at once with its own Check; its own Show solution appears after two
@@ -1748,7 +1748,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       return js.filter(j => { const r = B().querySelector(`.part[data-j="${j}"]`); return r && r.dataset.t; });
     }
     function solSteps(show) {   // the setup before part (a), then each checked part's slice of the worked solution
-      const all = window.SOL ? window.SOL.layout(prob) : prob.steps;
+      const all = window.SOL ? window.SOL.layout(prob, { flat: show.length !== prob.parts.length }) : prob.steps;
       if (show.length === prob.parts.length) return all;
       let at = null;
       return all.filter(st => { const js = window.SOL.pj(st); if (js) at = js; return at === null ? show.length > 0 : at.some(j => show.includes(j)); });
@@ -1758,7 +1758,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const b = document.createElement("button"), d = document.createElement("div");
       b.type = "button"; b.className = "pb2 pstepb"; b.textContent = "Show solution"; d.className = "sol pstepsol hidden";   // .sol: the same key layout as the full solution
       d._fill = () => {   // rebuilt each time it opens, and when the student's data changes, since it uses their numbers
-        const all = window.SOL ? window.SOL.layout(prob) : prob.steps, marks = all.map(st => window.SOL.pj(st));
+        const all = window.SOL ? window.SOL.layout(prob, { flat: true }) : prob.steps, marks = all.map(st => window.SOL.pj(st));
         const k = marks.findIndex(js => js && js.includes(j)), k0 = marks.findIndex(Boolean);
         let e = marks.findIndex((js, i) => i > k && js); if (e < 0) e = all.length;
         // the setup table (Set up, Split, Plan) goes with the first lettered part, not with an average or a stretch before it

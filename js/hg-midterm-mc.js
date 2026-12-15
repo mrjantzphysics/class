@@ -1825,15 +1825,51 @@
   // Riley 12-12 (picked layout A): calculation answers as labeled steps, one equation per line, symbols first, then numbers, boxed answer.
   // q.sol lines: "#title|why" = step heading (numbered when there are 2+), "~text" = gray comment ($math$ ok), "!tex" = boxed answer, else one equation (TeX).
   const tex = t => !window.katex ? t : katex.renderToString(t, { throwOnError: false });
+  // Riley 12-13: look like the printed keys (Unit 3 review + test keys): white box, red equations, blue guiding words,
+  // the derived expression boxed, "Substitute:", then the answer in bold.
   function solHtml(sol) {
-    const nst = sol.filter(l => l[0] === "#").length; let n = 0;
-    return `<div class="wsol">${sol.map(l => {
-      if (l[0] === "#") { const [t, w] = l.slice(1).split("|"); return `<p class="sstep">${nst > 1 ? `Step ${++n}: ` : ""}${math(t)}${w ? ` <span>(${math(w)})</span>` : ""}</p>`; }
-      if (l[0] === "~") return `<p class="scm">${math(l.slice(1))}</p>`;
-      if (l[0] === "!") return `<p class="seq"><span class="sans">${tex(l.slice(1))}</span></p>`;
-      const m = l.match(/^(.*?)\\quad\{\\small\\text\{(\(.*\))\}\}$/);   // reason on a ΣF = 0 line -> small gray text beside it
-      return m ? `<p class="seq">${tex(m[1])} <span class="sr">${m[2]}</span></p>` : `<p class="seq">${tex(l)}</p>`;
-    }).join("")}</div>`;
+    const lhs = l => (l.match(/^(.*?) = /) || [])[1], symb = r => !/\d(?![a-zA-Z\\\d.])/.test(r.replace(/\\[td]?frac\{1\}\{2\}|_\{[^}]*\}|_\w|\^\{[^}]*\}|\^\w/g, ""));
+    const ai = sol.findIndex(l => l[0] === "!"), boxAt = new Set(), nst = sol.filter(l => l[0] === "#").length; let n = 0;
+    if (ai > 0) { const L = lhs(sol[ai].slice(1)); for (let k = ai - 1; k >= 0; k--) { const l = sol[k]; if (/^[#~!]/.test(l)) break; if (L && lhs(l) === L && symb(l.slice(L.length + 3))) { boxAt.add(k); break; } } }
+    const bold = l => `\\boldsymbol{${l.replace(/\\text\{\s*([^}]*)\}(\^\{?(-?\d)\}?)?/g, (_, u, e, d) => `\\ ${/\s/.test(u.trim()) ? `\\textbf{${u.trim()}}` : `\\mathbf{${u}}`}${d ? `^{\\mathbf{${d}}}` : ""}`)}}`;
+    const blueWhy = l => l.replace(/\\quad\{\\small\\text\{(\(.*?\))\}\}/, (_, w) => `\\quad\\textcolor{#1f4e9c}{\\text{${w}}}`);
+    const whyLine = l => { const r = l.match(/^(.*?)\\quad\{\\small\\text\{(\(.*?\))\}\}\s*$/);
+      return r ? `<div class="kl">${tex("\\displaystyle " + r[1])} <span class="kwhyi">${r[2]}</span></div>` : `<div class="kl">${tex("\\displaystyle " + l)}</div>`; };
+    const html = sol.map((l, k) => {
+      if (l[0] === "#") { const [t, w] = l.slice(1).split("|"); return `<p class="kc">${nst > 1 ? `Step ${++n}: ` : ""}${math(t.charAt(0).toUpperCase() + t.slice(1))}${w ? ` (${math(w)})` : ""}:</p>`; }
+      if (l[0] === "~") return window.SOL && window.SOL.kc ? math(window.SOL.kc(l.slice(1), x => `<div class="kl">${tex("\\displaystyle " + x)}</div>`)) : `<p class="kc">${math(l.slice(1))}</p>`;
+      if (l[0] === "!") return `<div class="kl">${tex("\\displaystyle \\boxed{" + bold(l.slice(1)) + "}")}</div>`;
+      return boxAt.has(k) ? `<div class="kl">${tex("\\displaystyle \\boxed{" + l + "}")}</div>${k + 1 < ai ? `<p class="kc">Substitute:</p>` : ""}` : whyLine(l);
+    });
+    // Riley 12-13 "two columns everywhere": blocks of x work on the left, y work on the right (her board layout).
+    // A block starts at each step heading, and at a ΣF_x / ΣF_y line (taking the comment line just before it along).
+    const blocks = []; let cur = null;
+    sol.forEach((l, k) => {
+      const sf = /^\\Sigma F_[xy]\b/.test(l);
+      if (l[0] === "#" || !cur || sf) {   // a step heading over both ΣF lines stays full width above the columns
+        const carry = sf && cur && cur.lines.length && sol[cur.lines[cur.lines.length - 1]][0] === "~" && cur.lines.length > 1 ? [cur.lines.pop()] : [];
+        cur = { lines: [...carry] }; blocks.push(cur);
+      }
+      cur.lines.push(k);
+    });
+    blocks.forEach(b => {
+      const t = b.lines.map(k => sol[k]).join(" ");
+      // Riley 12-13: two columns only for FORCES (x equation | y equation); kinematics (x-world/y-world) stays stacked
+      const X = /x equation|\\Sigma F_x/.test(t), Y = /y equation|\\Sigma F_y/.test(t);
+      b.dir = X && !Y ? "x" : Y && !X ? "y" : "-"; b.html = b.lines.map(k => html[k]).join("");
+    });
+    let out = "";
+    for (let i = 0; i < blocks.length; i++) {
+      let j = i, last = -1;
+      if ("xy".includes(blocks[i].dir)) { last = i; while (j + 1 < blocks.length && "xy".includes(blocks[j + 1].dir)) last = ++j; }
+      const run = last >= 0 ? blocks.slice(i, last + 1) : [];
+      if (run.some(b => b.dir === "x") && run.some(b => b.dir === "y")) {
+        const w = ["x equation", "y equation"];
+        out += `<div class="kcols"><div class="kcol"><div class="kcolh">${w[0]}</div>${run.filter(b => b.dir === "x").map(b => b.html).join("")}</div><div class="kcol"><div class="kcolh">${w[1]}</div>${run.filter(b => b.dir === "y").map(b => b.html).join("")}</div></div>`;
+        i = last;
+      } else out += blocks[i].html;
+    }
+    return `<div class="wsol kbox${/kcols/.test(out) ? " kwide" : ""}">${out}</div>`;
   }
   const KEY = cls => "phys:mcseen:" + cls;
   const getSeen = cls => { try { return JSON.parse(localStorage.getItem(KEY(cls))) || []; } catch (e) { return []; } };
