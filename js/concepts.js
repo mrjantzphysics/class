@@ -23,6 +23,15 @@
   const rampBox = (cx, cy, w = 34, h = 24) => `<g transform="rotate(-26.6 ${cx} ${cy})">${BOX(cx - w / 2, cy - h / 2, w, h)}</g>`;
 
   const F = {
+    // v–t graph for the two straight x–t lines in xtSteep (Riley 12-15)
+    vtSteep: axes("v") + `<line x1="20" y1="35" x2="165" y2="35" stroke="${B}" stroke-width="2.5"/><line x1="20" y1="80" x2="165" y2="80" stroke="${R}" stroke-width="2.5"/>` + T(100, 28, "faster", B, 11) + T(100, 73, "slower", R, 11) + T(40, 58, "flat: a = 0 for both", undefined, 11),
+    // v–t graph that matches xtFlat (Riley 12-15)
+    vtFlat: axes("v") + `<polyline points="20,45 60,45" fill="none" stroke="${B}" stroke-width="2.5"/><polyline points="60,105 130,105" fill="none" stroke="${B}" stroke-width="4"/><polyline points="130,54 165,54" fill="none" stroke="${B}" stroke-width="2.5"/><line x1="60" y1="45" x2="60" y2="105" stroke="${B}" stroke-dasharray="2 3"/><line x1="130" y1="54" x2="130" y2="105" stroke="${B}" stroke-dasharray="2 3"/>` + T(66, 96, "v = 0 while flat", undefined, 11),
+    // x–t graph for the same two cars as vtCross (Riley 12-15)
+    xtApart: axes("x") + `<polyline points="20.0,105.0 27.0,103.4 34.0,101.7 41.0,99.8 48.0,97.8 55.0,95.6 62.0,93.3 69.0,90.8 76.0,88.2 83.0,85.4 90.0,82.5 97.0,79.4 104.0,76.2 111.0,72.8 118.0,69.3 125.0,65.6 132.0,61.8 139.0,57.8 146.0,53.7 153.0,49.4 160.0,45.0" fill="none" stroke="${B}" stroke-width="2.5"/><polyline points="20.0,81.0 27.0,77.3 34.0,73.6 41.0,70.1 48.0,66.6 55.0,63.2 62.0,59.8 69.0,56.6 76.0,53.4 83.0,50.3 90.0,47.3 97.0,44.3 104.0,41.4 111.0,38.6 118.0,35.9 125.0,33.2 132.0,30.6 139.0,28.1 146.0,25.7 153.0,23.3 160.0,21.0" fill="none" stroke="${R}" stroke-width="2.5"/><line x1="90" y1="105" x2="90" y2="14" stroke="${L}" stroke-dasharray="3 3"/><circle cx="90" cy="82.5" r="4" fill="currentColor"/><circle cx="90" cy="47.3" r="4" fill="currentColor"/>` + T(162, 50, "A", B) + T(162, 26, "B", R) + T(28, 20, "same moment:", undefined, 11) + T(28, 34, "different x", undefined, 11),
+    // tossed ball graphs (Riley 12-15: show position and velocity graphs with the toss card)
+    tossXt: axes("y") + `<path d="M20 105 Q95 -55 170 105" fill="none" stroke="${B}" stroke-width="2.5"/><line x1="75" y1="25" x2="115" y2="25" stroke="${R}" stroke-dasharray="3 3"/><circle cx="95" cy="25" r="4" fill="currentColor"/>` + T(95, 68, "top: flat,", undefined, 11, "middle") + T(95, 82, "so v = 0", undefined, 11, "middle"),
+    tossVt: `<line x1="20" y1="10" x2="20" y2="112" stroke="currentColor"/><line x1="20" y1="60" x2="170" y2="60" stroke="currentColor"/>` + T(4, 18, "v") + T(164, 74, "t") + `<line x1="20" y1="22" x2="170" y2="102" stroke="${B}" stroke-width="2.5"/><circle cx="91" cy="60" r="4" fill="currentColor"/>` + T(98, 52, "v = 0 here", undefined, 11) + T(28, 124, "slope = a = −g the whole time", R, 11),
     toss: path("M20 120 Q90 -45 160 120") + ball(90, 36) + arrow(90, 46, 90, 90, R) + T(96, 80, "a = g", R) + T(68, 20, "v = 0"),
     tossF: path("M20 120 Q90 -45 160 120") + ball(90, 36) + arrow(90, 46, 90, 92, R) + T(96, 82, "F_g", R) + T(68, 20, "v = 0") + T(48, 124, "only force: gravity", undefined, 11),
     book: GROUND() + `<rect x="40" y="62" width="100" height="6" fill="currentColor"/>` + BOX(72, 40, 36, 22) + T(56, 24, "v = 0 and a = 0"),
@@ -37,7 +46,7 @@
     vtCross: axes("v") + `<line x1="20" y1="90" x2="160" y2="30" stroke="${B}" stroke-width="2.5"/><line x1="20" y1="45" x2="160" y2="75" stroke="${R}" stroke-width="2.5"/><circle cx="90" cy="60" r="4" fill="currentColor"/>` + T(70, 86, "same v here", undefined, 11) + `<line x1="88" y1="64" x2="84" y2="76" stroke="currentColor"/>` + T(150, 26, "A", B) + T(150, 90, "B", R),
     xtFlat: axes("x") + `<polyline points="20,95 60,55 130,55 165,25" fill="none" stroke="${B}" stroke-width="2.5"/>` + T(64, 48, "flat: at rest", undefined, 11),
     xtSlope: axes("x") + `<line x1="20" y1="95" x2="160" y2="30" stroke="${B}" stroke-width="2.5"/>` + T(70, 52, "slope = v", B, 11),
-    vtLine: axes("v") + `<line x1="20" y1="90" x2="160" y2="25" stroke="${B}" stroke-width="2.5"/>` + T(40, 40, "straight v–t line:", undefined, 11) + T(40, 54, "constant a", undefined, 11),
+    vtLine: axes("v") + `<line x1="20" y1="90" x2="160" y2="25" stroke="${B}" stroke-width="2.5"/><line x1="60" y1="71.4" x2="120" y2="71.4" stroke="${R}" stroke-dasharray="3 3"/><line x1="120" y1="71.4" x2="120" y2="43.6" stroke="${R}" stroke-dasharray="3 3"/>` + T(76, 86, "run", R, 11) + T(126, 62, "rise", R, 11) + T(30, 30, "slope = a", B, 11),
     constV: GROUND() + BOX(60, 62, 46, 30) + arrow(112, 50, 165, 50, B) + T(130, 44, "v", B) + T(10, 20, "same v every second: a = 0", undefined, 11),
     speedNum: `<line x1="10" y1="70" x2="170" y2="70" stroke="currentColor"/>` + [-3, -2, -1, 0, 1, 2, 3].map((n, i) => `<line x1="${30 + i * 20}" y1="65" x2="${30 + i * 20}" y2="75" stroke="currentColor"/>` + T(26 + i * 20, 90, String(n).replace("-", "−"), undefined, 10)).join("") + arrow(90, 50, 40, 50, B) + T(30, 40, "v = −3 m/s", B, 11) + T(100, 40, "speed = 3 m/s", G, 11),
     marb: `<rect x="5" y="40" width="45" height="80" fill="none" stroke="currentColor" stroke-width="2"/><path d="M50 40 Q80 42 95 120" fill="none" stroke="${B}" stroke-dasharray="4 3"/><path d="M50 40 Q120 42 165 120" fill="none" stroke="${R}" stroke-dasharray="4 3"/><circle cx="50" cy="34" r="5" fill="currentColor"/>` + T(64, 24, "same fall, same time", undefined, 11),
@@ -74,7 +83,7 @@
     thrown: path("M15 100 Q90 0 170 100") + ball(60, 58) + arrow(60, 68, 60, 106, R) + T(66, 100, "F_g", R) + `<g opacity=".5">${arrow(68, 52, 108, 34)}</g><line x1="78" y1="32" x2="98" y2="54" stroke="${R}" stroke-width="2.5"/>` + T(110, 34, "throw?", undefined, 11) + T(10, 122, "only gravity", undefined, 11),
     cruise: GROUND() + BOX(67, 62, 46, 34) + `<circle cx="90" cy="79" r="3" fill="currentColor"/>` + arrow(90, 79, 30, 79, R) + arrow(90, 79, 150, 79, R) + T(30, 70, "F_kf", R, 11) + T(140, 70, "F_P", R, 11) + arrow(70, 44, 130, 44, B) + T(136, 48, "v", B) + T(90, 120, "balanced: constant v", undefined, 11, "middle"),
     // ---- added 12-14 (more problems) ----
-    xtSteep: axes("x") + `<line x1="20" y1="100" x2="105" y2="18" stroke="${B}" stroke-width="2.5"/><line x1="20" y1="100" x2="165" y2="68" stroke="${R}" stroke-width="2.5"/>` + T(110, 24, "steeper: faster", B, 11) + T(128, 62, "slower", R, 11) + T(70, 98, "straight lines: a = 0", undefined, 11),
+    xtSteep: axes("x") + `<line x1="20" y1="100" x2="105" y2="18" stroke="${B}" stroke-width="2.5"/><line x1="20" y1="100" x2="165" y2="68" stroke="${R}" stroke-width="2.5"/>` + T(110, 24, "steeper: faster", B, 11) + T(128, 62, "slower", R, 11) + T(60, 122, "straight: no curve", undefined, 11),
     xtCurve: axes("x") + `<path d="M20 100 Q110 100 165 18" fill="none" stroke="${B}" stroke-width="2.5"/>` + T(30, 30, "slope keeps growing:", undefined, 11) + T(30, 44, "speeding up", undefined, 11),
     vtDown: axes("v") + `<line x1="20" y1="28" x2="160" y2="82" stroke="${B}" stroke-width="2.5"/>` + T(70, 30, "v > 0: moving forward", undefined, 11) + T(30, 98, "sloping down: slowing", undefined, 11),
     dropDist: `<line x1="40" y1="124" x2="140" y2="124" stroke="currentColor" stroke-width="1.5"/>` + [[8, "0 s"], [20, "1 s"], [56, "2 s"], [116, "3 s"]].map(([y, l]) => ball(60, y, 4) + `<line x1="68" y1="${y}" x2="100" y2="${y}" stroke="${L}" stroke-dasharray="2 3"/>` + T(104, y + 4, l, undefined, 11)).join("") + T(124, 76, "gaps", R, 11) + T(124, 88, "grow", R, 11),
@@ -126,7 +135,7 @@
   // { claim, chain, q, ch, a, miss: [per choice: null | [misconception, line]], fig }
   const CARDS = {
     1: [
-      { fig: "toss", claim: "If an object's velocity is zero, its acceleration is zero.",
+      { fig: "toss", figs: ["toss", "tossXt", "tossVt"], claim: "If an object's velocity is zero, its acceleration is zero.",
         chain: ["Acceleration means the velocity is changing: speeding up, slowing down, or changing direction.", "Example: a ball tossed straight up stops for an instant at the top ($v = 0$).", "It is changing direction there: going up a moment ago, coming down a moment later.", "So $a = g = 9.8\\ \\text{m/s}^2$ down, even at the top."],
         q: "Mrs. Luksic tosses a softball straight up. At its highest point, the ball's acceleration is",
         ch: ["zero", "9.8 m/s² down", "9.8 m/s² up", "it depends on how hard she tossed it"], a: 1,
@@ -137,18 +146,18 @@
         ch: ["slowing down", "speeding up", "moving at constant speed", "moving in the + direction"], a: 1,
         miss: [["Negative acceleration means slowing down.", "$v$ and $a$ have the same sign, so it speeds up."], null, ["Negative acceleration means no change.", "Any $a$ that isn't zero changes the velocity."], ["The sign of $a$ tells the direction of motion.", "The sign of $v$ tells the direction of motion, and $v$ is negative."]] },
       { fig: "drop", claim: "A heavier object falls faster than a lighter one.",
-        chain: ["Ignore air resistance.", "Gravity gives every falling object the same acceleration, $a = g$.", "They start together with the same acceleration.", "So they land at the same time."],
+        chain: ["Ignore air resistance. Only gravity acts on each ball, so $\\Sigma F = F_g = mg$.", "Newton's second law for the light ball ($m_1$): $m_1 a = m_1 g$.", "The mass cancels: $\\cancel{m_1}a = \\cancel{m_1}g$, so $a = g$.", "Same for the heavy ball ($m_2$): $\\cancel{m_2}a = \\cancel{m_2}g$, so $a = g$.", "Same start, same acceleration: they land at the same time."],
         q: "Mrs. Kraus drops a 5 kg ball and a 1 kg ball from the same height at the same time. Ignore air resistance. Which lands first?",
         ch: ["the 5 kg ball", "the 1 kg ball", "they land at the same time", "you need the height to tell"], a: 2,
         miss: [["Heavier objects fall faster.", "Without air resistance, both fall with $a = g$."], ["Lighter objects fall faster.", "Mass doesn't change the fall. Both have $a = g$."], null, ["You need more numbers.", "Whatever the height, both fall it with the same $a$, so they land together."]] },
-      { fig: "tossBack", pool: "tossBack", t: true, claim: "A ball tossed straight up comes back to your hand at the same speed it left with.", chain: ["Ignore air resistance.", "Going up, gravity takes away 9.8 m/s of speed every second.", "Coming down, gravity adds it back at the same rate.", "So it returns at the same speed it left with."] },
-      { fig: "vtCross", claim: "Where two lines cross on a velocity–time graph, the objects are at the same place.",
-        chain: ["On a v–t graph, the height of a line is the velocity, not the position.", "Where two lines cross, the heights match.", "So the objects have the same velocity there.", "They can still be far apart."],
+      { fig: "tossBack", pool: "tossBack", t: true, claim: "A ball tossed straight up comes back to your hand at the same speed it left with.", chain: ["Ignore air resistance. Use $v_f^2 = v_i^2 + 2a(y_f - y_i)$.", "It comes back to the same height, so $y_f - y_i = 0$.", "That leaves $v_f^2 = v_i^2 + 2a(0) = v_i^2$.", "So $v_f = -v_i$: the same speed, now pointing down."] },
+      { fig: "vtCross", figs: ["vtCross", "xtApart"], claim: "Where two lines cross on a velocity–time graph, the objects are at the same place.",
+        chain: ["On a v–t graph, the y-values are velocities, not positions.", "Where the lines cross, both have the same y-value, so $v_A = v_B$ at that moment.", "To compare positions, look at an x–t graph of the same two cars (second picture).", "At that same moment their x-values are different: same velocity, different places."],
         q: "On a velocity–time graph, the lines for car A and car B cross at t = 4 s. At t = 4 s, the cars have the same",
         ch: ["position", "velocity", "acceleration", "distance traveled"], a: 1,
         miss: [["Reading a v–t graph like an x–t graph.", "Crossing lines mean the same velocity, not the same place."], null, ["Crossing means the slopes match.", "The slopes are different, so the accelerations are different."], ["Crossing means they've gone the same distance.", "Distance is the area under each line. Crossing lines don't mean the areas match."]] },
-      { fig: "xtFlat", claim: "A flat line on a position–time graph means the object is moving at constant speed.",
-        chain: ["On an x–t graph, the height of the line is the position.", "A flat line means the position isn't changing.", "The slope is the velocity, and a flat line has a slope of 0.", "So the object is at rest."],
+      { fig: "xtFlat", figs: ["xtFlat", "vtFlat"], claim: "A flat line on a position–time graph means the object is moving at constant speed.",
+        chain: ["On an x–t graph, the slope is the velocity.", "A flat line has a slope of 0.", "So $v = 0$ there: the object is at rest.", "The v–t graph (second picture) shows it: $v = 0$ during the flat part."],
         q: "Phoebe's position–time graph is a flat, horizontal line from 2 s to 5 s. During that time, Phoebe is",
         ch: ["at rest", "moving at constant speed", "speeding up", "slowing down"], a: 0,
         miss: [null, ["Reading an x–t graph like a v–t graph.", "Flat on a v–t graph means constant speed. Flat on an x–t graph means not moving."], ["A line on a graph means motion.", "The position stays the same, so she isn't moving at all."], ["Flat means she's stopping.", "Her position doesn't change at all, so her velocity is zero the whole time."]] },
@@ -157,14 +166,14 @@
         q: "Mrs. Gordon runs one full lap around a 400 m track and stops where she started. Her displacement is",
         ch: ["400 m", "200 m", "0 m", "−400 m"], a: 2,
         miss: [["Distance and displacement are the same thing.", "400 m is the distance. Displacement only cares about start and finish."], ["Displacement is half the lap.", "She ends where she started, so start to finish is zero."], null, ["Coming back makes it negative.", "She comes back exactly to the start, so the displacement is zero."]] },
-      { fig: "xtSteep", claim: "On a position–time graph, a steeper straight line means a bigger acceleration.",
-        chain: ["On an x–t graph, the slope is the velocity.", "A steeper line means a bigger velocity.", "A straight line keeps the same slope, so the velocity doesn't change.", "So any straight x–t line has $a = 0$, steep or not."],
+      { fig: "xtSteep", figs: ["xtSteep", "vtSteep"], claim: "On a position–time graph, a steeper straight line means a bigger acceleration.",
+        chain: ["On an x–t graph, the slope is the velocity.", "Ivy's steeper line means a bigger velocity.", "Each line is straight, so its slope never changes: constant velocity.", "On the v–t graph (second picture), constant velocity is a flat line, so $a = 0$ for both.", "Acceleration shows up as a curve (concavity) on an x–t graph. Straight lines don't curve, so $a = 0$."],
         q: "On a position–time graph, Mr. Peck's line and Ivy's line are both straight, and Ivy's is steeper. Which is true?",
         ch: ["Ivy has the bigger acceleration", "Ivy is moving faster", "they have the same velocity", "Mr. Peck is moving faster"], a: 1,
         miss: [["A steeper x–t line means more acceleration.", "Slope on an x–t graph is velocity. Straight lines mean $a = 0$ for both."], null, ["Straight lines mean the same velocity.", "Different slopes mean different velocities."], ["The less steep line is faster.", "A steeper x–t line covers more distance each second, so Ivy is faster."]] },
-      { fig: "vtLine", pool: "vtSlope", t: true, claim: "The slope of a velocity–time graph is the acceleration.", chain: ["Slope is rise over run.", "On a v–t graph, the rise is the change in velocity and the run is the time.", "Change in velocity over time is acceleration.", "So the slope gives the acceleration."] },
+      { fig: "vtLine", pool: "vtSlope", t: true, claim: "The slope of a velocity–time graph is the acceleration.", chain: ["$\\text{slope} = \\dfrac{\\text{rise}}{\\text{run}}$", "On a v–t graph: $\\text{slope} = \\dfrac{v_f - v_i}{t}$", "From $v_f = at + v_i$: $a = \\dfrac{v_f - v_i}{t}$", "So the slope of a v–t graph is the acceleration."] },
       { fig: "constV", claim: "An object moving fast must have a big acceleration.",
-        chain: ["Acceleration means the velocity is changing: speeding up, slowing down, or changing direction.", "Example: a train cruising at a steady 30 m/s in a straight line.", "It isn't speeding up, slowing down, or turning.", "So $a = 0$, no matter how fast it goes."],
+        chain: ["Acceleration means the velocity is changing: speeding up, slowing down, or changing direction.", "Example: a train cruising at a steady 30 m/s in a straight line.", "It isn't speeding up, slowing down, or turning.", "So $a = 0$, no matter how fast it goes.", "Newton's second law: $a = \\dfrac{F_{net}}{m}$, so $a = 0$ means $F_{net} = 0$. The forces on the train are balanced, even at 30 m/s."],
         q: "Mr. Madigan's train moves along a straight track at a constant 30 m/s. Its acceleration is",
         ch: ["30 m/s²", "0 m/s²", "9.8 m/s²", "it depends on how long it travels"], a: 1,
         miss: [["Fast means a big acceleration.", "Speed and acceleration are different. The velocity doesn't change, so $a = 0$."], null, ["Every moving object has $a = g$.", "$g$ is for free fall. The train isn't falling."], ["Acceleration builds up over time.", "The velocity stays 30 m/s the whole time, so $a = 0$ the whole time."]] },
@@ -188,7 +197,7 @@
         chain: ["On a v–t graph, the slope is the acceleration.", "The area under the line is velocity × time.", "Velocity × time is displacement.", "So the area gives the displacement, not the acceleration."],
         q: "Mr. White's velocity–time graph is a flat line at 4 m/s from 0 s to 5 s. The area under the line tells you",
         ch: ["his acceleration: 20 m/s²", "his displacement: 20 m", "his velocity: 20 m/s", "his acceleration: 0.8 m/s²"], a: 1,
-        miss: [["Area gives acceleration.", "Slope gives acceleration, and the slope here is zero. Area $= (4)(5) = 20$ m."], null, ["Area gives velocity.", "Velocity is the height of the line, 4 m/s. Area = velocity × time = displacement."], ["Divide $v$ by $t$ to get the acceleration.", "That needs a change in velocity. Here $v$ doesn't change, so $a = 0$."]] },
+        miss: [["Area gives acceleration.", "Slope gives acceleration, and the slope here is zero. Area $= (4)(5) = 20$ m."], null, ["Area gives velocity.", "Velocity is the y-value of the line, 4 m/s. Area = velocity × time = displacement."], ["Divide $v$ by $t$ to get the acceleration.", "That needs a change in velocity. Here $v$ doesn't change, so $a = 0$."]] },
     ],
     2: [
       { fig: "marb", claim: "A ball launched horizontally stays in the air longer than one dropped from the same height.",
@@ -288,11 +297,11 @@
         ch: ["zero", "its weight, pointing down", "upward", "equal to the force of her throw"], a: 1,
         miss: [["At rest for an instant means balanced forces.", "Only gravity acts, so nothing balances it."], null, ["The throw still pushes it up.", "The throw ended when the ball left her hand."], ["A force stays with an object after contact ends.", "Once the ball leaves her hand, only gravity acts."]] },
       { fig: "fgTwo", claim: "A heavier object falls faster because gravity pulls harder on it.",
-        chain: ["Gravity does pull harder on the heavier ball: $F_g = mg$.", "But more mass is also harder to speed up.", "$a = \\dfrac{F_{net}}{m} = \\dfrac{mg}{m} = g$", "So both fall with the same acceleration."],
+        chain: ["Gravity does pull harder on the heavier ball: $F_g = mg$.", "Bowling ball ($m_1$): $\\Sigma F = m_1 g = m_1 a$, so $\\cancel{m_1}a = \\cancel{m_1}g$ and $a = g$.", "Soccer ball ($m_2$): $\\Sigma F = m_2 g = m_2 a$, so $\\cancel{m_2}a = \\cancel{m_2}g$ and $a = g$.", "Bigger force, but more mass to move: both fall with $a = g$."],
         q: "Dr. Shafer drops a 7 kg bowling ball and a 0.5 kg soccer ball. Ignore air resistance. Compared with the soccer ball, the bowling ball has",
         ch: ["a bigger force of gravity and a bigger acceleration", "a bigger force of gravity and the same acceleration", "the same force of gravity and the same acceleration", "the same force of gravity and a bigger acceleration"], a: 1,
         miss: [["A bigger force always means a bigger acceleration.", "The bigger force acts on a bigger mass. $a = \\dfrac{mg}{m} = g$ for both."], null, ["Gravity pulls equally on everything.", "$F_g = mg$, so more mass means more force."], ["Gravity pulls equally, but heavy things fall faster.", "$F_g = mg$ is bigger for the bowling ball, and both fall with $a = g$."]] },
-      { fig: "ramp2", pool: "rampA", t: true, claim: "On the same frictionless ramp, a heavy box and a light box speed up at the same rate.", chain: ["The force down the ramp is $mg\\sin\\theta$.", "$a = \\dfrac{F_{net}}{m} = \\dfrac{mg\\sin\\theta}{m}$", "The mass cancels: $a = g\\sin\\theta$.", "So both boxes have the same acceleration."] },
+      { fig: "ramp2", pool: "rampA", t: true, claim: "On the same frictionless ramp, a heavy box and a light box speed up at the same rate.", chain: ["No friction, so the net force down the ramp is the part of gravity along it: $\\Sigma F_x = mg\\sin\\theta$.", "Heavy box ($m_1$): $m_1 a = m_1 g\\sin\\theta$, so $\\cancel{m_1}a = \\cancel{m_1}g\\sin\\theta$ and $a = g\\sin\\theta$.", "Light box ($m_2$): $\\cancel{m_2}a = \\cancel{m_2}g\\sin\\theta$, so $a = g\\sin\\theta$.", "The mass cancels for each, so both have the same acceleration."] },
       { fig: "cruise", claim: "To push a box horizontally across a level floor at constant speed, your push has to be bigger than friction.",
         chain: ["Constant speed in a straight line means $a = 0$.", "So the net force is zero.", "The forces are balanced.", "So the push equals the friction."],
         q: "Mr. Jantz pushes horizontally on a box across a rough floor at a constant speed. Compared with the kinetic friction on the box, his push ($F_P$) is",
@@ -326,7 +335,7 @@
   const ASN = {
     1: [["An object with zero velocity has zero acceleration.", "S", "True for a book at rest on a table. False for a ball at the top of a toss: $a = g$ there.", [["True: book on a table", "book", 1], ["False: top of a toss", "toss", 0]]],
       ["Negative acceleration means the object is slowing down.", "S", "Only when $v$ is positive. Acceleration in the same direction as the velocity adds to it, and in the opposite direction it takes away. With a negative $v$, a negative $a$ points the same way, so it speeds up.", [["True: $v$ +, $a$ −", "signsSlow", 1], ["False: $v$ −, $a$ −", "signsFast", 0]]],
-      ["Two objects dropped from the same height at the same time hit the ground together.", "A", "Without air resistance, both fall with $a = g$, whatever their mass.", [["Always: land together", "drop", 1]]],
+      ["Two objects dropped from the same height at the same time hit the ground together.", "A", "Without air resistance, only gravity acts: $\\Sigma F = mg = ma$. The mass cancels, so $a = g$ for both.", [["Always: land together", "drop", 1]]],
       ["The size of an object's displacement equals the distance it travels.", "S", "Only if it moves in one direction without turning around.", [["True: one direction", "straight", 1], ["False: turns around", "disp", 0]]],
       ["A flat, horizontal line on a position–time graph means the object is at rest.", "A", "Flat means the position isn't changing. The slope is the velocity, so $v = 0$.", [["Always: flat x–t means $v = 0$", "xtFlat", 1]]],
       ["An object's speed is a negative number.", "N", "Speed is how fast, with no direction, so it's never negative. Velocity can be negative.", [["Never: speed has no sign", "speedNum", 0]]],
@@ -337,7 +346,7 @@
       ["The distance an object travels is less than the size of its displacement.", "N", "Distance is never less. It's the same when the object moves one way, and longer when it turns around.", [["Never: 7 m distance, 3 m displacement", "disp", 0]]],
       ["An object with a curved position–time graph is accelerating.", "A", "Curved means the slope changes. Slope is velocity, so the velocity changes.", [["Always: the slope changes", "xtCurve", 1]]],
       ["Two objects with the same velocity are at the same position.", "S", "Only if they happen to be side by side. Velocity tells how fast the position changes, not where the object is.", [["True: side by side", "sameVPos", 1], ["False: same $v$, far apart", "sameVApart", 0]]],
-      ["A ball tossed straight up comes back to the height it left from at the same speed it left with.", "A", "It loses speed at $g$ going up and gains it back at $g$ coming down.", [["Always: same speed back", "tossBack", 1]]],
+      ["A ball tossed straight up comes back to the height it left from at the same speed it left with.", "A", "Use $v_f^2 = v_i^2 + 2a(y_f - y_i)$. Back at the same height, $y_f - y_i = 0$, so $v_f^2 = v_i^2$: the same speed, pointing down.", [["Always: same speed back", "tossBack", 1]]],
       ["An object's velocity and acceleration point in the same direction.", "S", "True when it's speeding up: acceleration in the same direction adds to the velocity. False when it's slowing down: acceleration in the opposite direction takes away.", [["True: speeding up", "signsUp", 1], ["False: slowing down", "signsSlow", 0]]],
       ["An object dropped from rest falls the same distance each second.", "N", "It speeds up, so each second it covers more distance than the second before.", [["Never: the gaps grow", "dropDist", 0]], true]],
     2: [["A projectile's horizontal velocity changes during its flight.", "N", "$a_x = 0$, so $v_x$ stays the same the whole flight.", [["Never: same arrow all flight", "vx", 0]]],
@@ -456,7 +465,7 @@
           <div class="cbtns"><button class="cb" data-ag="1">True</button><button class="cb" data-ag="0">False</button></div>
           <div class="chide crev">
             <p class="cagr"></p>
-            <div class="cphys"><div class="cpic">${sv(x.fig)}</div><div><b>The physics</b>${chainHtml(x.chain)}</div></div>
+            <div class="cphys"><div class="cpic">${(x.figs || [x.fig]).map(sv).join("")}</div><div><b>The physics</b>${chainHtml(x.chain)}</div></div>
             <div class="ctest" data-pool="${x.pool || x.fig}" data-first="1"></div>
             ${ONE && i < cards.length - 1 ? `<p class="cnextcard"><button class="cb cfwd2">Next card ›</button></p>` : ""}
           </div>
