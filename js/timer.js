@@ -55,12 +55,12 @@
         let pace = "";
         if (pr && pr[1] && !st.up && o.mode === "test") {   // where they should be by now if they keep the real pace
           const due = Math.floor(el() / (mins * 60000) * pr[1]);
-          pace = `<span class="ptpace${pr[0] + 1 < due ? " behind" : ""}">${pr[0]} of ${pr[1]} answered${pr[0] + 1 < due ? ` · behind pace (about ${due} by now)` : " · on pace"}</span>`;
+          pace = `<span class="ptpace${pr[0] + 1 < due ? " behind" : ""}" title="${pr[0]} of ${pr[1]} answered; about ${due} by now keeps the real pace">${pr[0]}/${pr[1]} · ${pr[0] + 1 < due ? "behind" : "on pace"}</span>`;
         }
         pill.className = `ptpill${st.up ? " up" : l < 60000 ? " low" : l < 5 * 60000 ? " warn" : ""}${st.run ? "" : " paused"}`;
         pill.innerHTML = `<span class="ptlbl">${st.label ? esc(st.label) + " · " : ""}${st.up ? "Time's up" : "Time left"}</span>
-          <span class="pttime">${st.up ? "+" + clock(l) + " over" : clock(l)}</span>${pace}
-          <span class="ptbtns"><button type="button" class="pt-p">${st.run ? "Pause" : "Resume"}</button></span>`;
+          <span class="pttime" title="${st.label ? esc(st.label) + ": " : ""}${st.up ? "time's up" : "time left"}">⏱ ${st.up ? "+" + clock(l) + " over" : clock(l)}</span>${pace}
+          <span class="ptbtns"><button type="button" class="pt-p" aria-label="${st.run ? "Pause" : "Resume"}">${st.run ? "❚❚" : "▶"}</button></span>`;
         pill.querySelector(".pt-p").onclick = () => { if (st.run) { st.used = el(); st.run = false; clearInterval(st.tick); } else { st.t0 = Date.now(); st.run = true; st.tick = setInterval(draw, 250); } draw(); };
         if (st.up && !pill.dataset.said) {
           pill.dataset.said = "1";

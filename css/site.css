@@ -1019,17 +1019,17 @@ button.linkish { background: none; border: none; color: var(--acc, #1a4fb0); tex
 .ptup { margin: -4px 0 12px; padding: 6px 12px; border-left: 4px solid #b23b3b; background: #fdf1f1; max-width: 760px; }
 table.ptlog { margin: -4px 0 12px; font-size: 14px; }
 table.ptlog .ok { color: #2e7d32; } table.ptlog .no { color: #b23b3b; }
-.ptpill { position: fixed; left: 16px; bottom: 16px; z-index: 30; display: flex; flex-direction: column; gap: 2px; min-width: 150px; padding: 8px 14px; border-radius: 10px; background: #fff; border: 2px solid var(--acc, #1a4fb0); box-shadow: 0 2px 10px rgba(0,0,0,.2); font-size: 14px; }
-.ptpill .pttime { font-size: 26px; font-weight: bold; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.ptpill .ptlbl { color: #555; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ptpill .ptpace { font-size: 13px; color: #2e7d32; } .ptpill .ptpace.behind { color: #b23b3b; }
-.ptpill .ptbtns button { font: inherit; font-size: 13px; padding: 1px 10px; cursor: pointer; margin-top: 2px; }
+.ptpill { position: fixed; left: 12px; bottom: 12px; z-index: 30; display: flex; align-items: center; gap: 8px; padding: 3px 6px 3px 10px; border-radius: 16px; background: #fff; border: 1.5px solid var(--acc, #1a4fb0); box-shadow: 0 1px 5px rgba(0,0,0,.18); font-size: 12px; }
+.ptpill .pttime { font-size: 15px; font-weight: bold; font-variant-numeric: tabular-nums; }
+.ptpill .ptlbl { display: none; }
+.ptpill .ptpace { font-size: 12px; color: #2e7d32; } .ptpill .ptpace.behind { color: #b23b3b; }
+.ptpill .ptbtns button { font: inherit; font-size: 11px; padding: 0 6px; cursor: pointer; border-radius: 10px; }
 .ptpill.warn { border-color: #c25a00; } .ptpill.warn .pttime { color: #c25a00; }
 .ptpill.low, .ptpill.up { border-color: #b23b3b; background: #fdf1f1; } .ptpill.low .pttime, .ptpill.up .pttime { color: #b23b3b; }
 .ptpill.paused .pttime { opacity: .5; }
 .pttime-res { margin: 6px 0; font-size: 14px; }
 @media print { .ptpill, .ptimer { display: none !important; } }
-@media (max-width: 600px) { .ptpill { left: 8px; bottom: 8px; min-width: 0; padding: 6px 10px; } .ptpill .pttime { font-size: 20px; } }
+@media (max-width: 600px) { .ptpill { left: 6px; bottom: 6px; } .ptpill .ptpace { display: none; } }
 /* Riley 12-15: Learn it links same size, one-line description */
 .mid .mgrp .mpair { margin: 2px 0 8px; }
 .mid .mgrp .mpair span { display: block; font-size: .88em; color: #555; font-weight: normal; }
