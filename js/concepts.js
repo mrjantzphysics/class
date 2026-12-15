@@ -23,6 +23,10 @@
   const rampBox = (cx, cy, w = 34, h = 24) => `<g transform="rotate(-26.6 ${cx} ${cy})">${BOX(cx - w / 2, cy - h / 2, w, h)}</g>`;
 
   const F = {
+    // v–t line below the axis, sloping down: moving farther from the axis = speeding up (Riley 12-15)
+    vtDownNeg: `<line x1="20" y1="10" x2="20" y2="118" stroke="currentColor"/><line x1="20" y1="34" x2="170" y2="34" stroke="currentColor"/>` + T(4, 18, "v") + T(162, 28, "t") + `<line x1="20" y1="44" x2="160" y2="104" stroke="${B}" stroke-width="2.5"/>` + T(26, 100, "away from the axis:", undefined, 11) + T(26, 114, "speeding up", undefined, 11),
+    // the same motion as xtCurve, drawn along a 1D track (Riley 12-15)
+    track1D: `<line x1="12" y1="66" x2="174" y2="66" stroke="currentColor" stroke-width="1.5"/><line x1="20" y1="58" x2="20" y2="74" stroke="currentColor" stroke-width="2"/>` + [0, 1, 2, 3, 4].map(k => `<circle cx="${20 + 9 * k * k}" cy="66" r="4.5" fill="${B}"/>`).join("") + T(12, 90, "x = 0: the reference point", undefined, 11) + T(96, 40, "equal time steps: gaps grow", undefined, 11, "middle") + T(96, 122, "a straight line, away from x = 0", undefined, 11, "middle"),
     // v–t graph for the two straight x–t lines in xtSteep (Riley 12-15)
     vtSteep: axes("v") + `<line x1="20" y1="35" x2="165" y2="35" stroke="${B}" stroke-width="2.5"/><line x1="20" y1="80" x2="165" y2="80" stroke="${R}" stroke-width="2.5"/>` + T(100, 28, "faster", B, 11) + T(100, 73, "slower", R, 11) + T(40, 58, "flat: a = 0 for both", undefined, 11),
     // v–t graph that matches xtFlat (Riley 12-15)
@@ -85,7 +89,7 @@
     // ---- added 12-14 (more problems) ----
     xtSteep: axes("x") + `<line x1="20" y1="100" x2="105" y2="18" stroke="${B}" stroke-width="2.5"/><line x1="20" y1="100" x2="165" y2="68" stroke="${R}" stroke-width="2.5"/>` + T(110, 24, "steeper: faster", B, 11) + T(128, 62, "slower", R, 11) + T(60, 122, "straight: no curve", undefined, 11),
     xtCurve: axes("x") + `<path d="M20 100 Q110 100 165 18" fill="none" stroke="${B}" stroke-width="2.5"/>` + T(30, 30, "slope keeps growing:", undefined, 11) + T(30, 44, "speeding up", undefined, 11),
-    vtDown: axes("v") + `<line x1="20" y1="28" x2="160" y2="82" stroke="${B}" stroke-width="2.5"/>` + T(70, 30, "v > 0: moving forward", undefined, 11) + T(30, 98, "sloping down: slowing", undefined, 11),
+    vtDown: axes("v") + `<line x1="20" y1="28" x2="160" y2="82" stroke="${B}" stroke-width="2.5"/>` + T(78, 22, "toward the axis:", undefined, 11) + T(78, 36, "slowing down", undefined, 11),
     dropDist: `<line x1="40" y1="124" x2="140" y2="124" stroke="currentColor" stroke-width="1.5"/>` + [[8, "0 s"], [20, "1 s"], [56, "2 s"], [116, "3 s"]].map(([y, l]) => ball(60, y, 4) + `<line x1="68" y1="${y}" x2="100" y2="${y}" stroke="${L}" stroke-dasharray="2 3"/>` + T(104, y + 4, l, undefined, 11)).join("") + T(124, 76, "gaps", R, 11) + T(124, 88, "grow", R, 11),
     vtRect: axes("v") + `<rect x="20" y="60" width="120" height="45" fill="var(--ctint)"/><line x1="20" y1="60" x2="140" y2="60" stroke="${B}" stroke-width="2.5"/>` + T(40, 88, "area = vt = Δx", undefined, 11) + T(40, 52, "slope = 0: a = 0", B, 11),
     signsUp: GROUND() + BOX(70, 66, 40, 26) + arrow(115, 46, 165, 46, B) + T(132, 40, "v (+)", B) + arrow(115, 24, 155, 24, R) + T(122, 18, "a (+)", R) + T(30, 120, "same direction: speeds up", undefined, 11),
@@ -177,19 +181,14 @@
         q: "Mr. Madigan's train moves along a straight track at a constant 30 m/s. Its acceleration is",
         ch: ["30 m/s²", "0 m/s²", "9.8 m/s²", "it depends on how long it travels"], a: 1,
         miss: [["Fast means a big acceleration.", "Speed and acceleration are different. The velocity doesn't change, so $a = 0$."], null, ["Every moving object has $a = g$.", "$g$ is for free fall. The train isn't falling."], ["Acceleration builds up over time.", "The velocity stays 30 m/s the whole time, so $a = 0$ the whole time."]] },
-      { fig: "xtCurve", claim: "A curved line on a position–time graph means the object moves along a curved path.",
-        chain: ["An x–t graph shows position against time. It is not a picture of the path.", "The slope is the velocity.", "A curve that keeps getting steeper means the velocity keeps growing.", "So the object is speeding up, and it can be moving in a straight line."],
+      { fig: "xtCurve", figs: ["xtCurve", "track1D"], claim: "A curved line on a position–time graph means the object moves along a curved path.",
+        chain: ["An x–t graph shows motion in one dimension, along a straight line.", "Its y-value is the position: how far the object is from a reference point ($x = 0$). It is not a picture of the path.", "The slope is the velocity. A curve that keeps getting steeper means the velocity keeps growing.", "So the dog moves away from the reference point faster and faster, in a straight line (second picture)."],
         q: "Mrs. Codding's position–time graph for her dog is a curve that gets steeper and steeper. The dog is",
         ch: ["running in a curve", "speeding up", "slowing down", "moving at constant speed"], a: 1,
         miss: [["The graph is a picture of the path.", "An x–t graph shows position against time. The dog can run in a straight line."], null, ["A curve means slowing down.", "Steeper means a bigger slope, so a bigger velocity."], ["A smooth line means constant speed.", "Only a straight x–t line means constant speed. This slope keeps growing."]] },
-      { fig: "vtDown", claim: "A velocity–time line that slopes down means the object is moving backward.",
-        chain: ["On a v–t graph, a line above the axis means $v$ is positive: moving forward.", "Sloping down means $v$ is getting smaller.", "So it is still moving forward, just slowing down.", "It moves backward only when the line goes below the axis."],
-        q: "Margot's bike has a velocity–time graph that slopes down from 6 m/s to 2 m/s. During that time, she is",
-        ch: ["moving backward", "moving forward and slowing down", "moving forward and speeding up", "at rest"], a: 1,
-        miss: [["Sloping down means moving backward.", "Her velocity stays positive the whole time, so she keeps moving forward."], null, ["Any change in velocity means speeding up.", "Her velocity drops from 6 m/s to 2 m/s, so she slows down."], ["Sloping down means stopped.", "Her velocity is never zero during that time."]] },
       { fig: "speedNum", pool: "speed", t: true, claim: "Speed is never negative, even when the velocity is negative.", chain: ["Velocity has a direction, so it can be negative.", "Speed is just how fast, with no direction.", "Example: $v = -3$ m/s means 3 m/s backward.", "Its speed is 3 m/s."] },
       { fig: "dropDist", claim: "If a dropped object falls for twice as long, it falls twice as far.",
-        chain: ["Dropped from rest, the distance fallen is $\\dfrac{1}{2}gt^2$.", "The distance depends on $t^2$, not $t$.", "Twice the time gives $2^2 = 4$ times the distance.", "It keeps speeding up, so each second covers more ground."],
+        chain: ["Start from $y_f = \\dfrac{1}{2}a_y t^2 + v_{iy} t + y_i$.", "Dropped from rest: $v_{iy} = 0$. Measure from the release point: $y_i = 0$. Falling: $a_y = -g$.", "That leaves $y_f = -\\dfrac{1}{2}gt^2$, so the distance fallen is $\\dfrac{1}{2}gt^2$.", "The distance depends on $t^2$, not $t$.", "Twice the time gives $2^2 = 4$ times the distance.", "It keeps speeding up, so each second covers more ground."],
         q: "Ivy's ball is dropped from rest and falls 4.9 m in the first 1.0 s. How far has it fallen after 2.0 s?",
         ch: ["9.8 m", "19.6 m", "14.7 m", "2.5 m"], a: 1,
         miss: [["Twice the time means twice the distance.", "Distance depends on $t^2$: $\\dfrac{1}{2}(9.8)(2.0)^2 = 19.6$ m."], null, ["It falls 14.7 m in 2.0 s.", "14.7 m is how far it falls from 1.0 s to 2.0 s. Add the first 4.9 m: 19.6 m."], ["It covers less distance as it falls.", "It speeds up, so it covers more distance each second, not less."]] },
@@ -348,7 +347,8 @@
       ["Two objects with the same velocity are at the same position.", "S", "Only if they happen to be side by side. Velocity tells how fast the position changes, not where the object is.", [["True: side by side", "sameVPos", 1], ["False: same $v$, far apart", "sameVApart", 0]]],
       ["A ball tossed straight up comes back to the height it left from at the same speed it left with.", "A", "Use $v_f^2 = v_i^2 + 2a(y_f - y_i)$. Back at the same height, $y_f - y_i = 0$, so $v_f^2 = v_i^2$: the same speed, pointing down.", [["Always: same speed back", "tossBack", 1]]],
       ["An object's velocity and acceleration point in the same direction.", "S", "True when it's speeding up: acceleration in the same direction adds to the velocity. False when it's slowing down: acceleration in the opposite direction takes away.", [["True: speeding up", "signsUp", 1], ["False: slowing down", "signsSlow", 0]]],
-      ["An object dropped from rest falls the same distance each second.", "N", "It speeds up, so each second it covers more distance than the second before.", [["Never: the gaps grow", "dropDist", 0]], true]],
+      ["An object dropped from rest falls the same distance each second.", "N", "It speeds up, so each second it covers more distance than the second before.", [["Never: the gaps grow", "dropDist", 0]], true],
+      ["A velocity–time line that slopes down means the object is slowing down.", "S", "Look at whether the line moves toward the time axis or away from it. Above the axis, sloping down brings $v$ closer to 0: slowing down. Below the axis, sloping down moves $v$ farther from 0: speeding up in the − direction.", [["True: above the axis, moving toward it", "vtDown", 1], ["False: below the axis, moving away", "vtDownNeg", 0]]]],
     2: [["A projectile's horizontal velocity changes during its flight.", "N", "$a_x = 0$, so $v_x$ stays the same the whole flight.", [["Never: same arrow all flight", "vx", 0]]],
       ["A ball rolled off a table and a ball dropped from the table at the same moment hit the floor together.", "A", "Both start with $v_{iy} = 0$ from the same height and fall with $a_y = -g$, so they take the same time.", [["Always: same heights at each moment", "rollDrop", 1]]],
       ["At the highest point, a projectile's velocity is zero.", "S", "True for a ball tossed straight up. False for an angled launch: $v_x$ keeps going.", [["True: straight up", "straightUp", 1], ["False: angled launch", "top", 0]]],
@@ -385,7 +385,7 @@
 
   /* practice-question pool for each Always, Sometimes, Never statement (same order as ASN[u]) */
   const ASNP = {
-    1: ["toss", "signsFast", "drop", "lap", "xtFlat", "speed", "constV", "vtSlope", "signsFast", "vtRect", "lap", "xtCurve", "vtCross", "tossBack", "signsFast", "dropDist"],
+    1: ["toss", "signsFast", "drop", "lap", "xtFlat", "speed", "constV", "vtSlope", "signsFast", "vtRect", "lap", "xtCurve", "vtCross", "tossBack", "signsFast", "dropDist", "vtDown"],
     2: ["plane", "marb", "top", "accDown", "marb", "addOpp", "comp", "top", "compSides", "addOrder", "top", "landV", "heights", "boatDown", "sym", "tri345"],
     3: ["cruise", "normal", "netDir", "pairBook", "rampA", "fric", "tossF", "rampSf", "fgTwo", "cruise", "moon", "shoe", "elevConst", "netDir", "pairBook", "puck"],
   };
@@ -529,7 +529,7 @@
           b.classList.add(ok ? "cyes" : "cno");
           card.querySelector(".cagr").innerHTML = x.t
             ? (ok ? `<span class="cok">✓ Right. This one is true.</span>` : `<span class="cbad">✗ This one is actually true.</span>`)
-            : (ok ? `<span class="cok">✓ Right. This one is false.</span> A lot of students believe it.` : `<span class="cbad">✗ This one is false.</span> It sounds right, but it's a common misconception.`);
+            : (ok ? `<span class="cok">✓ Right. This one is false.</span>` : `<span class="cbad">✗ This one is false.</span> It sounds right, but it's a common misconception.`);
           card.querySelector(".crev").classList.remove("chide"); card.classList.add("cdone");
           return;
         }
