@@ -982,3 +982,5 @@ details.spmore summary{cursor:pointer;color:var(--acc,#1a4fb0);font-weight:bold}
 .mid .mpb ul.mtext { list-style: none; padding-left: 0; margin-top: 16px; }
 .mid p.mguide { margin: 6px 0 4px; }
 .mid p.mguide a { color: var(--acc); font-weight: bold; }
+.mid ul.mtext .mkeys2 { padding-left: 22px; font-size: 0.85em; line-height: 1.5; }
+.mid ul.mtext .mkeys2 a { font-weight: normal; }

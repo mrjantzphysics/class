@@ -2164,10 +2164,10 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       ? `<a href="${M.lab[0].url}#page=${k}" target="_blank" rel="noopener">${esc(t)}</a>` : `<a href="${wex(k)}">${esc(t)}</a>`}`).join(", ") : "";
     // Riley 12-15: the printed files live inside the two part boxes as plain text links
     const printedMC = `<ul class="mtext">
-            <li><a href="${M.files[1].url}" target="_blank" rel="noopener">Multiple Choice Practice (printed)</a> · Check your work: <a href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a> · <a href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></li>
+            <li><a href="${M.files[1].url}" target="_blank" rel="noopener">Multiple Choice Practice (printed)</a><div class="mkeys2"><a href="${M.keys[0].url}" target="_blank" rel="noopener">Answers</a> · <a href="${M.keys[1].url}" target="_blank" rel="noopener">Full Solutions</a></div></li>
           </ul>`;
     const printedLab = M.lab ? `<ul class="mtext">
-            <li><a href="${M.lab[0].url}" target="_blank" rel="noopener">Lab Practical Practice (printed)</a> · Check your work: <a href="${M.lab[1].url}" target="_blank" rel="noopener">Full Solutions</a></li>
+            <li><a href="${M.lab[0].url}" target="_blank" rel="noopener">Lab Practical Practice (printed)</a><div class="mkeys2"><a href="${M.lab[1].url}" target="_blank" rel="noopener">Full Solutions</a></div></li>
           </ul>` : "";
     const parts = X ? `<div class="mparts">
         <div class="mpart"><div class="mph"><span>Part 1 · ${X.points.mc} points</span>Multiple Choice by Yourself</div><div class="mpb">
