@@ -1817,14 +1817,23 @@
       app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › ${only ? `<a href="#${c.id}-unit-${only}">Unit ${only}</a>` : `<a href="#${c.id}-midterm">Midterm Review</a>`} › Multiple Choice Practice</p>
         <h1>${title}</h1>
         <p class="sub">${only ? `${N} quick questions on Unit ${only}: ${UNIT_NAMES[only]}, like the multiple choice on the unit test.` : `${N} questions from Units 1 to 3, like the multiple choice on the midterm.`} ${core ? `Each question shows its difficulty: ${mark(1)} Basic or ${mark(2)} Target. This version leaves out the ${mark(3)} Advanced questions, so every question is at the level of the real midterm. Ready for more? Try the <a href="#${c.id}-midterm-test">version with Advanced questions</a>.` : `Each question shows its difficulty: ${mark(1)} Basic, ${mark(2)} Target, ${mark(3)} Advanced. Advanced questions are harder than the real ${only ? "test" : "midterm"} on purpose, like warming up with a weighted bat, so the real one feels easier.${only ? "" : ` Want only midterm-level questions? Try the <a href="#${c.id}-midterm-test-core">Midterm Level version</a>.`}`} Use your equation sheet and a calculator. Flag any question you want to come back to, and press Submit at the end. Take it again for new questions.</p>
+        <div class="ptimer"></div>
         <div class="mctest prob">${body}</div>
         <div class="tmres-src tmpost"><p class="btns"><span class="score" aria-live="polite"></span> <button data-a="new">New test</button></p>
-        <div class="unitscore"></div></div>`;
+        <div class="pttime-slot"></div><div class="unitscore"></div></div>`;
       app.querySelector('[data-a="new"]').onclick = () => { draw(); window.scrollTo(0, 0); };
       const res = app.querySelector(".tmres-src");
       window.TESTMODE.attach({ nolist: true, host: app.querySelector(".mctest"), pages: [...app.querySelectorAll(".part[data-i]")], title, results: res,
         answered: k => !!app.querySelector(`.part[data-i="${k}"] input:checked`), submit: check });
+      // Riley 12-15: optional timer, so students see how the time limit affects them. At time-up we keep a copy of their
+      // answers; at Submit the results show the score they would have had if they had stopped there.
+      snap = null;
+      const picks = () => flat.map((q, i) => { const pk = app.querySelector(`.part[data-i="${i}"] input:checked`); return pk ? +pk.value : null; });
+      timer = window.PTIMER ? PTIMER.mount(app.querySelector(".ptimer"), { mode: "test", minutes: only ? [15, 18, 20] : [40, 45], def: only ? 18 : 45,
+        real: only ? "About 18 minutes for 10 questions, the same pace as the real midterm." : "The real midterm gives about 40 to 45 minutes for the 25 multiple choice questions.",
+        progress: () => [picks().filter(v => v !== null).length, flat.length], onTimeUp: () => { snap = picks(); } }) : null;
     };
+    let timer = null, snap = null;
     function moreLike(host, q0) {
       const tpl = BANK.find(b => b.id === q0.id); let m = null;
       for (let k = 0; k < 8 && !m; k++) m = tpl.make();
@@ -1860,6 +1869,7 @@
         const t = by[cn] = by[cn] || [0, 0, ord, cn, cl, sec, sl]; t[1]++; if (good) { t[0]++; ok++; }
       });
       app.querySelector(".score").textContent = `${ok} of ${flat.length} correct`;
+      if (timer) app.querySelector(".pttime-slot").innerHTML = timer.submit(() => [snap ? flat.filter((q, i) => snap[i] === q.ans).length : 0, ok]);
       const rows = Object.values(by).sort((a, b) => a[2] - b[2]);
       app.querySelector(".unitscore").innerHTML = `<table class="uscore"><tr><th>Section</th><th>Correct</th><th></th></tr>${rows.map(([r, n, , cn, cl, sec, sl]) => `<tr><td>${sec ? `<a href="#${sl}">${sec}</a> ` : ""}${esc(cn)}</td><td class="nowrap">${r} of ${n}</td><td>${r < n ? `<a href="#${cl}">Practice</a>` : "✓"}</td></tr>`).join("")}</table>`;
       return marks;
