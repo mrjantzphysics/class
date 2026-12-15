@@ -440,7 +440,7 @@
     miss: (oi, t, q) => /point\?/.test(q.q) ? [null, ["Friction points the way it moves.", "Friction always opposes the sliding."], ["Friction pushes into the surface.", "Friction is along the surface; the normal force is the one perpendicular to it."], ["Friction only acts when it slides down.", "It is sliding, so kinetic friction acts both ways."]][oi]
       : [null, ["Gravity helps it going down.", "Going down, friction fights $F_{gx}$; going up, they add together."], ["Friction is the same, so the acceleration is the same.", "Friction is the same size but flips direction, so the net force changes."], ["You need the numbers.", "Going up both forces add; going down they subtract, for any ramp."]][oi] };
   // Riley 12-15: questions moved to Advanced (hs- ids) keep their explanations
-  ["u1-drop-gap", "u2-monkey", "u2-aim-upstream", "u3-ramp-up-down", "u1-double-speed", "u1-up-down", "u2-land-speed", "u3-ramp-mass", "q-drag-trip", "q-rough-ramp-mass", "q-tension-compare"].forEach(k => { C["hs-" + k] = C[k]; });
+  ["u1-drop-gap", "u2-monkey", "u2-aim-upstream", "u3-ramp-up-down", "u1-double-speed", "u1-up-down", "u3-ramp-mass", "q-drag-trip", "q-rough-ramp-mass", "q-tension-compare"].forEach(k => { C["hs-" + k] = C[k]; });
   C["u3-stacked"] = {
     chain: q => /speed up/.test(q.q) ? ["The rope pulls only the box", "the only horizontal force on the book is friction from the box", "the book speeds up to the right", "static friction points right"]
       : ["Third-law pair: same type of force, same two objects, opposite directions", "box's friction on the book (right)", "book's friction on the box (left)"],
