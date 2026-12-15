@@ -93,6 +93,17 @@ img.slide { width: 100%; max-width: 760px; aspect-ratio: 16 / 9; border: 1px sol
 .sol { background: #f6f6f6; border: 1px dashed #999; padding: 4px 12px; margin-top: 8px; }
 .sol .step { margin: 6px 0; overflow-x: auto; }
 .sol ul { margin: 4px 0; }
+/* Riley 12-12 layout A: labeled steps stacked down the page, gray comment lines, equations indented one per line, answers boxed */
+.sol .spart { margin-top: 12px; }
+.sol .sstep { font-weight: bold; margin: 10px 0 2px 8px; }
+.sol .say { color: #555; margin: 3px 0 3px 18px; }
+.sol .step:first-child .say, .sol .setupt .say { margin-left: 0; }
+.sol .snote { font-style: italic; }
+.sol .seq { margin: 2px 0 2px 18px; }
+.sol .seq .katex-display { text-align: left; margin: 4px 0; }
+.sol .seq .katex-display > .katex, .sol .setupt .katex-display > .katex { text-align: left; }
+.sol .setupt .katex-display { text-align: left; }
+.sol .seq .fbox { border-color: #1a4fb0; border-width: 0.07em !important; border-radius: 2px; }
 .katex-display { margin: 4px 0; }
 
 /* x/y table in solutions */
@@ -100,6 +111,33 @@ table.xy { border-collapse: collapse; margin: 4px 0; }
 table.xy th { background: #eee; border: 1px solid #888; padding: 2px 10px; font-size: 15px; }
 table.xy td { border: 1px solid #888; padding: 2px 8px; min-width: 4.2rem; }
 table.xy td.sym { text-align: right; }
+/* lab practical practice: a group's 3 trials, under the diagram */
+table.ldata { border-collapse: collapse; margin: 8px auto 0; font-size: 14px; }
+table.ldata th, table.ldata td { border: 1px solid #999; padding: 3px 9px; text-align: center; }
+table.ldata th { background: #f0f0f0; font-weight: normal; }
+table.ldata tr > th:first-child { text-align: left; }
+/* lab practical practice: virtual data collection (js/labsim.js), Riley 12-13 */
+.lsim, .lchk { border: 1px solid #cfd8e6; border-radius: 8px; background: #f9fbfe; padding: 10px 14px 12px; margin: 12px 0 14px; }
+.lsim p, .lchk p { margin: 6px 0; }
+.lsim .lhead, .lchk .lhead { font-weight: bold; color: var(--acc, #1a4fb0); margin: 0 0 6px; }
+.lsim .lnote { font-weight: normal; color: #555; }
+.lscene svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.lsim .lctl, .lchk .lctl { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.lsim button, .lchk button { font: inherit; font-size: 15px; padding: 6px 14px; border-radius: 4px; cursor: pointer; }
+.lsim .pb1, .lchk .pb1 { background: var(--acc, #1a4fb0); color: #fff; border: 1px solid var(--acc, #1a4fb0); font-weight: bold; }
+.lsim .pb2, .lchk .pb2 { background: #fff; color: var(--acc, #1a4fb0); border: 1px solid var(--acc, #1a4fb0); }
+.lsim button:disabled, .lchk button:disabled { opacity: 0.45; cursor: default; }
+.lsim .lhow { text-align: center; color: #444; font-size: 15px; }
+.lsim .lout, .lchk .lres { text-align: center; font-weight: bold; }
+.lsim .lwarn { text-align: center; color: #b3261e; }
+.lsim .lout:empty, .lsim .lwarn:empty, .lchk .lres:empty { display: none; }
+.prob table.ldata input.lcell { width: 4.6em; text-align: center; padding: 2px 4px; border: 1px solid #aaa; border-radius: 3px; background: #fff; }
+.prob table.ldata input.lcell.new { background: #fff3b8; transition: background 0.2s; }
+.prob .lchk input.lin { width: 5em; text-align: center; }
+.ldemo .lval { display: none; }   /* the demo run hides every reading */
+.prob p.lsec { font-weight: bold; color: var(--acc, #1a4fb0); margin: 14px 0 4px; }
+.mmenu.lmenu { max-width: 980px; }
+.mmenu.lmenu a.mrow span { flex: 0 0 380px; }
 table.xy td:nth-child(2) { border-right: 2px solid #555; }
 table.xy td.val.a { background: #e8e8e8; }
 table.xy td.val.q { background: #fdebd3; }
@@ -202,7 +240,8 @@ a.mbtn2:hover { background: #e8eefa; }
 a.mbtn { display: inline-block; padding: 10px 20px; font-size: 17px; font-weight: bold; text-decoration: none; color: #fff; background: var(--acc); border-radius: 4px; }
 a.mbtn:hover { filter: brightness(.88); }
 .mstart .small { margin-left: 6px; }
-.mcards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 1040px; }
+.mcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; max-width: 1100px; }
+.mhead.ucon { background: #5b3a8c; }   /* Riley 12-14: concepts card in the unit row */
 @media (max-width: 760px) { .mcards { grid-template-columns: 1fr; } }
 .mcard { border: 1px solid #bbb; border-radius: 4px; overflow: hidden; }
 .mhead { padding: 10px 14px; color: #fff; font-weight: bold; font-size: 17px; }
@@ -302,7 +341,7 @@ table.periods tr[data-c="ps"] td:first-child { border-left: 6px solid #6a3d9a; }
 
 /* Practice page: problem left, Need help table right (Riley 12-08) */
 .pwrap { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; align-items: start; }
-@media (max-width: 900px) { .pwrap { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .pwrap { grid-template-columns: minmax(0, 1fr); } }
 table.helpbox { width: 100%; border-collapse: collapse; border: 1px solid #ccc; border-top: 4px solid var(--acc); font-size: 15px; background: #fff; }
 table.helpbox caption { text-align: left; font-weight: bold; font-size: 18px; color: var(--acc); padding: 0 0 6px; }
 table.helpbox th { text-align: left; background: var(--tint); padding: 5px 10px; font-size: 14px; }
@@ -357,6 +396,11 @@ table.helpbox ul { margin: 0; padding-left: 18px; } table.helpbox li { margin: 4
 .psp.mc .mcq { margin: 1em 0 1.2em; padding-bottom: .6em; border-bottom: 1px solid #ddd; }
 .psp.mc .mcq .stem .mcfig { margin: .4em 0 .2em 1.6em; }
 .psp.mc .mcq .ask { margin: .2em 0 .2em 1.6em; }
+.psp.mc .mcresume { border: 2px solid #2a7a3b; background: #eef7ef; border-radius: 6px; padding: .5em .9em; margin: .8em 0; }
+.psp.mc .mcresume p { margin: .3em 0; }
+.psp.mc .mcsave { color: #2a7a3b; margin: .4em 0; }
+.psp.mc .mclast { border: 1px solid #bbb; border-radius: 6px; padding: .4em .9em; margin: .8em 0; background: #fafafa; }
+.psp.mc .mclast summary { cursor: pointer; }
 .psp.mc .mco { margin-left: 1.6em; display: flex; flex-direction: column; gap: .25em; }
 .psp.mc .mco label { cursor: pointer; }
 .psp.mc .fb { margin-left: 1.6em; font-weight: bold; }
@@ -417,9 +461,9 @@ table.seq a.topic .sec { margin-right: 2px; }
 .xhelp ul { margin: 4px 0 0; padding-left: 1.3em; }
 .xhelp code { background: #f1f1f1; padding: 0 3px; border-radius: 3px; }
 .xhelp kbd { font-family: Consolas, monospace; font-size: 12px; background: #f6f6f6; border: 1px solid #ccc; border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
-.xwrap + .fb { display: block; margin: 6px 0 0; font-weight: normal; }
-.xwrap + .fb.no { padding: 5px 10px; background: #fdf1ec; color: #8a2c0c; border-left: 4px solid #c2522b; border-radius: 4px; }
-.xwrap + .fb.ok { padding: 5px 10px; background: #e9f6ec; color: #17612b; border-left: 4px solid #2e8b47; border-radius: 4px; font-weight: bold; }
+.xwrap ~ .fb { display: block; margin: 6px 0 0; font-weight: normal; }
+.xwrap ~ .fb.no { padding: 5px 10px; background: #fdf1ec; color: #8a2c0c; border-left: 4px solid #c2522b; border-radius: 4px; }
+.xwrap ~ .fb.ok { padding: 5px 10px; background: #e9f6ec; color: #17612b; border-left: 4px solid #2e8b47; border-radius: 4px; font-weight: bold; }
 .mixbtn { margin: 4px 0 12px; }
 .ptmix { margin: 0 0 8px; }
 /* ranking tasks (Riley 12-08) */
@@ -447,9 +491,24 @@ table.seq a.topic .sec { margin-right: 2px; }
 .mcfig { flex: none; }
 .mcfig svg { max-width: 100%; height: auto; }
 @media (max-width: 760px) { .mcbody { flex-direction: column-reverse; } }
+/* Riley 12-12: after Submit, a worked step answer needs the full width, so its figure moves above the question */
+.tmdone .mctest .mcbody:has(.wsol) { flex-direction: column-reverse; gap: 6px; }
+.tmdone .mctest .mcbody:has(.wsol) > .mcfig svg { max-width: 360px; }
 .mcstem { margin: 4px 0 !important; }
+.lvl { display: inline-block; margin-right: 4px; font-size: 0.8em; letter-spacing: 1px; color: #1a4fb0; white-space: nowrap; vertical-align: 1px; }
+.lvl .off { color: #c9d3e6; }
 .mctest .why { margin: 6px 0 0 22px; padding: 4px 10px; background: #f6f6f6; border-left: 3px solid #999; max-width: 640px; }
 .mctest .why .ok { color: #070; } .mctest .why .no { color: #b00; }
+.mctest .why .morebtns { margin: 10px 0 2px !important; } .mctest .why .morebtns a { margin-left: 8px; }
+.mctest .mlt .mltq { margin: 8px 0 4px; padding: 8px 10px; background: #fff; border: 1px dashed #9fb3da; border-radius: 6px; }
+.mctest .mlt .why { margin-left: 0; background: #f6f6f6; }
+.mctest .mltfig svg { max-width: 100%; height: auto; }
+.mctest .why .wsol { margin: 6px 0 2px; }
+.mctest .why .sstep { margin: 10px 0 2px !important; font-weight: bold; } .mctest .why .sstep span { font-weight: normal; font-style: italic; color: #555; }
+.mctest .why .scm { margin: 4px 0 0 16px !important; color: #555; font-size: 0.93em; }
+.mctest .why .seq { margin: 7px 0 7px 16px !important; overflow-x: auto; overflow-y: hidden; }
+.mctest .why .seq > .katex { white-space: nowrap; } .mctest .why .sr { color: #555; font-size: 0.85em; display: inline-block; }
+.mctest .why .sans { display: inline-block; border: 1.5px solid #1a4fb0; border-radius: 3px; padding: 1px 8px; }
 .mctest .why .chain { margin: 4px 0; } .mctest .why .arr { color: #26489a; padding: 0 2px; }
 .mctest .why .miscon { margin: 6px 0 2px; } .mctest .why .miscon b { color: #b00; } .mctest .why .misline { margin: 0 0 2px; }
 table.uscore { border-collapse: collapse; margin-top: 6px; }
@@ -470,6 +529,14 @@ ol.steps { margin: 4px 0 10px; padding-left: 1.4em; } ol.steps li { margin: 3px 
 .mlist .d { color: #555; flex: 1; }
 .mlist .go { color: var(--acc); font-weight: bold; }
 .mlist .mk { padding: 0 18px 12px 52px; margin-top: -6px; font-size: 15px; }
+.mlist .mrpick { display: flex; align-items: baseline; gap: 14px; padding: 13px 18px; border-top: 1px solid #d6deea; }
+.mlist .mrb { flex: 1; }
+.mvers { display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.mvers a { flex: 1; min-width: 260px; border: 1.5px solid var(--acc); border-radius: 6px; padding: 10px 14px; text-decoration: none; color: inherit; }
+.mvers a:hover { background: var(--tint); }
+.mvers b { display: block; color: var(--acc); }
+.mvers .mbat { display: block; margin-top: 4px; font-size: 14px; color: #666; font-style: italic; }
+.mvers span:not(.lvl):not(.off) { color: #555; }
 .mlist .mk a { font-weight: bold; color: var(--acc); }
 @media (max-width: 600px) { .mlist a.mr { flex-wrap: wrap; } .mlist .d { flex-basis: 100%; padding-left: 34px; } }
 
@@ -620,7 +687,7 @@ table.tres td { padding: 4px 4px; border-bottom: 1px solid #e3e3e3; vertical-ali
 table.tres td.n { white-space: nowrap; font-weight: bold; }
 table.tres tr.ok td.n { color: #2e7d32; } table.tres tr.no td.n { color: #b23b3b; }
 table.tres td.pa { white-space: nowrap; font-size: 13px; }
-@media (max-width: 900px) { .ptest.tdone .pwrap { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .ptest.tdone .pwrap { grid-template-columns: minmax(0, 1fr); } }
 table.tres tr.cur td { background: #eef3fb; } table.tres tr.cur td:first-child a { font-weight: bold; }
 /* Riley 12-10: bigger tests (MC practice, PS tests and practice) put results in a right column after Submit, like Test Prep */
 body.tmdone .tmwrap { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
@@ -727,3 +794,253 @@ b.misc { color: #b00020; } .fb .mtx { font-weight: normal; color: #222; }
 /* Extended Response checks as you go (Riley 12-10) */
 .ptest.pgo:not(.tdone) .tq .btns { display: flex; }
 .ptest.pgo .tq .btns [data-a="check"] { display: inline-block; }
+/* Past AP FRQs index (#apc-frq) */
+.frqctl { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+.frqctl select, .frqctl input[type=search] { font: inherit; padding: 2px 4px; }
+.frqctl input[type=search] { width: 16em; }
+.frqctl #fTopic { max-width: 24em; }
+table.frqidx tr.uhead td { background: var(--tint); font-weight: bold; font-size: 1.1em; padding-top: 10px; }
+table.frqidx tr.thead td { font-weight: bold; color: var(--acc); }
+/* topic search (Riley 12-12): a box at the right of the class tabs, results page #search?q=... */
+.nav1 form.srch { margin: 0 0 5px auto; }
+.nav1 form.srch input { font: inherit; font-size: 15px; padding: 4px 9px; width: 190px; border: 1px solid #888; border-radius: 4px; }
+.nav1 form.srch input:focus { outline: 2px solid var(--acc); outline-offset: 0; }
+.search { max-width: 900px; }
+.schips { margin: 6px 0 14px; }
+.sres { padding: 8px 0 10px; border-bottom: 1px solid #e3e3e3; }
+.sres .shead { font-size: 17px; margin-bottom: 3px; }
+.sres .shead a.topic { font-weight: bold; }
+.sres .shead .small { margin-left: 8px; }
+.sres .sline { margin: 2px 0 0 14px; }
+.sres.gray, .sres.gray .shead { color: #888; }
+@media (max-width: 760px) { .nav1 form.srch { margin-left: 0; width: 100%; } .nav1 form.srch input { width: 100%; box-sizing: border-box; } }
+/* Random FRQ picker on #apc-frq */
+.frqpick { max-width: 46em; }
+.frqunits { display: grid; grid-template-columns: repeat(auto-fill, minmax(19em, 1fr)); gap: 2px 16px; }
+.frqpick button { font: inherit; padding: 3px 12px; }
+.frqcard { border-left: 4px solid var(--acc); background: var(--tint); padding: 6px 12px; margin-top: 8px; }
+.frqunits label { display: flex; gap: 6px; align-items: baseline; }
+details.frqpick summary { cursor: pointer; color: var(--acc); }
+details.frqpick[open] summary { border-bottom: 1px solid #ccc; margin-bottom: 4px; padding-bottom: 4px; }
+
+/* Riley 12-13: lab practice opens one step at a time; after two misses a step offers its part of the solution */
+.prob .lk { display: none; }
+.prob .pstepb { margin: 6px 0 0 8px; font-size: 0.9em; }
+.prob .pstepsol { margin: 8px 0 4px; padding: 6px 12px; border-left: 3px solid var(--acc, #1a4fb0); background: #f6f8fc; }
+.prob .pstepsol.hidden { display: none; }
+.pbtns .lsolw { color: #b3261e; margin-left: 10px; font-size: 0.95em; }
+.mmenu .lhd { display: flex; align-items: baseline; }
+.mmenu .lhd .lall { margin-left: auto; font-weight: bold; font-size: 14px; color: #1a4fb0; text-decoration: none; }
+.mmenu .lhd .lall:hover { text-decoration: underline; }
+.mlist.lways { margin: 6px 0 22px; }
+/* Riley 12-13: worked example of each lab practice problem type (#<cls>-midterm-lab-example.<type>) */
+.prob.wex { padding: 10px 16px 14px; }
+.wex .wpart { margin: 10px 0 14px; }
+.wex .wq { font-weight: bold; margin: 8px 0 2px; }
+.wex .wsol { margin-top: 4px; }
+.wex ul.wopts { margin: 4px 0 4px 6px; padding-left: 18px; }
+.wex ul.wopts li.ok { font-weight: bold; color: #1a6b2f; }
+.wex .lchk input.lin[readonly] { background: #f3f3f3; }
+.pbtns a.pblink { display: inline-block; padding: 6px 14px; border-radius: 4px; text-decoration: none; font-size: 15px; }
+.mmenu .lrow { display: flex; align-items: center; border-top: 1px solid #e2e2e2; }
+.mmenu .lrow a.mrow { flex: 1 1 auto; border-top: 0; min-width: 0; }
+.mmenu .lrow a.lexl { flex: 0 0 auto; align-self: stretch; display: flex; align-items: center; padding: 0 14px; border-left: 1px solid #e2e2e2; font-size: 14px; font-weight: bold; color: #1a4fb0; text-decoration: none; white-space: nowrap; }
+.mmenu .lrow a.lexl:hover { background: #f1f5fc; text-decoration: underline; }
+@media (max-width: 700px) { .mmenu .lrow { flex-wrap: wrap; } .mmenu .lrow a.lexl { padding: 0 14px 10px; border-left: 0; } }
+/* Riley 12-13: each lab practice problem defines every symbol */
+table.lvars { border-collapse: collapse; margin: 8px 0 6px; font-size: 15px; }
+table.lvars th, table.lvars td { border: 1px solid #c8c8c8; padding: 4px 10px; text-align: left; vertical-align: middle; }
+table.lvars th { background: #f0f3f9; font-weight: bold; font-size: 14px; }
+table.lvars td.vsym { text-align: center; color: #1a4fb0; font-size: 16px; white-space: nowrap; }
+table.lvars td.vval { white-space: nowrap; }
+table.lvars td.vval i { color: #555; }
+.prob p.ltarget { margin: 4px 0 8px; }
+/* Riley 12-14: lab practice matches the station sheets: honors "Solve" sits under its derivation's letter */
+.part.pjoin, .wpart.pjoin { margin-left: 26px; }
+.lchk .lhead .ltgt { font-weight: normal; color: #444; }
+
+/* Riley 12-14: Concepts and Misconceptions (js/concepts.js). Calm pages: one column, one unit at a time. */
+.con { --cbg: #fff; --cblue: #1a4fb5; --cred: #c00; --cgrn: #08713a; --cline: #999; --ctint: #e6edfb; max-width: 900px; }
+.con h2 { font-size: 21px; margin: 14px 0 4px; }
+.con .sub { max-width: 760px; }
+.cupick { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; }
+.con .cb { font: inherit; font-size: 16px; min-height: 44px; padding: 6px 14px; border: 1px solid #999; background: #fff; color: #000; border-radius: 3px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.con a.cb.on { border-color: var(--cgrn); color: var(--cgrn); font-weight: bold; background: #eaf7ef; }
+.con .cb:disabled { cursor: default; }
+.con .cb.cyes { border-color: var(--cgrn); color: var(--cgrn); font-weight: bold; }
+.con .cb.cno { border-color: var(--cred); color: var(--cred); font-weight: bold; }
+.con .cb.cright { border-color: var(--cgrn); background: #eaf7ef; }
+.con .cb.cwrong { border-color: var(--cred); background: #fdecec; }
+.cok { color: var(--cgrn); font-weight: bold; }
+.cbad { color: var(--cred); font-weight: bold; }
+.cmis { color: var(--cred); }
+.chide, .coff { display: none; }
+.cbtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.cmore { margin-top: 18px; font-size: 15px; }
+/* Big ideas */
+.clist { max-width: 780px; }
+.crow { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 22px; align-items: center; padding: 16px 0; border-bottom: 1px solid #ddd; }
+.crow:last-child { border-bottom: 0; }
+.con svg[role="img"] { width: 100%; height: auto; display: block; }
+.ctx p { margin: 0 0 6px; }
+.ctx .cmis { font-size: 15px; margin-top: 4px; }
+.ceqs { margin: 6px 0 2px; padding: 2px 10px; border-left: 3px solid var(--cblue); line-height: 2.1; }
+.cnote { font-size: 14px; color: #555; }
+/* Misconception Check (Riley 12-15: cleaner cards, bigger diagrams beside "The physics") */
+.cmcard { border: 1px solid #cfcfcf; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.06); margin: 0 0 18px; padding: 14px 20px 16px; background: #fff; }
+.cnum { margin: 0; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: #666; }
+.cclaim { font-size: 21px; margin: 4px 0 10px; line-height: 1.35; }
+.con .cbtns .cb { min-width: 104px; justify-content: center; border-radius: 6px; }
+.con .cb:not(:disabled):hover { background: #f2f4f8; }
+/* the picture shows the answer, so it lives inside the hidden answer (Riley 12-14) */
+.cagr { margin: 12px 0 10px; padding: 8px 12px; border-radius: 6px; background: #eaf7ef; }
+.cagr:has(.cbad) { background: #fdecec; }
+.cphys { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; align-items: center; margin: 6px 0 4px; }
+.cpic { border: 1px solid #e2e2e2; border-radius: 6px; padding: 10px; background: #fff; }
+.cphys > div > b { display: block; font-size: 17px; margin-bottom: 2px; }
+.cchain { margin: 6px 0; padding: 0; list-style: none; }
+.cchain li { margin: 5px 0; }
+.cchain li + li::before { content: "→ "; color: var(--cblue); font-family: system-ui, sans-serif; font-weight: bold; }
+.ctest { margin-top: 14px; padding: 12px 14px; background: #f5f7fb; border-radius: 6px; }
+.cchoices { display: grid; gap: 6px; margin: 8px 0; }
+.con .cchoices .cb { display: block; text-align: left; border-radius: 6px; border-color: #bbb; }
+.cnextrow { margin: 8px 0 2px; }
+.chelp { margin: 8px 0 0; font-size: 15px; }
+/* one card at a time (Riley 12-15) */
+.cnextcard { margin: 14px 0 0; text-align: right; }
+.cnav { display: flex; align-items: center; gap: 14px; margin: 8px 0 12px; }
+.cpos { display: flex; gap: 6px; flex-wrap: wrap; }
+.cdot { width: 10px; height: 10px; border-radius: 50%; background: #d6d6d6; display: inline-block; }
+.cdot.done { background: var(--cgrn); }
+.cdot.on { outline: 2px solid var(--cblue); outline-offset: 2px; }
+/* Always, Sometimes, Never */
+.casn { display: grid; gap: 14px; margin: 10px 0; }
+.cq { border: 1px solid #cfcfcf; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.06); padding: 12px 20px 14px; }
+.cq .cstmt { font-size: 19px; margin: 4px 0 6px; line-height: 1.35; }
+.cq .cfb:not(:empty) { margin-top: 10px; }
+.cscore { position: sticky; top: 0; background: #fff; padding: 6px 0; border-bottom: 1px solid #ddd; font-size: 18px; font-weight: bold; z-index: 2; margin: 4px 0; }
+.cfigs { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0 2px; }
+.cfig { border: 1px solid #e2e2e2; border-radius: 6px; background: #fff; padding: 8px 10px; width: 250px; text-align: center; font-size: 15px; }
+.cfig b { display: block; margin-bottom: 4px; }
+@media (max-width: 700px) { .cphys { grid-template-columns: minmax(0, 1fr); } .cpic { max-width: 280px; } .cmcard, .cq { padding: 12px 14px; } }
+@media (max-width: 600px) { .crow { grid-template-columns: minmax(0, 1fr); gap: 6px; } .crow svg { max-width: 240px; } }
+@media print { .con-ideas .coff { display: block; } .cunit + .cunit { break-before: page; } .cupick, .cmore, .con-ideas .cmore + p { display: none; } .crow { break-inside: avoid; } }
+.mcards a.mrow { flex-wrap: wrap; row-gap: 2px; }
+.mcards a.mrow span { white-space: nowrap; }
+.mcards a.mrow small { order: 3; flex-basis: 100%; }
+.mcards a.mrow b { order: 2; }
+/* worked example: the zoomed-in reading behind each sample measurement (Riley 12-14) */
+.lsim .lzooms { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center; margin: 4px 0 10px; }
+.lsim .lzooms figure { margin: 0; text-align: center; }
+.lsim .lzooms svg { display: block; max-width: 100%; height: auto; }
+.lsim .lzooms figcaption { font-size: 14px; color: #333; margin-top: 4px; }
+/* lab practice (Riley 12-14): one box plays the demo once, then collects the data */
+.lsim.lwatch .lctl-data, .lsim.lwatch table.ldata, .lsim.lwatch .lval, .lsim.lwatch .lswg { display: none; }
+.lsim.lcollect:not(.lwatch) .lctl-demo { display: none; }
+/* every part of a lab problem shows at once, each with its own Check, then its own Show solution */
+.part .pbar { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 8px; vertical-align: middle; }
+.xrow { display: flex; align-items: center; gap: 8px; max-width: 100%; }
+.xrow .mbox { flex: 0 1 560px; min-width: 0; }
+.xrow .pbar { margin-left: 4px; flex: none; }
+.part .pb1, .part .pb2 { font: inherit; font-size: 14px; padding: 3px 12px; border-radius: 4px; cursor: pointer; }
+.part .pb1 { background: var(--acc, #1a4fb0); color: #fff; border: 1px solid var(--acc, #1a4fb0); font-weight: bold; }
+.part .pb2 { background: #fff; color: var(--acc, #1a4fb0); border: 1px solid var(--acc, #1a4fb0); }
+.part > .pstepb { display: block; margin: 6px 0 0; }
+.part .pstepsol { margin: 8px 0 4px; }
+/* Riley 12-14: the midterm's two parts (from the board) under the exam date */
+.mparts { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; max-width: 1040px; margin: 4px 0 8px; }
+@media (max-width: 760px) { .mparts { grid-template-columns: 1fr; } }
+.mpart { border: 1.5px solid var(--acc); border-radius: 6px; overflow: hidden; background: #fff; }
+.mph { padding: 9px 16px; background: var(--acc); color: #fff; font-weight: bold; font-size: 18px; }
+.mph span { display: block; font-size: 12px; font-weight: normal; opacity: .9; text-transform: uppercase; letter-spacing: .5px; }
+.mpart { display: flex; flex-direction: column; }
+.mpb { padding: 10px 16px 12px; flex: 1; display: flex; flex-direction: column; }
+.mpb p { margin: 0 0 8px; }
+.mpb p.mpw { font-weight: bold; font-size: 17px; }
+.mpb ul { margin: 0 0 8px; padding: 0; list-style: none; }
+.mdots li { display: flex; align-items: baseline; gap: 10px; margin: 5px 0; }
+.mdots .lvl { flex: none; margin: 0; font-size: 1em; }
+a.mpgo { margin-top: auto; padding-top: 6px; font-weight: bold; color: var(--acc); }
+.mpvers { margin-top: auto; padding-top: 10px; flex-direction: column; gap: 10px; }
+.mpvers a { min-width: 0; flex: none; }
+/* Riley 12-15: Midterm Review start = plain text with links */
+.mid ul.mtext { margin: 14px 0 4px; padding-left: 22px; line-height: 1.6; }
+.mid ul.mtext li { margin: 4px 0; }
+.mid ul.mtext a { color: var(--acc); font-weight: bold; }
+.msta li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 7px 0; border-top: 1px solid #e2e2e2; }
+.msta li:first-child { border-top: 0; padding-top: 2px; }
+.msta li b::before { content: "\2192\00a0"; color: var(--acc); font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif; font-weight: normal; }
+.msta li > a { margin-left: auto; font-weight: bold; color: var(--acc); white-space: nowrap; }
+.msta li > span { flex-basis: 100%; padding-left: 1.3em; font-size: 15px; color: #444; }
+.msta li > span a { color: var(--acc); }
+.mpb p.mpat { margin: 6px 0 2px; font-weight: bold; }
+.mstar li { margin: 3px 0; padding-left: 1.3em; text-indent: -1.3em; }
+.mstar li::before { content: "★ "; color: var(--acc); }
+details.spmore{margin:12px 0;font-size:15px}
+details.spmore summary{cursor:pointer;color:var(--acc,#1a4fb0);font-weight:bold}
+.spdays{margin-top:10px}
+.hub.sp1{grid-template-columns:repeat(3,1fr)}
+@media (max-width:820px){.hub.sp1{grid-template-columns:1fr}}
+/* Riley 12-14: colored card headers all the same height (room for a two-line title) */
+.mcards .mhead { min-height: 88px; box-sizing: border-box; }
+@media (max-width: 760px) { .mcards .mhead { min-height: 0; } }
+.hub.sp1 p.crsub{margin:10px 0 2px;font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.05em;color:#555}
+.hub.sp1 p.crsub:first-of-type{margin-top:0}
+.hub.sp1 p.crmix{margin:0 0 6px;font-weight:bold}
+.wxb details{border-bottom:1px solid #e2e2e2;padding:6px 0}
+.wxb summary{cursor:pointer;font-weight:bold;font-size:15px}
+.wxb ul{margin:6px 0 2px;padding-left:20px}
+@media (max-width: 600px) { .mlist.mfiles .d { padding-left: 0; } .mlist.mfiles .go { display: none; } }
+/* a direction picked from a list after the angle (lab practice walk, Riley 12-14) */
+.part select.pdir { font: inherit; font-size: 0.95em; padding: 4px 6px; margin-left: 4px; border: 1px solid #9aa7bd; border-radius: 6px; background: #fff; }
+.mid .mpb ul.mtext { list-style: none; padding-left: 0; margin-top: 16px; }
+.mid p.mguide { margin: 6px 0 4px; }
+.mid p.mguide a { color: var(--acc); font-weight: bold; }
+.mid ul.mtext .mkeys2 { padding-left: 22px; font-size: 0.85em; line-height: 1.5; }
+.mid ul.mtext .mkeys2 a { font-weight: normal; }
+.mid ul.mtext li { font-weight: bold; color: var(--acc); }
+.mid ul.mtext .mkeys2 { font-weight: normal; }
+.mid .mpb ul.mtext li + li { margin-top: 12px; }
+/* Riley 12-15: grouped part boxes */
+.mid .mgrp { margin-top: 18px; }
+.mid .mgrp h4 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #667; font-weight: normal; }
+.mid .mgrp .mmain a { font-weight: bold; color: var(--acc); font-size: 1.08em; }
+.mid .mgrp .mkeys2 { padding-left: 0; margin-top: 2px; font-size: .88em; }
+.mid .mline { margin: 6px 0 0; font-size: .95em; }
+.mid details.mquick { margin-top: 4px; }
+.mid details.mquick summary { cursor: pointer; color: var(--acc); }
+.mid .mgrp .mkeys2 a, .mid ul.mtext .mkeys2 a { color: var(--acc); }
+.mid .mqm { margin-top: 18px; background: var(--tint); border-left: 4px solid var(--acc); border-radius: 6px; padding: 12px 16px; }
+.mid .mqm h4 { margin: 0 0 6px; font-size: 1em; color: var(--acc); }
+.mid .mqm ul { margin: 0; padding-left: 20px; columns: 2; column-gap: 24px; }
+.mid .mqm li { margin: 3px 0; break-inside: avoid; }
+.mid .mqm a { color: var(--acc); }
+@media (max-width: 600px) { .mid .mqm ul { columns: 1; } }
+.mid .mqm ul { list-style: disc; } .mid .mqm li { margin-top: 0; }
+.mid details.mquick summary { font-weight: bold; }
+.mid details.mquick ul { margin: 6px 0 0; padding-left: 22px; }
+.mid details.mquick a { color: var(--acc); }
+/* Optional practice timer (Riley 12-15, js/timer.js) */
+.ptimer:empty, .ptpill[hidden] { display: none !important; }
+.ptbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 8px 0 12px; padding: 8px 12px; border: 1px solid #d6dbe4; border-radius: 6px; background: #f7f9fc; max-width: 760px; }
+.ptbar button { font: inherit; padding: 3px 12px; cursor: pointer; }
+.ptbar select { font: inherit; padding: 2px 4px; }
+.ptbar .small { color: #555; }
+button.linkish { background: none; border: none; color: var(--acc, #1a4fb0); text-decoration: underline; padding: 0 4px !important; }
+.ptup { margin: -4px 0 12px; padding: 6px 12px; border-left: 4px solid #b23b3b; background: #fdf1f1; max-width: 760px; }
+table.ptlog { margin: -4px 0 12px; font-size: 14px; }
+table.ptlog .ok { color: #2e7d32; } table.ptlog .no { color: #b23b3b; }
+.ptpill { position: fixed; left: 12px; bottom: 12px; z-index: 30; display: flex; align-items: center; gap: 8px; padding: 3px 6px 3px 10px; border-radius: 16px; background: #fff; border: 1.5px solid var(--acc, #1a4fb0); box-shadow: 0 1px 5px rgba(0,0,0,.18); font-size: 12px; }
+.ptpill .pttime { font-size: 15px; font-weight: bold; font-variant-numeric: tabular-nums; }
+.ptpill .ptlbl { display: none; }
+.ptpill .ptpace { font-size: 12px; color: #2e7d32; } .ptpill .ptpace.behind { color: #b23b3b; }
+.ptpill .ptbtns button { font: inherit; font-size: 11px; padding: 0 6px; cursor: pointer; border-radius: 10px; }
+.ptpill.warn { border-color: #c25a00; } .ptpill.warn .pttime { color: #c25a00; }
+.ptpill.low, .ptpill.up { border-color: #b23b3b; background: #fdf1f1; } .ptpill.low .pttime, .ptpill.up .pttime { color: #b23b3b; }
+.ptpill.paused .pttime { opacity: .5; }
+.pttime-res { margin: 6px 0; font-size: 14px; }
+@media print { .ptpill, .ptimer { display: none !important; } }
+@media (max-width: 600px) { .ptpill { left: 6px; bottom: 6px; } .ptpill .ptpace { display: none; } }
+/* Riley 12-15: Learn it links same size, one-line description */
+.mid .mgrp .mpair { margin: 2px 0 8px; }
+.mid .mgrp .mpair span { display: block; font-size: .88em; color: #555; font-weight: normal; }

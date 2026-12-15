@@ -39,20 +39,34 @@
   const qg = (s, u) => `${s}${u}`; // a given, already formatted
 
   // x/y table. rows: [symbolTeX, valueTeX, kind] kind: "a" always true, "q" from the question, "g" goal, "" unknown
-  function xyTable(xRows, yRows, tRow) {
-    const cell = r => {
-      if (!r) return "<td></td><td></td>";
-      const [s, v, k] = r;
-      return `<td class="sym">$${s}$</td><td class="val ${k || ""}">${v ? "$" + v + "$" : ""}</td>`;
-    };
-    const n = Math.max(xRows.length, yRows.length);
+  // Riley 12-14: "showing all the variables even if they're not used. It helps for them to see the variables we care about and
+  // don't care about." Every kinematics table lists the full set in the class order; a variable the problem doesn't need stays blank.
+  const FULL = { x: ["x_i", "x_f", "v_{ix}", "v_{fx}", "a_x"], y: ["y_i", "y_f", "v_{iy}", "v_{fy}", "a_y"],
+    x1: ["x_i", "x_f", "v_i", "v_f", "a", "t"], y1: ["y_i", "y_f", "v_i", "v_f", "a", "t"] };
+  const fullRows = (rows, order) => [...order.map(s => rows.find(r => r && r[0] === s) || [s, "", ""]), ...rows.filter(r => r && !order.includes(r[0]))];
+  const XY_KEY = `<div class="xy-key"><span class="k a"></span>always true <span class="k q"></span>from the question <span class="k g"></span>goal</div>`;
+  const xyCell = r => {
+    if (!r) return "<td></td><td></td>";
+    const [s, v, k] = r;
+    return `<td class="sym">$${s}$</td><td class="val ${k || ""}">${v ? "$" + v + "$" : ""}</td>`;
+  };
+  function xyTable(xRows, yRows, tRow, opt = {}) {
+    const X = fullRows(xRows, FULL.x), Y = fullRows(yRows, FULL.y), T = tRow || ["", ""];
+    const n = Math.max(X.length, Y.length);
     let rows = "";
-    for (let i = 0; i < n; i++) rows += `<tr>${cell(xRows[i])}${cell(yRows[i])}</tr>`;
-    const t = tRow
-      ? `<tr class="trow"><td class="sym">$t$</td><td class="val ${tRow[1]}" colspan="3">${tRow[0] ? "$" + tRow[0] + "$" : ""}</td></tr>`
-      : "";
+    for (let i = 0; i < n; i++) rows += `<tr>${xyCell(X[i])}${xyCell(Y[i])}</tr>`;
+    const t = `<tr class="trow"><td class="sym">$t$</td><td class="val ${T[1] || ""}" colspan="3">${T[0] ? "$" + T[0] + "$" : ""}</td></tr>`;
     return `<table class="xy"><thead><tr><th colspan="2">x-world</th><th colspan="2">y-world</th></tr></thead><tbody>${rows}${t}</tbody></table>
-      <div class="xy-key"><span class="k a"></span>always true <span class="k q"></span>from the question <span class="k g"></span>goal</div>`;
+      ${opt.key === false ? "" : XY_KEY}`;
+  }
+  // one motion along a line (x, or y when the rows use y_i): x_i, x_f, v_i, v_f, a, t
+  const varTable = (title, rows) => `<table class="xy"><thead><tr><th colspan="2">${title}</th></tr></thead><tbody>${
+    fullRows(rows, rows.some(r => r && r[0] === "y_i") ? FULL.y1 : FULL.x1).map(r => `<tr>${xyCell(r)}</tr>`).join("")}</tbody></table>${XY_KEY}`;
+  // two objects (or two parts of one trip) side by side, each with the full set of variables
+  function pairTable(aTitle, aRows, bTitle, bRows) {
+    const y = [...aRows, ...bRows].some(r => r && r[0] === "y_i"), A = fullRows(aRows, y ? FULL.y1 : FULL.x1), B = fullRows(bRows, y ? FULL.y1 : FULL.x1);
+    return `<table class="xy"><thead><tr><th colspan="2">${aTitle}</th><th colspan="2">${bTitle}</th></tr></thead><tbody>${
+      A.map((r, i) => `<tr>${xyCell(r)}${xyCell(B[i])}</tr>`).join("")}</tbody></table>${XY_KEY}`;
   }
 
   const num = (ask, sym, unit, value, extra = {}) => ({ type: "num", ask, sym, unit, value, ...extra });
@@ -540,7 +554,7 @@
           ["Split, then fill the table", S.say(hSplit) + xyTable(
             [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", qg(vs, U.ms), "q"], ["a_x", "0", "a"]],
             [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
-            ["?", ""])],
+            ["?", "g"])],
           ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The goal $x_f$ needs that $t$."],
           ["Kinematic equations", KIN()],
         ]),
@@ -573,7 +587,7 @@
           ["Split, then fill the table", S.say(hSplit) + xyTable(
             [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", qg(sf(v), U.ms), "q"], ["a_x", "0", "a"]],
             [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
-            ["?", ""])],
+            ["?", "g"])],
           ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. Then the x-world gives $x_f$."],
           ["Kinematic equations", KIN()],
         ]),
@@ -604,7 +618,7 @@
             ["Split, then fill the table", S.say(hSplit) + xyTable(
               [["x_i", "0", "q"], ["x_f", qg(xs, U.m), "q"], ["v_{ix}", "?", "g"], ["a_x", "0", "a"]],
               [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
-              ["?", ""])],
+              ["?", "g"])],
             ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The x-world only has $x_i$ and $x_f$, so it needs that $t$ to give $v_{ix}$."],
             ["Kinematic equations", KIN()],
           ]),
@@ -629,7 +643,7 @@
           ["Split, then fill the table", S.say(hSplit) + xyTable(
             [["x_i", "0", "q"], ["x_f", qg(xs, U.m), "q"], ["v_{ix}", qg(vs, U.ms), "q"], ["a_x", "0", "a"]],
             [["y_i", "?", "g"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
-            ["?", ""])],
+            ["?", "g"])],
           ["Plan", "Which world has three knowns? This time the x-world ($x_i$, $x_f$, $v_{ix}$), so it gives $t$. Then the y-world gives $y_i$."],
           ["Kinematic equations", KIN()],
         ]),
@@ -650,7 +664,7 @@
     const table = xyTable(
       [["x_i", "0", "q"], ["v_{ix}", qg(vs, U.ms), "q"], ["v_{fx}", "?", "g"], ["a_x", "0", "a"]],
       [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", "0", "q"], ["v_{fy}", "?", "g"], ["a_y", "-9.8" + U.ms2, "a"]],
-      ["", ""]);
+      general ? ["?", "g"] : ["", ""]);
     const setup = plan => S.setup([
       ["Set up", hSetup(c.end)],
       ["Split, then fill the table", S.say(hSplit) + table],
@@ -760,7 +774,7 @@
           ["Split, then fill the table", vecFig(th, vs) + splitLines(vs, th, vix, viy) + xyTable(
             [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", q(vix, U.ms), "q"], ["a_x", "0", "a"]],
             [["y_i", "0", "q"], ["y_f", "0", "q"], ["v_{iy}", q(viy, U.ms), "q"], ["a_y", "-9.8" + U.ms2, "a"]],
-            ["?", ""])],
+            ["?", "g"])],
           ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. The top is where $v_{fy} = 0$, which gives $y_{max}$. The x-world needs $t$ for the range."],
           ["Kinematic equations", KIN()],
         ]),
@@ -840,9 +854,9 @@
         S.setup([
           ["Set up", `Origin on ${c.end.replace(/ below$/, "")} below the launch point, up and forward are +.${below ? " Aimed below the horizontal, so $v_{iy}$ is negative." : ""}`],
           ["Split, then fill the table", vecFig(sth, vs) + splitLines(vs, th, vix, viy, below) + xyTable(
-            [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", q(vix, U.ms), "q"], ["a_x", "0", "a"]],
-            [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", q(viy, U.ms), "q"], ["v_{fy}", "", ""], ["a_y", "-9.8" + U.ms2, "a"]],
-            ["?", ""])],
+            [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", q(vix, U.ms), "q"], ["v_{fx}", q(vix, U.ms), "a"], ["a_x", "0", "a"]],
+            [["y_i", qg(hs, U.m), "q"], ["y_f", "0", "q"], ["v_{iy}", q(viy, U.ms), "q"], ["v_{fy}", "?", ""], ["a_y", "-9.8" + U.ms2, "a"]],
+            ["?", "g"])],
           ["Plan", "Which world has three knowns? The y-world ($y_i$, $y_f$, $v_{iy}$), so it gives $t$. Then the x-world gives $x_f$, and the y-world velocity equation gives $v_{fy}$."],
           ["Kinematic equations", KIN()],
         ]),
@@ -879,9 +893,9 @@
           S.setup([
             ["Set up", "Origin at the launch point, up and forward are +. Level ground, so $y_i = y_f = 0$."],
             ["Split, then fill the table", S.say("The launch speed is unknown, so split it in symbols:") + S.lines([`v_{ix} = v_i\\cos\\theta`, `v_{iy} = v_i\\sin\\theta`]) + xyTable(
-              [["x_i", "0", "q"], ["x_f", qg(Rs, U.m), "q"], ["v_{ix}", "v_i\\cos\\theta", "q"], ["a_x", "0", "a"]],
-              [["y_i", "0", "q"], ["y_f", "0", "q"], ["v_{iy}", "v_i\\sin\\theta", "q"], ["a_y", "-9.8" + U.ms2, "a"]],
-              ["?", ""])],
+              [["x_i", "0", "q"], ["x_f", qg(Rs, U.m), "q"], ["v_{ix}", "v_i\\cos\\theta", ""], ["a_x", "0", "a"]],
+              [["y_i", "0", "q"], ["y_f", "0", "q"], ["v_{iy}", "v_i\\sin\\theta", ""], ["a_y", "-9.8" + U.ms2, "a"]],
+              ["?", "g"])],
             ["Plan", "No world has three numbers. Both worlds share $t$ and $v_i$: get $t$ in terms of $v_i$ from the y-world, then put it into the x-world."],
             ["Kinematic equations", KIN()],
           ]),
@@ -906,12 +920,15 @@
       parts: [num("Vertical launch velocity", "v_{iy}", U.ms, viy), num("Launch speed", "v_i", U.ms, v), num("How far she travels horizontally", "x_f", U.m, x)],
       steps: [
         S.setup([
-          ["Set up", "Origin at the take-off point, up and forward are +. Use the trip up to the top."],
-          ["Split, then fill the table", S.say("The launch speed is unknown, so the split waits until $v_{iy}$ is known.") + xyTable(
-            [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", "", ""], ["a_x", "0", "a"]],
+          ["Set up", "Origin at the take-off point, up and forward are +. Two tables: the trip up (take-off to the top), then the whole trip (take-off to landing)."],
+          ["Split, then fill the tables", S.say("The launch speed is unknown, so the split waits until $v_{iy}$ is known. <b>Trip up</b> (take-off to the top):") + xyTable(
+            [["x_i", "0", "q"], ["a_x", "0", "a"]],
             [["y_i", "0", "q"], ["y_f", qg(Hs, U.m) + "\\text{ (top)}", "q"], ["v_{iy}", "?", "g"], ["v_{fy}", "0 \\text{ (top)}", "a"], ["a_y", "-9.8" + U.ms2, "a"]],
-            ["", ""])],
-          ["Plan", "Which world has three knowns? The y-world for the trip up ($y_i$, $y_f$, $v_{fy} = 0$ at the top), so the v² equation gives $v_{iy}$. The launch triangle gives $v_i$ and $v_{ix}$."],
+            ["", ""], { key: false }) + S.say("<b>Whole trip</b> (take-off to landing). She lands at the height she started, so $y_f = 0$:") + xyTable(
+            [["x_i", "0", "q"], ["x_f", "?", "g"], ["v_{ix}", "v_i\\cos\\theta", ""], ["a_x", "0", "a"]],
+            [["y_i", "0", "q"], ["y_f", "0", "q"], ["v_{iy}", "\\text{from (a)}", ""], ["a_y", "-9.8" + U.ms2, "a"]],
+            ["?", ""])],
+          ["Plan", "Trip up: the y-world has three knowns ($y_i$, $y_f$, $v_{fy} = 0$ at the top), so the v² equation gives $v_{iy}$. The launch triangle gives $v_i$ and $v_{ix}$. Whole trip: the y-world gives $t$, then the x-world gives $x_f$."],
           ["Kinematic equations", KIN()],
         ]),
         S.part(0, "Vertical launch velocity"),
@@ -921,8 +938,12 @@
         S.say("$v_{iy}$ is the side opposite $\\theta$ in the launch triangle:"),
         S.lines([`v_{iy} = v_i\\sin\\theta`, `v_i = \\dfrac{v_{iy}}{\\sin\\theta}`, `v_i = \\dfrac{${sf(viy)}}{\\sin ${th}^\\circ}`, `v_i = ${q(v, U.ms)}`]),
         S.part(2, "Horizontal distance"),
-        S.say("Split for $v_{ix}$. On level ground the whole trip takes twice the trip up, so use the level-ground time:"),
-        S.lines([`v_{ix} = v_i\\cos\\theta`, `v_{ix} = (${sf(v)})\\cos ${th}^\\circ = ${q(vix, U.ms)}`, `t = \\dfrac{-2v_{iy}}{a_y}`, `t = \\dfrac{-2(${sf(viy)})}{-9.8} = ${q(t, U.s)}`, `x_f = v_{ix}t`, `x_f = (${sf(vix)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
+        S.say("Split for $v_{ix}$:"),
+        S.lines([`v_{ix} = v_i\\cos\\theta`, `v_{ix} = (${sf(v)})\\cos ${th}^\\circ = ${q(vix, U.ms)}`]),
+        S.say("Use the whole-trip table. In the y-world $y_i = y_f = 0$, so the position equation gives the time in the air:"),
+        S.lines([`y_f = \\tfrac{1}{2}a_y t^2 + v_{iy}t + y_i`, `0 = \\tfrac{1}{2}a_y t^2 + v_{iy}t`, `t = \\dfrac{-2v_{iy}}{a_y}`, `t = \\dfrac{-2(${sf(viy)})}{-9.8} = ${q(t, U.s)}`]),
+        S.say("Now $t$ is known. Use the x-world equation:"),
+        S.lines([`x_f = v_{ix}t`, `x_f = (${sf(vix)})(${sf(t)})`, `x_f = ${q(x, U.m)}`]),
       ],
     };
   }
@@ -946,5 +967,5 @@
     cliffAngled: { name: "Angled Launch: From a Height", gen: cliffAngled },
     workBackward: { name: "Angled Launch: Work Backward", gen: workBackward },
   };
-  window.PRACTICE_UTIL = { sf };
+  window.PRACTICE_UTIL = { sf, xyTable, varTable, pairTable, fullRows };
 })();

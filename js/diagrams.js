@@ -244,6 +244,10 @@
     return svg(ground(5, 275, 146) + obj(20, kg(back)) + line(96, 118, 140, 118) + obj(140, kg(front)) + arrow(216, 118, 268, 118) + t(242, 106, F == null ? "F" : F === "F" ? "<tspan font-style=\"italic\">F</tspan>" : `${F} N`, { s: 12 }) +
       t(118, 110, "string", { s: 10 }) + (note ? t(140, 170, note, { s: 12 }) : ""), W, 180);
   };
+  // book on top of a box, rope pulls the box right on a frictionless floor (setup only: no friction arrows)
+  D.stacked = () => svg(ground(5, 275, 146) + box(50, 96, 120, 50, "box") + box(78, 70, 64, 26, "book") +
+    line(170, 121, 228, 121) + arrow(228, 121, 266, 121) + t(214, 112, "rope", { s: 11 }) +
+    arrow(60, 40, 120, 40, { c: "#1a4fb0" }) + t(132, 44, "a", { i: 1, c: "#1a4fb0", a: "start" }) + t(140, 170, "frictionless floor", { s: 12 }), W, 180);
   // two identical tables: A rolls off at vA, B rolls off slower (or is dropped from rest)
   D.twoTables = ({ drop = false }) => {
     const tbl = (x, lab) => `<rect x="${x}" y="60" width="70" height="10" fill="#ddd" stroke="#000"/>` + line(x + 8, 70, x + 8, 160, { w: 3 }) + line(x + 62, 70, x + 62, 160, { w: 3 }) + `<circle cx="${x + 64}" cy="53" r="6" fill="#000"/>` + t(x + 30, 48, lab, { s: 13 });
