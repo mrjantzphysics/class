@@ -80,7 +80,7 @@
       title: "Work: Skid Marks",
       intro: `After a crash on a level road, police measure skid marks ${d} m long. The coefficient of kinetic friction between the tires and the road is ${sf(mu)}. Calculate the car's speed when it started to skid. Then determine the factor by which the skid would be longer if the car had been going ${n} times as fast.` + psCredit("3.1–3.2", "3.2 #4 and #6"),
       parts: [num("Speed at the start of the skid", "v", U.ms, v), num("Factor for the skid length", "d_2/d_1", "", n * n, { traps: [[n, "Stopping distance depends on $v^2$."]] })],
-      steps: [S.say("Work–energy theorem, with friction the only force doing work:"), L([`-\\mu_k mgd = 0 - \\tfrac{1}{2}mv^2`, `v = \\sqrt{2\\mu_k gd} = \\sqrt{2(${sf(mu)})(10)(${d})} = ${q(v, U.ms)}`]),
+      steps: [S.say("Work–energy theorem, with friction the only force doing work:"), L([`K_i + U_i - W_f = K_f + U_f`, `-\\mu_k mgd = 0 - \\tfrac{1}{2}mv^2`, `v = \\sqrt{2\\mu_k gd} = \\sqrt{2(${sf(mu)})(10)(${d})} = ${q(v, U.ms)}`]),
         S.say(`$d = \\dfrac{v^2}{2\\mu_k g}$, which doesn't depend on mass. ${n} times the speed gives ${n * n} times the distance.`)],
     };
   }
@@ -97,7 +97,7 @@
       title: "Springs: Launcher Speeds",
       intro: `A spring launcher ($k = ${k}$ N/m) is compressed ${sf(x0 * 100)} cm against a ${sf(m)} kg cart on a level track with negligible friction, then released.` + psCredit("3.3–3.4", "3.3 #4"),
       parts: [num("Speed when the cart leaves the spring", "v", U.ms, v1), num(`Speed when the spring is still compressed ${sf(f * x0 * 100)} cm`, "v", U.ms, v2, { traps: [[f * v1, "Use the work done by the spring from $x_i$ to $x_f$: $\\tfrac{1}{2}k(x_i^2 - x_f^2)$."]] }), num("Launch speed if compressed twice as far", "v", U.ms, 2 * v1)],
-      steps: [L([`\\tfrac{1}{2}mv^2 = \\tfrac{1}{2}kx_0^2 \\Rightarrow v = x_0\\sqrt{\\dfrac{k}{m}} = ${q(v1, U.ms)}`, `\\tfrac{1}{2}mv^2 = \\tfrac{1}{2}k\\left(x_0^2 - x^2\\right) = \\tfrac{1}{2}(${k})(${sf(x0)}^2 - ${sf(f * x0)}^2)`, `v = ${q(v2, U.ms)}`]), S.say("Launch speed is proportional to the compression, so twice the compression gives twice the speed.")],
+      steps: [L([`K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}mv^2 = \\tfrac{1}{2}kx_0^2 \\Rightarrow v = x_0\\sqrt{\\dfrac{k}{m}} = ${q(v1, U.ms)}`, `\\tfrac{1}{2}mv^2 = \\tfrac{1}{2}k\\left(x_0^2 - x^2\\right) = \\tfrac{1}{2}(${k})(${sf(x0)}^2 - ${sf(f * x0)}^2)`, `v = ${q(v2, U.ms)}`]), S.say("Launch speed is proportional to the compression, so twice the compression gives twice the speed.")],
     };
   }
 
@@ -124,8 +124,8 @@
       parts: [choice("Work done by the floor on the student", ["Zero", "Positive", "Negative"], 0), num("Energy the muscles supply during the push-off", "E", U.J, Em, { traps: [[dK, "The muscles also raise the body " + sf(s) + " m against gravity."]] }), num("Average force of the floor (constant acceleration)", "F_N", U.N, F), num("Height the student rises after leaving the floor", "h", U.m, h)],
       steps: [S.part(0, "Floor"), S.say("The floor pushes on the feet, but the feet don't move while it pushes, so the floor does zero work. The energy comes from the muscles (internal energy)."),
         S.part(1, "Muscles"), L([`E = \\Delta K - W_g = \\tfrac{1}{2}(${m})(${sf(v)})^2 + (${m})(10)(${sf(s)}) = ${q(Em, U.J)}`]),
-        S.part(2, "Average force"), L([`a = \\dfrac{v^2}{2s} = ${sf(v * v / (2 * s))}\\text{ m/s}^2`, `F_N - mg = ma \\Rightarrow F_N = ${q(F, U.N)}`]),
-        S.part(3, "Height"), L([`h = \\dfrac{v^2}{2g} = ${q(h, U.m)}`])],
+        S.part(2, "Average force"), L([`v_f^2 = v_i^2 + 2a(y_f - y_i)`, `v^2 = 0 + 2as`, `a = \\dfrac{v^2}{2s} = ${sf(v * v / (2 * s))}\\text{ m/s}^2`, `\\Sigma F_y = F_N - mg = ma`, `F_N = m(g + a) = ${q(F, U.N)}`]),
+        S.part(3, "Height"), L([`K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}mv^2 = mgh`, `h = \\dfrac{v^2}{2g} = ${q(h, U.m)}`])],
     };
   }
 
@@ -138,8 +138,8 @@
       diagram: incline(th, { label: "m" }),
       intro: `A ${sf(m)} kg block is launched up a ${th}° ramp at ${sf(v0)} m/s. The coefficient of kinetic friction is ${sf(mu)}. It stops, then slides back down to where it started.` + psCredit("3.3–3.4", "3.4 #4"),
       parts: [num("Distance up the ramp", "d", U.m, d), num("Work done by friction for the round trip", "W_f", U.J, -2 * mu * m * G * cosd(th) * d), num("Speed when it returns", "v", U.ms, vb, { traps: [[v0, "Friction takes energy on the way up AND on the way down."]] })],
-      steps: [L([`\\tfrac{1}{2}mv_0^2 = mgd\\sin\\theta + \\mu_k mg\\cos\\theta\\,d`, `d = \\dfrac{v_0^2}{2g(\\sin\\theta + \\mu_k\\cos\\theta)} = ${q(d, U.m)}`, `W_f = -2\\mu_k mg\\cos\\theta\\,d = ${q(-2 * mu * m * G * cosd(th) * d, U.J)}`]),
-        S.say("Gravity's round-trip work is zero (conservative). Coming down:"), L([`\\tfrac{1}{2}mv^2 = mgd\\sin\\theta - \\mu_k mg\\cos\\theta\\,d`, `v = ${q(vb, U.ms)}`])],
+      steps: [L([`K_i + U_i - W_f = K_f + U_f`, `\\tfrac{1}{2}mv_0^2 = mgd\\sin\\theta + \\mu_k mg\\cos\\theta\\,d`, `d = \\dfrac{v_0^2}{2g(\\sin\\theta + \\mu_k\\cos\\theta)} = ${q(d, U.m)}`, `W_f = -2\\mu_k mg\\cos\\theta\\,d = ${q(-2 * mu * m * G * cosd(th) * d, U.J)}`]),
+        S.say("Gravity's round-trip work is zero (conservative). Coming down:"), L([`K_i + U_i - W_f = K_f + U_f`, `\\tfrac{1}{2}mv^2 = mgd\\sin\\theta - \\mu_k mg\\cos\\theta\\,d`, `v = ${q(vb, U.ms)}`])],
     };
   }
 
@@ -154,7 +154,7 @@
       intro: `A ${sf(m)} kg puck slides onto a rough floor at ${sf(v0)} m/s. On the floor $\\mu_k = ${sf(a)} + ${sf(b)}x$, with $x$ in meters from where the puck enters.` + psCredit("3.3–3.4", "3.4 #5"),
       parts: [num("Work done by friction from $x = 0$ to $1.0$ m", "W_f", U.J, W1), num("Speed at $x = 1.0$ m", "v", U.ms, v1), num("Stopping distance", "x", U.m, xs)],
       steps: [L([`W_f = -\\displaystyle\\int_0^{1} (${sf(a)} + ${sf(b)}x)mg\\,dx = -mg\\left(${sf(a)} + \\tfrac{${sf(b)}}{2}\\right) = ${q(W1, U.J)}`, `\\tfrac{1}{2}mv^2 = \\tfrac{1}{2}mv_0^2 + W_f \\Rightarrow v = ${q(v1, U.ms)}`]),
-        S.say("It stops when friction has removed all the kinetic energy:"), L([`mg\\left(${sf(a)}x + \\tfrac{${sf(b)}}{2}x^2\\right) = \\tfrac{1}{2}mv_0^2`, `${sf(b / 2)}x^2 + ${sf(a)}x - ${sf(v0 * v0 / (2 * G))} = 0`, `x = ${q(xs, U.m)}`])],
+        S.say("It stops when friction has removed all the kinetic energy:"), L([`K_i + U_i - W_f = K_f + U_f`, `mg\\left(${sf(a)}x + \\tfrac{${sf(b)}}{2}x^2\\right) = \\tfrac{1}{2}mv_0^2`, `${sf(b / 2)}x^2 + ${sf(a)}x - ${sf(v0 * v0 / (2 * G))} = 0`, `x = ${q(xs, U.m)}`])],
     };
   }
 
@@ -183,7 +183,7 @@
       intro: `An archer draws a bow back ${sf(x)} m. The force needed is $F = ${a}x + ${b}x^2$ (N, with $x$ in m).<br>(a) Calculate the energy stored at full draw.<br>(b) Calculate the energy a linear bow with the same full-draw force would store.<br>(c) The bow launches a ${sf(m * 1000)} g arrow. Calculate its launch speed.` + psCredit("3.5–3.8", "3.5 #5"),
       parts: [num("(a) Energy stored", "U", U.J, Unl), num("(b) Linear bow", "U", U.J, Ulin), num("(c) Launch speed", "v", U.ms, v)],
       steps: [L([`U = \\displaystyle\\int_0^{${sf(x)}} (${a}x + ${b}x^2)\\,dx = \\tfrac{${a}}{2}(${sf(x)})^2 + \\tfrac{${b}}{3}(${sf(x)})^3 = ${q(Unl, U.J)}`, `F_{max} = ${sf(Fmax)}\\text{ N},\\quad U_{lin} = \\tfrac{1}{2}F_{max}x = ${q(Ulin, U.J)}`]),
-        S.say("The nonlinear curve bows below the straight line, so the area under it is smaller."), L([`\\tfrac{1}{2}mv^2 = ${sf(Unl)} \\Rightarrow v = ${q(v, U.ms)}`])],
+        S.say("The nonlinear curve bows below the straight line, so the area under it is smaller."), L([`K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}mv^2 = ${sf(Unl)} \\Rightarrow v = ${q(v, U.ms)}`])],
     };
   }
 
@@ -205,13 +205,13 @@
       const M = 7.35e22, R = 1.74e6, n = pick([1.5, 2, 3]);
       const v = Math.sqrt(2 * Gc * M / R * (1 - 1 / n));
       return { title: "Gravity in Space: Launch From the Moon", intro: `A probe is launched straight up from the Moon's surface (mass $7.35\\times 10^{22}$ kg, radius $1.74\\times 10^6$ m, no air). Calculate the launch speed it needs to just reach ${n}R from the Moon's center.` + psCredit("3.5–3.8", "3.6 #5"),
-        parts: [num("Launch speed", "v", U.ms, v)], steps: [L([`\\tfrac{1}{2}mv^2 - \\dfrac{GMm}{R} = -\\dfrac{GMm}{${n}R}`, `v = \\sqrt{\\dfrac{2GM}{R}\\left(1 - \\dfrac{1}{${n}}\\right)} = ${q(v, U.ms)}`])] };
+        parts: [num("Launch speed", "v", U.ms, v)], steps: [L([`K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}mv^2 - \\dfrac{GMm}{R} = -\\dfrac{GMm}{${n}R}`, `v = \\sqrt{\\dfrac{2GM}{R}\\left(1 - \\dfrac{1}{${n}}\\right)} = ${q(v, U.ms)}`])] };
     }
     const v0 = pick([4.0, 5.0, 6.0]) * 1000;
     const r = 1 / (1 / RE - v0 * v0 / (2 * GM));
     return { title: "Gravity in Space: How High Does It Go?", intro: `A rocket's engine shuts off just above Earth's surface while it moves straight up at ${v0 / 1000} km/s. Ignoring air resistance, calculate its greatest altitude above the surface. Use $GM_E = 3.98\\times 10^{14}\\text{ m}^3/\\text{s}^2$, $R_E = 6.37\\times 10^6$ m.` + psCredit("3.5–3.8", "3.6 #6"),
       parts: [num("Greatest altitude", "h", U.m, r - RE, { traps: [[v0 * v0 / (2 * G), "Gravity weakens with height: use $-GMm/r$, not $mgh$."], [r, "That's the distance from Earth's center. Subtract $R_E$."]] })],
-      steps: [L([`\\tfrac{1}{2}mv_0^2 - \\dfrac{GM_E m}{R_E} = -\\dfrac{GM_E m}{r}`, `\\dfrac{1}{r} = \\dfrac{1}{R_E} - \\dfrac{v_0^2}{2GM_E}`, `r = ${sci(r)}\\text{ m}`, `h = r - R_E = ${sci(r - RE)}\\text{ m}`])] };
+      steps: [L([`K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}mv_0^2 - \\dfrac{GM_E m}{R_E} = -\\dfrac{GM_E m}{r}`, `\\dfrac{1}{r} = \\dfrac{1}{R_E} - \\dfrac{v_0^2}{2GM_E}`, `r = ${sci(r)}\\text{ m}`, `h = r - R_E = ${sci(r - RE)}\\text{ m}`])] };
   }
 
   // PS 3.5–3.8, 3.6 #4: four spheres on a square
@@ -233,13 +233,13 @@
       const v = Math.sqrt(v0 * v0 - 2 * G * h - 2 * Eth / m), vmin = Math.sqrt(2 * G * h + 2 * Eth / m);
       return { title: "Conservation: Coaster With Friction", intro: `A ${m.toLocaleString()} kg coaster train moves at ${v0} m/s at ground level and climbs a ${h} m hill. Friction and air resistance convert ${sci(Eth, 2)} J to thermal energy on the way up.` + psCredit("3.5–3.8", "3.8 #4"),
         parts: [num("Speed at the top", "v", U.ms, v), num("Least speed at the bottom to reach the top", "v_{min}", U.ms, vmin)],
-        steps: [L([`\\tfrac{1}{2}mv_0^2 = \\tfrac{1}{2}mv^2 + mgh + \\Delta E_{th}`, `v = \\sqrt{v_0^2 - 2gh - \\dfrac{2\\Delta E_{th}}{m}} = ${q(v, U.ms)}`, `v_{min} = \\sqrt{2gh + \\dfrac{2\\Delta E_{th}}{m}} = ${q(vmin, U.ms)}`])] };
+        steps: [L([`K_i + U_i = K_f + U_f + \\Delta E_{th}`, `\\tfrac{1}{2}mv_0^2 = \\tfrac{1}{2}mv^2 + mgh + \\Delta E_{th}`, `v = \\sqrt{v_0^2 - 2gh - \\dfrac{2\\Delta E_{th}}{m}} = ${q(v, U.ms)}`, `v_{min} = \\sqrt{2gh + \\dfrac{2\\Delta E_{th}}{m}} = ${q(vmin, U.ms)}`])] };
     }
     const m = pick([25, 30, 35]), h = pick([10, 12]), v = pick([10, 11, 12]), Ls = pick([30, 40]);
     const Eth = m * G * h - 0.5 * m * v * v;
     return { title: "Conservation: Sled With Friction", intro: `A ${m} kg sled starts from rest at the top of a ${h}-m-tall hill and reaches the bottom at ${v} m/s. The path is ${Ls} m long.` + psCredit("3.5–3.8", "3.8 #5"),
       parts: [num("Thermal energy produced", "\\Delta E_{th}", U.J, Eth), num("Average friction force", "f", U.N, Eth / Ls)],
-      steps: [L([`mgh = \\tfrac{1}{2}mv^2 + \\Delta E_{th}`, `\\Delta E_{th} = ${q(Eth, U.J)}`, `f = \\dfrac{\\Delta E_{th}}{d} = \\dfrac{${sf(Eth)}}{${Ls}} = ${q(Eth / Ls, U.N)}`])] };
+      steps: [L([`K_i + U_i = K_f + U_f + \\Delta E_{th}`, `mgh = \\tfrac{1}{2}mv^2 + \\Delta E_{th}`, `\\Delta E_{th} = ${q(Eth, U.J)}`, `f = \\dfrac{\\Delta E_{th}}{d} = \\dfrac{${sf(Eth)}}{${Ls}} = ${q(Eth / Ls, U.N)}`])] };
   }
 
   // PS 3.5–3.8, 3.8 #6: spring with friction; fastest where kx = μmg
@@ -250,7 +250,7 @@
       title: "Conservation: Spring Launch on a Rough Floor",
       intro: `A spring ($k = ${k}$ N/m) is compressed ${sf(x0 * 100)} cm against a ${sf(m)} kg puck on a rough floor ($\\mu_k = ${sf(mu)}$ everywhere, including while the spring pushes). The puck is released from rest and leaves the spring.` + psCredit("3.5–3.8", "3.8 #6"),
       parts: [num("Distance from release to where it stops", "d", U.m, d), num("Compression where the puck is fastest", "x", U.m, xe), num("Greatest speed", "v_{max}", U.ms, vmax)],
-      steps: [L([`\\tfrac{1}{2}kx_0^2 = \\mu_k mgd \\Rightarrow d = ${q(d, U.m)}`]), S.say("The puck speeds up until the spring force drops to the friction force, then slows:"), L([`kx = \\mu_k mg \\Rightarrow x = ${q(xe, U.m)}`, `\\tfrac{1}{2}mv^2 = \\tfrac{1}{2}k(x_0^2 - x^2) - \\mu_k mg(x_0 - x)`, `v_{max} = ${q(vmax, U.ms)}`])],
+      steps: [L([`K_i + U_i - W_f = K_f + U_f`, `\\tfrac{1}{2}kx_0^2 = \\mu_k mgd \\Rightarrow d = ${q(d, U.m)}`]), S.say("The puck speeds up until the spring force drops to the friction force, then slows:"), L([`kx = \\mu_k mg \\Rightarrow x = ${q(xe, U.m)}`, `\\tfrac{1}{2}mv^2 = \\tfrac{1}{2}k(x_0^2 - x^2) - \\mu_k mg(x_0 - x)`, `v_{max} = ${q(vmax, U.ms)}`])],
     };
   }
 
@@ -318,12 +318,12 @@
       const T = mu * m * G / (cosd(th) + mu * sind(th)), P = T * v * cosd(th);
       return { title: "Power: Drag a Box at Steady Speed", intro: `A student drags a ${m} kg box across a level floor at a constant ${sf(v)} m/s with a rope pulling at ${th}° above the horizontal. $\\mu_k = ${sf(mu)}$.` + psCredit("3.7, 3.9", "3.9 #5"),
         parts: [num("Tension", "T", U.N, T), num("Rate the rope does work", "P_T", UU.W, P), num("Rate friction does work", "P_f", UU.W, -P)],
-        steps: [L([`T\\cos\\theta = \\mu_k(mg - T\\sin\\theta) \\Rightarrow T = \\dfrac{\\mu_k mg}{\\cos\\theta + \\mu_k\\sin\\theta} = ${q(T, U.N)}`, `P_T = Tv\\cos\\theta = ${q(P, UU.W)}`, `P_f = -P_T = ${q(-P, UU.W)}`]), S.say("Constant speed: K doesn't change, so the two rates add to zero.")] };
+        steps: [L([`\\Sigma F_x = T\\cos\\theta - \\mu_k F_N = 0\\;\\text{(constant speed)}`, `\\Sigma F_y = F_N + T\\sin\\theta - mg = 0`, `T\\cos\\theta = \\mu_k(mg - T\\sin\\theta) \\Rightarrow T = \\dfrac{\\mu_k mg}{\\cos\\theta + \\mu_k\\sin\\theta} = ${q(T, U.N)}`, `P = \\vec F\\cdot\\vec v`, `P_T = Tv\\cos\\theta = ${q(P, UU.W)}`, `P_f = -P_T = ${q(-P, UU.W)}`]), S.say("Constant speed: K doesn't change, so the two rates add to zero.")] };
     }
     const c = pick([0.15, 0.20, 0.25]), v = pick([6, 8, 10]), Pmax = pick([200, 250, 300]);
     return { title: "Power: Cyclist Against Air Drag", intro: `Air resistance on a cyclist is $F = cv^2$ with $c = ${sf(c)}$ kg/m. Calculate the power needed to ride at a steady ${v} m/s, and the top speed for a rider who can keep up ${Pmax} W.` + psCredit("3.7, 3.9", "3.9 #6"),
       parts: [num(`Power at ${v} m/s`, "P", UU.W, c * v ** 3), num("Top speed", "v", U.ms, Math.cbrt(Pmax / c))],
-      steps: [L([`P = Fv = cv^3 = (${sf(c)})(${v})^3 = ${q(c * v ** 3, UU.W)}`, `v = \\sqrt[3]{\\dfrac{P}{c}} = \\sqrt[3]{\\dfrac{${Pmax}}{${sf(c)}}} = ${q(Math.cbrt(Pmax / c), U.ms)}`]), S.say("Doubling the speed takes 8 times the power.")] };
+      steps: [L([`\\Sigma F = F - cv^2 = 0\\;\\text{(constant speed, so the push equals the drag)}`, `P = \\vec F\\cdot\\vec v = Fv`, `P = (cv^2)v = cv^3 = (${sf(c)})(${v})^3 = ${q(c * v ** 3, UU.W)}`, `v = \\sqrt[3]{\\dfrac{P}{c}} = \\sqrt[3]{\\dfrac{${Pmax}}{${sf(c)}}} = ${q(Math.cbrt(Pmax / c), U.ms)}`]), S.say("Doubling the speed takes 8 times the power.")] };
   }
 
   // PS 3.7, 3.9, 3.9 #7: car with constant power, traction limit
@@ -334,7 +334,7 @@
       title: "Power: Car With Constant Power",
       intro: `A ${m} kg car's engine delivers a constant ${P / 1000} kW to the car on a level road. Ignore air resistance. The road can push the tires forward with at most $\\mu_s mg$, with $\\mu_s = ${sf(mu)}$.` + psCredit("3.7, 3.9", "3.9 #7"),
       parts: [num(`Forward force at ${v1} m/s`, "F", U.N, P / v1), num(`Acceleration at ${v2} m/s`, "a", U.ms2, P / v2 / m), num("Speed below which the full power can't be used", "v", U.ms, vl)],
-      steps: [L([`F = \\dfrac{P}{v} = \\dfrac{${P}}{${v1}} = ${q(P / v1, U.N)}`, `a = \\dfrac{P/v}{m} = \\dfrac{${sf(P / v2)}}{${m}} = ${q(P / v2 / m, U.ms2)}`]), S.say("At low speed $P/v$ would exceed the most the road can supply:"), L([`\\dfrac{P}{v} = \\mu_s mg \\Rightarrow v = \\dfrac{${P}}{(${sf(mu)})(${m})(10)} = ${q(vl, U.ms)}`])],
+      steps: [L([`P = Fv`, `F = \\dfrac{P}{v} = \\dfrac{${P}}{${v1}} = ${q(P / v1, U.N)}`, `\\Sigma F = ma`, `a = \\dfrac{P/v}{m} = \\dfrac{${sf(P / v2)}}{${m}} = ${q(P / v2 / m, U.ms2)}`]), S.say("At low speed $P/v$ would exceed the most the road can supply:"), L([`F_{max} = \\mu_s F_N = \\mu_s mg`, `\\dfrac{P}{v} = \\mu_s mg \\Rightarrow v = \\dfrac{${P}}{(${sf(mu)})(${m})(10)} = ${q(vl, U.ms)}`])],
     };
   }
 
@@ -349,58 +349,58 @@
   const it = (ask, sym, unit, val, head, lines, extra) => ({ part: num(ask, sym, unit, val, extra), head, steps: [L(lines)] });
 
   const sc31 = drill("3.1", "Kinetic Energy", [
-    () => { const m = pick([0.15, 0.50, 2.0, 1500]), v = pick([4, 5, 20, 40]); return it(`Kinetic energy of a ${sf(m)} kg object at ${v} m/s`, "K", U.J, 0.5 * m * v * v, "Kinetic energy", [`K = \\tfrac{1}{2}(${sf(m)})(${v})^2 = ${q(0.5 * m * v * v, U.J)}`]); },
-    () => { const m = pick([0.20, 0.50, 2.0]), K = pick([10, 16, 25, 36]); return it(`Speed of a ${sf(m)} kg ball with ${K} J of kinetic energy`, "v", U.ms, Math.sqrt(2 * K / m), "Speed", [`v = \\sqrt{\\dfrac{2K}{m}} = \\sqrt{\\dfrac{2(${K})}{${sf(m)}}} = ${q(Math.sqrt(2 * K / m), U.ms)}`]); },
-    () => { const v = pick([2, 3, 4]), K = pick([12, 24, 36]); return it(`Mass of a cart moving at ${v} m/s with ${K} J`, "m", U.kg, 2 * K / (v * v), "Mass", [`m = \\dfrac{2K}{v^2} = \\dfrac{2(${K})}{${v}^2} = ${q(2 * K / (v * v), U.kg)}`]); },
-    () => { const n = pick([2, 3]); return it(`Factor by which K changes when the speed is multiplied by ${n}`, "K_2/K_1", "", n * n, "Factor", [`K \\propto v^2 \\Rightarrow ${n}^2 = ${n * n}`]); },
-    () => { const m = pick([1000, 1200]), v1 = pick([10, 15]), v2 = pick([20, 25]); return it(`Change in K of a ${m} kg car speeding up from ${v1} to ${v2} m/s`, "\\Delta K", U.J, 0.5 * m * (v2 * v2 - v1 * v1), "Change in K", [`\\Delta K = \\tfrac{1}{2}(${m})(${v2}^2 - ${v1}^2) = ${q(0.5 * m * (v2 * v2 - v1 * v1), U.J)}`]); },
+    () => { const m = pick([0.15, 0.50, 2.0, 1500]), v = pick([4, 5, 20, 40]); return it(`Kinetic energy of a ${sf(m)} kg object at ${v} m/s`, "K", U.J, 0.5 * m * v * v, "Kinetic energy", [`K = \\tfrac{1}{2}mv^2`, `K = \\tfrac{1}{2}(${sf(m)})(${v})^2`, `K = ${q(0.5 * m * v * v, U.J)}`]); },
+    () => { const m = pick([0.20, 0.50, 2.0]), K = pick([10, 16, 25, 36]); return it(`Speed of a ${sf(m)} kg ball with ${K} J of kinetic energy`, "v", U.ms, Math.sqrt(2 * K / m), "Speed", [`K = \\tfrac{1}{2}mv^2`, `v = \\sqrt{\\dfrac{2K}{m}}`, `v = \\sqrt{\\dfrac{2(${K})}{${sf(m)}}}`, `v = ${q(Math.sqrt(2 * K / m), U.ms)}`]); },
+    () => { const v = pick([2, 3, 4]), K = pick([12, 24, 36]); return it(`Mass of a cart moving at ${v} m/s with ${K} J`, "m", U.kg, 2 * K / (v * v), "Mass", [`K = \\tfrac{1}{2}mv^2`, `m = \\dfrac{2K}{v^2}`, `m = \\dfrac{2(${K})}{${v}^2}`, `m = ${q(2 * K / (v * v), U.kg)}`]); },
+    () => { const n = pick([2, 3]); return it(`Factor by which K changes when the speed is multiplied by ${n}`, "K_2/K_1", "", n * n, "Factor", [`K = \\tfrac{1}{2}mv^2`, `\\dfrac{K_2}{K_1} = \\dfrac{\\tfrac{1}{2}m(${n}v)^2}{\\tfrac{1}{2}mv^2}`, `\\dfrac{K_2}{K_1} = ${n}^2 = ${n * n}`]); },
+    () => { const m = pick([1000, 1200]), v1 = pick([10, 15]), v2 = pick([20, 25]); return it(`Change in K of a ${m} kg car speeding up from ${v1} to ${v2} m/s`, "\\Delta K", U.J, 0.5 * m * (v2 * v2 - v1 * v1), "Change in K", [`\\Delta K = K_f - K_i`, `\\Delta K = \\tfrac{1}{2}mv_f^2 - \\tfrac{1}{2}mv_i^2`, `\\Delta K = \\tfrac{1}{2}(${m})(${v2})^2 - \\tfrac{1}{2}(${m})(${v1})^2`, `\\Delta K = ${q(0.5 * m * (v2 * v2 - v1 * v1), U.J)}`]); },
   ]);
   const sc32 = drill("3.2", "Work and the Work–Energy Theorem", [
-    () => { const F = pick([30, 50]), d = pick([4, 10]), th = pick([0, 30, 60]); return it(`Work done by a ${F} N pull at ${th}° above the horizontal over ${d} m`, "W", U.J, F * d * cosd(th), "Work", [`W = Fd\\cos\\theta = (${F})(${d})\\cos ${th}^\\circ = ${q(F * d * cosd(th), U.J)}`]); },
-    () => { const [a, b, c, d] = [pick([2, 3]), pick([4, -1]), pick([2, 5]), pick([1, -2])]; return it(`Work by $\\vec F = (${a}\\hat i ${b < 0 ? "-" : "+"} ${Math.abs(b)}\\hat j)$ N over $\\Delta\\vec r = (${c}\\hat i ${d < 0 ? "-" : "+"} ${Math.abs(d)}\\hat j)$ m`, "W", U.J, a * c + b * d, "Dot product", [`W = (${a})(${c}) + (${b})(${d}) = ${q(a * c + b * d, U.J)}`]); },
-    () => { const m = pick([2, 3]), h = pick([3, 5]); return it(`Work done by gravity on a ${m} kg ball thrown up ${h} m`, "W_g", U.J, -m * G * h, "Gravity", [`W_g = -mgh = -(${m})(10)(${h}) = ${q(-m * G * h, U.J)}`]); },
-    () => { const m = pick([2, 4]), F = pick([10, 12]), d = pick([5, 8]); return it(`Speed of a ${m} kg cart from rest after a ${F} N net force pushes it ${d} m`, "v", U.ms, Math.sqrt(2 * F * d / m), "Work–energy theorem", [`Fd = \\tfrac{1}{2}mv^2 \\Rightarrow v = \\sqrt{\\dfrac{2(${F})(${d})}{${m}}} = ${q(Math.sqrt(2 * F * d / m), U.ms)}`]); },
+    () => { const F = pick([30, 50]), d = pick([4, 10]), th = pick([0, 30, 60]); return it(`Work done by a ${F} N pull at ${th}° above the horizontal over ${d} m`, "W", U.J, F * d * cosd(th), "Work", [`W = \\vec F\\cdot\\Delta\\vec r`, `W = Fd\\cos\\theta`, `W = (${F})(${d})\\cos ${th}^\\circ`, `W = ${q(F * d * cosd(th), U.J)}`]); },
+    () => { const [a, b, c, d] = [pick([2, 3]), pick([4, -1]), pick([2, 5]), pick([1, -2])]; return it(`Work by $\\vec F = (${a}\\hat i ${b < 0 ? "-" : "+"} ${Math.abs(b)}\\hat j)$ N over $\\Delta\\vec r = (${c}\\hat i ${d < 0 ? "-" : "+"} ${Math.abs(d)}\\hat j)$ m`, "W", U.J, a * c + b * d, "Dot product", [`W = \\vec F\\cdot\\Delta\\vec r`, `W = F_x\\Delta x + F_y\\Delta y`, `W = (${a})(${c}) + (${b})(${d})`, `W = ${q(a * c + b * d, U.J)}`]); },
+    () => { const m = pick([2, 3]), h = pick([3, 5]); return it(`Work done by gravity on a ${m} kg ball thrown up ${h} m`, "W_g", U.J, -m * G * h, "Gravity", [`W_g = F_g d\\cos\\theta`, `W_g = mgh\\cos 180^\\circ`, `W_g = -mgh`, `W_g = -(${m})(10)(${h})`, `W_g = ${q(-m * G * h, U.J)}`]); },
+    () => { const m = pick([2, 4]), F = pick([10, 12]), d = pick([5, 8]); return it(`Speed of a ${m} kg cart from rest after a ${F} N net force pushes it ${d} m`, "v", U.ms, Math.sqrt(2 * F * d / m), "Work–energy theorem", [`W_{net} = \\Delta K`, `Fd = \\tfrac{1}{2}mv^2 - 0`, `v = \\sqrt{\\dfrac{2Fd}{m}}`, `v = \\sqrt{\\dfrac{2(${F})(${d})}{${m}}}`, `v = ${q(Math.sqrt(2 * F * d / m), U.ms)}`]); },
   ]);
   const sc33 = drill("3.3", "Variable Forces and Springs", [
-    () => { const k = pick([200, 400]), x = pick([0.10, 0.15]); return it(`Magnitude of the force from a ${k} N/m spring stretched ${sf(x)} m`, "F_s", U.N, k * x, "Spring force", [`F_s = kx = (${k})(${sf(x)}) = ${q(k * x, U.N)}`]); },
-    () => { const F = pick([12, 20]), x = pick([0.040, 0.050]); return it(`Spring constant if ${F} N stretches it ${sf(x)} m`, "k", UU.Nm, F / x, "Spring constant", [`k = \\dfrac{F}{x} = \\dfrac{${F}}{${sf(x)}} = ${q(F / x, UU.Nm)}`]); },
-    () => { const k = pick([400, 500]), x = pick([0.10, 0.20]); return it(`Work done by a ${k} N/m spring as it returns from ${sf(x)} m compression to its relaxed length`, "W_s", U.J, 0.5 * k * x * x, "Spring work", [`W_s = \\tfrac{1}{2}kx^2 = \\tfrac{1}{2}(${k})(${sf(x)})^2 = ${q(0.5 * k * x * x, U.J)}`]); },
-    () => { const c = pick([2, 3, 6]), b = pick([2, 3]); return it(`Work done by $F = ${c}x^2$ N from $x = 0$ to $${b}$ m`, "W", U.J, c * b ** 3 / 3, "Integrate", [`W = \\displaystyle\\int_0^{${b}} ${c}x^2\\,dx = \\dfrac{${c}}{3}(${b})^3 = ${q(c * b ** 3 / 3, U.J)}`]); },
+    () => { const k = pick([200, 400]), x = pick([0.10, 0.15]); return it(`Magnitude of the force from a ${k} N/m spring stretched ${sf(x)} m`, "F_s", U.N, k * x, "Spring force", [`F_s = k\\Delta x`, `F_s = (${k})(${sf(x)})`, `F_s = ${q(k * x, U.N)}`]); },
+    () => { const F = pick([12, 20]), x = pick([0.040, 0.050]); return it(`Spring constant if ${F} N stretches it ${sf(x)} m`, "k", UU.Nm, F / x, "Spring constant", [`F_s = k\\Delta x`, `k = \\dfrac{F_s}{\\Delta x}`, `k = \\dfrac{${F}}{${sf(x)}}`, `k = ${q(F / x, UU.Nm)}`]); },
+    () => { const k = pick([400, 500]), x = pick([0.10, 0.20]); return it(`Work done by a ${k} N/m spring as it returns from ${sf(x)} m compression to its relaxed length`, "W_s", U.J, 0.5 * k * x * x, "Spring work", [`W_s = \\displaystyle\\int F\\,dx = \\int_{-${sf(x)}}^{0} (-kx)\\,dx`, `W_s = \\tfrac{1}{2}kx^2`, `W_s = \\tfrac{1}{2}(${k})(${sf(x)})^2`, `W_s = ${q(0.5 * k * x * x, U.J)}`]); },
+    () => { const c = pick([2, 3, 6]), b = pick([2, 3]); return it(`Work done by $F = ${c}x^2$ N from $x = 0$ to $${b}$ m`, "W", U.J, c * b ** 3 / 3, "Integrate", [`W = \\displaystyle\\int_{x_i}^{x_f} F\\,dx`, `W = \\displaystyle\\int_0^{${b}} ${c}x^2\\,dx`, `W = \\dfrac{${c}}{3}x^3\\Big|_0^{${b}}`, `W = \\dfrac{${c}}{3}(${b})^3`, `W = ${q(c * b ** 3 / 3, U.J)}`]); },
   ]);
   const sc34 = drill("3.4", "Friction and Conservative Forces", [
-    () => { const m = pick([5, 10]), mu = pick([0.30, 0.40]), d = pick([2, 3]); return it(`Work done by friction on a ${m} kg box sliding ${d} m on a level floor ($\\mu_k = ${sf(mu)}$)`, "W_f", U.J, -mu * m * G * d, "Friction work", [`W_f = -\\mu_k mgd = -(${sf(mu)})(${m})(10)(${d}) = ${q(-mu * m * G * d, U.J)}`]); },
-    () => { const m = pick([0.50, 1.0]), v = pick([4, 6]), mu = pick([0.10, 0.20]); return it(`Distance a ${sf(m)} kg puck at ${v} m/s slides on ice with $\\mu_k = ${sf(mu)}$`, "d", U.m, v * v / (2 * mu * G), "Stopping distance", [`\\mu_k mgd = \\tfrac{1}{2}mv^2 \\Rightarrow d = \\dfrac{v^2}{2\\mu_k g} = ${q(v * v / (2 * mu * G), U.m)}`]); },
-    () => { const m = pick([10, 20]), mus = pick([0.40, 0.50]); return it(`Greatest static friction on a ${m} kg crate with $\\mu_s = ${sf(mus)}$`, "f_{max}", U.N, mus * m * G, "Static friction", [`f_{max} = \\mu_s mg = ${q(mus * m * G, U.N)}`]); },
-    () => { const m = pick([2, 3]), h = pick([1.2, 1.5]); return it(`Work by gravity on a ${m} kg box carried up ${sf(h)} m by a winding path`, "W_g", U.J, -m * G * h, "Gravity is conservative", [`W_g = -mgh = ${q(-m * G * h, U.J)}\\;\\text{(path doesn't matter)}`]); },
+    () => { const m = pick([5, 10]), mu = pick([0.30, 0.40]), d = pick([2, 3]); return it(`Work done by friction on a ${m} kg box sliding ${d} m on a level floor ($\\mu_k = ${sf(mu)}$)`, "W_f", U.J, -mu * m * G * d, "Friction work", [`F_N = mg\\;\\text{(no vertical acceleration)}`, `f_k = \\mu_k F_N = \\mu_k mg`, `W_f = f_k d\\cos 180^\\circ`, `W_f = -(${sf(mu)})(${m})(10)(${d})`, `W_f = ${q(-mu * m * G * d, U.J)}`]); },
+    () => { const m = pick([0.50, 1.0]), v = pick([4, 6]), mu = pick([0.10, 0.20]); return it(`Distance a ${sf(m)} kg puck at ${v} m/s slides on ice with $\\mu_k = ${sf(mu)}$`, "d", U.m, v * v / (2 * mu * G), "Stopping distance", [`K_i - W_f = K_f`, `\\tfrac{1}{2}mv^2 - \\mu_k mgd = 0`, `d = \\dfrac{v^2}{2\\mu_k g}`, `d = \\dfrac{(${v})^2}{2(${sf(mu)})(10)}`, `d = ${q(v * v / (2 * mu * G), U.m)}`]); },
+    () => { const m = pick([10, 20]), mus = pick([0.40, 0.50]); return it(`Greatest static friction on a ${m} kg crate on a level floor with $\\mu_s = ${sf(mus)}$`, "f_{max}", U.N, mus * m * G, "Static friction", [`F_N = mg\\;\\text{(no vertical acceleration)}`, `f_{s,max} = \\mu_s F_N`, `f_{s,max} = (${sf(mus)})(${m})(10)`, `f_{s,max} = ${q(mus * m * G, U.N)}`]); },
+    () => { const m = pick([2, 3]), h = pick([1.2, 1.5]); return it(`Work by gravity on a ${m} kg box carried up ${sf(h)} m by a winding path`, "W_g", U.J, -m * G * h, "Gravity is conservative", [`W_g = -\\Delta U_g\\;\\text{(gravity is conservative, so the path doesn't matter)}`, `W_g = -mg\\Delta y`, `W_g = -(${m})(10)(${sf(h)})`, `W_g = ${q(-m * G * h, U.J)}`]); },
   ]);
   const sc35 = drill("3.5", "Potential Energy", [
-    () => { const m = pick([2, 5]), y1 = pick([1.5, 2.0]), y2 = pick([0.5, 0.6]); return it(`$\\Delta U_g$ when a ${m} kg backpack moves from ${sf(y1)} m to ${sf(y2)} m above the floor`, "\\Delta U", U.J, m * G * (y2 - y1), "ΔU near Earth", [`\\Delta U = mg\\Delta y = (${m})(10)(${sf(y2 - y1)}) = ${q(m * G * (y2 - y1), U.J)}`]); },
-    () => { const k = pick([250, 400]), x = pick([0.20, 0.10]); return it(`Energy in a ${k} N/m spring compressed ${sf(x)} m`, "U_s", U.J, 0.5 * k * x * x, "Spring energy", [`U_s = \\tfrac{1}{2}kx^2 = ${q(0.5 * k * x * x, U.J)}`]); },
-    () => { const W = pick([3.0, 5.0, -1.5]); return it(`A conservative force does ${sf(W)} J of work inside a system. Calculate $\\Delta U$.`, "\\Delta U", U.J, -W, "ΔU = −W", [`\\Delta U = -W = ${q(-W, U.J)}`]); },
-    () => { const a = pick([3, 5]), x = pick([1, 2]); return it(`Force at $x = ${x}$ m for $U = ${a}x^2$ (J)`, "F_x", U.N, -2 * a * x, "F = −dU/dx", [`F_x = -\\dfrac{dU}{dx} = -${2 * a}x = ${q(-2 * a * x, U.N)}`]); },
+    () => { const m = pick([2, 5]), y1 = pick([1.5, 2.0]), y2 = pick([0.5, 0.6]); return it(`$\\Delta U_g$ when a ${m} kg backpack moves from ${sf(y1)} m to ${sf(y2)} m above the floor`, "\\Delta U", U.J, m * G * (y2 - y1), "ΔU near Earth", [`\\Delta U_g = mg\\Delta y`, `\\Delta U_g = (${m})(10)(${sf(y2)} - ${sf(y1)})`, `\\Delta U_g = ${q(m * G * (y2 - y1), U.J)}`]); },
+    () => { const k = pick([250, 400]), x = pick([0.20, 0.10]); return it(`Energy in a ${k} N/m spring compressed ${sf(x)} m`, "U_s", U.J, 0.5 * k * x * x, "Spring energy", [`U_s = \\tfrac{1}{2}k\\Delta x^2`, `U_s = \\tfrac{1}{2}(${k})(${sf(x)})^2`, `U_s = ${q(0.5 * k * x * x, U.J)}`]); },
+    () => { const W = pick([3.0, 5.0, -1.5]); return it(`A conservative force does ${sf(W)} J of work inside a system. Calculate $\\Delta U$.`, "\\Delta U", U.J, -W, "ΔU = −W", [`\\Delta U = -W_{cons}`, `\\Delta U = -(${sf(W)})`, `\\Delta U = ${q(-W, U.J)}`]); },
+    () => { const a = pick([3, 5]), x = pick([1, 2]); return it(`Force at $x = ${x}$ m for $U = ${a}x^2$ (J)`, "F_x", U.N, -2 * a * x, "F = −dU/dx", [`F_x = -\\dfrac{dU}{dx}`, `F_x = -\\dfrac{d}{dx}\\left(${a}x^2\\right) = -${2 * a}x`, `F_x = -${2 * a}(${x})`, `F_x = ${q(-2 * a * x, U.N)}`]); },
   ]);
   const sc36 = drill("3.6", "Gravitational Potential Energy in Space", [
-    () => { const m = pick([500, 1000]), r = pick([8, 10, 16]) * 1e6; return it(`$U_G$ of Earth and a ${m} kg satellite ${sci(r, 2)} m from Earth's center`, "U_G", U.J, -GM * m / r, "U = −GMm/r", [`U_G = -\\dfrac{GM_E m}{r} = -\\dfrac{(3.98\\times 10^{14})(${m})}{${sci(r, 2)}} = ${sci(-GM * m / r)}\\text{ J}`]); },
-    () => { const U0 = pick([-6, -9, -12]), n = pick([2, 3, 4]); return it(`$U_G = ${U0}\\times 10^9$ J on the surface. Find $U_G$ (in units of $10^9$ J) at ${n}R from the center.`, "U_G", "\\times 10^9\\text{ J}", U0 / n, "U ∝ 1/r", [`U_G = \\dfrac{${U0}}{${n}} = ${sf(U0 / n)}\\times 10^9\\text{ J}`]); },
-    () => { const m = pick([500, 1000]), r1 = 1e7, r2 = 2e7; return it(`Work to move a ${m} kg probe from $1.0\\times 10^7$ m to $2.0\\times 10^7$ m from Earth's center (at rest both times)`, "W", U.J, GM * m * (1 / r1 - 1 / r2), "W = ΔU", [`W = \\Delta U = GM_E m\\left(\\dfrac{1}{r_1} - \\dfrac{1}{r_2}\\right) = ${sci(GM * m * (1 / r1 - 1 / r2))}\\text{ J}`]); },
+    () => { const m = pick([500, 1000]), r = pick([8, 10, 16]) * 1e6; return it(`$U_G$ of Earth and a ${m} kg satellite ${sci(r, 2)} m from Earth's center`, "U_G", U.J, -GM * m / r, "U = −GMm/r", [`U_G = -\\dfrac{GM_E m}{r}`, `U_G = -\\dfrac{(3.98\\times 10^{14})(${m})}{${sci(r, 2)}}`, `U_G = ${sci(-GM * m / r)}\\text{ J}`]); },
+    () => { const U0 = pick([-6, -9, -12]), n = pick([2, 3, 4]); return it(`$U_G = ${U0}\\times 10^9$ J on the surface. Find $U_G$ (in units of $10^9$ J) at ${n}R from the center.`, "U_G", "\\times 10^9\\text{ J}", U0 / n, "U ∝ 1/r", [`U_G = -\\dfrac{GMm}{r}`, `\\dfrac{U_2}{U_1} = \\dfrac{r_1}{r_2} = \\dfrac{R}{${n}R} = \\dfrac{1}{${n}}`, `U_2 = \\dfrac{${U0}\\times 10^9}{${n}}`, `U_2 = ${sf(U0 / n)}\\times 10^9\\text{ J}`]); },
+    () => { const m = pick([500, 1000]), r1 = 1e7, r2 = 2e7; return it(`Work to move a ${m} kg probe from $1.0\\times 10^7$ m to $2.0\\times 10^7$ m from Earth's center (at rest both times)`, "W", U.J, GM * m * (1 / r1 - 1 / r2), "W = ΔU", [`K_i + U_i + W = K_f + U_f`, `W = U_f - U_i\\;\\text{(at rest both times)}`, `W = -\\dfrac{GM_E m}{r_2} + \\dfrac{GM_E m}{r_1}`, `W = (3.98\\times 10^{14})(${m})\\left(\\dfrac{1}{1.0\\times 10^7} - \\dfrac{1}{2.0\\times 10^7}\\right)`, `W = ${sci(GM * m * (1 / r1 - 1 / r2))}\\text{ J}`]); },
   ]);
   const sc37 = drill("3.7", "Energy Graphs and Equilibrium", [
-    () => { const a = pick([8, 12]), b = pick([2, 3]); return it(`Equilibrium position for $U = ${a}x - ${b}x^2$ (J, m)`, "x", U.m, a / (2 * b), "dU/dx = 0", [`\\dfrac{dU}{dx} = ${a} - ${2 * b}x = 0 \\Rightarrow x = ${q(a / (2 * b), U.m)}`]); },
-    () => { const E = pick([4, 5, 6]), Ux = pick([1, 2]), m = pick([0.5, 1.0]); return it(`Speed of a ${sf(m)} kg object where $U = ${Ux}$ J if $E = ${E}$ J`, "v", U.ms, Math.sqrt(2 * (E - Ux) / m), "K = E − U", [`K = ${E} - ${Ux} = ${E - Ux}\\text{ J},\\; v = \\sqrt{\\dfrac{2K}{m}} = ${q(Math.sqrt(2 * (E - Ux) / m), U.ms)}`]); },
-    () => { const s = pick([2, -3, 4]); return it(`The U–x graph has slope ${s} J/m at a point. Calculate the force there.`, "F_x", U.N, -s, "F = −slope", [`F_x = -\\text{slope} = ${q(-s, U.N)}`]); },
+    () => { const a = pick([8, 12]), b = pick([2, 3]); return it(`Equilibrium position for $U = ${a}x - ${b}x^2$ (J, m)`, "x", U.m, a / (2 * b), "dU/dx = 0", [`F_x = -\\dfrac{dU}{dx} = 0\\;\\text{(equilibrium)}`, `\\dfrac{dU}{dx} = ${a} - ${2 * b}x = 0`, `x = \\dfrac{${a}}{${2 * b}}`, `x = ${q(a / (2 * b), U.m)}`]); },
+    () => { const E = pick([4, 5, 6]), Ux = pick([1, 2]), m = pick([0.5, 1.0]); return it(`Speed of a ${sf(m)} kg object where $U = ${Ux}$ J if $E = ${E}$ J`, "v", U.ms, Math.sqrt(2 * (E - Ux) / m), "K = E − U", [`E = K + U`, `K = E - U = ${E} - ${Ux} = ${E - Ux}\\text{ J}`, `K = \\tfrac{1}{2}mv^2`, `v = \\sqrt{\\dfrac{2K}{m}} = \\sqrt{\\dfrac{2(${E - Ux})}{${sf(m)}}}`, `v = ${q(Math.sqrt(2 * (E - Ux) / m), U.ms)}`]); },
+    () => { const s = pick([2, -3, 4]); return it(`The U–x graph has slope ${s} J/m at a point. Calculate the force there.`, "F_x", U.N, -s, "F = −slope", [`F_x = -\\dfrac{dU}{dx}`, `F_x = -(\\text{slope of the } U\\text{–}x\\text{ graph})`, `F_x = -(${s})`, `F_x = ${q(-s, U.N)}`]); },
   ]);
   const sc38 = drill("3.8", "Conservation of Energy", [
-    () => { const h = pick([5, 3, 8]); return it(`Speed of a ball dropped from rest after falling ${h} m`, "v", U.ms, Math.sqrt(2 * G * h), "Mechanical energy", [`v = \\sqrt{2gh} = \\sqrt{2(10)(${h})} = ${q(Math.sqrt(2 * G * h), U.ms)}`]); },
-    () => { const v = pick([4, 6]); return it(`Greatest height a cart rolling at ${v} m/s reaches on a frictionless hill`, "h", U.m, v * v / (2 * G), "K → U", [`h = \\dfrac{v^2}{2g} = ${q(v * v / (2 * G), U.m)}`]); },
-    () => { const k = pick([800, 500]), x = pick([0.050, 0.10]), m = pick([0.25, 0.50]); return it(`Speed of a ${sf(m)} kg ball launched by a ${k} N/m spring compressed ${sf(x)} m (no friction)`, "v", U.ms, x * Math.sqrt(k / m), "Spring → K", [`v = x\\sqrt{\\dfrac{k}{m}} = ${q(x * Math.sqrt(k / m), U.ms)}`]); },
-    () => { const m = pick([2, 3]), v = pick([3, 4]), d = pick([1.5, 2]); return it(`Average friction force on a ${m} kg book that slides ${d} m and stops from ${v} m/s`, "f", U.N, 0.5 * m * v * v / d, "K → thermal", [`fd = \\tfrac{1}{2}mv^2 \\Rightarrow f = ${q(0.5 * m * v * v / d, U.N)}`]); },
+    () => { const h = pick([5, 3, 8]); return it(`Speed of a ball dropped from rest after falling ${h} m`, "v", U.ms, Math.sqrt(2 * G * h), "Mechanical energy", [`K_i + U_i = K_f + U_f`, `0 + mgh = \\tfrac{1}{2}mv^2 + 0`, `v = \\sqrt{2gh}`, `v = \\sqrt{2(10)(${h})}`, `v = ${q(Math.sqrt(2 * G * h), U.ms)}`]); },
+    () => { const v = pick([4, 6]); return it(`Greatest height a cart rolling at ${v} m/s reaches on a hill with negligible friction`, "h", U.m, v * v / (2 * G), "K → U", [`K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}mv^2 + 0 = 0 + mgh`, `h = \\dfrac{v^2}{2g}`, `h = \\dfrac{(${v})^2}{2(10)}`, `h = ${q(v * v / (2 * G), U.m)}`]); },
+    () => { const k = pick([800, 500]), x = pick([0.050, 0.10]), m = pick([0.25, 0.50]); return it(`Speed of a ${sf(m)} kg ball launched horizontally by a ${k} N/m spring compressed ${sf(x)} m (negligible friction)`, "v", U.ms, x * Math.sqrt(k / m), "Spring → K", [`K_i + U_i = K_f + U_f`, `0 + \\tfrac{1}{2}kx^2 = \\tfrac{1}{2}mv^2 + 0`, `v = x\\sqrt{\\dfrac{k}{m}}`, `v = (${sf(x)})\\sqrt{\\dfrac{${k}}{${sf(m)}}}`, `v = ${q(x * Math.sqrt(k / m), U.ms)}`]); },
+    () => { const m = pick([2, 3]), v = pick([3, 4]), d = pick([1.5, 2]); return it(`Average friction force on a ${m} kg book that slides ${d} m on a level table and stops from ${v} m/s`, "f", U.N, 0.5 * m * v * v / d, "K → thermal", [`K_i + U_i - W_f = K_f + U_f`, `\\tfrac{1}{2}mv^2 - fd = 0`, `f = \\dfrac{mv^2}{2d}`, `f = \\dfrac{(${m})(${v})^2}{2(${d})}`, `f = ${q(0.5 * m * v * v / d, U.N)}`]); },
   ]);
   const sc39 = drill("3.9", "Power", [
-    () => { const W = pick([600, 900]), t = pick([4, 3]); return it(`Average power of a motor doing ${W} J in ${t} s`, "P", UU.W, W / t, "P = W/t", [`P = \\dfrac{${W}}{${t}} = ${q(W / t, UU.W)}`]); },
-    () => { const P = pick([1500, 2000]), t = pick([5, 3]); return it(`Energy used by a ${P} W appliance in ${t} minutes`, "E", U.J, P * t * 60, "E = Pt", [`E = Pt = (${P})(${t * 60}) = ${q(P * t * 60, U.J)}`]); },
-    () => { const F = pick([300, 250]), v = pick([2.0, 1.5]); return it(`Power of a horse pulling a sled with ${F} N at a constant ${sf(v)} m/s`, "P", UU.W, F * v, "P = Fv", [`P = Fv = ${q(F * v, UU.W)}`]); },
-    () => { const a = pick([3, 5]), t = pick([2, 4]); return it(`Power at $t = ${t}$ s if $W = ${a}t^2$ (J)`, "P", UU.W, 2 * a * t, "P = dW/dt", [`P = \\dfrac{dW}{dt} = ${2 * a}t = ${q(2 * a * t, UU.W)}`]); },
-    () => { const m = pick([500, 400]), h = pick([12, 10]), t = pick([20, 25]); return it(`Average power to lift a ${m} kg beam ${h} m in ${t} s at constant speed`, "P", UU.W, m * G * h / t, "P = mgh/t", [`P = \\dfrac{mgh}{t} = ${q(m * G * h / t, UU.W)}`]); },
+    () => { const W = pick([600, 900]), t = pick([4, 3]); return it(`Average power of a motor doing ${W} J in ${t} s`, "P", UU.W, W / t, "P = W/t", [`P_{avg} = \\dfrac{W}{\\Delta t}`, `P_{avg} = \\dfrac{${W}}{${t}}`, `P_{avg} = ${q(W / t, UU.W)}`]); },
+    () => { const P = pick([1500, 2000]), t = pick([5, 3]); return it(`Energy used by a ${P} W appliance in ${t} minutes`, "E", U.J, P * t * 60, "E = Pt", [`P = \\dfrac{\\Delta E}{\\Delta t}`, `\\Delta E = P\\Delta t`, `\\Delta E = (${P})(${t * 60})`, `\\Delta E = ${q(P * t * 60, U.J)}`]); },
+    () => { const F = pick([300, 250]), v = pick([2.0, 1.5]); return it(`Power of a horse pulling a sled with ${F} N at a constant ${sf(v)} m/s`, "P", UU.W, F * v, "P = Fv", [`P = \\vec F\\cdot\\vec v = Fv\\;\\text{(force along the motion)}`, `P = (${F})(${sf(v)})`, `P = ${q(F * v, UU.W)}`]); },
+    () => { const a = pick([3, 5]), t = pick([2, 4]); return it(`Power at $t = ${t}$ s if $W = ${a}t^2$ (J)`, "P", UU.W, 2 * a * t, "P = dW/dt", [`P = \\dfrac{dW}{dt}`, `P = \\dfrac{d}{dt}\\left(${a}t^2\\right) = ${2 * a}t`, `P = ${2 * a}(${t})`, `P = ${q(2 * a * t, UU.W)}`]); },
+    () => { const m = pick([500, 400]), h = pick([12, 10]), t = pick([20, 25]); return it(`Average power to lift a ${m} kg beam ${h} m in ${t} s at constant speed`, "P", UU.W, m * G * h / t, "P = W/Δt", [`P_{avg} = \\dfrac{W}{\\Delta t}`, `W = \\Delta U_g = mgh\\;\\text{(constant speed, so }\\Delta K = 0)`, `P_{avg} = \\dfrac{mgh}{\\Delta t} = \\dfrac{(${m})(10)(${h})}{${t}}`, `P_{avg} = ${q(m * G * h / t, UU.W)}`]); },
   ]);
 
   Object.assign(window.APC_PRACTICE3, {

@@ -159,7 +159,7 @@
         intro: `Two skaters, ${m1} kg and ${m2} kg, stand at the center of a ${D}-m-diameter rink and push off each other. They glide straight to opposite edges with negligible friction. The heavier skater reaches the edge in ${t2} s. How long does the lighter skater take?` + credit("Exercise 29 and Conceptual Question 12"),
         parts: [num("Time for the lighter skater", "t_1", U.s, t1, { traps: [[t2 * m2 / m1, "The lighter skater moves faster, so they take less time."]] })],
         steps: [S.say("System: both skaters, starting at rest. Their momenta are equal and opposite, so $m_1v_1 = m_2v_2$. Both glide the same radius $R$:"),
-          L([`m_1\\dfrac{R}{t_1} = m_2\\dfrac{R}{t_2}`, `t_1 = \\dfrac{m_1}{m_2}t_2`, `t_1 = \\dfrac{${m1}}{${m2}}(${t2})`, `t_1 = ${q(t1, U.s)}`])],
+          L([`\\Sigma p_i = \\Sigma p_f`, `0 = m_1v_1 - m_2v_2`, `m_1v_1 = m_2v_2\\;\\text{with}\\; v = \\dfrac{R}{t}`, `m_1\\dfrac{R}{t_1} = m_2\\dfrac{R}{t_2}`, `t_1 = \\dfrac{m_1}{m_2}t_2`, `t_1 = \\dfrac{${m1}}{${m2}}(${t2})`, `t_1 = ${q(t1, U.s)}`])],
       };
     }
     const k = pick([3, 4, 5, 7]), d = rnd(2.0, 9.0, 1), dl = d * k * k;
@@ -168,8 +168,8 @@
       intro: `An object at rest on a level floor explodes into two pieces, one ${k} times as massive as the other. The heavy piece slides ${sf(d)} m before stopping. Both have the same coefficient of kinetic friction. How far does the light piece slide?` + credit("Problem 51"),
       parts: [num("Light piece's sliding distance", "d_L", U.m, dl, { traps: [[d * k, "The sliding distance depends on $v^2$, so the ratio is squared."]] })],
       steps: [S.say("Momentum: the pieces start with equal and opposite momenta, so the light piece is $" + k + "$ times as fast:"),
-        L([`m v_L = (${k}m) v_H`, `v_L = ${k}v_H`]),
-        S.say("Energy: friction stops each piece, $\\mu_k mg\\,d = \\tfrac{1}{2}mv^2$, so $d = \\dfrac{v^2}{2\\mu_k g}$ and $d \\propto v^2$:"),
+        L([`\\Sigma p_i = \\Sigma p_f`, `0 = m v_L - (${k}m) v_H`, `v_L = ${k}v_H`]),
+        S.say("Energy: friction stops each piece."), L([`K_i - W_f = K_f`, `\\tfrac{1}{2}mv^2 - \\mu_k mg\\,d = 0`, `d = \\dfrac{v^2}{2\\mu_k g}\\;\\text{so}\\; d \\propto v^2`]),
         L([`\\dfrac{d_L}{d_H} = \\left(\\dfrac{v_L}{v_H}\\right)^2 = ${k * k}`, `d_L = ${k * k}(${sf(d)})`, `d_L = ${q(dl, U.m)}`])],
     };
   }
@@ -185,7 +185,7 @@
         intro: `An object at rest explodes into three fragments. Two of them have momenta $\\vec p_1 = (${a[0]}\\,\\hat\\imath + ${a[1]}\\,\\hat\\jmath)\\text{ kg·m/s}$ and $\\vec p_2 = (${b[0]}\\,\\hat\\imath + ${b[1]}\\,\\hat\\jmath)\\text{ kg·m/s}$. Calculate the components of the third fragment's momentum.`.replace(/\+ -/g, "- ") + credit("Exercise 32"),
         parts: [num("x-component", "p_{3x}", U.p, c[0], { abs: 0.05 }), num("y-component", "p_{3y}", U.p, c[1], { abs: 0.05 })],
         steps: [S.say("The object starts at rest, so the total momentum stays zero in each direction:"),
-          L([`p_{1x} + p_{2x} + p_{3x} = 0`, `p_{3x} = -(${a[0]} + ${pv(b[0])}) = ${c[0]}`, `p_{1y} + p_{2y} + p_{3y} = 0`, `p_{3y} = -(${a[1]} + ${pv(b[1])}) = ${c[1]}`]),
+          L([`\\Sigma\\vec p_i = \\Sigma\\vec p_f = 0`, `p_{1x} + p_{2x} + p_{3x} = 0`, `p_{3x} = -(${a[0]} + ${pv(b[0])}) = ${c[0]}`, `p_{1y} + p_{2y} + p_{3y} = 0`, `p_{3y} = -(${a[1]} + ${pv(b[1])}) = ${c[1]}`]),
           S.say(`$\\vec p_3 = (${c[0]}\\,\\hat\\imath + ${c[1]}\\,\\hat\\jmath)\\text{ kg·m/s}$`.replace(/\+ -/g, "- "))],
       };
     }
@@ -195,7 +195,7 @@
       intro: `Two particles collide and bounce apart. Before: $\\vec p_{1i} = (${a[0]}\\,\\hat\\imath + ${a[1]}\\,\\hat\\jmath)$ and $\\vec p_{2i} = (${b[0]}\\,\\hat\\imath + ${b[1]}\\,\\hat\\jmath)$. After: $\\vec p_{2f} = (${d[0]}\\,\\hat\\imath + ${d[1]}\\,\\hat\\jmath)$, all in kg·m/s. Calculate the components of $\\vec p_{1f}$.`.replace(/\+ -/g, "- ") + credit("Exercise 31"),
       parts: [num("x-component", "p_{1fx}", U.p, c[0], { abs: 0.05 }), num("y-component", "p_{1fy}", U.p, c[1], { abs: 0.05 })],
       steps: [S.say("Momentum is conserved in each direction separately:"),
-        L([`p_{1fx} = p_{1ix} + p_{2ix} - p_{2fx}`, `p_{1fx} = ${a[0]} + ${pv(b[0])} - ${pv(d[0])} = ${c[0]}`, `p_{1fy} = p_{1iy} + p_{2iy} - p_{2fy}`, `p_{1fy} = ${a[1]} + ${pv(b[1])} - ${pv(d[1])} = ${c[1]}`])],
+        L([`\\Sigma\\vec p_i = \\Sigma\\vec p_f`, `p_{1ix} + p_{2ix} = p_{1fx} + p_{2fx}`, `p_{1fx} = p_{1ix} + p_{2ix} - p_{2fx}`, `p_{1fx} = ${a[0]} + ${pv(b[0])} - ${pv(d[0])} = ${c[0]}`, `p_{1fy} = p_{1iy} + p_{2iy} - p_{2fy}`, `p_{1fy} = ${a[1]} + ${pv(b[1])} - ${pv(d[1])} = ${c[1]}`])],
     };
   }
 
@@ -353,12 +353,12 @@
       intro: `A ${sf(M)} kg weather rocket launches straight up from rest with an acceleration of ${a} m/s². ${sf(t)} s after launch it explodes into two pieces, one twice as massive as the other. The lighter piece goes straight up and reaches a maximum height of ${sf(hmax)} m above the ground. Calculate the heavier piece's velocity just after the explosion (+ up). Use $g = 10\\text{ m/s}^2$.` + credit("Problem 52"),
       parts: [num("Rocket's speed when it explodes", "v_0", U.ms, v0), num("Height when it explodes", "y_0", U.m, y0), num("Lighter piece's speed just after", "v_L", U.ms, vL),
         num("Heavier piece's velocity just after (+ up)", "v_H", U.ms, vH)],
-      steps: [S.part(0, "Speed at the explosion"), L([`v_0 = at = (${a})(${sf(t)}) = ${q(v0, U.ms)}`]),
-        S.part(1, "Height at the explosion"), L([`y_0 = \\tfrac{1}{2}at^2 = \\tfrac{1}{2}(${a})(${sf(t)})^2 = ${q(y0, U.m)}`]),
+      steps: [S.part(0, "Speed at the explosion"), L([`v_f = at + v_i`, `v_0 = (${a})(${sf(t)}) + 0 = ${q(v0, U.ms)}`]),
+        S.part(1, "Height at the explosion"), L([`y_f = \\tfrac{1}{2}at^2 + v_it + y_i`, `y_0 = \\tfrac{1}{2}at^2 = \\tfrac{1}{2}(${a})(${sf(t)})^2 = ${q(y0, U.m)}`]),
         S.part(2, "Lighter piece"), S.say("After the explosion it is in free fall and rises to $h_{max}$:"),
-        L([`v_L^2 = 2g(h_{max} - y_0)`, `v_L = \\sqrt{2(10)(${sf(hmax)} - ${sf(y0)})} = ${q(vL, U.ms)}`]),
+        L([`v_f^2 = v_i^2 + 2a(y_f - y_i)`, `0 = v_L^2 - 2g(h_{max} - y_0)`, `v_L^2 = 2g(h_{max} - y_0)`, `v_L = \\sqrt{2(10)(${sf(hmax)} - ${sf(y0)})} = ${q(vL, U.ms)}`]),
         S.part(3, "Heavier piece"), S.say("The explosion is quick, so momentum is conserved. The masses are $\\tfrac{1}{3}M$ and $\\tfrac{2}{3}M$:"),
-        L([`Mv_0 = \\tfrac{1}{3}Mv_L + \\tfrac{2}{3}Mv_H`, `v_H = \\dfrac{3v_0 - v_L}{2}`, `v_H = \\dfrac{3(${sf(v0)}) - ${sf(vL)}}{2}`, `v_H = ${q(vH, U.ms)}`]), S.say(vH >= 0 ? "Positive: the heavier piece still moves up." : "Negative: the heavier piece moves down.")],
+        L([`\\Sigma p_i = \\Sigma p_f`, `Mv_0 = \\tfrac{1}{3}Mv_L + \\tfrac{2}{3}Mv_H`, `v_H = \\dfrac{3v_0 - v_L}{2}`, `v_H = \\dfrac{3(${sf(v0)}) - ${sf(vL)}}{2}`, `v_H = ${q(vH, U.ms)}`]), S.say(vH >= 0 ? "Positive: the heavier piece still moves up." : "Negative: the heavier piece moves down.")],
     };
   }
 
@@ -449,7 +449,7 @@
         L([`m_1v_1 - m_2v_2 = (m_1 + m_2)v_f`, `v_f = \\dfrac{(${m1})(${sf(v1)}) - (${m2})(${sf(v2)})}{${m1 + m2}} = ${q(vf, U.ms)}`]),
         S.say(vf > 0 ? "Positive: they slide the running back's way." : "Negative: they slide the linebacker's way."),
         S.part(1, "Sliding distance"), S.say("Friction does negative work until they stop:"),
-        L([`\\tfrac{1}{2}(m_1 + m_2)v_f^2 - \\mu_k(m_1 + m_2)g\\,d = 0`, `d = \\dfrac{v_f^2}{2\\mu_k g}`, `d = \\dfrac{(${sf(vf)})^2}{2(${mu})(10)} = ${q(d, U.m)}`])],
+        L([`K_i + U_i - W_f = K_f + U_f`, `\\tfrac{1}{2}(m_1 + m_2)v_f^2 - \\mu_k(m_1 + m_2)g\\,d = 0`, `d = \\dfrac{v_f^2}{2\\mu_k g}`, `d = \\dfrac{(${sf(vf)})^2}{2(${mu})(10)} = ${q(d, U.m)}`])],
     };
   }
 
@@ -483,8 +483,8 @@
         intro: `A ${sf(m)} kg bullet is fired into a ${sf(M)} kg wood block hanging from a ${sf(Lp)}-m-long string. The bullet stops in the block, which swings up to an angle of ${th}° from vertical. Use $g = 10\\text{ m/s}^2$.` + credit("Conceptual Question 13 and Problem 63"),
         parts: [num("Height the block rises", "h", U.m, h), num("Speed of the block + bullet just after the hit", "V", U.ms, V), num("Speed of the bullet", "v_b", U.ms, vb)],
         steps: [S.part(0, "Height"), L([`h = L - L\\cos\\theta = (${sf(Lp)})(1 - \\cos ${th}^\\circ) = ${q(h, U.m)}`]),
-          S.part(1, "Speed after the hit"), S.say("During the swing, mechanical energy is conserved (block–bullet–Earth system):"), L([`\\tfrac{1}{2}(m + M)V^2 = (m + M)gh`, `V = \\sqrt{2gh} = \\sqrt{2(10)(${sf(h)})} = ${q(V, U.ms)}`]),
-          S.part(2, "Bullet speed"), S.say("During the hit, momentum is conserved but kinetic energy is not (the bullet sticks):"), L([`mv_b = (m + M)V`, `v_b = \\dfrac{(${sf(m + M)})(${sf(V)})}{${sf(m)}} = ${q(vb, U.ms)}`])],
+          S.part(1, "Speed after the hit"), S.say("During the swing, mechanical energy is conserved (block–bullet–Earth system):"), L([`K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}(m + M)V^2 + 0 = 0 + (m + M)gh`, `V = \\sqrt{2gh} = \\sqrt{2(10)(${sf(h)})} = ${q(V, U.ms)}`]),
+          S.part(2, "Bullet speed"), S.say("During the hit, momentum is conserved but kinetic energy is not (the bullet sticks):"), L([`\\Sigma p_i = \\Sigma p_f`, `mv_b = (m + M)V`, `v_b = \\dfrac{(${sf(m + M)})(${sf(V)})}{${sf(m)}} = ${q(vb, U.ms)}`])],
       };
     }
     if (v === "elastic") {
@@ -494,9 +494,9 @@
         title: "Elastic Collisions: Ball Hits a Pendulum",
         intro: `A ${sf(m)} kg ball is fired horizontally at speed $v_0$ toward a ${sf(M)} kg ball hanging at rest from a ${sf(Lp)}-m-long string. The collision is head-on and perfectly elastic, and the hanging ball swings out to ${th}° from vertical. Use $g = 10\\text{ m/s}^2$.` + credit("Problem 63"),
         parts: [num("Speed of the hanging ball just after the hit", "V", U.ms, V), num("Speed $v_0$ of the fired ball", "v_0", U.ms, v0)],
-        steps: [S.part(0, "Hanging ball after the hit"), L([`h = L(1 - \\cos\\theta) = ${sf(h)}\\text{ m}`, `V = \\sqrt{2gh} = \\sqrt{2(10)(${sf(h)})} = ${q(V, U.ms)}`]),
-          S.part(1, "Fired ball"), S.say("Elastic, target at rest: momentum and the relative speed rule give $V = \\dfrac{2m}{m + M}v_0$:"),
-          L([`v_0 = \\dfrac{m + M}{2m}V`, `v_0 = \\dfrac{${sf(m + M)}}{2(${sf(m)})}(${sf(V)}) = ${q(v0, U.ms)}`])],
+        steps: [S.part(0, "Hanging ball after the hit"), L([`h = L(1 - \\cos\\theta) = ${sf(h)}\\text{ m}`, `K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}MV^2 = Mgh`, `V = \\sqrt{2gh} = \\sqrt{2(10)(${sf(h)})} = ${q(V, U.ms)}`]),
+          S.part(1, "Fired ball"), S.say("Elastic, target at rest: momentum is conserved, and in an elastic collision the relative speed reverses."),
+          L([`mv_0 = mv_f + MV`, `V - v_f = v_0\\;\\text{(elastic: relative speed reverses)}`, `mv_0 = m(V - v_0) + MV`, `V = \\dfrac{2m}{m + M}v_0`, `v_0 = \\dfrac{m + M}{2m}V`, `v_0 = \\dfrac{${sf(m + M)}}{2(${sf(m)})}(${sf(V)}) = ${q(v0, U.ms)}`])],
       };
     }
     const M = pick([15, 20, 25]), m = pick([0.5, 1.0]), Lp = pick([1.5, 2.0]), T = pick([350, 400, 500]);
@@ -520,8 +520,8 @@
         title: "Inelastic Collisions: Bullet Into a Sliding Block",
         intro: `A ${sf(m)} kg bullet is fired into a ${M} kg wood block at rest on a table. The block, with the bullet inside, slides ${sf(d * 100)} cm before stopping. The coefficient of kinetic friction is ${mu}. Use $g = 10\\text{ m/s}^2$.` + credit("Problem 49"),
         parts: [num("Speed of block + bullet just after the hit", "V", U.ms, V), num("Speed of the bullet", "v_b", U.ms, vb)],
-        steps: [S.part(0, "Speed after the hit"), S.say("Friction does negative work until the block stops:"), L([`\\tfrac{1}{2}(m + M)V^2 = \\mu_k(m + M)g\\,d`, `V = \\sqrt{2\\mu_kgd} = \\sqrt{2(${mu})(10)(${sf(d)})} = ${q(V, U.ms)}`]),
-          S.part(1, "Bullet speed"), L([`mv_b = (m + M)V`, `v_b = \\dfrac{(${sf(m + M)})(${sf(V)})}{${sf(m)}} = ${q(vb, U.ms)}`])],
+        steps: [S.part(0, "Speed after the hit"), S.say("Friction does negative work until the block stops:"), L([`K_i + U_i - W_f = K_f + U_f`, `\\tfrac{1}{2}(m + M)V^2 = \\mu_k(m + M)g\\,d`, `V = \\sqrt{2\\mu_kgd} = \\sqrt{2(${mu})(10)(${sf(d)})} = ${q(V, U.ms)}`]),
+          S.part(1, "Bullet speed"), L([`\\Sigma p_i = \\Sigma p_f`, `mv_b = (m + M)V`, `v_b = \\dfrac{(${sf(m + M)})(${sf(V)})}{${sf(m)}} = ${q(vb, U.ms)}`])],
       };
     }
     const m = pick([0.010, 0.020]), M = pick([1.0, 2.0]), k = pick([40, 50, 80]), d = rnd(20, 50, 0) / 100;
@@ -531,8 +531,8 @@
       title: "Inelastic Collisions: Bullet Into a Block on a Spring",
       intro: `A ${sf(M)} kg block rests on a level surface with negligible friction, touching a horizontal spring ($k = ${k}$ N/m) whose other end is fixed. A ${sf(m)} kg bullet is fired into the block along the spring's axis and stops inside it. The spring compresses ${sf(d * 100)} cm at most.` + credit("Problem 56"),
       parts: [num("Speed of block + bullet just after the hit", "V", U.ms, V), num("Speed of the bullet", "v_b", U.ms, vb)],
-      steps: [S.part(0, "Speed after the hit"), S.say("After the hit, the kinetic energy turns into spring energy:"), L([`\\tfrac{1}{2}(m + M)V^2 = \\tfrac{1}{2}kd^2`, `V = d\\sqrt{\\dfrac{k}{m + M}} = (${sf(d)})\\sqrt{\\dfrac{${k}}{${sf(m + M)}}} = ${q(V, U.ms)}`]),
-        S.part(1, "Bullet speed"), L([`mv_b = (m + M)V`, `v_b = \\dfrac{(${sf(m + M)})(${sf(V)})}{${sf(m)}} = ${q(vb, U.ms)}`])],
+      steps: [S.part(0, "Speed after the hit"), S.say("After the hit, the kinetic energy turns into spring energy:"), L([`K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}(m + M)V^2 = \\tfrac{1}{2}kd^2`, `V = d\\sqrt{\\dfrac{k}{m + M}} = (${sf(d)})\\sqrt{\\dfrac{${k}}{${sf(m + M)}}} = ${q(V, U.ms)}`]),
+        S.part(1, "Bullet speed"), L([`\\Sigma p_i = \\Sigma p_f`, `mv_b = (m + M)V`, `v_b = \\dfrac{(${sf(m + M)})(${sf(V)})}{${sf(m)}} = ${q(vb, U.ms)}`])],
     };
   }
 
@@ -545,7 +545,7 @@
         title: "Collisions: Slide Down, Then Stick",
         intro: `A package of mass $m$ slides from rest down a ${sf(h)}-m-high chute with negligible friction and hits a package of mass ${k}$m$ sitting at the bottom. They stick together. Calculate their speed just after the collision. Use $g = 10\\text{ m/s}^2$.` + credit("Exercise 25"),
         parts: [num("Speed at the bottom of the chute", "v_1", U.ms, v1), num("Speed of both just after", "v_f", U.ms, vf)],
-        steps: [S.part(0, "Speed at the bottom"), L([`mgh = \\tfrac{1}{2}mv_1^2`, `v_1 = \\sqrt{2gh} = \\sqrt{2(10)(${sf(h)})} = ${q(v1, U.ms)}`]),
+        steps: [S.part(0, "Speed at the bottom"), L([`K_i + U_i = K_f + U_f`, `mgh = \\tfrac{1}{2}mv_1^2`, `v_1 = \\sqrt{2gh} = \\sqrt{2(10)(${sf(h)})} = ${q(v1, U.ms)}`]),
           S.part(1, "After sticking"), L([`mv_1 = (m + ${k}m)v_f`, `v_f = \\dfrac{v_1}{${k + 1}} = ${q(vf, U.ms)}`])],
       };
     }
@@ -570,9 +570,9 @@
       intro: `A ${sf(m)} kg block slides at speed $v_m$ on a track with negligible friction and hits a ${sf(M)} kg block at rest at the bottom of a vertical loop of radius ${sf(R)} m. The collision is ${stick ? "perfectly inelastic (the blocks stick together, and both go around the loop)" : "perfectly elastic (only the second block goes around the loop)"}. What is the smallest $v_m$ that gets the loop-the-loop done without falling off? Use $g = 10\\text{ m/s}^2$.` + credit("Problem 57"),
       parts: [num("Smallest speed at the bottom of the loop", "v_{bot}", U.ms, vb), num("Smallest $v_m$", "v_m", U.ms, vm)],
       steps: [S.part(0, "Speed needed at the bottom"), S.say("At the top, the smallest speed has gravity alone as the centripetal force: $v_{top}^2 = gR$. Energy from the bottom to the top (rise of $2R$):"),
-        L([`\\tfrac{1}{2}v_{bot}^2 = \\tfrac{1}{2}gR + g(2R)`, `v_{bot} = \\sqrt{5gR} = \\sqrt{5(10)(${sf(R)})} = ${q(vb, U.ms)}`]),
-        S.part(1, "Speed before the collision"), stick ? L([`mv_m = (m + M)v_{bot}`, `v_m = \\dfrac{${sf(m + M)}}{${sf(m)}}(${sf(vb)}) = ${q(vm, U.ms)}`])
-          : L([`v_{bot} = \\dfrac{2m}{m + M}v_m`, `v_m = \\dfrac{m + M}{2m}v_{bot} = \\dfrac{${sf(m + M)}}{2(${sf(m)})}(${sf(vb)}) = ${q(vm, U.ms)}`])],
+        L([`\\Sigma F = \\dfrac{mv_{top}^2}{R}\\;\\text{at the top:}\\; mg = \\dfrac{mv_{top}^2}{R}\\;\\text{so}\\; v_{top}^2 = gR`, `K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}Mv_{bot}^2 = \\tfrac{1}{2}Mv_{top}^2 + Mg(2R)`, `\\tfrac{1}{2}v_{bot}^2 = \\tfrac{1}{2}gR + g(2R)`, `v_{bot} = \\sqrt{5gR} = \\sqrt{5(10)(${sf(R)})} = ${q(vb, U.ms)}`]),
+        S.part(1, "Speed before the collision"), stick ? L([`\\Sigma p_i = \\Sigma p_f`, `mv_m = (m + M)v_{bot}`, `v_m = \\dfrac{${sf(m + M)}}{${sf(m)}}(${sf(vb)}) = ${q(vm, U.ms)}`])
+          : L([`mv_m = mv_f + Mv_{bot}`, `v_{bot} - v_f = v_m\\;\\text{(elastic: relative speed reverses)}`, `v_{bot} = \\dfrac{2m}{m + M}v_m`, `v_m = \\dfrac{m + M}{2m}v_{bot} = \\dfrac{${sf(m + M)}}{2(${sf(m)})}(${sf(vb)}) = ${q(vm, U.ms)}`])],
     };
   }
 
@@ -651,7 +651,7 @@
       title: "Explosions: Spring Stops a Cannon's Recoil",
       intro: `A ${M} kg cannon fires a ${m} kg cannonball horizontally. A spring with spring constant ${k} N/m sits behind the cannon, with its other end braced against the ship. The spring compresses ${sf(x)} m as it stops the cannon. Friction is negligible. Calculate the cannon's recoil speed and the cannonball's speed.` + credit("Problem 66"),
       parts: [num("Cannon's recoil speed just after firing", "V", U.ms, V, { traps: [[k * x / M, "The spring's energy, $\\tfrac{1}{2}kx^2$, equals the cannon's kinetic energy."]] }), num("Speed of the cannonball", "v", U.ms, u)],
-      steps: [S.part(0, "Recoil speed"), S.say("After the shot, the cannon's kinetic energy is stored in the spring (cannon–spring system, no friction):"), L([`\\tfrac{1}{2}MV^2 = \\tfrac{1}{2}kx^2`, `V = x\\sqrt{\\dfrac{k}{M}}`, `V = (${sf(x)})\\sqrt{\\dfrac{${k}}{${M}}}`, `V = ${q(V, U.ms)}`]),
+      steps: [S.part(0, "Recoil speed"), S.say("After the shot, the cannon's kinetic energy is stored in the spring (cannon–spring system, no friction):"), L([`K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}MV^2 = \\tfrac{1}{2}kx^2`, `V = x\\sqrt{\\dfrac{k}{M}}`, `V = (${sf(x)})\\sqrt{\\dfrac{${k}}{${M}}}`, `V = ${q(V, U.ms)}`]),
         S.part(1, "Cannonball"), S.say("During the shot (an instant, before the spring has compressed), the cannon–ball system starts at rest, so the momenta are equal and opposite:"), L([`mv = MV`, `v = \\dfrac{MV}{m}`, `v = \\dfrac{(${M})(${sf(V)})}{${m}}`, `v = ${q(u, U.ms)}`])],
     };
   }

@@ -93,10 +93,10 @@
         L([`K_r = \\tfrac{1}{2}(${mr})(${sf(vr)})^2`, `K_r = ${q(Kr, U.J)}`]),
         S.part(2, "Same kinetic energy"),
         S.say(`Convert: ${V} km/h $= ${sf(Vms)}$ m/s. Set the two kinetic energies equal:`),
-        L([`\\tfrac{1}{2}m v_c^2 = \\tfrac{1}{2}M V^2`, `v_c = V\\sqrt{\\dfrac{M}{m}}`, `v_c = (${sf(Vms)})\\sqrt{\\dfrac{${M}}{${m}}}`, `v_c = ${q(vc, U.ms)}`]),
+        L([`K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}m v_c^2 = \\tfrac{1}{2}M V^2`, `v_c = V\\sqrt{\\dfrac{M}{m}}`, `v_c = (${sf(Vms)})\\sqrt{\\dfrac{${M}}{${m}}}`, `v_c = ${q(vc, U.ms)}`]),
         S.part(3, "Drop height"),
         S.say("Falling from rest, gravity does work $mgh$, which becomes kinetic energy:"),
-        L([`mgh = \\tfrac{1}{2}mv_c^2`, `h = \\dfrac{v_c^2}{2g}`, `h = \\dfrac{(${sf(vc)})^2}{2(10)}`, `h = ${q(h, U.m)}`]),
+        L([`K_i + U_i = K_f + U_f`, `mgh = \\tfrac{1}{2}mv_c^2`, `h = \\dfrac{v_c^2}{2g}`, `h = \\dfrac{(${sf(vc)})^2}{2(10)}`, `h = ${q(h, U.m)}`]),
       ],
     };
   }
@@ -192,7 +192,7 @@
         S.part(1, "Angle"),
         L([`W = F\\,\\Delta r\\cos\\theta`, `\\cos\\theta = \\dfrac{W}{F\\,\\Delta r} = \\dfrac{${W}}{(${sf(Fm)})(${sf(dm)})}`, `\\theta = ${q(th, U.deg)}`]),
         S.part(2, "Speed"),
-        L([`W = \\tfrac{1}{2}mv^2 - 0`, `v = \\sqrt{\\dfrac{2W}{m}} = \\sqrt{\\dfrac{2(${W})}{${sf(m)}}}`, `v = ${q(v, U.ms)}`]),
+        L([`W_{net} = \\Delta K`, `W = \\tfrac{1}{2}mv^2 - 0`, `v = \\sqrt{\\dfrac{2W}{m}} = \\sqrt{\\dfrac{2(${W})}{${sf(m)}}}`, `v = ${q(v, U.ms)}`]),
       ],
     };
   }
@@ -234,7 +234,7 @@
           S.part(0, "Gravity"), L([`W_g = -mgh = -(${m})(10)(${sf(h)})`, `W_g = ${q(Wg, U.J)}`]),
           S.part(1, "Tension"),
           S.say("Work–energy theorem: the net work equals the change in kinetic energy."),
-          L([`W_T + W_g = \\tfrac{1}{2}m(v_2^2 - v_1^2)`, `W_T = \\tfrac{1}{2}(${m})(${sf(v2)}^2 - ${sf(v1)}^2) + ${sf(-Wg)}`, `W_T = ${q(WT, U.J)}`]),
+          L([`W_{net} = \\Delta K`, `W_T + W_g = \\tfrac{1}{2}m(v_2^2 - v_1^2)`, `W_T = \\tfrac{1}{2}(${m})(${sf(v2)}^2 - ${sf(v1)}^2) + ${sf(-Wg)}`, `W_T = ${q(WT, U.J)}`]),
           S.part(2, "Average tension"), L([`W_T = Th`, `T = \\dfrac{${sf(WT)}}{${sf(h)}}`, `T = ${q(WT / h, U.N)}`]),
         ],
       };
@@ -247,7 +247,7 @@
       parts: [num("Speed after " + sf(h) + " m", "v", U.ms, v, { traps: [[Math.sqrt(2 * T * h / m), "Gravity also does (negative) work on the fish."]] })],
       steps: [
         S.say("Two forces do work: the line ($+Th$) and gravity ($-mgh$). Their sum equals the change in kinetic energy:"),
-        L([`Th - mgh = \\tfrac{1}{2}mv^2 - 0`, `v = \\sqrt{\\dfrac{2(T - mg)h}{m}}`, `v = \\sqrt{\\dfrac{2(${T} - ${sf(m * G)})(${sf(h)})}{${sf(m)}}}`, `v = ${q(v, U.ms)}`]),
+        L([`W_{net} = \\Delta K`, `Th - mgh = \\tfrac{1}{2}mv^2 - 0`, `v = \\sqrt{\\dfrac{2(T - mg)h}{m}}`, `v = \\sqrt{\\dfrac{2(${T} - ${sf(m * G)})(${sf(h)})}{${sf(m)}}}`, `v = ${q(v, U.ms)}`]),
       ],
     };
   }
@@ -292,7 +292,7 @@
           S.part(0, "Push"), S.say("The push is horizontal, at $\\theta$ to the ramp:"), L([`W_F = Fd\\cos\\theta = (${F})(${sf(d)})\\cos ${th}^\\circ`, `W_F = ${q(WF, U.J)}`]),
           S.part(1, "Gravity"), S.say("The box rises $d\\sin\\theta$:"), L([`W_g = -mgd\\sin\\theta = -(${sf(m)})(10)(${sf(d)})\\sin ${th}^\\circ`, `W_g = ${q(Wg, U.J)}`]),
           S.part(2, "Speed"), S.say("The normal force is perpendicular to the ramp and does no work."),
-          L([`W_F + W_g = \\tfrac{1}{2}mv^2 - 0`, `v = \\sqrt{\\dfrac{2(${sf(Wn)})}{${sf(m)}}}`, `v = ${q(v, U.ms)}`]),
+          L([`W_{net} = \\Delta K`, `W_F + W_g = \\tfrac{1}{2}mv^2 - 0`, `v = \\sqrt{\\dfrac{2(${sf(Wn)})}{${sf(m)}}}`, `v = ${q(v, U.ms)}`]),
         ],
       };
     }
@@ -307,7 +307,7 @@
         S.part(0, "Normal force"), S.say("No vertical acceleration, so the vertical forces balance:"),
         L([`F_N + F\\sin\\phi - mg = 0`, `F_N = (${m})(10) - (${F})\\sin ${ph}^\\circ`, `F_N = ${q(FN, U.N)}`]),
         S.part(1, "Speed"), S.say("The rope does work $Fd\\cos\\phi$ and friction does $-\\mu_k F_N d$:"),
-        L([`Fd\\cos\\phi - \\mu_k F_N d = \\tfrac{1}{2}mv^2 - 0`, `(${F})(${sf(d)})\\cos ${ph}^\\circ - (${sf(mu)})(${sf(FN)})(${sf(d)}) = \\tfrac{1}{2}(${m})v^2`, `v = ${q(v, U.ms)}`]),
+        L([`W_{net} = \\Delta K`, `Fd\\cos\\phi - \\mu_k F_N d = \\tfrac{1}{2}mv^2 - 0`, `(${F})(${sf(d)})\\cos ${ph}^\\circ - (${sf(mu)})(${sf(FN)})(${sf(d)}) = \\tfrac{1}{2}(${m})v^2`, `v = ${q(v, U.ms)}`]),
       ],
     };
   }
@@ -326,9 +326,9 @@
           ["Gravity does work $mgh$, which is proportional to $h$.", "Kinetic energy is proportional to $v^2$, but $v^2$ itself is proportional to $h$.", "Gravity does more work over a longer drop.", "That's the factor for the speed, not the kinetic energy."]),
       ],
       steps: [
-        S.part(0, "Speed at impact"), L([`mgh = \\tfrac{1}{2}mv^2`, `v = \\sqrt{2gh} = \\sqrt{2(10)(${sf(h)})}`, `v = ${q(v, U.ms)}`]),
+        S.part(0, "Speed at impact"), L([`K_i + U_i = K_f + U_f`, `mgh = \\tfrac{1}{2}mv^2`, `v = \\sqrt{2gh} = \\sqrt{2(10)(${sf(h)})}`, `v = ${q(v, U.ms)}`]),
         S.part(1, "Average force"), S.say("From release to rest, the kinetic energy starts and ends at zero. Gravity does work over the whole $h + s$, and the beam's force does negative work over $s$:"),
-        L([`Mg(h + s) - Fs = 0`, `F = \\dfrac{Mg(h + s)}{s}`, `F = \\dfrac{(${M})(10)(${sf(h + s)})}{${sf(s)}}`, `F = ${q(F, U.N)}`]),
+        L([`W_{net} = \\Delta K`, `Mg(h + s) - Fs = 0`, `F = \\dfrac{Mg(h + s)}{s}`, `F = \\dfrac{(${M})(10)(${sf(h + s)})}{${sf(s)}}`, `F = ${q(F, U.N)}`]),
         S.part(2, "Twice the height"), S.say("The work done by gravity, $mgh$, doubles, so the kinetic energy at impact doubles."),
       ],
     };
@@ -358,7 +358,7 @@
         S.say("The work is the signed area under the F–x graph. Each 1 m piece is a trapezoid, area = average force × 1 m (area below the axis counts as negative):"),
         L(pieces), S.say("Add the pieces:"), L([`W_{0\\to 2} = ${sf((F[0] + F[1]) / 2)} + ${pv((F[1] + F[2]) / 2)} = ${q(W2, U.J)}`, `W_{0\\to 4} = ${[1, 2, 3, 4].map(k => pv((F[k - 1] + F[k]) / 2)).join(" + ")} = ${q(W4, U.J)}`]),
         S.part(2, "Speed"), S.say("Work–energy theorem:"),
-        L([`\\tfrac{1}{2}mv^2 = \\tfrac{1}{2}mv_0^2 + W`, `\\tfrac{1}{2}(${sf(m)})v^2 = \\tfrac{1}{2}(${sf(m)})(${sf(v0)})^2 + ${sf(W4)}`, `v = ${q(v4, U.ms)}`]),
+        L([`W_{net} = \\Delta K`, `\\tfrac{1}{2}mv^2 = \\tfrac{1}{2}mv_0^2 + W`, `\\tfrac{1}{2}(${sf(m)})v^2 = \\tfrac{1}{2}(${sf(m)})(${sf(v0)})^2 + ${sf(W4)}`, `v = ${q(v4, U.ms)}`]),
       ],
     };
   }
@@ -375,7 +375,7 @@
         parts: [num("Work done by the force", "W", U.J, W, { traps: [[c * x2 * x2 * (x2 - x1), "The force changes with $x$: integrate instead of multiplying."]] }), num(`Speed at $x = ${x2}$ m`, "v", U.ms, vf)],
         steps: [
           S.part(0, "Work"), L([`W = \\displaystyle\\int_{${x1}}^{${x2}} ${c}x^2\\,dx`, `W = \\left[\\dfrac{${c}}{3}x^3\\right]_{${x1}}^{${x2}}`, `W = \\dfrac{${c}}{3}(${x2 ** 3} - ${x1 ** 3})`, `W = ${q(W, U.J)}`]),
-          S.part(1, "Speed"), L([`W = \\tfrac{1}{2}mv^2 - 0`, `v = \\sqrt{\\dfrac{2(${sf(W)})}{${sf(m)}}}`, `v = ${q(vf, U.ms)}`]),
+          S.part(1, "Speed"), L([`W_{net} = \\Delta K`, `W = \\tfrac{1}{2}mv^2 - 0`, `v = \\sqrt{\\dfrac{2(${sf(W)})}{${sf(m)}}}`, `v = ${q(vf, U.ms)}`]),
         ],
       };
     }
@@ -389,7 +389,7 @@
         steps: [
           S.part(0, "Work"), S.say(`Note $${sf(xe)} = \\pi(${sf(Lc)})$, so the angle goes from 0 to $\\pi$.`),
           L([`W = \\displaystyle\\int_0^{${sf(xe)}} ${sf(F0)}\\sin\\left(\\dfrac{x}{${sf(Lc)}}\\right)dx`, `W = ${sf(F0)}\\left[-${sf(Lc)}\\cos\\left(\\dfrac{x}{${sf(Lc)}}\\right)\\right]_0^{${sf(xe)}}`, `W = ${sf(F0)}(${sf(Lc)})(-\\cos\\pi + \\cos 0) = 2(${sf(F0)})(${sf(Lc)})`, `W = ${q(W, U.J)}`]),
-          S.part(1, "Speed"), L([`\\tfrac{1}{2}mv^2 = \\tfrac{1}{2}mv_0^2 + W`, `v = \\sqrt{(${sf(v0)})^2 + \\dfrac{2(${sf(W)})}{${sf(m)}}}`, `v = ${q(vf, U.ms)}`]),
+          S.part(1, "Speed"), L([`W_{net} = \\Delta K`, `\\tfrac{1}{2}mv^2 = \\tfrac{1}{2}mv_0^2 + W`, `v = \\sqrt{(${sf(v0)})^2 + \\dfrac{2(${sf(W)})}{${sf(m)}}}`, `v = ${q(vf, U.ms)}`]),
         ],
       };
     }
@@ -467,7 +467,7 @@
         parts: [num("Work done by the spring on the box", "W_s", U.J, W, { traps: [[k * d * d, "The spring force falls to zero as it extends: the area of the triangle is $\\tfrac{1}{2}kd^2$."]] }), num("Box's speed when it leaves the spring", "v", U.ms, vf)],
         steps: [
           S.part(0, "Work by the spring"), L([`W_s = -\\tfrac{1}{2}k(x_f^2 - x_i^2) = -\\tfrac{1}{2}(${k})(0 - ${sf(d)}^2)`, `W_s = ${q(W, U.J)}`]),
-          S.part(1, "Speed"), L([`W_s = \\tfrac{1}{2}mv^2`, `v = \\sqrt{\\dfrac{2(${sf(W)})}{${sf(m)}}}`, `v = ${q(vf, U.ms)}`]),
+          S.part(1, "Speed"), L([`W_{net} = \\Delta K`, `W_s = \\tfrac{1}{2}mv^2`, `v = \\sqrt{\\dfrac{2(${sf(W)})}{${sf(m)}}}`, `v = ${q(vf, U.ms)}`]),
         ],
       };
     }
@@ -480,7 +480,7 @@
         intro: `The graph shows the force needed to stretch a slingshot. It is pulled back ${sf(s * 100)} cm and launches a ${sf(m * 1000)} g rock. Assume all the work done on the slingshot goes to the rock.` + credit(9, "Problem 55"),
         parts: [num("Work done by the slingshot on the rock", "W", U.J, W), num("Launch speed", "v", U.ms, vf)],
         steps: [S.say("The work is the area of the triangle under the graph:"), L([`W = \\tfrac{1}{2}(${sf(s)})(${Fm})`, `W = ${q(W, U.J)}`]),
-          L([`\\tfrac{1}{2}mv^2 = W`, `v = \\sqrt{\\dfrac{2(${sf(W)})}{${sf(m)}}}`, `v = ${q(vf, U.ms)}`])],
+          L([`W_{net} = \\Delta K`, `\\tfrac{1}{2}mv^2 = W`, `v = \\sqrt{\\dfrac{2(${sf(W)})}{${sf(m)}}}`, `v = ${q(vf, U.ms)}`])],
       };
     }
     const k = pick([200, 250, 300]), d = pick([0.10, 0.12, 0.15]), m = pick([0.20, 0.25, 0.30]), mu = pick([0.15, 0.20, 0.25]);
@@ -490,7 +490,7 @@
       intro: `A spring ($k = ${k}$ N/m) is compressed ${sf(d * 100)} cm against a ${sf(m * 1000)} g box on a level floor. The coefficient of kinetic friction is ${sf(mu)}. Calculate the box's speed when it leaves the spring.` + credit(9, "Problem 59"),
       parts: [num("Launch speed", "v", U.ms, vf, { traps: [[d * Math.sqrt(k / m), "Friction also does work while the spring pushes."]] })],
       steps: [S.say("While the spring extends, the spring does $+\\tfrac{1}{2}kd^2$ and friction does $-\\mu_k mgd$:"),
-        L([`\\tfrac{1}{2}kd^2 - \\mu_k mgd = \\tfrac{1}{2}mv^2`, `\\tfrac{1}{2}(${k})(${sf(d)})^2 - (${sf(mu)})(${sf(m)})(10)(${sf(d)}) = \\tfrac{1}{2}(${sf(m)})v^2`, `v = ${q(vf, U.ms)}`])],
+        L([`K_i + U_i - W_f = K_f + U_f`, `\\tfrac{1}{2}kd^2 - \\mu_k mgd = \\tfrac{1}{2}mv^2`, `\\tfrac{1}{2}(${k})(${sf(d)})^2 - (${sf(mu)})(${sf(m)})(10)(${sf(d)}) = \\tfrac{1}{2}(${sf(m)})v^2`, `v = ${q(vf, U.ms)}`])],
     };
   }
 
@@ -504,7 +504,7 @@
         title: "Friction: Find the Coefficient",
         intro: `A ${m} kg suitcase slides onto a level floor at ${sf(vi)} m/s and comes to rest after ${sf(d)} m. Calculate the coefficient of kinetic friction and the thermal energy produced.` + credit(9, "Exercise 33"),
         parts: [num("Coefficient of kinetic friction", "\\mu_k", "", mu), num("Thermal energy produced", "\\Delta E_{th}", U.J, 0.5 * m * vi * vi)],
-        steps: [L([`-\\mu_k mgd = 0 - \\tfrac{1}{2}mv_i^2`, `\\mu_k = \\dfrac{v_i^2}{2gd} = \\dfrac{(${sf(vi)})^2}{2(10)(${sf(d)})}`, `\\mu_k = ${sf(mu)}`]),
+        steps: [L([`W_{net} = \\Delta K`, `-\\mu_k mgd = 0 - \\tfrac{1}{2}mv_i^2`, `\\mu_k = \\dfrac{v_i^2}{2gd} = \\dfrac{(${sf(vi)})^2}{2(10)(${sf(d)})}`, `\\mu_k = ${sf(mu)}`]),
           S.say("All the kinetic energy becomes thermal energy:"), L([`\\Delta E_{th} = \\tfrac{1}{2}(${m})(${sf(vi)})^2 = ${q(0.5 * m * vi * vi, U.J)}`])],
       };
     }
@@ -516,7 +516,7 @@
         intro: `A ${m} kg child starts from rest at the top of a playground slide and slides ${sf(h)} m down to the bottom, reaching ${sf(vf)} m/s. Calculate the thermal energy produced in the child and slide.` + credit(9, "Exercise 35"),
         parts: [num("Thermal energy produced", "\\Delta E_{th}", U.J, Eth)],
         steps: [S.say("Take the child, slide and Earth as the system. No outside work is done, so the energy that isn't kinetic at the bottom became thermal:"),
-          L([`mgh = \\tfrac{1}{2}mv^2 + \\Delta E_{th}`, `\\Delta E_{th} = (${m})(10)(${sf(h)}) - \\tfrac{1}{2}(${m})(${sf(vf)})^2`, `\\Delta E_{th} = ${q(Eth, U.J)}`])],
+          L([`K_i + U_i = K_f + U_f + \\Delta E_{th}`, `mgh = \\tfrac{1}{2}mv^2 + \\Delta E_{th}`, `\\Delta E_{th} = (${m})(10)(${sf(h)}) - \\tfrac{1}{2}(${m})(${sf(vf)})^2`, `\\Delta E_{th} = ${q(Eth, U.J)}`])],
       };
     }
     const m = pick([55, 60, 70]), E = pick([800, 950, 1100]);
@@ -525,7 +525,7 @@
       title: "Friction: Slide Into Base",
       intro: `A ${m} kg softball player slides into second base and stops. The sliding produces ${E} J of thermal energy in the player and the ground. Calculate the player's speed at the start of the slide.` + credit(9, "Exercise 32"),
       parts: [num("Starting speed", "v_i", U.ms, vi)],
-      steps: [S.say("All the kinetic energy becomes thermal energy:"), L([`\\tfrac{1}{2}mv_i^2 = \\Delta E_{th}`, `v_i = \\sqrt{\\dfrac{2(${E})}{${m}}}`, `v_i = ${q(vi, U.ms)}`])],
+      steps: [S.say("All the kinetic energy becomes thermal energy:"), L([`K_i + U_i = K_f + U_f + \\Delta E_{th}`, `\\tfrac{1}{2}mv_i^2 = \\Delta E_{th}`, `v_i = \\sqrt{\\dfrac{2(${E})}{${m}}}`, `v_i = ${q(vi, U.ms)}`])],
     };
   }
 
@@ -547,7 +547,7 @@
         S.part(1, "Gravity"), L([`W_g = -mgd\\sin\\theta = -(${sf(m)})(10)(${sf(d)})\\sin ${th}^\\circ = ${q(Wg, U.J)}`]),
         S.part(2, "Friction"), S.say("No acceleration perpendicular to the ramp:"),
         L([`F_N + T\\sin\\phi - mg\\cos\\theta = 0`, `F_N = ${q(FN, U.N)}`, `\\Delta E_{th} = \\mu_k F_N d = (${sf(mu)})(${sf(FN)})(${sf(d)}) = ${q(-Wf, U.J)}`]),
-        S.part(3, "Speed"), L([`W_T + W_g - \\mu_k F_N d = \\tfrac{1}{2}mv^2`, `${sf(Wn)} = \\tfrac{1}{2}(${sf(m)})v^2`, `v = ${q(v, U.ms)}`]),
+        S.part(3, "Speed"), L([`W_{net} = \\Delta K`, `W_T + W_g - \\mu_k F_N d = \\tfrac{1}{2}mv^2`, `${sf(Wn)} = \\tfrac{1}{2}(${sf(m)})v^2`, `v = ${q(v, U.ms)}`]),
       ],
     };
   }
