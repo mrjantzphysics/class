@@ -91,6 +91,9 @@
     s.book.forEach(([g, name]) => { PRACTICE[key(g)] = { name, gen: G4[g] }; });
     s.set.forEach(([g, name]) => { PRACTICE[key(g)] = { name, gen: G4[g] }; });
     s.keys = [...s.book, ...s.set].map(([g]) => key(g));
+    // Riley 12-18: AP-style multiple choice for each section (js/practice-apc4d.js)
+    const mcg = "mc" + s.sid.slice(1);
+    if (G4[mcg]) { PRACTICE[key(mcg)] = { name: "AP-Style Multiple Choice", gen: G4[mcg] }; s.keys.push(key(mcg)); }
     s.rows = [
       ...(s.book.length ? [{ head: "Based on the textbook (Knight, Ch. 11)" }] : []),
       ...s.book.map(([g, name, ref]) => ({ k: key(g), name, note: `Knight ${ref}` })),
@@ -106,16 +109,19 @@
       ["b", "Average Force and Contact Time", ["avgForce", "contactTime", "frictionTime", "dropBounce", "rampBounce", "racket", "psBasketball", "psAirbag", "psPuck"]],
       ["c", "Force–Time and Momentum–Time Graphs", ["ftArea", "ftPeak", "psSensor", "psFtVelocity", "psPtGraph"]],
       ["d", "Calculus and Changing Mass", ["calcImpulse", "psCalc", "rainCar", "psCoal"]],
+      ["e", "AP-Style Multiple Choice", ["mc41"]],
     ],
     s43: [
       ["a", "Systems and Center of Mass", ["systemIdeas", "psSystemIdeas", "psVcm", "psCanoe", "runOnCart", "psCollisionPt"]],
       ["b", "Objects That Collide or Couple", ["coupling", "dropOut", "throwMoving", "bulletThrough", "missing", "psSandbag", "psBallCart"]],
       ["c", "Explosions and Push-Offs", ["recoil", "pushOff", "relativeSplit", "cannonSpring", "threePieces1D", "rocketSplit", "xtGliders", "psSkaters", "psAstronaut", "psFirework"]],
       ["d", "Momentum in Two Dimensions", ["vectorGrid", "stick2D", "threeVehicles", "threePiece", "glancing", "psIntersection"]],
+      ["e", "AP-Style Multiple Choice", ["mc43"]],
     ],
     s44: [
       ["a", "Kinetic Energy in Collisions", ["inelasticKE", "tackleSlide", "asteroid", "elastic1D", "classify"]],
       ["b", "Collisions Plus Energy: Pendulums, Ramps and Springs", ["pendulum", "bulletBlock", "chute", "loopCollision", "rescue", "springCarts"]],
+      ["c", "AP-Style Multiple Choice", ["mc44"]],
     ],
   };
   SECS.forEach(s => {

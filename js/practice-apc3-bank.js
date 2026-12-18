@@ -11,21 +11,25 @@
       ["a", "Kinetic Energy", ["keRatios", "keCompare", "psKfromX", "psFrames", "psVtK", "sc31"]],
       ["b", "Work by Constant Forces", ["workRope", "workSigns", "dotWork", "multiForceWork", "angledPush", "psSuitcase", "sc32"]],
       ["c", "The Work–Energy Theorem", ["liftWork", "keGraph", "pileDriver", "psSkid"]],
+      ["d", "AP-Style Multiple Choice", ["mc31"]],
     ] },
     { sid: "s33", sec: "3.3–3.4", title: "Variable Forces, Springs, and Friction", groups: [
       ["a", "Variable Forces and Force Graphs", ["fxGraph", "calcWork", "psDrag", "sc33"]],
       ["b", "Springs", ["hooke", "springWork", "psLauncher"]],
       ["c", "Friction and Conservative Forces", ["thermal", "inclinePull", "pathWork", "psJump", "psRampTrip", "psVarMu", "psFrictionPath", "sc34"]],
+      ["d", "AP-Style Multiple Choice", ["mc33"]],
     ] },
     { sid: "s35", sec: "3.5, 3.6, 3.8", title: "Potential Energy and Conservation of Energy", groups: [
       ["a", "Potential Energy and Force", ["ugNearEarth", "springEnergy", "twoSprings", "forceFromU", "uFromFgraph", "psBow", "sc35"]],
       ["b", "Gravitational Potential Energy in Space", ["psOrbitLift", "psLaunch", "psSpheres", "sc36"]],
       ["c", "Conservation With Gravity and Springs", ["frictionless", "projectileEnergy", "verticalCircle", "springCatch", "coasterSpring", "tableHanging", "psMagnets", "springLab", "sc38"]],
       ["d", "Energy With Friction and Outside Forces", ["springSlope", "energyFriction", "barCharts", "psThermal", "psSpringFriction"]],
+      ["e", "AP-Style Multiple Choice", ["mc35"]],
     ] },
     { sid: "s37", sec: "3.7, 3.9", title: "Energy Graphs and Power", groups: [
       ["a", "Energy Graphs and Equilibrium", ["uGraphMotion", "equilibria", "psCubicU", "psHangSpring", "sc37"]],
       ["b", "Power", ["powerAvg", "powerFv", "hydro", "psPowerCalc", "psSteadyPower", "psCarPower", "sc39"]],
+      ["c", "AP-Style Multiple Choice", ["mc37"]],
     ] },
   ];
   const key = g => "ap3_" + g;
