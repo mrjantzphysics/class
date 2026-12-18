@@ -190,6 +190,9 @@
           else out.push(...pre);
           return;
         }
+        // opt.ans(j): a non-number answer (choice, FBD, ranking) shown at the end of its own part's box; opt.covered collects those parts
+        const ansL = opt.dd && opt.ans && seg.head ? (seg.js || []).map(j => { const a = opt.ans(j); if (a && opt.covered) opt.covered.add(j); return a; }).filter(Boolean) : [];
+        if (ansL.length) work += `<p class="kans"><b>Answer:</b> ${ansL.join("; ")}</p>`;
         const kb = work ? `<div class="kbox${/kcols/.test(work) ? " kwide" : ""}">${work}</div>` : "";
         // the part's heading becomes the dropdown's label (it keeps class="spart" data-j, so SOL.pj still finds it)
         out.push(opt.dd && seg.head && kb ? `<details class="sdd">${seg.head.h.replace(/^\s*<p class="spart"/, '<summary class="spart"').replace(/<\/p>\s*$/, "</summary>")}${kb}</details>`
