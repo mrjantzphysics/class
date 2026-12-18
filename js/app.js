@@ -2042,11 +2042,13 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   // ---------- lab practical practice: a worked example of one problem type (Riley 12-13) ----------
   // The problem in the practice's order (demo, derive, sample data, solve, check run), each part followed by its worked steps.
   function labExample(box, prob) {
-    const lab = prob.lab, LS = window.LABSIM, all = window.SOL ? window.SOL.layout(prob) : prob.steps;
+    const lab = prob.lab, LS = window.LABSIM, all = window.SOL ? window.SOL.layout(prob, { flat: true }) : prob.steps;
     const setup = [], sl = prob.parts.map(() => []);
     let at = -1;
     // a derive-then-solve pair shares one worked solution: show it under the derive question (its "Solve:" row then has nothing of its own)
-    all.forEach(st => { const js = window.SOL.pj(st); if (js) at = js[0]; else (at < 0 || !sl[at] ? setup : sl[at]).push(st); });
+    // Since #199 each part's worked box sits in the same block as its "(a)" heading: keep the box, drop the heading (the question is shown above it)
+    all.forEach(st => { const js = window.SOL.pj(st); if (js) { at = js[0]; st = String(st).replace(/^\s*<p class="spart"[^>]*>[\s\S]*?<\/p>/, ""); }
+      if (st.trim()) (at < 0 || !sl[at] ? setup : sl[at]).push(st); });
     const solBox = sts => sts.length ? `<div class="sol wsol">${sts.map(st => `<div class="step">${renderMath(st)}</div>`).join("")}</div>` : "";
     const txt = t => /\$/.test(t) ? renderMath(esc(t)) : esc(t);
     const dec = v => { const m = String(v).match(/\.(\d+)$/); return m ? m[1].length : 0; };
