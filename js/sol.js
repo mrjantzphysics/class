@@ -54,7 +54,7 @@
     // Riley 12-12 "layout A" for every online practice solution: labeled steps stacked down the page, gray
     // comment lines, one equation per line (chains split), and the answer to each part boxed. Applied when the
     // solution is shown, so every generator gets it without its own changes.
-    layout: (prob, opt = {}) => {   // opt.flat: no x | y columns (a slice of the parts is shown)
+    layout: (prob, opt = {}) => {   // opt.flat: no x | y columns (a slice of the parts is shown); opt.dd: setup + each part in dropdowns
       const SPLIT = " \\\\[4pt] ";
       const isEq = h => /^\s*\$\$\\begin\{aligned\}/.test(h), isPart = h => /class="spart"/.test(h), isSay = h => /class="say"/.test(h);
       const chain = t => {   // "a = A = B = 3.2" -> ["a = A", "a = B", "a = 3.2"] (top-level " = " only)
@@ -183,8 +183,17 @@
           while (b < blocks.length && blocks[b].col) { if (blocks[b].col === "x") L += blocks[b].h; else R += blocks[b].h; b++; }
           work += `<div class="kcols"><div class="kcol"><div class="kcolh">x equation</div>${L}</div><div class="kcol"><div class="kcolh">y equation</div>${R}</div></div>`;
         }
-        if (seg.j < 0 && !noParts) { out.push(...it.map(x => x.k === "E" ? x.lines.map(l => kline(l)).join("") : /class="setupt"/.test(x.h) ? window.SOL.tableLines(x.h) : x.h)); return; }
-        out.push(`${seg.head ? seg.head.h : ""}${work ? `<div class="kbox${/kcols/.test(work) ? " kwide" : ""}">${work}</div>` : ""}`);
+        if (seg.j < 0 && !noParts) {
+          const pre = it.map(x => x.k === "E" ? x.lines.map(l => kline(l)).join("") : /class="setupt"/.test(x.h) ? window.SOL.tableLines(x.h) : x.h);
+          // Riley 12-18 (opt.dd): the setup and each part sit in small dropdowns, closed until the student opens one
+          if (opt.dd && pre.join("").trim()) out.push(`<details class="sdd ssetup"><summary>Setup</summary><div class="sddb">${pre.join("")}</div></details>`);
+          else out.push(...pre);
+          return;
+        }
+        const kb = work ? `<div class="kbox${/kcols/.test(work) ? " kwide" : ""}">${work}</div>` : "";
+        // the part's heading becomes the dropdown's label (it keeps class="spart" data-j, so SOL.pj still finds it)
+        out.push(opt.dd && seg.head && kb ? `<details class="sdd">${seg.head.h.replace(/^\s*<p class="spart"/, '<summary class="spart"').replace(/<\/p>\s*$/, "</summary>")}${kb}</details>`
+          : `${seg.head ? seg.head.h : ""}${kb}`);
         partOut.push({ j: seg.j, html: out[out.length - 1], dir: dirOf(seg) });
       });
       // parts that work in one direction go side by side: x on the left, y on the right, like Riley's board.
