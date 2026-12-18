@@ -456,10 +456,14 @@
   };
   const scenHtml = (ex, ok, pick, ans) => {
     const n = ex.s.length, why = n > 1 ? "Walk through the two scenarios to see why." : "Walk through this scenario to see why.";
-    return `<div class="cxres ${ok ? "ok" : "bad"}">${ok ? `<span class="cok">✓ ${ans}.</span>` : `<span class="cbad">✗ Your answer: ${pick}.</span> The answer is <b>${ans}</b>.`} ${why}</div>`
-      + ex.s.map(([sit, fig, lines, verdict, t], i) => {
+    return `<div class="cxres ${ok ? "ok" : "bad"}">${ok ? `<span class="cok">✓ ${ans}.</span>` : `<span class="cbad">✗ Your answer: ${pick}.</span> The answer is <b>${ans}</b>.`} ${why}</div>` + scenBody(ex);
+  };
+  // the scenarios + wrap-up + Misconception box (shared by Always, Sometimes, Never and the Misconception Check cards)
+  const scenBody = ex => {
+    const n = ex.s.length;
+    return ex.s.map(([sit, fig, lines, verdict, t], i) => {
         let k = 0;
-        return `<div class="cxsc"><div class="cxpic">${sv(fig)}</div><div class="cxbody">
+        return `<div class="cxsc"><div class="cxpic">${[].concat(fig).map(sv).join("")}</div><div class="cxbody">
           <p class="cxh">${n > 1 ? `Scenario ${i + 1}` : "Scenario"}</p><p class="cxsit">${sit}</p>
           ${lines.map(x => scenLine(x, x[0] === ">" ? ++k : k)).join("")}
           <p class="cxv ${t ? "t" : "f"}">${t ? "✓" : "✗"} ${verdict}</p></div></div>`;
@@ -497,7 +501,8 @@
           <div class="cbtns"><button class="cb" data-ag="1">True</button><button class="cb" data-ag="0">False</button></div>
           <div class="chide crev">
             <p class="cagr"></p>
-            <div class="cphys"><div class="cpic">${(x.figs || [x.fig]).map(sv).join("")}</div><div><b>Explanation</b>${chainHtml(x.chain)}</div></div>
+            ${(window.CARD_EXPL || {})[u] && window.CARD_EXPL[u][CARDS[u].indexOf(x)] ? `<div class="cxwrap">${scenBody(window.CARD_EXPL[u][CARDS[u].indexOf(x)])}</div>`
+              : `<div class="cphys"><div class="cpic">${(x.figs || [x.fig]).map(sv).join("")}</div><div><b>Explanation</b>${chainHtml(x.chain)}</div></div>`}
             <div class="ctest" data-pool="${x.pool || x.fig}" data-first="1"></div>
             ${ONE && i < cards.length - 1 ? `<p class="cnextcard"><button class="cb cfwd2">Next card ›</button></p>` : ""}
           </div>
