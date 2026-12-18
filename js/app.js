@@ -117,6 +117,7 @@
       if (hash === `${c.id}-frq` && c.id === "apc" && window.APC_FRQ) return { view: "frqpage", c };
       if (hash === `${c.id}-mc` && c.id === "apc" && window.APC_MC && window.APC_FRQ) return { view: "mcpage", c };   // Riley 12-13: Past AP MC
       if (hash === `${c.id}-labs` && (SITE.labs || {})[c.id]) return { view: "labs", c };   // Riley 12-12: Labs page
+      if (hash === `${c.id}-labtools` && (c.id === "honors" || c.id === "general") && window.LAB_TOOLS_VIEW) return { view: "labtools", c };   // Riley 12-18: SparkVue + stopwatch, in the top bar next to Online Practice
       // AP exam prep page (js/units/apc-ap.js), linked in the top bar as "AP Exam".
       if (hash === `${c.id}-ap` && c.id === "apc" && window.APC_AP) return { view: "apprep", c };
       // Riley 12-08: the top tab is a Calendar of every unit (each unit keeps its own By day).
@@ -245,6 +246,7 @@
       if ((window.MIDTERM || {})[c.id]) ls.push(f.view === "hgmid" ? `<b>Midterm review</b>` : f.view === "hgmc" && !f.only ? `<a href="#${c.id}-midterm">Midterm review</a> › <b>Multiple Choice Practice</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       else if (c.midterm) ls.push(f.view === "midterm" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       if (!c.ps && c.id !== "apc" && window.PRACTICE) ls.push(f.view === "onlinehub" ? `<b>Online Practice</b>` : `<a href="#${c.id}-online">Online Practice</a>`);
+      if ((c.id === "honors" || c.id === "general") && window.LAB_TOOLS_VIEW) ls.push(f.view === "labtools" ? `<b>Lab Tools</b>` : `<a href="#${c.id}-labtools">Lab Tools</a>`);   // Riley 12-18: next to Online Practice
       if (!c.ps && (SITE.labs || {})[c.id]) ls.push(f.view === "labs" ? `<b>Labs</b>` : `<a href="#${c.id}-labs">Labs</a>`);
       // Riley 12-14: one "AP Exam" item; its page has tabs for exam info, past FRQs and past MC (apTabs).
       if (c.id === "apc" && apTabList(c).length) { const on = apTabList(c).some(t => t[0] === f.view), first = apTabList(c)[0][2];
@@ -2282,7 +2284,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
     document.body.dataset.cls = f.c ? f.c.id : "";
-    ({ home, midterm: midtermView, frqpage: frqPageView, mcpage: mcPageView, labs: labsView, apprep: apPrepView, landing: landingView, unit: unitView, item: itemView, apbank: apBankView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, split: splitView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
+    ({ home, midterm: midtermView, frqpage: frqPageView, mcpage: mcPageView, labs: labsView, labtools: f => window.LAB_TOOLS_VIEW(app, f.c), apprep: apPrepView, landing: landingView, unit: unitView, item: itemView, apbank: apBankView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, split: splitView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
       psmc: f => window.PS_MC_VIEW(app, f.c),
       hgmc: f => window.HG_MC_VIEW(app, f.c, f.only, f.core),
       hgcon: f => window.CONCEPT_VIEW(app, f.c, f.kind, f.un),
