@@ -246,7 +246,8 @@
     return { title: "Second Law: Force From a Position Function",
       intro: `The position of a ${m} kg object moving along the $x$-axis is $x = ${b === 1 ? "" : b}t^3 - ${c}t^2$ (m, with $t$ in s). Calculate the net force on it at $t = 0$ and at $t = ${t1}$ s.` + credit(6, "Exercise 16 and Problem 61"),
       parts: [num("Net force at $t = 0$", "F_x", U.N, F(0)), num(`Net force at $t = ${t1}$ s`, "F_x", U.N, F(t1))],
-      steps: [L([`\\Sigma F_x = ma_x`, `v_x = \\dfrac{dx}{dt} = ${3 * b}t^2 - ${2 * c}t`, `a_x = \\dfrac{dv_x}{dt} = ${6 * b}t - ${2 * c}`, `\\Sigma F_x = ${m}(${6 * b}t - ${2 * c})`, `F_x(0) = ${m}(-${2 * c}) = ${q(F(0), U.N)}`, `F_x(${t1}) = ${m}(${6 * b * t1} - ${2 * c}) = ${q(F(t1), U.N)}`])] };
+      steps: [S.say("Newton's second law needs the acceleration. Velocity is the first derivative of position and acceleration is the derivative of velocity:"), L([`\\Sigma F_x = ma_x`, `v_x = \\dfrac{dx}{dt} = ${3 * b}t^2 - ${2 * c}t`, `a_x = \\dfrac{dv_x}{dt} = ${6 * b}t - ${2 * c}`]),
+        S.say("Multiply by the mass, then substitute each time:"), L([`\\Sigma F_x = ${m}(${6 * b}t - ${2 * c})`, `F_x(0) = ${m}(-${2 * c}) = ${q(F(0), U.N)}`, `F_x(${t1}) = ${m}(${6 * b * t1} - ${2 * c}) = ${q(F(t1), U.N)}`]), S.say("A negative force points in the $-x$ direction.")] };
   };
 
   // Ch. 6 P 62–64: velocity from a time-varying force
@@ -256,8 +257,10 @@
     return { title: "Second Law: A Force That Fades Out", diagram: graph({ xs: Array.from({ length: T + 1 }, (_, k) => k), ys: [0, F0 / 2, F0], pts: [[0, F0], [T, 0]], xLabel: "t (s)", yLabel: "F (N)" }),
       intro: `A ${m} kg object starts from rest on a surface with negligible friction. A horizontal force $F = F_0\\left(1 - \\dfrac{t}{T}\\right)$ acts on it from $t = 0$ to $t = T$, where $F_0 = ${F0}$ N and $T = ${T}$ s. Calculate its speed and how far it has moved at $t = T$.` + credit(6, "Problems 62–64"),
       parts: [num("Speed at $t = T$", "v", U.ms, v, { traps: [[F0 * T / m, "The force fades to zero, so it is not $F_0$ the whole time."]] }), num("Distance at $t = T$", "x", U.m, x)],
-      steps: [L([`\\Sigma F = ma`, `a = \\dfrac{dv}{dt} = \\dfrac{F_0}{m}\\left(1 - \\dfrac{t}{T}\\right)`, `v = \\displaystyle\\int_0^t \\dfrac{F_0}{m}\\left(1 - \\dfrac{t}{T}\\right)dt = \\dfrac{F_0}{m}\\left(t - \\dfrac{t^2}{2T}\\right)`, `v(T) = \\dfrac{F_0 T}{2m} = \\dfrac{(${F0})(${T})}{2(${m})} = ${q(v, U.ms)}`,
-        `x = \\displaystyle\\int_0^t v\\,dt = \\dfrac{F_0}{m}\\left(\\dfrac{t^2}{2} - \\dfrac{t^3}{6T}\\right)`, `x(T) = \\dfrac{F_0 T^2}{3m} = \\dfrac{(${F0})(${T})^2}{3(${m})} = ${q(x, U.m)}`])] };
+      steps: [S.say("Start from Newton's second law to get the acceleration as a function of time:"), L([`\\Sigma F = ma`, `a = \\dfrac{F}{m} = \\dfrac{F_0}{m}\\left(1 - \\dfrac{t}{T}\\right)`]),
+        S.say("Acceleration is $\\dfrac{dv}{dt}$, so the velocity is the integral of $a(t)$. It starts from rest, so integrate from 0:"), L([`v = \\displaystyle\\int_0^t \\dfrac{F_0}{m}\\left(1 - \\dfrac{t}{T}\\right)dt`, `v = \\dfrac{F_0}{m}\\left(t - \\dfrac{t^2}{2T}\\right)`]),
+        S.say("Evaluate at $t = T$:"), L([`v(T) = \\dfrac{F_0}{m}\\left(T - \\dfrac{T}{2}\\right) = \\dfrac{F_0 T}{2m}`, `v(T) = \\dfrac{(${F0})(${T})}{2(${m})} = ${q(v, U.ms)}`]),
+        S.say("Velocity is $\\dfrac{dx}{dt}$, so the distance is the integral of $v(t)$, again starting from 0:"), L([`x = \\displaystyle\\int_0^t \\dfrac{F_0}{m}\\left(t - \\dfrac{t^2}{2T}\\right)dt = \\dfrac{F_0}{m}\\left(\\dfrac{t^2}{2} - \\dfrac{t^3}{6T}\\right)`, `x(T) = \\dfrac{F_0}{m}\\left(\\dfrac{T^2}{2} - \\dfrac{T^2}{6}\\right) = \\dfrac{F_0 T^2}{3m}`, `x(T) = \\dfrac{(${F0})(${T})^2}{3(${m})} = ${q(x, U.m)}`])] };
   };
 
   // Ch. 6 P 42, 46; Ch. 7 P 31: stopping force over a distance

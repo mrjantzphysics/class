@@ -186,7 +186,10 @@
     return { title: "Friction: A Coefficient That Grows With Distance", diagram: FIG.strip(`${v0} m/s`),
       intro: `A puck slides at ${v0} m/s onto a rough strip at $x = 0$. On the strip, the coefficient of kinetic friction is $\\mu_k = ${sf(c)}x$ ($x$ in m). Calculate how far it slides on the strip.` + credit(6, "Challenge Problem 73"),
       parts: [num("Stopping distance", "x", U.m, xs, { traps: [[v0 * v0 / (2 * c * G), "The coefficient isn't constant: integrate with $a = v\\,dv/dx$."]] })],
-      steps: [S.say("Newton's second law with the chain rule, $a = \\dfrac{dv}{dt} = v\\dfrac{dv}{dx}$:"), L([`\\Sigma F_y = F_N - mg = 0`, `\\Sigma F_x = -\\mu_k mg = ma`, `v\\dfrac{dv}{dx} = -${sf(c)}gx`, `\\displaystyle\\int_{v_0}^{0} v\\,dv = -${sf(c)}g\\int_0^{x_s} x\\,dx`, `-\\tfrac{1}{2}v_0^2 = -\\tfrac{1}{2}(${sf(c)})g x_s^2`, `x_s = \\dfrac{v_0}{\\sqrt{${sf(c)}g}} = \\dfrac{${v0}}{\\sqrt{${sf(c * G)}}} = ${q(xs, U.m)}`])] };
+      steps: [S.say("Start from Newton's second law. No vertical acceleration, so $F_N = mg$, and kinetic friction is the only horizontal force:"), L([`\\Sigma F_y = F_N - mg = 0`, `\\Sigma F_x = -\\mu_k mg = ma`, `a = -${sf(c)}gx`]),
+        S.say("The acceleration depends on position, not time, so use the chain rule to write $a$ in terms of $x$: $a = \\dfrac{dv}{dt} = \\dfrac{dv}{dx}\\dfrac{dx}{dt} = v\\dfrac{dv}{dx}$."), L([`v\\dfrac{dv}{dx} = -${sf(c)}gx`]),
+        S.say("Separate the variables and integrate: the speed goes from $v_0$ to 0 while $x$ goes from 0 to the stopping point $x_s$:"), L([`\\displaystyle\\int_{v_0}^{0} v\\,dv = -${sf(c)}g\\int_0^{x_s} x\\,dx`, `-\\tfrac{1}{2}v_0^2 = -\\tfrac{1}{2}(${sf(c)})g x_s^2`]),
+        S.say("Solve for $x_s$:"), L([`x_s = \\dfrac{v_0}{\\sqrt{${sf(c)}g}} = \\dfrac{${v0}}{\\sqrt{${sf(c * G)}}} = ${q(xs, U.m)}`])] };
   };
 
   // =====================================================================
@@ -200,7 +203,10 @@
     return { title: "Springs: Launch Speed With a = v dv/dx", diagram: FIG.barrel(`${sf(Lc * 100)} cm`),
       intro: `A ${sf(m * 1000)} g ball is pushed into a horizontal launcher barrel, compressing a spring ($k = ${k}$ N/m) by ${sf(Lc * 100)} cm, and released. Friction in the barrel is negligible. Using Newton's second law, calculate the ball's speed when the spring reaches its natural length.` + credit(6, "Challenge Problem 74"),
       parts: [num("Launch speed", "v", U.ms, v)],
-      steps: [S.say("Let $x$ be the compression. The spring pushes the ball toward smaller compression. Use $a = v\\dfrac{dv}{dx}$ with $x$ decreasing from $L$ to 0:"), L([`F_s = k\\Delta x`, `\\Sigma F = ma`, `kx = m\\left(-v\\dfrac{dv}{dx}\\right)`, `\\displaystyle\\int_0^{v} m\\,v\\,dv = -\\int_{L}^{0} kx\\,dx`, `\\tfrac{1}{2}mv^2 = \\tfrac{1}{2}kL^2`, `v = L\\sqrt{\\dfrac{k}{m}} = (${sf(Lc)})\\sqrt{\\dfrac{${k}}{${sf(m)}}} = ${q(v, U.ms)}`])] };
+      steps: [S.say("Let $x$ be the spring's compression. Start from Newton's second law with Hooke's law. The spring pushes the ball out of the barrel, the direction in which $x$ gets smaller:"), L([`F_s = k\\Delta x`, `\\Sigma F = ma`, `kx = ma`]),
+        S.say("The force depends on position, so use the chain rule, $a = v\\dfrac{dv}{ds}$, where $s$ is the distance moved. Each step $ds$ forward makes the compression smaller by the same amount, so $ds = -dx$:"), L([`kx = mv\\dfrac{dv}{ds} = -mv\\dfrac{dv}{dx}`]),
+        S.say("Separate the variables and integrate: the speed goes from 0 to $v$ while the compression goes from $L$ to 0:"), L([`\\displaystyle\\int_0^{v} m\\,v\\,dv = -\\int_{L}^{0} kx\\,dx`, `\\tfrac{1}{2}mv^2 = \\tfrac{1}{2}kL^2`]),
+        S.say("Solve for $v$:"), L([`v = L\\sqrt{\\dfrac{k}{m}} = (${sf(Lc)})\\sqrt{\\dfrac{${k}}{${sf(m)}}} = ${q(v, U.ms)}`])] };
   };
 
   // Ch. 6 Ex. 35, 36; CQ 17: terminal speed with drag proportional to v²
@@ -221,8 +227,13 @@
     return { title: "Resistive Forces: Coasting With Linear Drag",
       intro: `A ${sf(m)} kg object moves horizontally at ${v0} m/s at $t = 0$. The only horizontal force on it is a resistive force $F_r = -bv$, with $b = ${sf(b)}$ kg/s.<br>(a) Calculate the time for its speed to drop to half.<br>(b) Calculate the total distance it travels.` + credit(6, "Problems 65, 67 and Challenge Problems 76, 77"),
       parts: [num("(a) Time to half speed", "t_{1/2}", U.s, th, { traps: [[tau, "That is the time to drop to $1/e$ of the speed, not half."]] }), num("(b) Total distance", "x", U.m, xs)],
-      steps: [S.part(0, "Velocity as a function of time"), L([`\\Sigma F = ma`, `-bv = m\\dfrac{dv}{dt}`, `\\displaystyle\\int_{v_0}^{v}\\dfrac{dv}{v} = -\\dfrac{b}{m}\\int_0^t dt`, `\\ln\\dfrac{v}{v_0} = -\\dfrac{b}{m}t`, `v = v_0 e^{-bt/m}`, `\\tfrac{1}{2} = e^{-bt/m}`, `t_{1/2} = \\dfrac{m}{b}\\ln 2 = \\dfrac{${sf(m)}}{${sf(b)}}\\ln 2 = ${q(th, U.s)}`]),
-        S.part(1, "Distance"), S.say("Integrate the velocity over all time:"), L([`x = \\displaystyle\\int_0^\\infty v_0 e^{-bt/m}\\,dt = \\dfrac{mv_0}{b}`, `x = \\dfrac{(${sf(m)})(${v0})}{${sf(b)}} = ${q(xs, U.m)}`])] };
+      steps: [S.part(0, "Velocity as a function of time"), S.say("Start from Newton's second law. The only horizontal force is the resistive force, and $a = \\dfrac{dv}{dt}$:"), L([`\\Sigma F = ma`, `-bv = m\\dfrac{dv}{dt}`]),
+        S.say("Separate the variables: put everything with $v$ on one side and everything with $t$ on the other. Then integrate each side, from $v_0$ at $t = 0$ to $v$ at time $t$:"), L([`\\dfrac{dv}{v} = -\\dfrac{b}{m}\\,dt`, `\\displaystyle\\int_{v_0}^{v}\\dfrac{dv}{v} = -\\dfrac{b}{m}\\int_0^t dt`]),
+        S.say("The integral of $\\dfrac{1}{v}$ is $\\ln v$, so the left side is $\\ln v - \\ln v_0 = \\ln\\dfrac{v}{v_0}$:"), L([`\\ln\\dfrac{v}{v_0} = -\\dfrac{b}{m}t`]),
+        S.say("Undo the natural log by raising $e$ to each side:"), L([`v = v_0 e^{-bt/m}`]),
+        S.say("Half speed means $v = \\tfrac{1}{2}v_0$. Divide by $v_0$, then take the natural log of both sides ($\\ln\\tfrac{1}{2} = -\\ln 2$):"), L([`\\tfrac{1}{2} = e^{-bt/m}`, `-\\ln 2 = -\\dfrac{b}{m}t_{1/2}`, `t_{1/2} = \\dfrac{m}{b}\\ln 2`, `t_{1/2} = \\dfrac{${sf(m)}}{${sf(b)}}\\ln 2 = ${q(th, U.s)}`]),
+        S.part(1, "Distance"), S.say("Velocity is $\\dfrac{dx}{dt}$, so the distance is the integral of $v(t)$. The object never quite stops, so integrate from $t = 0$ to $t = \\infty$:"), L([`x = \\displaystyle\\int_0^\\infty v_0 e^{-bt/m}\\,dt`, `x = v_0\\left[-\\dfrac{m}{b}e^{-bt/m}\\right]_0^\\infty`]),
+        S.say("At $t = \\infty$ the exponential is 0, and at $t = 0$ it is 1:"), L([`x = v_0\\left(0 + \\dfrac{m}{b}\\right) = \\dfrac{mv_0}{b}`, `x = \\dfrac{(${sf(m)})(${v0})}{${sf(b)}} = ${q(xs, U.m)}`])] };
   };
 
   // Ch. 6 P 67: dropped with linear drag
@@ -232,8 +243,13 @@
     return { title: "Resistive Forces: Falling With Linear Drag",
       intro: `A ${sf(m)} kg object is released from rest. Air exerts a resistive force $F_r = -bv$ on it, with $b = ${sf(b)}$ kg/s.<br>(a) Calculate its terminal speed.<br>(b) Calculate the time for it to reach ${sf(frac * 100)}% of the terminal speed.` + credit(6, "Problem 67"),
       parts: [num("(a) Terminal speed", "v_T", U.ms, vT), num(`(b) Time to reach ${sf(frac * 100)}% of $v_T$`, "t", U.s, t)],
-      steps: [S.say("Down is +."), L([`\\Sigma F = ma`, `mg - bv = m\\dfrac{dv}{dt}`]), S.part(0, "Terminal speed"), S.say("At terminal speed $\\dfrac{dv}{dt} = 0$:"), L([`mg - bv_T = 0`, `v_T = \\dfrac{mg}{b} = \\dfrac{(${sf(m)})(10)}{${sf(b)}} = ${q(vT, U.ms)}`]),
-        S.part(1, "Velocity as a function of time"), L([`\\displaystyle\\int_0^{v}\\dfrac{dv}{v_T - v} = \\dfrac{b}{m}\\int_0^t dt`, `-\\ln\\left(1 - \\dfrac{v}{v_T}\\right) = \\dfrac{b}{m}t`, `v = v_T\\left(1 - e^{-bt/m}\\right)`, `${sf(frac)} = 1 - e^{-bt/m}`, `t = -\\dfrac{m}{b}\\ln(${sf(1 - frac)}) = ${q(t, U.s)}`])] };
+      steps: [S.say("Down is +. Gravity pulls down and the resistive force pushes up, against the motion:"), L([`\\Sigma F = ma`, `mg - bv = m\\dfrac{dv}{dt}`]),
+        S.part(0, "Terminal speed"), S.say("At terminal speed the velocity stops changing, so $\\dfrac{dv}{dt} = 0$ and the forces balance:"), L([`mg - bv_T = 0`, `v_T = \\dfrac{mg}{b} = \\dfrac{(${sf(m)})(10)}{${sf(b)}} = ${q(vT, U.ms)}`]),
+        S.part(1, "Velocity as a function of time"), S.say("Divide the second-law equation by $b$ and use $v_T = \\dfrac{mg}{b}$ to write it more simply:"), L([`\\dfrac{m}{b}\\dfrac{dv}{dt} = v_T - v`]),
+        S.say("Separate the variables ($v$ on the left, $t$ on the right) and integrate from rest ($v = 0$ at $t = 0$):"), L([`\\displaystyle\\int_0^{v}\\dfrac{dv}{v_T - v} = \\dfrac{b}{m}\\int_0^t dt`]),
+        S.say("The integral of $\\dfrac{1}{v_T - v}$ is $-\\ln(v_T - v)$. Evaluate it at both limits:"), L([`-\\ln(v_T - v) + \\ln v_T = \\dfrac{b}{m}t`, `-\\ln\\left(1 - \\dfrac{v}{v_T}\\right) = \\dfrac{b}{m}t`]),
+        S.say("Raise $e$ to each side and solve for $v$:"), L([`1 - \\dfrac{v}{v_T} = e^{-bt/m}`, `v = v_T\\left(1 - e^{-bt/m}\\right)`]),
+        S.say(`Now set $v = ${sf(frac)}v_T$ and solve for $t$ by taking the natural log:`), L([`${sf(frac)} = 1 - e^{-bt/m}`, `e^{-bt/m} = ${sf(1 - frac)}`, `t = -\\dfrac{m}{b}\\ln(${sf(1 - frac)}) = ${q(t, U.s)}`])] };
   };
 
   // Ch. 6 P 59; CQ 17: acceleration with drag, moving up versus down

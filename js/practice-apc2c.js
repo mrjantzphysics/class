@@ -135,7 +135,9 @@
     return { title: "Second Law: Force That Grows With Time",
       intro: `A ${m} kg object starts from rest on a surface with negligible friction. A horizontal force $F = ${c}t$ (N, $t$ in s) acts on it. Calculate its speed and position at $t = ${t}$ s.` + psCredit("2.5 #8"),
       parts: [num("Speed", "v", U.ms, v), num("Position", "x", U.m, x)],
-      steps: [L([`\\Sigma F = ma`, `a = \\dfrac{F}{m} = ${sf(c / m)}t`, `a = \\dfrac{dv}{dt}\\;\\text{so}\\; v = \\displaystyle\\int a\\,dt\\;\\text{(starts from rest)}`, `v = \\displaystyle\\int_0^t ${sf(c / m)}t\\,dt = ${sf(c / (2 * m))}t^2 = ${q(v, U.ms)}`, `x = \\displaystyle\\int_0^t ${sf(c / (2 * m))}t^2\\,dt = ${sf(c / (6 * m))}t^3 = ${q(x, U.m)}`])] };
+      steps: [S.say("Start from Newton's second law to get the acceleration as a function of time:"), L([`\\Sigma F = ma`, `a = \\dfrac{F}{m} = ${sf(c / m)}t`]),
+        S.say("Acceleration is $\\dfrac{dv}{dt}$, so the velocity is the integral of $a(t)$. It starts from rest, so integrate from 0:"), L([`v = \\displaystyle\\int_0^t ${sf(c / m)}t\\,dt = ${sf(c / (2 * m))}t^2`, `v(${t}) = ${sf(c / (2 * m))}(${t})^2 = ${q(v, U.ms)}`]),
+        S.say("Velocity is $\\dfrac{dx}{dt}$, so the position is the integral of $v(t)$:"), L([`x = \\displaystyle\\int_0^t ${sf(c / (2 * m))}t^2\\,dt = ${sf(c / (6 * m))}t^3`, `x(${t}) = ${sf(c / (6 * m))}(${t})^3 = ${q(x, U.m)}`])] };
   };
   P.psStringPull = () => {
     const mH = pick([4, 6, 8]), mL = pick([1, 2]), F = pick([12, 18, 24]);
@@ -258,14 +260,19 @@
     return { title: "Drag: Terminal Speed and Time Constant",
       intro: `A ${sf(m)} kg bead sinks from rest through oil with resistive force $F = -bv$, $b = ${sf(b)}$ kg/s. Ignore buoyancy.` + psCredit("2.9 #1"),
       parts: [num("Terminal speed", "v_T", U.ms, vT), num("Time constant $\\tau = m/b$", "\\tau", U.s, tau), num("Speed at $t = \\tau$", "v", U.ms, vT * (1 - Math.exp(-1)))],
-      steps: [L([`\\Sigma F_y = mg - bv_T = 0\\;\\text{(terminal speed, so } a = 0)`, `v_T = \\dfrac{mg}{b} = ${q(vT, U.ms)}`, `\\tau = \\dfrac{m}{b} = ${q(tau, U.s)}`, `v = v_T\\left(1 - e^{-t/\\tau}\\right) = v_T(1 - e^{-1}) = ${q(vT * (1 - Math.exp(-1)), U.ms)}`])] };
+      steps: [S.say("At terminal speed the velocity stops changing, so $a = 0$ and the forces balance (down +):"), L([`\\Sigma F_y = mg - bv_T = 0`, `v_T = \\dfrac{mg}{b} = ${q(vT, U.ms)}`]),
+        S.say("The time constant $\\tau = \\dfrac{m}{b}$ sets how fast the object approaches $v_T$:"), L([`\\tau = \\dfrac{m}{b} = ${q(tau, U.s)}`]),
+        S.say("Solving $mg - bv = m\\dfrac{dv}{dt}$ from rest (separate the variables and integrate) gives $v = v_T\\left(1 - e^{-t/\\tau}\\right)$. At $t = \\tau$ the exponent is $-1$:"), L([`v = v_T\\left(1 - e^{-t/\\tau}\\right)`, `v = v_T(1 - e^{-1}) = ${q(vT * (1 - Math.exp(-1)), U.ms)}`])] };
   };
   P.psCoast = () => {
     const m = pick([200, 500, 1000]), b = pick([50, 100]), v0 = pick([4, 6, 8]), t = pick([2, 5]);
     return { title: "Drag: Boat Coasts to a Stop",
       intro: `A ${m} kg boat cuts its engine at ${v0} m/s. The water exerts $F = -bv$ with $b = ${b}$ kg/s. Calculate its speed after ${t} s and the total distance it coasts.` + psCredit("2.9 #2"),
       parts: [num(`Speed at $t = ${t}$ s`, "v", U.ms, v0 * Math.exp(-b * t / m)), num("Total distance", "x", U.m, m * v0 / b)],
-      steps: [L([`m\\dfrac{dv}{dt} = -bv \\Rightarrow \\displaystyle\\int_{v_0}^{v}\\dfrac{dv}{v} = -\\dfrac{b}{m}\\int_0^t dt`, `v = v_0 e^{-bt/m} = ${v0}e^{-${sf(b * t / m)}} = ${q(v0 * Math.exp(-b * t / m), U.ms)}`, `x = \\displaystyle\\int_0^\\infty v_0e^{-bt/m}\\,dt = \\dfrac{mv_0}{b} = ${q(m * v0 / b, U.m)}`])] };
+      steps: [S.say("Start from Newton's second law. The only horizontal force is the resistive force, and $a = \\dfrac{dv}{dt}$:"), L([`\\Sigma F = ma`, `-bv = m\\dfrac{dv}{dt}`]),
+        S.say("Separate the variables ($v$ on one side, $t$ on the other) and integrate from $v_0$ at $t = 0$:"), L([`\\displaystyle\\int_{v_0}^{v}\\dfrac{dv}{v} = -\\dfrac{b}{m}\\int_0^t dt`, `\\ln\\dfrac{v}{v_0} = -\\dfrac{b}{m}t`]),
+        S.say("Raise $e$ to each side, then substitute:"), L([`v = v_0 e^{-bt/m}`, `v = ${v0}e^{-${sf(b * t / m)}} = ${q(v0 * Math.exp(-b * t / m), U.ms)}`]),
+        S.say("The distance is the integral of $v(t)$. The object never quite stops, so integrate to $t = \\infty$; the exponential goes to 0:"), L([`x = \\displaystyle\\int_0^\\infty v_0e^{-bt/m}\\,dt = \\dfrac{mv_0}{b}`, `x = \\dfrac{(${m})(${v0})}{${b}} = ${q(m * v0 / b, U.m)}`])] };
   };
   P.psDragMass = () => {
     const d = pick([0.065, 0.070]), vT = pick([20, 26, 30]), C = 0.50, rho = 1.2;
