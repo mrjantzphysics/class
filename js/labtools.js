@@ -1,4 +1,4 @@
-// Lab Tools page (#honors-labtools, #general-labtools; Riley 12-18), linked from the top of each class's Calendar.
+// Lab Tools page (#honors-labtools, #general-labtools; Riley 12-18), linked in each class's top bar next to Online Practice.
 // A link to PASCO SparkVue and a stopwatch read to the thousandth of a second, started and stopped with the space bar.
 // Each stop records a trial; trials are kept in this browser (localStorage) until the student clears them.
 // Timing uses the key event's own timestamp (same clock as performance.now()), so the time is not delayed by drawing.
@@ -17,7 +17,6 @@
     const save = () => { try { localStorage.setItem(key, JSON.stringify(trials)); } catch (e) { /* private mode: keep in memory */ } };
 
     app.innerHTML = `
-      <p class="crumb"><a href="#${c.id}-calendar">Calendar</a> › Lab Tools</p>
       <h1>Lab Tools</h1>
       <h2>PASCO SparkVue</h2>
       <p><a href="${SPARKVUE}" target="_blank" rel="noopener">Open SparkVue</a> to connect a Smart Cart or other PASCO sensor and collect data.</p>
