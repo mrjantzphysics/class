@@ -126,7 +126,7 @@
   window.APC_BANK = window.APC_BANK || {};
   window.APC_BANK[4] = {
     secs: SECS,
-    credit: "Many of these problems are based on the end-of-chapter questions in Knight, <i>Physics for Scientists and Engineers</i>, Chapter 11. Each problem lists the question it is based on.",
+    credit: "Many of these problems are based on the end-of-chapter questions in Knight, <i>Physics for Scientists and Engineers</i>, Chapter 11. Each problem lists the question it is based on. Use g = 10 m/s².",
     notOnline: "",
   };
 })();
