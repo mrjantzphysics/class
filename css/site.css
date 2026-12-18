@@ -1093,7 +1093,6 @@ table.ptlog .ok { color: #2e7d32; } table.ptlog .no { color: #b23b3b; }
 .ptip { display: block; color: #555; font-size: .92em; margin: 3px 0 5px; }
 
 /* Lab Tools page (js/labtools.js, Riley 12-18): space-bar stopwatch to 0.001 s */
-.callab { margin: 2px 0 6px; }
 .sw { max-width: 520px; border: 2px solid #c9d0db; border-radius: 8px; padding: 14px 18px; background: #f7f9fc; text-align: center; }
 .sw.on { border-color: #2e8b57; background: #eef8f1; }
 .sw-time { font-family: Consolas, "Courier New", monospace; font-variant-numeric: tabular-nums; font-size: 72px; line-height: 1.1; font-weight: bold; }

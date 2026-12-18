@@ -113,7 +113,7 @@
       if (hash === `${c.id}-frq` && c.id === "apc" && window.APC_FRQ) return { view: "frqpage", c };
       if (hash === `${c.id}-mc` && c.id === "apc" && window.APC_MC && window.APC_FRQ) return { view: "mcpage", c };   // Riley 12-13: Past AP MC
       if (hash === `${c.id}-labs` && (SITE.labs || {})[c.id]) return { view: "labs", c };   // Riley 12-12: Labs page
-      if (hash === `${c.id}-labtools` && (c.id === "honors" || c.id === "general") && window.LAB_TOOLS_VIEW) return { view: "labtools", c };   // Riley 12-18: SparkVue + stopwatch, linked from the Calendar
+      if (hash === `${c.id}-labtools` && (c.id === "honors" || c.id === "general") && window.LAB_TOOLS_VIEW) return { view: "labtools", c };   // Riley 12-18: SparkVue + stopwatch, in the top bar next to Online Practice
       // AP exam prep page (js/units/apc-ap.js), linked in the top bar as "AP Exam".
       if (hash === `${c.id}-ap` && c.id === "apc" && window.APC_AP) return { view: "apprep", c };
       // Riley 12-08: the top tab is a Calendar of every unit (each unit keeps its own By day).
@@ -242,6 +242,7 @@
       if ((window.MIDTERM || {})[c.id]) ls.push(f.view === "hgmid" ? `<b>Midterm review</b>` : f.view === "hgmc" && !f.only ? `<a href="#${c.id}-midterm">Midterm review</a> › <b>Multiple Choice Practice</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       else if (c.midterm) ls.push(f.view === "midterm" ? `<b>Midterm review</b>` : `<a href="#${c.id}-midterm">Midterm review</a>`);
       if (!c.ps && c.id !== "apc" && window.PRACTICE) ls.push(f.view === "onlinehub" ? `<b>Online Practice</b>` : `<a href="#${c.id}-online">Online Practice</a>`);
+      if ((c.id === "honors" || c.id === "general") && window.LAB_TOOLS_VIEW) ls.push(f.view === "labtools" ? `<b>Lab Tools</b>` : `<a href="#${c.id}-labtools">Lab Tools</a>`);   // Riley 12-18: next to Online Practice
       if (!c.ps && (SITE.labs || {})[c.id]) ls.push(f.view === "labs" ? `<b>Labs</b>` : `<a href="#${c.id}-labs">Labs</a>`);
       // Riley 12-14: one "AP Exam" item; its page has tabs for exam info, past FRQs and past MC (apTabs).
       if (c.id === "apc" && apTabList(c).length) { const on = apTabList(c).some(t => t[0] === f.view), first = apTabList(c)[0][2];
@@ -889,7 +890,6 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const i = months.indexOf(cur);
       app.innerHTML = `
         <h1>${esc(c.name)} · Calendar</h1>
-        ${(c.id === "honors" || c.id === "general") && window.LAB_TOOLS_VIEW ? `<p class="small callab"><a href="#${c.id}-labtools">Lab Tools</a>: SparkVue and a stopwatch</p>` : ""}
         <div class="calmonths">${months.map(k => k === cur ? `<b>${MONTHS[+k.slice(5) - 1].slice(0, 3)}</b>` : `<button data-m="${k}">${MONTHS[+k.slice(5) - 1].slice(0, 3)}</button>`).join("")}</div>
         <div class="calnav">${i > 0 ? `<button data-m="${months[i - 1]}">‹ ${MONTHS[+months[i - 1].slice(5) - 1]}</button>` : "<span></span>"}
           <h2>${MONTHS[m - 1]} ${y}</h2>
