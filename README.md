@@ -19,6 +19,11 @@ Live site: https://mrjantzphysics.com/ (GitHub Pages, deploys from main; custom 
 - AP Physics C (class id apc): js/units/apc-unitN.js. Units marked `dated: true` show two tabs: By topic (`topics`: Notes | Practice | Answers | More practice)
   and By day (`items` of kind "day"/"off"), plus a `due` side box. Every link goes straight to Google Drive (D.pdf(title, id); D.soon(title) for
   unapproved items). Labels: slide PDFs only, "Answers" (key), "Full Solutions" (worked key). An in-place Drive update keeps the id, so no site change.
+- AP online practice bank (Riley 12-18), Unit 4: generators in js/practice-apc4.js (4.1–4.2), practice-apc4b.js (4.3, 4.4), practice-apc4c.js
+  (variations of our Problem Sets 4.1–4.2 and 4.3); js/practice-apc4-bank.js registers them as PRACTICE types (`ap4_<name>`) and lists them by
+  section in window.APC_BANK[4]. Shown on the unit's Online Practice tab (#apc-unit-4-online); practice pages are #apc-u4-<s41|s43|s44|all>-practice[.<type>].
+  COPYRIGHT RULE (Riley 12-18, "Book refs public, text private"): the book-based types are our own versions credited to Knight, Ch. 11 by question
+  number only. Never put the textbook's own wording, figures or answers on the site.
 - tools/test_gen.js: `node tools/test_gen.js` checks that every generator gives finite answers and valid KaTeX.
 
 ## Adding material (any Claude thread, after Riley approves it)
