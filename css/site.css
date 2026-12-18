@@ -863,6 +863,16 @@ details.frqpick[open] summary { border-bottom: 1px solid #ccc; margin-bottom: 4p
 .wex ul.wopts { margin: 4px 0 4px 6px; padding-left: 18px; }
 .wex ul.wopts li.ok { font-weight: bold; color: #1a6b2f; }
 .wex .lchk input.lin[readonly] { background: #f3f3f3; }
+/* Riley 12-18: setup + each part's worked solution in a small dropdown, closed to start */
+.wex details.wdd { margin: 6px 0 4px; }
+.wex details.wdd > summary { display: inline-block; cursor: pointer; list-style: none; padding: 4px 12px; border: 1px solid #b8c6dc; border-radius: 4px; background: #f1f5fc; color: #1a4fb0; font-size: 14px; font-weight: bold; user-select: none; }
+.wex details.wdd > summary::-webkit-details-marker { display: none; }
+.wex details.wdd > summary::before { content: "▸"; display: inline-block; width: 1em; }
+.wex details.wdd[open] > summary::before { content: "▾"; }
+.wex details.wdd > summary:hover { background: #e3ebf8; }
+.wex details.wdd > summary:focus-visible { outline: 2px solid #1a4fb0; outline-offset: 2px; }
+.wex details.wdd[open] > summary { margin-bottom: 4px; }
+.wex .wans { font-weight: bold; color: #1a6b2f; margin: 4px 0 6px; }
 .pbtns a.pblink { display: inline-block; padding: 6px 14px; border-radius: 4px; text-decoration: none; font-size: 15px; }
 .mmenu .lrow { display: flex; align-items: center; border-top: 1px solid #e2e2e2; }
 .mmenu .lrow a.mrow { flex: 1 1 auto; border-top: 0; min-width: 0; }

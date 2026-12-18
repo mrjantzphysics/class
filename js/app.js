@@ -2049,7 +2049,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     // Since #199 each part's worked box sits in the same block as its "(a)" heading: keep the box, drop the heading (the question is shown above it)
     all.forEach(st => { const js = window.SOL.pj(st); if (js) { at = js[0]; st = String(st).replace(/^\s*<p class="spart"[^>]*>[\s\S]*?<\/p>/, ""); }
       if (st.trim()) (at < 0 || !sl[at] ? setup : sl[at]).push(st); });
-    const solBox = sts => sts.length ? `<div class="sol wsol">${sts.map(st => `<div class="step">${renderMath(st)}</div>`).join("")}</div>` : "";
+    // Riley 12-18: the setup and each part's worked solution sit in small dropdowns, closed until a student opens them
+    const solBox = (sts, lbl = "Worked solution") => sts.length ? `<details class="wdd"><summary>${lbl}</summary><div class="sol wsol">${sts.map(st => `<div class="step">${renderMath(st)}</div>`).join("")}</div></details>` : "";
     const txt = t => /\$/.test(t) ? renderMath(esc(t)) : esc(t);
     const dec = v => { const m = String(v).match(/\.(\d+)$/); return m ? m[1].length : 0; };
     const data = () => {
@@ -2068,11 +2069,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <p><b>${esc(titleCase(prob.title))}${/[?!]$/.test(prob.title) ? "" : "."}</b> ${renderMath(prob.intro)}</p>
       ${varsTable(prob.vars)}
       ${LS ? LS.demoHtml(lab) : ""}
-      ${solBox(setup)}
+      ${solBox(setup, "Setup")}
       ${prob.parts.map((pt, j) => `${pt.labData ? data() : ""}${pt.labCheck ? chk() : ""}${pt.sec ? `<p class="lsec">${esc(pt.sec)}</p>` : ""}
         ${pt.join && pt.type !== "choice" && !sl[j].length ? "" : `<div class="wpart${pt.join ? " pjoin" : ""}"><p class="wq">${lbls[j]} ${txt(pt.ask)}${/[?]$/.test(pt.ask) ? "" : ":"}${pt.tip ? `<span class="ptip">${txt(pt.tip)}</span>` : ""}</p>
-        ${pt.type === "choice" ? `<ul class="wopts">${pt.options.map((o, i) => `<li${i === pt.answer ? ' class="ok"' : ""}>${txt(o)}${i === pt.answer ? " ✓" : ""}</li>`).join("")}</ul>` : ""}
-        ${solBox(sl[j])}</div>`}`).join("")}
+        ${pt.type === "choice" ? `<ul class="wopts">${pt.options.map(o => `<li>${txt(o)}</li>`).join("")}</ul>
+          <details class="wdd"><summary>Answer</summary><div class="sol wsol"><p class="wans">✓ ${txt(pt.options[pt.answer])}</p>${sl[j].map(st => `<div class="step">${renderMath(st)}</div>`).join("")}</div></details>` : solBox(sl[j])}</div>`}`).join("")}
       ${kc < 0 ? chk() : ""}
     </div>`;
     if (!LS) return;
