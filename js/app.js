@@ -75,9 +75,9 @@
     if (wm && window.PRACTICE) { const c = CLASSES.find(x => x.id === wm[1]); for (const u of (c ? liveUnits(c) : [])) { const it = (u.items || []).find(x => x.kind === "section" && itemId(x) === wm[2]); if (it && (wm[3] === "mix" ? secTypes(it).length : warmSeq(c, it).length)) return { view: "pset", c, kind: wm[3], it }; } }
     if (hash === "teacher" && window.PCODE && SHOW_CODES) return { view: "teacher" };
     // Riley 12-18: AP Unit 4 online practice bank (js/practice-apc4-bank.js): #apc-u4-<sec>-practice[.<type>], sec = s41 | s43 | s44 | all
-    const apb = hash.match(/^apc-u(\d+)-(all|s\d+)-practice$/);
+    const apb = hash.match(/^apc-u(\d+)-(all|s\d+[a-z]?)-practice$/);
     const apbc = apb && (window.APC_BANK || {})[apb[1]] && CLASSES.find(x => x.id === "apc");
-    if (apbc && (apb[2] === "all" || APC_BANK[apb[1]].secs.some(s => s.sid === apb[2]))) return { view: "apbank", c: apbc, un: +apb[1], sid: apb[2] };
+    if (apbc && (apb[2] === "all" || APC_BANK[apb[1]].secs.some(s => s.sid === apb[2] || (s.groups || []).some(g => g.gid === apb[2])))) return { view: "apbank", c: apbc, un: +apb[1], sid: apb[2] };
     const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics|days|online)$/);
     if (m) { hash = m[1]; tab = m[2]; }
     for (const c of CLASSES) {
@@ -978,24 +978,24 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   // Riley 12-18: AP online practice bank, by section: our versions of the textbook's questions (credited by number), then problem-set variations.
   const apHref = (un, sid, k) => `#apc-u${un}-${sid}-practice${k ? "." + k : ""}`;
   function apBankList(c, u, bank) {
-    // Riley 12-18: "too busy": one plain list per section (no book/problem set numbers or subheads; each problem shows its own credit line)
-    const row = (s, r) => r.head ? "" : `<a class="mrow" href="${apHref(u.num, s.sid, r.k)}"><span>${esc(r.name)}</span><b>›</b></a>`;
+    // Riley 12-18: "too many links": a few topic links per section, each a mix of its problem types
+    const row = (g) => `<a class="mrow" href="${apHref(u.num, g.gid)}"><span>${esc(g.title)}</span><b>›</b></a>`;
     return `<p class="small apcredit">${bank.credit}</p>
       <p class="mixbtn"><a class="mbtn" href="${apHref(u.num, "all")}">Practice a Mix</a></p>
-      <div class="mmenu apb">${bank.secs.map(s => `<div class="mhd"><a href="${apHref(u.num, s.sid)}">${esc(s.sec)} ${esc(s.title)}</a> <a class="hmix" href="${apHref(u.num, s.sid)}">Mix ›</a></div>${s.rows.map(r => row(s, r)).join("")}`).join("")}</div>
-      ${bank.notOnline ? `<p class="small">${esc(bank.notOnline)}</p>` : ""}`;
+      <div class="mmenu apb">${bank.secs.map(s => `<div class="mhd"><a href="${apHref(u.num, s.sid)}">${esc(s.sec)} ${esc(s.title)}</a> <a class="hmix" href="${apHref(u.num, s.sid)}">Mix ›</a></div>${s.groups.map(row).join("")}`).join("")}</div>`;
   }
   function apBankView({ c, un, sid }) {
-    const bank = APC_BANK[un], u = c.units.find(x => x.num === un), s = bank.secs.find(x => x.sid === sid);
-    const name = s ? `${s.sec} ${s.title}` : `Unit ${un} Mix`;
+    const bank = APC_BANK[un], u = c.units.find(x => x.num === un);
+    const s = bank.secs.find(x => x.sid === sid || x.groups.some(g => g.gid === sid)), g = s && s.groups.find(x => x.gid === sid);
+    const name = g ? g.title : s ? `${s.sec} ${s.title}` : `Unit ${un} Mix`;
     document.title = `${name} · Online Practice · ${c.name}`;
     app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-unit-${un}">Unit ${un}</a> › <a href="#${c.id}-unit-${un}-online">Online Practice</a> › ${esc(s ? s.sec : "Mix")}</p>
-      <h1>${esc(name)} · Online Practice</h1>
+      <h1>${g ? `${esc(s.sec)} ${esc(g.title)}` : esc(name)}</h1>
       <div id="panel"></div>
       <p class="inav"><span></span><a href="#${c.id}-unit-${un}-online">Back to Online Practice</a><span></span></p>`;
-    const keys = s ? s.keys : bank.secs.flatMap(x => x.keys);
+    const keys = g ? g.keys : s ? s.keys : bank.secs.flatMap(x => x.keys);
     practicePanel($("#panel"), { kind: "event", id: `u${un}-${sid}`, title: name, practice: keys, mix: true }, c);
-    if (u) document.title = `${name} · Unit ${un}: ${u.title}`;
+    if (u && !g && !s) document.title = `${name} · Unit ${un}: ${u.title}`;
   }
   // Riley 12-08: Online Practice = one hub in the top bar (next to Midterm review) for every unit.
   // Riley 12-09: retake request page. "Open in Gmail" = Gmail compose link (works on Chromebooks, unlike mailto); copy boxes as backup.

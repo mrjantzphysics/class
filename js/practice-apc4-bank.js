@@ -98,6 +98,31 @@
       ...s.set.map(([g, name, n]) => ({ k: key(g), name, note: `${s.ps}, #${n}` })),
     ];
   });
+  // Riley 12-18: "too many links ... larger topic ranges that group those problem types together".
+  // Each section shows a few topic links; each topic is a mix of its problem types.
+  const GROUPS = {
+    s41: [
+      ["a", "Momentum and Impulse Basics", ["sameMomentum", "rankMomenta", "psMomentumBasics", "psBallClay", "impulseConst", "impulseIdeas"]],
+      ["b", "Average Force and Contact Time", ["avgForce", "contactTime", "frictionTime", "dropBounce", "rampBounce", "racket", "psBasketball", "psAirbag", "psPuck"]],
+      ["c", "Force–Time and Momentum–Time Graphs", ["ftArea", "ftPeak", "psSensor", "psFtVelocity", "psPtGraph"]],
+      ["d", "Calculus and Changing Mass", ["calcImpulse", "psCalc", "rainCar", "psCoal"]],
+    ],
+    s43: [
+      ["a", "Systems and Center of Mass", ["systemIdeas", "psSystemIdeas", "psVcm", "psCanoe", "runOnCart", "psCollisionPt"]],
+      ["b", "Objects That Collide or Couple", ["coupling", "dropOut", "throwMoving", "bulletThrough", "missing", "psSandbag", "psBallCart"]],
+      ["c", "Explosions and Push-Offs", ["recoil", "pushOff", "relativeSplit", "cannonSpring", "threePieces1D", "rocketSplit", "xtGliders", "psSkaters", "psAstronaut", "psFirework"]],
+      ["d", "Momentum in Two Dimensions", ["vectorGrid", "stick2D", "threeVehicles", "threePiece", "glancing", "psIntersection"]],
+    ],
+    s44: [
+      ["a", "Kinetic Energy in Collisions", ["inelasticKE", "tackleSlide", "asteroid", "elastic1D", "classify"]],
+      ["b", "Collisions Plus Energy: Pendulums, Ramps and Springs", ["pendulum", "bulletBlock", "chute", "loopCollision", "rescue", "springCarts"]],
+    ],
+  };
+  SECS.forEach(s => {
+    s.groups = GROUPS[s.sid].map(([g, title, gens]) => ({ gid: s.sid + g, title, keys: gens.map(key) }));
+    const inG = s.groups.flatMap(g => g.keys);
+    if (inG.length !== s.keys.length || s.keys.some(k => !inG.includes(k))) console.warn("APC_BANK: group list does not match", s.sid);
+  });
   window.APC_BANK = window.APC_BANK || {};
   window.APC_BANK[4] = {
     secs: SECS,
