@@ -873,6 +873,16 @@ details.frqpick[open] summary { border-bottom: 1px solid #ccc; margin-bottom: 4p
 .wex details.wdd > summary:focus-visible { outline: 2px solid #1a4fb0; outline-offset: 2px; }
 .wex details.wdd[open] > summary { margin-bottom: 4px; }
 .wex .wans { font-weight: bold; color: #1a6b2f; margin: 4px 0 6px; }
+/* Riley 12-18 "use that approach everywhere": online practice Show solution = Setup + each part in the same small dropdowns */
+.sol details.sdd { margin: 8px 0 4px; }
+.sol details.sdd > summary { display: inline-block; cursor: pointer; list-style: none; margin: 0; padding: 4px 12px; border: 1px solid #b8c6dc; border-radius: 4px; background: #f1f5fc; color: #1a4fb0; font-size: 15px; font-weight: bold; user-select: none; }
+.sol details.sdd > summary::-webkit-details-marker { display: none; }
+.sol details.sdd > summary::before { content: "▸"; display: inline-block; width: 1em; }
+.sol details.sdd[open] > summary::before { content: "▾"; }
+.sol details.sdd > summary:hover { background: #e3ebf8; }
+.sol details.sdd > summary:focus-visible { outline: 2px solid #1a4fb0; outline-offset: 2px; }
+.sol details.sdd[open] > summary { margin-bottom: 4px; }
+.sol details.sdd > .sddb { margin: 2px 0 6px; }
 .pbtns a.pblink { display: inline-block; padding: 6px 14px; border-radius: 4px; text-decoration: none; font-size: 15px; }
 .mmenu .lrow { display: flex; align-items: center; border-top: 1px solid #e2e2e2; }
 .mmenu .lrow a.mrow { flex: 1 1 auto; border-top: 0; min-width: 0; }
