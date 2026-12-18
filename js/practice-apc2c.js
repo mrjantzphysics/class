@@ -56,7 +56,7 @@
     const F = pick([12, 24, 30]), mA = pick([1, 2, 3]), mB = pick([4, 5, 6]);
     const a = F / (mA + mB);
     return { title: "Third Law: Blocks Pushing Each Other",
-      intro: `A ${F} N horizontal push acts on block A (${mA} kg), which pushes block B (${mB} kg) across a frictionless floor. Then the same push is applied to B instead, so B pushes A.` + psCredit("2.3 #3"),
+      intro: `A ${F} N horizontal push acts on block A (${mA} kg), which pushes block B (${mB} kg) across a floor with negligible friction. Then the same push is applied to B instead, so B pushes A.` + psCredit("2.3 #3"),
       parts: [num("Acceleration", "a", U.ms2, a), num("Force of A on B (push on A)", "F_{AB}", U.N, mB * a, { traps: [[F, "A's push is shared: B only needs enough force to give B the acceleration."]] }), num("Force of B on A (push on B)", "F_{BA}", U.N, mA * a)],
       steps: [S.say("Solve for acceleration: use the system. The contact forces are internal and cancel."), L([`\\Sigma F_x = (m_A + m_B)a`, `F = (m_A + m_B)a`, `a = \\dfrac{F}{m_A + m_B} = \\dfrac{${F}}{${mA + mB}}`, `a = ${q(a, U.ms2)}`]), S.say("Solve for the contact force: use B alone. The only horizontal force on B is A's push."), L([`\\Sigma F_x = m_B a`, `F_{AB} = m_B a = (${mB})(${sf(a)}) = ${q(mB * a, U.N)}`]), S.say("Pushing B instead, A alone is pushed only by B:"), L([`\\Sigma F_x = m_A a`, `F_{BA} = m_A a = (${mA})(${sf(a)}) = ${q(mA * a, U.N)}`])] };
   };
@@ -64,7 +64,7 @@
     const mr = pick([1, 2]), mb = pick([6, 8]), F = pick([40, 50, 60]);
     const a = F / (mr + mb);
     return { title: "Third Law: Rope With Mass",
-      intro: `A ${mr} kg rope pulls a ${mb} kg block across a frictionless floor. A ${F} N horizontal force pulls the front end of the rope.` + psCredit("2.3 #4"),
+      intro: `A ${mr} kg rope pulls a ${mb} kg block across a floor with negligible friction. A ${F} N horizontal force pulls the front end of the rope.` + psCredit("2.3 #4"),
       parts: [num("Acceleration", "a", U.ms2, a), num("Tension where the rope meets the block", "T", U.N, mb * a), num("Tension at the rope's midpoint", "T", U.N, (mb + mr / 2) * a)],
       steps: [S.say("Solve for acceleration: use the rope and block as one system."), L([`\\Sigma F_x = (m_r + m_b)a`, `a = \\dfrac{F}{m_r + m_b} = \\dfrac{${F}}{${mr + mb}}`, `a = ${q(a, U.ms2)}`]), S.say("Block alone: the rope's pull is the only horizontal force."), L([`\\Sigma F_x = m_b a`, `T_{block} = m_b a = ${q(mb * a, U.N)}`]), S.say("At the midpoint the rope pulls the block plus the back half of the rope:"), L([`\\Sigma F_x = \\left(m_b + \\tfrac{1}{2}m_r\\right)a`, `T_{mid} = \\left(m_b + \\tfrac{1}{2}m_r\\right)a = ${q((mb + mr / 2) * a, U.N)}`])] };
   };
@@ -98,7 +98,7 @@
     const m = pick([2, 5, 8]), th = pick([20, 30, 37]);
     const F = m * G * Math.tan(th * D2R), FN = m * G / cosd(th);
     return { title: "First Law: Held on a Ramp by a Horizontal Push",
-      intro: `A ${m} kg block is held at rest on a frictionless ${th}° incline by a horizontal force $F$. Calculate $F$ and the normal force.` + psCredit("2.4 #5"),
+      intro: `A ${m} kg block is held at rest on a ${th}° incline with negligible friction by a horizontal force $F$. Calculate $F$ and the normal force.` + psCredit("2.4 #5"),
       parts: [num("Horizontal force", "F", U.N, F), num("Normal force", "F_N", U.N, FN, { traps: [[m * G * cosd(th), "The horizontal push also presses the block into the ramp."]] })],
       steps: [S.say("Use axes along and perpendicular to the ramp. Balanced forces:"), L([`F\\cos\\theta - mg\\sin\\theta = 0 \\Rightarrow F = mg\\tan\\theta = ${q(F, U.N)}`, `F_N - mg\\cos\\theta - F\\sin\\theta = 0 \\Rightarrow F_N = \\dfrac{mg}{\\cos\\theta} = ${q(FN, U.N)}`])] };
   };
@@ -132,14 +132,14 @@
     const m = pick([1, 2, 4]), c = pick([4, 6, 8]), t = pick([2, 3]);
     const v = c * t * t / (2 * m), x = c * t ** 3 / (6 * m);
     return { title: "Second Law: Force That Grows With Time",
-      intro: `A ${m} kg object starts from rest on a frictionless surface. A horizontal force $F = ${c}t$ (N, $t$ in s) acts on it. Calculate its speed and position at $t = ${t}$ s.` + psCredit("2.5 #8"),
+      intro: `A ${m} kg object starts from rest on a surface with negligible friction. A horizontal force $F = ${c}t$ (N, $t$ in s) acts on it. Calculate its speed and position at $t = ${t}$ s.` + psCredit("2.5 #8"),
       parts: [num("Speed", "v", U.ms, v), num("Position", "x", U.m, x)],
       steps: [L([`\\Sigma F = ma`, `a = \\dfrac{F}{m} = ${sf(c / m)}t`, `a = \\dfrac{dv}{dt}\\;\\text{so}\\; v = \\displaystyle\\int a\\,dt\\;\\text{(starts from rest)}`, `v = \\displaystyle\\int_0^t ${sf(c / m)}t\\,dt = ${sf(c / (2 * m))}t^2 = ${q(v, U.ms)}`, `x = \\displaystyle\\int_0^t ${sf(c / (2 * m))}t^2\\,dt = ${sf(c / (6 * m))}t^3 = ${q(x, U.m)}`])] };
   };
   P.psStringPull = () => {
     const mH = pick([4, 6, 8]), mL = pick([1, 2]), F = pick([12, 18, 24]);
     return { title: "Second Law: Which Pull Gives More Tension?",
-      intro: `Heavy block H (${mH} kg) and light block L (${mL} kg) on a frictionless floor are tied by a light string. A ${F} N force pulls one of them.` + psCredit("2.5 #9"),
+      intro: `Heavy block H (${mH} kg) and light block L (${mL} kg) on a floor with negligible friction are tied by a light string. A ${F} N force pulls one of them.` + psCredit("2.5 #9"),
       parts: [num("Tension when the force pulls L", "T", U.N, mH * F / (mH + mL)), num("Tension when the force pulls H", "T", U.N, mL * F / (mH + mL)), choice("Larger tension when the force pulls", ["L", "H", "same either way"], 0)],
       steps: [S.say("Solve for acceleration: use the system. The string's pulls are internal."), L([`\\Sigma F = (m_H + m_L)a`, `a = \\dfrac{F}{m_H + m_L} = \\dfrac{${F}}{${mH + mL}}`, `a = ${sf(F / (mH + mL))}\\text{ m/s}^2`]), S.say("The string pulls the block that is NOT pulled by F, so it must accelerate that block:"), L([`\\Sigma F = ma\\;\\text{(the block the string pulls)}`, `T = m_H a = ${q(mH * F / (mH + mL), U.N)}\\;\\text{(pulling L)}`, `T = m_L a = ${q(mL * F / (mH + mL), U.N)}\\;\\text{(pulling H)}`])] };
   };
@@ -214,7 +214,7 @@
     const mt = pick([1, 2, 3]), mb = pick([4, 5, 6]), mu = pick([0.20, 0.30, 0.40]);
     const F = mu * G * (mt + mb);
     return { title: "Friction: Stacked Blocks",
-      intro: `A ${mt} kg block sits on a ${mb} kg block on a frictionless floor. $\\mu_s = ${sf(mu)}$ between the blocks. A horizontal force pulls the bottom block. Calculate the largest force for which the top block does not slip.` + psCredit("2.7 #5"),
+      intro: `A ${mt} kg block sits on a ${mb} kg block on a floor with negligible friction. $\\mu_s = ${sf(mu)}$ between the blocks. A horizontal force pulls the bottom block. Calculate the largest force for which the top block does not slip.` + psCredit("2.7 #5"),
       parts: [num("Largest force", "F", U.N, F, { traps: [[mu * mt * G, "That's the most friction can do for the top block; the whole stack must accelerate at that rate."]] })],
       steps: [S.say("Static friction from the bottom block is the only horizontal force on the top block, so the top block's acceleration is at most:"), L([`\\Sigma F_x = m_t a\\;\\text{(top block)}`, `\\mu_s m_t g = m_t a_{max}`, `a_{max} = \\mu_s g = ${sf(mu * G)}\\text{ m/s}^2`]), S.say("Both blocks move together, so use the system:"), L([`\\Sigma F_x = (m_t + m_b)a`, `F = (m_t + m_b)a_{max}`, `F = ${q(F, U.N)}`])] };
   };
