@@ -1,6 +1,6 @@
 // AP Physics C Unit 4 online practice: AP-style multiple choice (Riley 12-18), one mix per section.
 // New items written for online practice (NOT the test-only MC bank, never official practice-exam items).
-// Each problem gives three random items. Numbers change every time; every wrong choice is a named mistake,
+// Each problem gives one random item (Riley 12-18: one question per page). Numbers change every time; every wrong choice is a named mistake,
 // and every solution starts from a fundamental equation (Riley 12-18).
 (function () {
   const H = window.APC_PRACTICE4 && window.APC_PRACTICE4._h;
@@ -15,8 +15,8 @@
   const distinct = opts => new Set(opts.map(o => o[0])).size === opts.length;
   const it = (ask, opts, head, lines) => ({ ask, opts, head, lines });
   const set = (title, pool) => () => {
-    const items = shuffle(pool).slice(0, 3).map(f => { for (let t = 0; t < 30; t++) { const r = f(); if (distinct(r.opts)) return r; } return f(); });
-    return { title: `AP-Style Multiple Choice: ${title}`, intro: `Choose the best answer for each question. Use $g = 10$ m/s².`,
+    const items = shuffle(pool).slice(0, 1).map(f => { for (let t = 0; t < 30; t++) { const r = f(); if (distinct(r.opts)) return r; } return f(); });
+    return { title: `AP-Style Multiple Choice: ${title}`, intro: `Choose the best answer. Use $g = 10$ m/s².`,
       parts: items.map(x => mcq(x.ask, x.opts)), steps: items.flatMap((x, j) => [S.part(j, x.head), L(x.lines)]) };
   };
   const nv = (v, u, why) => [$(q(v, u)), why, v];
