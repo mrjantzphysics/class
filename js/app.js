@@ -74,6 +74,10 @@
     const wm = hash.match(/^(honors|general)-(.+)-(warmup|mix)$/);
     if (wm && window.PRACTICE) { const c = CLASSES.find(x => x.id === wm[1]); for (const u of (c ? liveUnits(c) : [])) { const it = (u.items || []).find(x => x.kind === "section" && itemId(x) === wm[2]); if (it && (wm[3] === "mix" ? secTypes(it).length : warmSeq(c, it).length)) return { view: "pset", c, kind: wm[3], it }; } }
     if (hash === "teacher" && window.PCODE && SHOW_CODES) return { view: "teacher" };
+    // Riley 12-18: AP Unit 4 online practice bank (js/practice-apc4-bank.js): #apc-u4-<sec>-practice[.<type>], sec = s41 | s43 | s44 | all
+    const apb = hash.match(/^apc-u(\d+)-(all|s\d+[a-z]?)-practice$/);
+    const apbc = apb && (window.APC_BANK || {})[apb[1]] && CLASSES.find(x => x.id === "apc");
+    if (apbc && (apb[2] === "all" || APC_BANK[apb[1]].secs.some(s => s.sid === apb[2] || (s.groups || []).some(g => g.gid === apb[2])))) return { view: "apbank", c: apbc, un: +apb[1], sid: apb[2] };
     const m = hash.match(/^(.*)-(notes|practice|videos|sims|printables|topics|days|online)$/);
     if (m) { hash = m[1]; tab = m[2]; }
     for (const c of CLASSES) {
@@ -971,6 +975,28 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       <div class="mmenu">${whole.length ? `<div class="mhd">Whole Unit</div>${whole.map(([k]) => row(k, null)).join("")}` : ""}${secs.map(it => `<div class="mhd"><a href="#${c.id}-${itemId(it)}">${esc(it.sec)} ${esc(it.title)}</a></div>${it.practice.filter(k => PRACTICE[k]).map(k => row(k, it)).join("")}`).join("")}
       ${rest.length ? `<div class="mhd">More</div>${rest.map(([k, it]) => row(k, it)).join("")}` : ""}</div>`;
   }
+  // Riley 12-18: AP online practice bank, by section: our versions of the textbook's questions (credited by number), then problem-set variations.
+  const apHref = (un, sid, k) => `#apc-u${un}-${sid}-practice${k ? "." + k : ""}`;
+  function apBankList(c, u, bank) {
+    // Riley 12-18: "too many links": a few topic links per section, each a mix of its problem types
+    const row = (g) => `<a class="mrow" href="${apHref(u.num, g.gid)}"><span>${esc(g.title)}</span><b>›</b></a>`;
+    return `<p class="small apcredit">${bank.credit}</p>
+      <p class="mixbtn"><a class="mbtn" href="${apHref(u.num, "all")}">Practice a Mix</a></p>
+      <div class="mmenu apb">${bank.secs.map(s => `<div class="mhd"><a href="${apHref(u.num, s.sid)}">${esc(s.sec)} ${esc(s.title)}</a> <a class="hmix" href="${apHref(u.num, s.sid)}">Mix ›</a></div>${s.groups.map(row).join("")}`).join("")}</div>`;
+  }
+  function apBankView({ c, un, sid }) {
+    const bank = APC_BANK[un], u = c.units.find(x => x.num === un);
+    const s = bank.secs.find(x => x.sid === sid || x.groups.some(g => g.gid === sid)), g = s && s.groups.find(x => x.gid === sid);
+    const name = g ? g.title : s ? `${s.sec} ${s.title}` : `Unit ${un} Mix`;
+    document.title = `${name} · Online Practice · ${c.name}`;
+    app.innerHTML = `<p class="crumb"><a href="#${c.id}">${esc(c.name)}</a> › <a href="#${c.id}-unit-${un}">Unit ${un}</a> › <a href="#${c.id}-unit-${un}-online">Online Practice</a> › ${esc(s ? s.sec : "Mix")}</p>
+      <h1>${g ? `${esc(s.sec)} ${esc(g.title)}` : esc(name)}</h1>
+      <div id="panel"></div>
+      <p class="inav"><span></span><a href="#${c.id}-unit-${un}-online">Back to Online Practice</a><span></span></p>`;
+    const keys = g ? g.keys : s ? s.keys : bank.secs.flatMap(x => x.keys);
+    practicePanel($("#panel"), { kind: "event", id: `u${un}-${sid}`, title: name, practice: keys, mix: true }, c);
+    if (u && !g && !s) document.title = `${name} · Unit ${un}: ${u.title}`;
+  }
   // Riley 12-08: Online Practice = one hub in the top bar (next to Midterm review) for every unit.
   // Riley 12-09: retake request page. "Open in Gmail" = Gmail compose link (works on Chromebooks, unlike mailto); copy boxes as backup.
   function retakeView({ c }) {
@@ -1127,11 +1153,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (hasTopics) tabs.push(["topics", "By Topic", base]);
     // Riley 12-08: with By Topic as topic links, the Online Practice tab is gone (each topic page lists its practice;
     // "Practice a Mix" is the last row of the list). #<cls>-unit-N-online still works for old links.
-    if (types.length && (c.id === "apc" || !u.topics)) tabs.push(["online", "Online Practice", `${base}-online`]);
+    const bank = c.id === "apc" && (window.APC_BANK || {})[u.num];   // Riley 12-18: AP units with an online practice bank
+    if ((types.length && (c.id === "apc" || !u.topics)) || bank) tabs.push(["online", "Online Practice", `${base}-online`]);
     const order = ["topics", "day", "online"];   // tab order: By topic, By day, Online Practice
     tabs.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
-    const cur = tab === "online" && types.length ? "online" : tab === "days" && hasDays ? "day" : hasTopics ? "topics" : "day";
-    const body = cur === "online" ? onlineList(c, u, types) : cur === "topics" ? topicTable(u, c) : byDay();
+    const cur = tab === "online" && (types.length || bank) ? "online" : tab === "days" && hasDays ? "day" : hasTopics ? "topics" : "day";
+    const body = cur === "online" ? (bank ? apBankList(c, u, bank) : onlineList(c, u, types)) : cur === "topics" ? topicTable(u, c) : byDay();
     // Riley 12-08: AP C unit pages open with what each kind of practice is for (shown on every tab).
     const ov = c.id === "apc" ? `<ul class="overview">
         ${u.topics && u.topics.some(g => (g.practice || []).some(l => !/^(Skill Check |Unit \d+ FRQ)/.test(l.title))) ? `<li><b>Problem Sets</b> are a mix of basic questions and AP-style questions for each section. They are best for quiz and test prep.</li>` : ""}
@@ -2258,7 +2285,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
     document.body.dataset.cls = f.c ? f.c.id : "";
-    ({ home, midterm: midtermView, frqpage: frqPageView, mcpage: mcPageView, labs: labsView, labtools: f => window.LAB_TOOLS_VIEW(app, f.c), apprep: apPrepView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, split: splitView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
+    ({ home, midterm: midtermView, frqpage: frqPageView, mcpage: mcPageView, labs: labsView, labtools: f => window.LAB_TOOLS_VIEW(app, f.c), apprep: apPrepView, landing: landingView, unit: unitView, item: itemView, apbank: apBankView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, split: splitView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
       psmc: f => window.PS_MC_VIEW(app, f.c),
       hgmc: f => window.HG_MC_VIEW(app, f.c, f.only, f.core),
       hgcon: f => window.CONCEPT_VIEW(app, f.c, f.kind, f.un),
