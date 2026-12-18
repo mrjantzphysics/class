@@ -8,6 +8,7 @@
   const H = window.APC_PRACTICE3._h;
   const { D2R, sf, S, pick, shuffle, U, q, num, choice, mc, L, G, credit, cosd, sind, graph, svg, tx, ln, box, floor } = H;
   const P = {};
+  const FIG = window.APC2_FIG;
   const word = f => ({ 0.5: "halved", 1: "unchanged", 2: "doubled", 3: "tripled", 4: "quadrupled" }[f]);
   const blueArrow = (x1, y1, x2, y2, label, la = "start") => ln(x1, y1, x2, y2, { c: "#1a4fb0", ar: 1, w: 2.2 }) + (label ? tx(x2 + (la === "end" ? -4 : 4), y2 - 5, label, { a: la, i: 1, c: "#1a4fb0" }) : "");
 
@@ -88,7 +89,7 @@
   P.carPushesTruck = () => {
     const mc_ = pick([1000, 1200, 1500]), mt = pick([2000, 2500, 3000]), F = pick([4500, 5400, 6000]);
     const a = F / (mc_ + mt);
-    return { title: "Third Law: A Car Pushes a Truck",
+    return { title: "Third Law: A Car Pushes a Truck", diagram: FIG.carTruck(`${mc_} kg`, `${mt} kg`, "rolling friction negligible"),
       intro: `A ${mc_} kg car pushes a ${mt} kg truck whose engine is off. The car's drive wheels push back on the ground with a ${F} N horizontal force. Ignore rolling friction.` + credit(7, "Exercise 8 and Conceptual Question 7"),
       parts: [num("Acceleration", "a", U.ms2, a), num("Force of the car on the truck", "F_{CT}", U.N, mt * a, { traps: [[F, "The ground's push is shared: the truck only needs enough force for its own acceleration."]] }), num("Force of the truck on the car", "F_{TC}", U.N, mt * a)],
       steps: [S.say("By the third law, the ground pushes forward on the car's wheels with 'F' = " + F + " N. Use the car and truck as one system; the forces between them are internal.".replace("'F'", "$F$")), L([`\\Sigma F_x = (m_c + m_t)a`, `F = (m_c + m_t)a`, `a = \\dfrac{${F}}{${mc_ + mt}} = ${q(a, U.ms2)}`]),
@@ -99,7 +100,7 @@
   P.astronautPush = () => {
     const ma = pick([60, 75, 80]), ms = pick([400, 500, 640, 800]), F = pick([50, 80, 100]), t1 = pick([0.5, 1.0]), T = pick([30, 60]);
     const aa = F / ma, as = F / ms, arel = aa + as, x = 0.5 * arel * t1 * t1 + arel * t1 * (T - t1);
-    return { title: "Third Law: Pushing Off in Space",
+    return { title: "Third Law: Pushing Off in Space", diagram: FIG.astronaut(`${ma} kg`, `${ms} kg`),
       intro: `A ${ma} kg astronaut floating at rest pushes a ${ms} kg satellite, also at rest, with a ${F} N force for ${sf(t1)} s. How far apart are they ${T} s after the push begins?` + credit(7, "Exercise 13"),
       parts: [num("Astronaut's acceleration during the push", "a_A", U.ms2, aa), num("Satellite's acceleration during the push", "a_S", U.ms2, as), num("Separation", "d", U.m, x)],
       steps: [S.say("Third law: the satellite pushes back on the astronaut with the same 'F'.".replace("'F'", "$F$")), L([`\\Sigma F = ma`, `a_A = \\dfrac{F}{m_A} = \\dfrac{${F}}{${ma}} = ${q(aa, U.ms2)}`, `a_S = \\dfrac{F}{m_S} = \\dfrac{${F}}{${ms}} = ${q(as, U.ms2)}`]),
@@ -110,7 +111,7 @@
   P.sledTrain = () => {
     const mA = pick([80, 100, 120]), mB = pick([60, 80]), mu = pick([0.10, 0.15]), a = pick([0.5, 0.8, 1.0]);
     const T1 = mB * (a + mu * G), T2 = T1 + mA * (a + mu * G);
-    return { title: "Third Law: A Dog Pulls Two Sleds",
+    return { title: "Third Law: A Dog Pulls Two Sleds", diagram: FIG.tied(`B: ${mB} kg`, `A: ${mA} kg`, { ropes: ["rope 1", "rope 2"], note: FIG.mu(sf(mu)) }),
       intro: `A sled dog pulls sled A (${mA} kg) with rope 2. Rope 1 ties sled A to sled B (${mB} kg) behind it. Both sleds have $\\mu_k = ${sf(mu)}$ with the snow. The tension in rope 1 is ${sf(T1)} N. Calculate the acceleration and the tension in rope 2.` + credit(7, "Exercise 14"),
       parts: [num("Acceleration", "a", U.ms2, a), num("Tension in rope 2", "T_2", U.N, T2, { traps: [[2 * T1, "Rope 2 pulls sled A plus whatever rope 1 pulls back on it; the masses differ."]] })],
       steps: [S.say("Sled B alone. No vertical acceleration, so $F_N = m_B g$ and $f_k = \\mu_k m_B g$."), L([`\\Sigma F_x = m_B a`, `T_1 - \\mu_k m_B g = m_B a`, `a = \\dfrac{T_1 - \\mu_k m_B g}{m_B} = \\dfrac{${sf(T1)} - ${sf(mu * mB * G)}}{${mB}}`, `a = ${q(a, U.ms2)}`]),
@@ -122,7 +123,7 @@
     const mb = pick([10, 20, 25]), F = pick([60, 100, 120]), v = pick([3, 4]), d = pick([2, 3, 4]);
     const a = v * v / (2 * d), mc_ = F / a - mb;
     if (mc_ <= 0.5) return P.cableMass();
-    return { title: "Third Law: A Cable With Mass",
+    return { title: "Third Law: A Cable With Mass", diagram: FIG.cableBlock(`${mb} kg`, `${F} N`),
       intro: `A steel cable drags a ${mb} kg block across a floor with negligible friction. A ${F} N horizontal force pulls the front of the cable. Starting from rest, the block reaches ${v} m/s after moving ${d} m.` + credit(7, "Exercises 12 and 18"),
       parts: [num("Acceleration", "a", U.ms2, a), num("Mass of the cable", "m_c", U.kg, mc_), num("Tension where the cable meets the block", "T", U.N, mb * a)],
       steps: [S.say("Kinematics for the block (constant force, so constant acceleration):"), L([`v_f^2 = v_i^2 + 2a(x_f - x_i)`, `a = \\dfrac{v_f^2}{2d} = \\dfrac{${v}^2}{2(${d})} = ${q(a, U.ms2)}`]),
@@ -173,7 +174,7 @@
   P.componentAccel = () => {
     const m = pick([2, 4, 5]), F1 = pick([5, 10, 20]), th = pick([30, 37, 53, 60]), F2 = pick([2, 3, 4]), F3 = pick([2, 3, 5]);
     const Fx = F1 * cosd(th) - F2, Fy = F1 * sind(th) - F3;
-    return { title: "Second Law: Acceleration Components",
+    return { title: "Second Law: Acceleration Components", diagram: FIG.vectors([[th, 75, `${F1} N`], [180, 50, `${F2} N`], [270, 50, `${F3} N`]], "top view"),
       intro: `Three forces act on a ${m} kg object in a horizontal plane (viewed from above): ${F1} N at ${th}° above the $+x$-axis, ${F2} N in the $-x$ direction, and ${F3} N in the $-y$ direction. Calculate the components of its acceleration.` + credit(6, "Exercises 8 and 9"),
       parts: [num("$x$-component", "a_x", U.ms2, Fx / m), num("$y$-component", "a_y", U.ms2, Fy / m)],
       steps: [S.say("Split the angled force into components, then write Newton's second law for each axis."), L([`\\Sigma F_x = ma_x`, `F_1\\cos\\theta - F_2 = ma_x`, `a_x = \\dfrac{${F1}\\cos ${th}^\\circ - ${F2}}{${m}} = ${q(Fx / m, U.ms2)}`, `\\Sigma F_y = ma_y`, `F_1\\sin\\theta - F_3 = ma_y`, `a_y = \\dfrac{${F1}\\sin ${th}^\\circ - ${F3}}{${m}} = ${q(Fy / m, U.ms2)}`])] };
@@ -252,7 +253,7 @@
   P.forceDecays = () => {
     const m = pick([2, 4, 5]), F0 = pick([10, 20, 30]), T = pick([2, 4, 6]);
     const v = F0 * T / (2 * m), x = F0 * T * T / (3 * m);
-    return { title: "Second Law: A Force That Fades Out",
+    return { title: "Second Law: A Force That Fades Out", diagram: graph({ xs: Array.from({ length: T + 1 }, (_, k) => k), ys: [0, F0 / 2, F0], pts: [[0, F0], [T, 0]], xLabel: "t (s)", yLabel: "F (N)" }),
       intro: `A ${m} kg object starts from rest on a surface with negligible friction. A horizontal force $F = F_0\\left(1 - \\dfrac{t}{T}\\right)$ acts on it from $t = 0$ to $t = T$, where $F_0 = ${F0}$ N and $T = ${T}$ s. Calculate its speed and how far it has moved at $t = T$.` + credit(6, "Problems 62–64"),
       parts: [num("Speed at $t = T$", "v", U.ms, v, { traps: [[F0 * T / m, "The force fades to zero, so it is not $F_0$ the whole time."]] }), num("Distance at $t = T$", "x", U.m, x)],
       steps: [L([`\\Sigma F = ma`, `a = \\dfrac{dv}{dt} = \\dfrac{F_0}{m}\\left(1 - \\dfrac{t}{T}\\right)`, `v = \\displaystyle\\int_0^t \\dfrac{F_0}{m}\\left(1 - \\dfrac{t}{T}\\right)dt = \\dfrac{F_0}{m}\\left(t - \\dfrac{t^2}{2T}\\right)`, `v(T) = \\dfrac{F_0 T}{2m} = \\dfrac{(${F0})(${T})}{2(${m})} = ${q(v, U.ms)}`,
@@ -273,7 +274,7 @@
   // Ch. 7 Ex. 16, 22: ropes with mass lifting blocks
   P.liftedRopes = () => {
     const mb = pick([1, 2]), mr = pick([0.25, 0.5]), a = pick([2, 3, 5]), g_a = G + a;
-    return { title: "Second Law: Lifting Blocks With Heavy Ropes",
+    return { title: "Second Law: Lifting Blocks With Heavy Ropes", diagram: FIG.ropeChain(`1: ${mb} kg`, `2: ${mb} kg`),
       intro: `Rope A (${sf(mr)} kg) hangs from your hand and holds block 1 (${mb} kg). Rope B (${sf(mr)} kg) hangs from block 1 and holds block 2 (${mb} kg). You pull up on rope A so everything accelerates upward at ${a} m/s².` + credit(7, "Exercises 16 and 22"),
       parts: [num("Your pull on the top of rope A", "F", U.N, (2 * mb + 2 * mr) * g_a), num("Tension at the top of rope B", "T", U.N, (mb + mr) * g_a), num("Tension at the bottom of rope B", "T", U.N, mb * g_a)],
       steps: [S.say("Up is +. For any piece of the chain, the pull from above minus the weight of everything below it gives that piece its acceleration."), L([`\\Sigma F_y = ma`, `F - m_{below}\\,g = m_{below}\\,a`, `F = m_{below}(g + a)`]),
@@ -284,7 +285,7 @@
   P.pulleyFromMotion = () => {
     const M = pick([10, 20, 50, 100]), h = pick([1.0, 2.0, 3.0]), t = pick([2, 3, 4]);
     const a = 2 * h / (t * t), m = M * (G - a) / (G + a);
-    return { title: "Second Law: Two Blocks Over a Pulley",
+    return { title: "Second Law: Two Blocks Over a Pulley", diagram: FIG.atwood("?", `${M} kg`, `${sf(h)} m`),
       intro: `A ${M} kg block hangs ${sf(h)} m above the floor, tied by a light string over an ideal pulley to a lighter hanging block. Released from rest, the heavy block reaches the floor in ${t} s. Calculate the mass of the lighter block.` + credit(7, "Exercises 20 and 25"),
       parts: [num("Acceleration", "a", U.ms2, a), num("Mass of the lighter block", "m", U.kg, m)],
       steps: [S.say("Kinematics for the heavy block, from rest:"), L([`y_f = \\tfrac{1}{2}at^2 + v_i t + y_i`, `h = \\tfrac{1}{2}at^2`, `a = \\dfrac{2h}{t^2} = \\dfrac{2(${sf(h)})}{${t}^2} = ${q(a, U.ms2)}`]),
@@ -296,7 +297,7 @@
     const m1 = pick([2, 4, 5, 6]), th = pick([30, 35, 37, 53]), m2 = pick([1, 2, 3, 4]);
     const pull = m2 * G - m1 * G * sind(th), a = pull / (m1 + m2), T = m2 * (G - a), up = pull > 0;
     if (Math.abs(pull) < 3) return P.rampHanging();
-    return { title: "Second Law: Ramp Block and Hanging Block",
+    return { title: "Second Law: Ramp Block and Hanging Block", diagram: FIG.rampPulley(th, `1: ${m1} kg`, `2: ${m2} kg`, "negligible friction"),
       intro: `Block 1 (${m1} kg) sits on a ${th}° ramp with negligible friction. A light string runs from block 1 up over an ideal pulley at the top of the ramp to hanging block 2 (${m2} kg).<br>(a) Calculate the tension while someone holds block 1 at rest.<br>(b) Block 1 is released. Calculate the magnitude of its acceleration and the tension while the blocks move.` + credit(7, "Problem 40"),
       parts: [num("(a) Tension while held", "T", U.N, m2 * G), choice("(b) Which way does block 1 move?", ["Up the ramp", "Down the ramp"], up ? 0 : 1), num("(b) Magnitude of the acceleration", "a", U.ms2, Math.abs(a)), num("(b) Tension while moving", "T", U.N, T)],
       steps: [S.part(0, "Held at rest"), S.say("Block 2 hangs at rest, so its forces balance."), L([`\\Sigma F_y = T - m_2 g = 0`, `T = (${m2})(10) = ${q(m2 * G, U.N)}`]),
@@ -308,7 +309,7 @@
   P.wedgePush = () => {
     const m1 = pick([1, 2, 3]), m2 = pick([5, 8, 10]), th = pick([20, 30, 37]);
     const a = G * Math.tan(th * D2R), F = (m1 + m2) * a;
-    return { title: "Second Law: Pushing a Wedge",
+    return { title: "Second Law: Pushing a Wedge", diagram: FIG.wedge(th, `${m1} kg`, `${m2} kg`),
       intro: `A ${m1} kg block sits on the ${th}° face of a ${m2} kg wedge. All surfaces have negligible friction. A horizontal force pushes the wedge so that the block stays at rest relative to the wedge. Calculate the acceleration and the force.` + credit(7, "Problem 49"),
       parts: [num("Acceleration", "a", U.ms2, a), num("Pushing force", "F", U.N, F, { traps: [[m1 * a, "The push accelerates the wedge too."]] })],
       steps: [S.say("Block alone: only gravity and the normal force act. It has no vertical acceleration and moves with the wedge's horizontal acceleration."), L([`\\Sigma F_y = F_N\\cos\\theta - m_1 g = 0`, `\\Sigma F_x = F_N\\sin\\theta = m_1 a`, `\\dfrac{F_N\\sin\\theta}{F_N\\cos\\theta} = \\dfrac{m_1 a}{m_1 g}`, `a = g\\tan\\theta = (10)\\tan ${th}^\\circ = ${q(a, U.ms2)}`]),

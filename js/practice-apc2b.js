@@ -6,6 +6,7 @@
   const H = window.APC_PRACTICE3._h;
   const { D2R, sf, S, pick, shuffle, U, q, num, choice, mc, L, G, credit, cosd, sind, graph, curve, incline, svg, tx, ln, box, ball, floor } = H;
   const P = {};
+  const FIG = window.APC2_FIG;
   const Gc = 6.67e-11;
   const sci = (x, d = 3) => { const e = Math.floor(Math.log10(Math.abs(x))), m = x / 10 ** e; return `${sf(m, d)}\\times 10^{${e}}`; };
   const eNote = "<br><span class=\"small\">Enter very large or small numbers in e-notation, for example 6.7e-11.</span>";
@@ -18,7 +19,7 @@
   P.gravPair = () => {
     const m1 = pick([10, 20, 50, 100]), m2 = pick([0.10, 0.50, 1.0, 2.0]), r = pick([0.10, 0.20, 0.50]);
     const F = Gc * m1 * m2 / (r * r), kM = pick([2, 3]), kR = pick([2, 3]);
-    return { title: "Gravitational Force Between Two Objects",
+    return { title: "Gravitational Force Between Two Objects", diagram: FIG.twoSpheres(`${m1} kg`, `${sf(m2)} kg`, `${sf(r * 100)} cm`),
       intro: `(a) A ${m1} kg lead ball and a ${sf(m2)} kg lead ball have their centers ${sf(r * 100)} cm apart. Calculate the gravitational force between them.<br>(b) Calculate the ratio of that force to the weight of the ${sf(m2)} kg ball.<br>(c) Both masses are multiplied by ${kM} and the distance by ${kR}. By what factor does the force change?` + credit(13, "Exercises 3, 4 and Conceptual Questions 2, 3") + eNote,
       parts: [num("(a) Gravitational force", "F_g", U.N, F), num("(b) Force divided by weight", "F_g/(mg)", "", F / (m2 * G)), num("(c) Factor", "F_2/F_1", "", kM * kM / (kR * kR), { traps: [[kM * kM / kR, "Distance is squared in the denominator."], [kM / (kR * kR), "Both masses are multiplied, so the factor is squared on top too."]] })],
       steps: [S.part(0, "Newton's law of gravitation"), L([`F_g = \\dfrac{Gm_1m_2}{r^2}`, `F_g = \\dfrac{(6.67\\times 10^{-11})(${m1})(${sf(m2)})}{(${sf(r)})^2}`, `F_g = ${sci(F)}\\text{ N}`]),
@@ -30,7 +31,7 @@
   P.planetG = () => {
     const kM = pick([2, 3, 5, 8]), kR = pick([2, 3]), D = pick([8000, 10000, 12000]), gZ = pick([6.0, 8.0, 12.0]), hZ = D / 2 * pick([1, 0.5]);
     const R = D / 2 * 1000, Mz = gZ * R * R / Gc, gh = gZ * (R / (R + hZ * 1000)) ** 2;
-    return { title: "Gravity: Surface Gravity on Other Planets",
+    return { title: "Gravity: Surface Gravity on Other Planets", diagram: FIG.planetHeight(`${hZ.toLocaleString()} km`),
       intro: `(a) A planet has ${kM} times Earth's mass and ${kR} times Earth's radius. Calculate the free-fall acceleration at its surface. Use $g = 10$ m/s² at Earth's surface.<br>(b) Planet Z has a diameter of ${D.toLocaleString()} km, and the free-fall acceleration at its surface is ${sf(gZ)} m/s². Calculate its mass.<br>(c) Calculate the free-fall acceleration ${hZ.toLocaleString()} km above the surface of planet Z.` + credit(13, "Exercises 12–14 and Conceptual Question 6") + eNote,
       parts: [num("(a) Surface free-fall acceleration", "g_p", U.ms2, G * kM / (kR * kR), { traps: [[G * kM / kR, "The radius is squared."]] }), num("(b) Mass of planet Z", "M", U.kg, Mz), num("(c) Free-fall acceleration above Z", "g", U.ms2, gh, { traps: [[gZ * (R / (R + hZ * 1000)), "The distance from the center is squared."]] })],
       steps: [S.say("At a planet's surface, gravity on an object is its weight:"), L([`F_g = \\dfrac{GMm}{r^2} = mg`, `g = \\dfrac{GM}{r^2}`]),
@@ -43,7 +44,7 @@
   P.gFraction = () => {
     const f = pick([0.5, 0.25, 0.10, 1 / 9, 0.64]), kh = 1 / Math.sqrt(f) - 1, RE = 6.37e6;
     const fs = f === 1 / 9 ? "one-ninth" : f === 0.25 ? "one-fourth" : f === 0.5 ? "half" : `${sf(f * 100)}%`;
-    return { title: "Gravity: Where Is g Smaller?",
+    return { title: "Gravity: Where Is g Smaller?", diagram: FIG.planetHeight("h = ?"),
       intro: `A spacecraft is at a height where the free-fall acceleration is ${fs} of its value at the surface of the planet below. Calculate its height above the surface (a) as a multiple of the planet's radius $R$, and (b) in km if the planet is Earth ($R = 6370$ km).` + credit(13, "Exercises 10, 32 and Problem 49"),
       parts: [num("(a) Height as a multiple of $R$", "h/R", "", kh, { traps: [[1 / Math.sqrt(f), "That is the distance from the center; subtract $R$ for the height above the surface."], [1 / f - 1, "$g$ falls off as $1/r^2$, so take a square root."]] }), num("(b) Height above Earth", "h", "\\text{ km}", kh * 6370)],
       steps: [L([`g = \\dfrac{GM}{r^2}`, `\\dfrac{g_h}{g_s} = \\dfrac{R^2}{r^2} = ${sf(f)}`, `r = \\dfrac{R}{\\sqrt{${sf(f)}}} = ${sf(1 / Math.sqrt(f))}R`, `h = r - R = ${sf(kh)}R`, `h = ${sf(kh)}(6370\\text{ km}) = ${sf(kh * 6370)}\\text{ km}`])] };
@@ -53,10 +54,10 @@
   P.zeroForcePoint = () => {
     const [m1, m2] = pick([[20, 5], [40, 10], [36, 4], [16, 1], [90, 10], [50, 2]]), d = pick([0.20, 0.30, 0.60, 1.0]);
     const x = d / (1 + Math.sqrt(m2 / m1));
-    return { title: "Gravity: Where the Pulls Cancel",
+    return { title: "Gravity: Where the Pulls Cancel", diagram: FIG.line([[40, 16, `${m1} kg`], [240, 9, `${m2} kg`], [165, 4, FIG.it("m")]], [[40, 165, FIG.it("x"), 112], [165, 240, `${FIG.it("d")} − ${FIG.it("x")}`, 112], [40, 240, `${FIG.it("d")} = ${sf(d * 100)} cm`, 138]]),
       intro: `A ${m1} kg sphere is at $x = 0$ and a ${m2} kg sphere is at $x = ${sf(d * 100)}$ cm. Ignore all other objects. Where between them could a small mass be placed so that the net gravitational force on it is zero?` + credit(13, "Exercise 7 and Problem 41"),
       parts: [num("Position", "x", "\\text{ cm}", x * 100, { traps: [[d * 100 * m1 / (m1 + m2), "Gravity depends on $1/r^2$, so the distances go as the square roots of the masses."], [d * 100 / 2, "The heavier sphere pulls harder, so the point is closer to the lighter one."]] })],
-      steps: [S.say("Put a small mass $m$ at $x$. The two pulls point in opposite directions and must have equal magnitude:"), L([`F_g = \\dfrac{Gm_1m_2}{r^2}`, `\\dfrac{G(${m1})m}{x^2} = \\dfrac{G(${m2})m}{(d - x)^2}`, `\\dfrac{d - x}{x} = \\sqrt{\\dfrac{${m2}}{${m1}}} = ${sf(Math.sqrt(m2 / m1))}`, `d = x(1 + ${sf(Math.sqrt(m2 / m1))})`, `x = \\dfrac{${sf(d * 100)}\\text{ cm}}{${sf(1 + Math.sqrt(m2 / m1))}} = ${sf(x * 100)}\\text{ cm}`])] };
+      steps: [S.say(`Put a small mass $m$ a distance $x$ from the ${m1} kg sphere. The spheres are $d = ${sf(d * 100)}$ cm apart, so the small mass is $d - x$ from the ${m2} kg sphere. The two pulls point in opposite directions, so for zero net force they must have equal magnitude:`), L([`F_g = \\dfrac{Gm_1m_2}{r^2}`, `\\dfrac{G(${m1})m}{x^2} = \\dfrac{G(${m2})m}{(d - x)^2}`, `\\dfrac{d - x}{x} = \\sqrt{\\dfrac{${m2}}{${m1}}} = ${sf(Math.sqrt(m2 / m1))}`, `d = x(1 + ${sf(Math.sqrt(m2 / m1))})`, `x = \\dfrac{${sf(d * 100)}\\text{ cm}}{${sf(1 + Math.sqrt(m2 / m1))}} = ${sf(x * 100)}\\text{ cm}`])] };
   };
 
   // Ch. 13 P 35, 36: net gravitational force in two dimensions
@@ -91,7 +92,7 @@
   P.frictionCheck = () => {
     const m = pick([20, 30, 50]), mus = pick([0.5, 0.6, 0.8]), muk = mus - pick([0.2, 0.3]), P0 = m * G * mus, push = Math.round(P0 * pick([0.6, 0.8, 1.2, 1.4]) / 10) * 10;
     const moves = push > P0, f = moves ? muk * m * G : push, a = moves ? (push - f) / m : 0;
-    return { title: "Friction: Does It Move?",
+    return { title: "Friction: Does It Move?", diagram: FIG.pull(`${m} kg`, `${push} N`, null, FIG.mu2(sf(mus), sf(muk))),
       intro: `A ${m} kg cabinet sits on a level floor with $\\mu_s = ${sf(mus)}$ and $\\mu_k = ${sf(muk)}$. You push horizontally with ${push} N, starting from rest. Calculate the friction force on the cabinet and its acceleration.` + credit(6, "Exercises 25, 27, 29 and Conceptual Question 13"),
       parts: [num("Friction force", "f", U.N, f, { traps: moves ? [[mus * m * G, "Once it slides, friction is kinetic: $\\mu_k F_N$."]] : [[mus * m * G, "Static friction is only as large as it needs to be; $\\mu_s F_N$ is its maximum."]] }), num("Acceleration", "a", U.ms2, a)],
       steps: [S.say("No vertical acceleration, so the normal force balances gravity. Compare the push with the largest static friction."), L([`\\Sigma F_y = F_N - mg = 0`, `F_N = (${m})(10) = ${m * G}\\text{ N}`, `f_{s,max} = \\mu_s F_N = (${sf(mus)})(${m * G}) = ${sf(P0)}\\text{ N}`]),
@@ -102,7 +103,7 @@
   // Ch. 6 Ex. 30, 31; CQ 15: skid marks
   P.skidSpeed = () => {
     const mu = pick([0.50, 0.60, 0.70, 0.80]), d = pick([30, 40, 50, 65]), v = Math.sqrt(2 * mu * G * d);
-    return { title: "Friction: Speed From Skid Marks",
+    return { title: "Friction: Speed From Skid Marks", diagram: FIG.skid(`${d} m`),
       intro: `A car locks its brakes and leaves skid marks ${d} m long on a level road. The coefficient of kinetic friction between the tires and the road is ${sf(mu)}.<br>(a) Calculate the car's speed when it started skidding.<br>(b) A car of twice the mass skids from the same speed. Calculate its skid distance.` + credit(6, "Exercises 30, 31 and Conceptual Question 15"),
       parts: [num("(a) Initial speed", "v_i", U.ms, v), num("(b) Skid distance of the heavier car", "d", U.m, d, { traps: [[2 * d, "Friction and inertia both double, so the deceleration is the same."], [d / 2, "Friction and inertia both double, so the deceleration is the same."]] })],
       steps: [S.part(0, "Deceleration from friction"), L([`\\Sigma F_y = F_N - mg = 0`, `\\Sigma F_x = -\\mu_k F_N = ma`, `a = -\\mu_k g = -(${sf(mu)})(10) = ${q(-mu * G, U.ms2)}`, `v_f^2 = v_i^2 + 2a(x_f - x_i)`, `0 = v_i^2 - 2\\mu_k g d`, `v_i = \\sqrt{2\\mu_k g d} = \\sqrt{2(${sf(mu)})(10)(${d})} = ${q(v, U.ms)}`]),
@@ -138,7 +139,7 @@
   P.cargoSlide = () => {
     const mus = pick([0.40, 0.50, 0.60]), v = pick([20, 25]), d = pick([40, 55, 70, 90]);
     const need = v * v / (2 * d), max = mus * G, slides = need > max;
-    return { title: "Friction: Will the Cargo Slide?",
+    return { title: "Friction: Will the Cargo Slide?", diagram: FIG.truckCrate(`${d} m`),
       intro: `A truck carries a crate in its bed. The coefficient of static friction between the crate and the bed is ${sf(mus)}.<br>(a) Calculate the largest acceleration the truck can have without the crate sliding.<br>(b) The truck is moving at ${v} m/s when the driver sees a hazard ${d} m ahead. Calculate the smallest constant deceleration that stops the truck in time.<br>(c) Can the truck stop in time without the crate sliding?` + credit(6, "Exercise 26 and Problem 55; Ch. 7, Problem 29"),
       parts: [num("(a) Largest acceleration", "a_{max}", U.ms2, max), num("(b) Deceleration needed", "a", U.ms2, need), choice("(c) Can it stop without the crate sliding?", ["Yes", "No"], slides ? 1 : 0)],
       steps: [S.part(0, "Crate alone"), S.say("Static friction is the only horizontal force on the crate, so it must supply the crate's acceleration."), L([`\\Sigma F_y = F_N - mg = 0`, `\\Sigma F_x = f_s = ma`, `f_s \\le \\mu_s F_N = \\mu_s mg`, `ma_{max} = \\mu_s mg`, `a_{max} = \\mu_s g = ${q(max, U.ms2)}`]),
@@ -150,7 +151,7 @@
   P.sledAngle = () => {
     const m = pick([40, 50, 60]), T = pick([75, 100, 120]), th = pick([20, 30, 37]);
     const FN = m * G - T * sind(th), mu = T * cosd(th) / FN;
-    return { title: "Friction: Pulled at an Angle at Steady Speed",
+    return { title: "Friction: Pulled at an Angle at Steady Speed", diagram: FIG.sled(`${m} kg`, `${T} N`, th),
       intro: `A child pulls a ${m} kg sled across level snow at constant speed with a rope at ${th}° above the horizontal. The tension is ${T} N. Calculate the normal force and the coefficient of kinetic friction.` + credit(6, "Problem 52 and Exercise 24"),
       parts: [num("Normal force", "F_N", U.N, FN, { traps: [[m * G, "The rope pulls partly upward, so $F_N < mg$."]] }), num("Coefficient of kinetic friction", "\\mu_k", "", mu, { traps: [[T * cosd(th) / (m * G), "Use the normal force, which is less than $mg$ here."]] })],
       steps: [S.say("Constant speed means balanced forces. Split the tension into components."), L([`\\Sigma F_y = F_N + T\\sin\\theta - mg = 0`, `F_N = (${m})(10) - (${T})\\sin ${th}^\\circ = ${q(FN, U.N)}`, `\\Sigma F_x = T\\cos\\theta - \\mu_k F_N = 0`, `\\mu_k = \\dfrac{T\\cos\\theta}{F_N} = \\dfrac{(${T})\\cos ${th}^\\circ}{${sf(FN)}} = ${sf(mu)}`])] };
@@ -160,7 +161,7 @@
   P.stackedPull = () => {
     const m = pick([2, 3, 5]), M = pick([8, 10, 15]), mus = pick([0.30, 0.40, 0.50]);
     const a = mus * G, T = (M + m) * a;
-    return { title: "Friction: Keeping the Top Box From Slipping",
+    return { title: "Friction: Keeping the Top Box From Slipping", diagram: FIG.stacked(`${m} kg`, `${M} kg`),
       intro: `A ${m} kg box sits on a ${M} kg box on a floor with negligible friction. The coefficient of static friction between the boxes is ${sf(mus)}. A rope pulls the bottom box horizontally. Calculate the largest acceleration and the largest tension for which the top box does not slip.` + credit(6, "Problems 53, 54; Ch. 7, Exercise 24"),
       parts: [num("Largest acceleration", "a_{max}", U.ms2, a), num("Largest tension", "T_{max}", U.N, T, { traps: [[mus * m * G, "That is the friction on the top box; the rope must accelerate both boxes."]] })],
       steps: [S.say("Top box alone: static friction from the bottom box is the only horizontal force on it."), L([`\\Sigma F_y = F_N - mg = 0`, `\\Sigma F_x = f_s = ma`, `\\mu_s mg = ma_{max}`, `a_{max} = \\mu_s g = ${q(a, U.ms2)}`]),
@@ -171,7 +172,7 @@
   P.wallHold = () => {
     const F = pick([5, 6, 8]), mus = pick([0.6, 0.8]), m = pick([1, 2, 3]), muw = pick([0.4, 0.5]);
     const mMax = 2 * mus * F / G, P0 = m * G / muw;
-    return { title: "Friction: Pinched and Pressed",
+    return { title: "Friction: Pinched and Pressed", diagram: FIG.pinch(`${F} N`, "book"),
       intro: `(a) You pinch a book between your thumb and fingers with a ${F} N squeeze on each side. The coefficient of static friction between skin and book is ${sf(mus)}. Calculate the largest mass of book you can hold this way.<br>(b) A ${m} kg block is pressed against a vertical wall by a horizontal push. The coefficient of static friction is ${sf(muw)}. Calculate the smallest push that keeps it from sliding.` + credit(6, "Problems 56–58"),
       parts: [num("(a) Largest mass", "m", U.kg, mMax, { traps: [[mus * F / G, "Both sides of the book have friction."]] }), num("(b) Smallest push", "P", U.N, P0)],
       steps: [S.part(0, "Book"), S.say("Each side has normal force $F$ and can supply static friction up to $\\mu_s F$. Two sides hold the weight."), L([`\\Sigma F_y = 2f_s - mg = 0`, `2\\mu_s F = m_{max} g`, `m_{max} = \\dfrac{2\\mu_s F}{g} = \\dfrac{2(${sf(mus)})(${F})}{10} = ${q(mMax, U.kg)}`]),
@@ -182,7 +183,7 @@
   P.frictionVsX = () => {
     const v0 = pick([2, 3, 4, 5]), c = pick([0.05, 0.10, 0.20, 0.25]);
     const xs = v0 / Math.sqrt(c * G);
-    return { title: "Friction: A Coefficient That Grows With Distance",
+    return { title: "Friction: A Coefficient That Grows With Distance", diagram: FIG.strip(`${v0} m/s`),
       intro: `A puck slides at ${v0} m/s onto a rough strip at $x = 0$. On the strip, the coefficient of kinetic friction is $\\mu_k = ${sf(c)}x$ ($x$ in m). Calculate how far it slides on the strip.` + credit(6, "Challenge Problem 73"),
       parts: [num("Stopping distance", "x", U.m, xs, { traps: [[v0 * v0 / (2 * c * G), "The coefficient isn't constant: integrate with $a = v\\,dv/dx$."]] })],
       steps: [S.say("Newton's second law with the chain rule, $a = \\dfrac{dv}{dt} = v\\dfrac{dv}{dx}$:"), L([`\\Sigma F_y = F_N - mg = 0`, `\\Sigma F_x = -\\mu_k mg = ma`, `v\\dfrac{dv}{dx} = -${sf(c)}gx`, `\\displaystyle\\int_{v_0}^{0} v\\,dv = -${sf(c)}g\\int_0^{x_s} x\\,dx`, `-\\tfrac{1}{2}v_0^2 = -\\tfrac{1}{2}(${sf(c)})g x_s^2`, `x_s = \\dfrac{v_0}{\\sqrt{${sf(c)}g}} = \\dfrac{${v0}}{\\sqrt{${sf(c * G)}}} = ${q(xs, U.m)}`])] };
@@ -196,7 +197,7 @@
   P.springBarrel = () => {
     const m = pick([0.02, 0.05, 0.10]), k = pick([50, 80, 200, 500]), Lc = pick([0.05, 0.10, 0.20]);
     const v = Lc * Math.sqrt(k / m);
-    return { title: "Springs: Launch Speed With a = v dv/dx",
+    return { title: "Springs: Launch Speed With a = v dv/dx", diagram: FIG.barrel(`${sf(Lc * 100)} cm`),
       intro: `A ${sf(m * 1000)} g ball is pushed into a horizontal launcher barrel, compressing a spring ($k = ${k}$ N/m) by ${sf(Lc * 100)} cm, and released. Friction in the barrel is negligible. Using Newton's second law, calculate the ball's speed when the spring reaches its natural length.` + credit(6, "Challenge Problem 74"),
       parts: [num("Launch speed", "v", U.ms, v)],
       steps: [S.say("Let $x$ be the compression. The spring pushes the ball toward smaller compression. Use $a = v\\dfrac{dv}{dx}$ with $x$ decreasing from $L$ to 0:"), L([`F_s = k\\Delta x`, `\\Sigma F = ma`, `kx = m\\left(-v\\dfrac{dv}{dx}\\right)`, `\\displaystyle\\int_0^{v} m\\,v\\,dv = -\\int_{L}^{0} kx\\,dx`, `\\tfrac{1}{2}mv^2 = \\tfrac{1}{2}kL^2`, `v = L\\sqrt{\\dfrac{k}{m}} = (${sf(Lc)})\\sqrt{\\dfrac{${k}}{${sf(m)}}} = ${q(v, U.ms)}`])] };

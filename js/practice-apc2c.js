@@ -1,12 +1,13 @@
 // AP Physics C Unit 2 (Force and Translational Dynamics) online practice bank, part 3: variations of our printed practice
 // (Riley 12-18): Problem Sets 2.1–2.9 and Skill Checks 2.1–2.9. Reuses the Unit 3 helpers (js/practice-apc3.js).
 (function () {
-  const { D2R, sf, S, pick, rnd, shuffle, U, q, num, choice, mc, L, pv, svg, tx, ln, G, UU, cosd, sind, graph } = window.APC_PRACTICE3._h;
+  const { D2R, sf, S, pick, rnd, shuffle, U, q, num, choice, mc, L, pv, svg, tx, ln, G, UU, cosd, sind, graph, incline } = window.APC_PRACTICE3._h;
   const psCredit = n => `<br><span class="small credit">Variation of Problem Set ${String(n).split(" #")[0]}, problem${/and/.test(n) ? "s" : ""} ${String(n).split(" #")[1]}.</span>`;
   const scCredit = n => `<br><span class="small credit">Variation of Skill Check ${n}.</span>`;
   const Gc = 6.67e-11, ME = 5.97e24, RE = 6.37e6, GM = 3.98e14;
   const sci = (x, d = 3) => { const e = Math.floor(Math.log10(Math.abs(x))), m = x / 10 ** e; return `${sf(m, d)}\\times 10^{${e}}`; };
   const P = {};
+  const FIG = window.APC2_FIG;
 
   // ---------- 2.1 Systems and center of mass ----------
   P.psCmPoints = () => {
@@ -14,7 +15,7 @@
     const M = ms[0] + ms[1] + ms[2], xc = ms.reduce((s, m, i) => s + m * xs[i], 0) / M;
     const m1 = pick([2, 3]), m2 = 1, m3 = 1, a = pick([3, 4]), b = pick([4, 6]);
     const xc2 = m2 * a / (m1 + m2 + m3), yc2 = m3 * b / (m1 + m2 + m3);
-    return { title: "Center of Mass: Point Masses",
+    return { title: "Center of Mass: Point Masses", diagram: FIG.points([[0, 0, `${m1} kg`], [a, 0, "1 kg"], [0, b, "1 kg"]], Math.max(a, b)),
       intro: `(a) Masses of ${ms.join(" kg, ")} kg sit on the $x$-axis at $x = ${xs.join("$, $")}$ m. Calculate the center of mass.<br>(b) ${m1} kg sits at (0, 0), 1 kg at (${a} m, 0) and 1 kg at (0, ${b} m). Calculate the center of mass.` + psCredit("2.1 #2 and #3"),
       parts: [num("(a) Center of mass", "x_{cm}", U.m, xc), num("(b) $x$-coordinate", "x_{cm}", U.m, xc2), num("(b) $y$-coordinate", "y_{cm}", U.m, yc2)],
       steps: [L([`x_{cm} = \\dfrac{\\Sigma m_i x_i}{\\Sigma m_i} = \\dfrac{${ms.map((m, i) => `(${m})(${xs[i]})`).join(" + ")}}{${M}} = ${q(xc, U.m)}`]),
@@ -23,7 +24,7 @@
   P.psCmRod = () => {
     const a = pick([2, 3]), b = pick([1, 2]), Lr = pick([1, 2]);
     const M = a * Lr + b * Lr * Lr / 2, mom = a * Lr * Lr / 2 + b * Lr ** 3 / 3, xc = mom / M;
-    return { title: "Center of Mass: Nonuniform Rod",
+    return { title: "Center of Mass: Nonuniform Rod", diagram: FIG.rod(Lr, `λ = ${a} + ${b}x`),
       intro: `A rod lies along the $x$-axis from $x = 0$ to $x = ${Lr}$ m. Its linear mass density is $\\lambda = ${a} + ${b}x$ (kg/m, with $x$ in m). Calculate its mass and its center of mass.` + psCredit("2.1 #4 and #5"),
       parts: [num("Mass", "M", U.kg, M), num("Center of mass", "x_{cm}", U.m, xc, { traps: [[Lr / 2, "The rod is denser at larger $x$, so the center of mass is past the middle."]] })],
       steps: [L([`M = \\displaystyle\\int_0^{${Lr}} (${a} + ${b}x)\\,dx = ${a}(${Lr}) + \\tfrac{${b}}{2}(${Lr})^2 = ${q(M, U.kg)}`, `x_{cm} = \\dfrac{1}{M}\\displaystyle\\int_0^{${Lr}} x(${a} + ${b}x)\\,dx = \\dfrac{${sf(mom)}}{${sf(M)}} = ${q(xc, U.m)}`])] };
@@ -33,7 +34,7 @@
   P.psNetForce = () => {
     const a = pick([3, 6, 30, 12]), b = pick([4, 8, 40, 5]);
     const F = Math.hypot(a, b), th = Math.atan2(b, a) / D2R;
-    return { title: "Forces: Net Force of Perpendicular Forces",
+    return { title: "Forces: Net Force of Perpendicular Forces", diagram: FIG.vectors([[0, 80, `${a} N`], [90, 70, `${b} N`]], "top view"),
       intro: `Two horizontal forces act on a puck: ${a} N east and ${b} N north. Calculate the magnitude and direction of the net force.` + psCredit("2.2 #5"),
       parts: [num("Magnitude", "F_{net}", U.N, F), num("Angle north of east", "\\theta", U.deg, th)],
       steps: [L([`\\Sigma F_x = ${a}\\text{ N},\\; \\Sigma F_y = ${b}\\text{ N}`, `F_{net} = \\sqrt{(\\Sigma F_x)^2 + (\\Sigma F_y)^2}`, `F_{net} = \\sqrt{${a}^2 + ${b}^2}`, `F_{net} = ${q(F, U.N)}`, `\\theta = \\tan^{-1}\\left(\\dfrac{\\Sigma F_y}{\\Sigma F_x}\\right)`, `\\theta = \\tan^{-1}\\left(\\dfrac{${b}}{${a}}\\right) = ${q(th, U.deg)}`])] };
@@ -55,7 +56,7 @@
   P.psContactBlocks = () => {
     const F = pick([12, 24, 30]), mA = pick([1, 2, 3]), mB = pick([4, 5, 6]);
     const a = F / (mA + mB);
-    return { title: "Third Law: Blocks Pushing Each Other",
+    return { title: "Third Law: Blocks Pushing Each Other", diagram: FIG.row([`A: ${mA} kg`, `B: ${mB} kg`], { push: `${F} N` }),
       intro: `A ${F} N horizontal push acts on block A (${mA} kg), which pushes block B (${mB} kg) across a floor with negligible friction. Then the same push is applied to B instead, so B pushes A.` + psCredit("2.3 #3"),
       parts: [num("Acceleration", "a", U.ms2, a), num("Force of A on B (push on A)", "F_{AB}", U.N, mB * a, { traps: [[F, "A's push is shared: B only needs enough force to give B the acceleration."]] }), num("Force of B on A (push on B)", "F_{BA}", U.N, mA * a)],
       steps: [S.say("Solve for acceleration: use the system. The contact forces are internal and cancel."), L([`\\Sigma F_x = (m_A + m_B)a`, `F = (m_A + m_B)a`, `a = \\dfrac{F}{m_A + m_B} = \\dfrac{${F}}{${mA + mB}}`, `a = ${q(a, U.ms2)}`]), S.say("Solve for the contact force: use B alone. The only horizontal force on B is A's push."), L([`\\Sigma F_x = m_B a`, `F_{AB} = m_B a = (${mB})(${sf(a)}) = ${q(mB * a, U.N)}`]), S.say("Pushing B instead, A alone is pushed only by B:"), L([`\\Sigma F_x = m_A a`, `F_{BA} = m_A a = (${mA})(${sf(a)}) = ${q(mA * a, U.N)}`])] };
@@ -63,7 +64,7 @@
   P.psHeavyRope = () => {
     const mr = pick([1, 2]), mb = pick([6, 8]), F = pick([40, 50, 60]);
     const a = F / (mr + mb);
-    return { title: "Third Law: Rope With Mass",
+    return { title: "Third Law: Rope With Mass", diagram: FIG.cableBlock(`${mb} kg`, `${F} N`, `rope, ${mr} kg`),
       intro: `A ${mr} kg rope pulls a ${mb} kg block across a floor with negligible friction. A ${F} N horizontal force pulls the front end of the rope.` + psCredit("2.3 #4"),
       parts: [num("Acceleration", "a", U.ms2, a), num("Tension where the rope meets the block", "T", U.N, mb * a), num("Tension at the rope's midpoint", "T", U.N, (mb + mr / 2) * a)],
       steps: [S.say("Solve for acceleration: use the rope and block as one system."), L([`\\Sigma F_x = (m_r + m_b)a`, `a = \\dfrac{F}{m_r + m_b} = \\dfrac{${F}}{${mr + mb}}`, `a = ${q(a, U.ms2)}`]), S.say("Block alone: the rope's pull is the only horizontal force."), L([`\\Sigma F_x = m_b a`, `T_{block} = m_b a = ${q(mb * a, U.N)}`]), S.say("At the midpoint the rope pulls the block plus the back half of the rope:"), L([`\\Sigma F_x = \\left(m_b + \\tfrac{1}{2}m_r\\right)a`, `T_{mid} = \\left(m_b + \\tfrac{1}{2}m_r\\right)a = ${q((mb + mr / 2) * a, U.N)}`])] };
@@ -71,7 +72,7 @@
   P.psBoatWalk = () => {
     const m = pick([50, 60, 70]), M = pick([120, 140, 180]), d = pick([3, 4, 5]);
     const x = m * d / (m + M);
-    return { title: "Center of Mass: Walking in a Boat",
+    return { title: "Center of Mass: Walking in a Boat", diagram: FIG.boat(`${m} kg`, `${M} kg`, `${d} m`),
       intro: `A ${m} kg student walks ${d} m toward the front of a ${M} kg boat floating at rest. Ignore water resistance. How far does the boat move relative to the water?` + psCredit("2.3 #5"),
       parts: [num("Distance the boat moves (backward)", "\\Delta x_B", U.m, x, { traps: [[m * d / M, "The student moves $d - \\Delta x_B$ relative to the water, not $d$."]] })],
       steps: [S.say("No external horizontal force, so the center of mass stays put. The student moves forward $d - x$ relative to the water while the boat moves back $x$:"), L([`x_{cm} = \\dfrac{\\Sigma m_i x_i}{\\Sigma m_i}\\;\\text{stays the same}`, `m\\Delta x_s + M\\Delta x_b = 0`, `m(d - x) - Mx = 0`, `m(d - x) = Mx`, `x = \\dfrac{md}{m + M} = \\dfrac{(${m})(${d})}{${m + M}} = ${q(x, U.m)}`])] };
@@ -81,7 +82,7 @@
   P.psTwoCables = () => {
     const m = pick([2, 10, 20]), th = pick([15, 30, 40, 60]);
     const T = m * G / (2 * sind(th));
-    return { title: "First Law: Sign on Two Cables",
+    return { title: "First Law: Sign on Two Cables", diagram: FIG.twoCables(`${m} kg`, th),
       intro: `A ${m} kg sign hangs at rest from two cables, each making ${th}° with the horizontal. Calculate the tension in each cable.` + psCredit("2.4 #3 and #6"),
       parts: [num("Tension", "T", U.N, T, { traps: [[m * G / (2 * cosd(th)), "The vertical part of each tension is $T\\sin\\theta$ when $\\theta$ is from the horizontal."], [m * G / 2, "Only the vertical parts hold up the sign."]] })],
       steps: [S.say("At rest, so the vertical forces balance. By symmetry both tensions are equal:"), L([`2T\\sin\\theta - mg = 0`, `T = \\dfrac{mg}{2\\sin\\theta} = \\dfrac{(${m})(10)}{2\\sin ${th}^\\circ} = ${q(T, U.N)}`]), S.say("As $\\theta \\to 0$, $\\sin\\theta \\to 0$ and $T$ grows without bound: the cables can never be pulled perfectly horizontal.")] };
@@ -89,7 +90,7 @@
   P.psPullConstV = () => {
     const m = pick([8, 10, 12]), T = pick([30, 40, 50]), th = pick([20, 25, 37]);
     const f = T * cosd(th), FN = m * G - T * sind(th);
-    return { title: "First Law: Pulled at Constant Velocity",
+    return { title: "First Law: Pulled at Constant Velocity", diagram: FIG.pull(`${m} kg`, `${T} N`, th, "constant velocity"),
       intro: `A ${m} kg box is pulled across a rough floor at constant velocity by a rope at ${th}° above the horizontal. The tension is ${T} N. Calculate the friction force and the normal force.` + psCredit("2.4 #4"),
       parts: [num("Friction force", "f", U.N, f), num("Normal force", "F_N", U.N, FN, { traps: [[m * G, "The rope pulls partly up, so $F_N < mg$."]] }), num("Coefficient of kinetic friction", "\\mu_k", "", f / FN)],
       steps: [S.say("Constant velocity: balanced forces in both directions."), L([`T\\cos\\theta - f = 0 \\Rightarrow f = ${q(f, U.N)}`, `F_N + T\\sin\\theta - mg = 0 \\Rightarrow F_N = ${q(FN, U.N)}`, `\\mu_k = \\dfrac{f}{F_N} = ${sf(f / FN)}`])] };
@@ -97,7 +98,7 @@
   P.psInclineHoriz = () => {
     const m = pick([2, 5, 8]), th = pick([20, 30, 37]);
     const F = m * G * Math.tan(th * D2R), FN = m * G / cosd(th);
-    return { title: "First Law: Held on a Ramp by a Horizontal Push",
+    return { title: "First Law: Held on a Ramp by a Horizontal Push", diagram: incline(th, { push: "h", label: "m" }),
       intro: `A ${m} kg block is held at rest on a ${th}° incline with negligible friction by a horizontal force $F$. Calculate $F$ and the normal force.` + psCredit("2.4 #5"),
       parts: [num("Horizontal force", "F", U.N, F), num("Normal force", "F_N", U.N, FN, { traps: [[m * G * cosd(th), "The horizontal push also presses the block into the ramp."]] })],
       steps: [S.say("Use axes along and perpendicular to the ramp. Balanced forces:"), L([`F\\cos\\theta - mg\\sin\\theta = 0 \\Rightarrow F = mg\\tan\\theta = ${q(F, U.N)}`, `F_N - mg\\cos\\theta - F\\sin\\theta = 0 \\Rightarrow F_N = \\dfrac{mg}{\\cos\\theta} = ${q(FN, U.N)}`])] };
@@ -107,7 +108,7 @@
   P.psElevator = () => {
     const m = pick([50, 60, 70]), a = pick([1.5, 2.0, 2.5]) * pick([1, -1]);
     const FN = m * (G + a);
-    return { title: "Second Law: Scale in an Elevator",
+    return { title: "Second Law: Scale in an Elevator", diagram: FIG.elevator(`${m} kg`, null),
       intro: `A ${m} kg student stands on a scale in an elevator. The scale reads ${sf(FN)} N. Calculate the elevator's acceleration (+ up).` + psCredit("2.5 #6"),
       parts: [num("Acceleration (+ up)", "a", U.ms2, a), choice("Which motion matches this reading?", a > 0 ? ["Moving up and speeding up", "Moving up and slowing down", "Moving at constant velocity"] : ["Moving up and slowing down", "Moving up and speeding up", "Moving at constant velocity"], 0)],
       steps: [L([`F_N - mg = ma`, `a = \\dfrac{${sf(FN)} - ${m * G}}{${m}} = ${q(a, U.ms2)}`]), S.say(a > 0 ? "Up acceleration: moving up and speeding up, or moving down and slowing down." : "Down acceleration: moving down and speeding up, or moving up and slowing down.")] };
@@ -115,7 +116,7 @@
   P.psAtwood = () => {
     const m1 = pick([2, 3, 4]), m2 = pick([5, 6, 8]);
     const a = (m2 - m1) * G / (m1 + m2), T = m1 * (G + a);
-    return { title: "Second Law: Two Hanging Blocks",
+    return { title: "Second Law: Two Hanging Blocks", diagram: FIG.atwood(`${m1} kg`, `${m2} kg`),
       intro: `Blocks of ${m1} kg and ${m2} kg hang from opposite ends of a light string over an ideal pulley and are released.` + psCredit("2.5 #4"),
       parts: [num("Acceleration", "a", U.ms2, a), num("Tension", "T", U.N, T)],
       steps: [S.say("Whole system: gravity on the heavier block minus gravity on the lighter one; the tensions are internal."), L([`\\Sigma F = (m_1 + m_2)a`, `m_2 g - m_1 g = (m_1 + m_2)a`, `a = \\dfrac{(m_2 - m_1)g}{m_1 + m_2} = \\dfrac{(${m2 - m1})(10)}{${m1 + m2}}`, `a = ${q(a, U.ms2)}`]), S.say("Lighter block alone (accelerates up):"), L([`T - m_1 g = m_1 a`, `T = ${q(T, U.N)}`])] };
@@ -123,7 +124,7 @@
   P.psTableHanging = () => {
     let m1, m2, mu; do { m1 = pick([3, 4, 5]); m2 = pick([1, 2, 3]); mu = pick([0.10, 0.20, 0.25]); } while (m2 <= mu * m1 + 0.3);
     const a = (m2 - mu * m1) * G / (m1 + m2), T = m2 * (G - a);
-    return { title: "Second Law: Block on a Table, Block Hanging",
+    return { title: "Second Law: Block on a Table, Block Hanging", diagram: FIG.tablePulley(`1: ${m1} kg`, `2: ${m2} kg`, FIG.mu(sf(mu))),
       intro: `Block 1 (${m1} kg) on a table with $\\mu_k = ${sf(mu)}$ is tied over an ideal pulley to hanging block 2 (${m2} kg), which falls.` + psCredit("2.5 #5"),
       parts: [num("Acceleration", "a", U.ms2, a), num("Tension", "T", U.N, T)],
       steps: [S.say("Solve for acceleration: use the system. Table block: $F_N = m_1 g$ (no vertical acceleration), so $f_k = \\mu_k m_1 g$. Tensions are internal."), L([`\\Sigma F = (m_1 + m_2)a`, `m_2 g - \\mu_k m_1 g = (m_1 + m_2)a`, `a = \\dfrac{(m_2 - \\mu_k m_1)g}{m_1 + m_2} = \\dfrac{(${m2} - ${sf(mu * m1)})(10)}{${m1 + m2}}`, `a = ${q(a, U.ms2)}`]), S.say("Hanging block alone (down +):"), L([`m_2 g - T = m_2 a`, `T = ${q(T, U.N)}`])] };
@@ -138,7 +139,7 @@
   };
   P.psStringPull = () => {
     const mH = pick([4, 6, 8]), mL = pick([1, 2]), F = pick([12, 18, 24]);
-    return { title: "Second Law: Which Pull Gives More Tension?",
+    return { title: "Second Law: Which Pull Gives More Tension?", diagram: FIG.tied(`H: ${mH} kg`, `L: ${mL} kg`, { pull: `${F} N` }),
       intro: `Heavy block H (${mH} kg) and light block L (${mL} kg) on a floor with negligible friction are tied by a light string. A ${F} N force pulls one of them.` + psCredit("2.5 #9"),
       parts: [num("Tension when the force pulls L", "T", U.N, mH * F / (mH + mL)), num("Tension when the force pulls H", "T", U.N, mL * F / (mH + mL)), choice("Larger tension when the force pulls", ["L", "H", "same either way"], 0)],
       steps: [S.say("Solve for acceleration: use the system. The string's pulls are internal."), L([`\\Sigma F = (m_H + m_L)a`, `a = \\dfrac{F}{m_H + m_L} = \\dfrac{${F}}{${mH + mL}}`, `a = ${sf(F / (mH + mL))}\\text{ m/s}^2`]), S.say("The string pulls the block that is NOT pulled by F, so it must accelerate that block:"), L([`\\Sigma F = ma\\;\\text{(the block the string pulls)}`, `T = m_H a = ${q(mH * F / (mH + mL), U.N)}\\;\\text{(pulling L)}`, `T = m_L a = ${q(mL * F / (mH + mL), U.N)}\\;\\text{(pulling H)}`])] };
@@ -156,7 +157,7 @@
   P.psGHeight = () => {
     const f = pick([[2, "half"], [4, "one-fourth"], [9, "one-ninth"]]);
     const h = (Math.sqrt(f[0]) - 1) * RE;
-    return { title: "Gravity: Where Is g Smaller?",
+    return { title: "Gravity: Where Is g Smaller?", diagram: FIG.planetHeight("h = ?"),
       intro: `At what height above Earth's surface is $g$ ${f[1]} of its surface value? ($R_E = 6.37\\times 10^6$ m)` + psCredit("2.6 #3"),
       parts: [num("Height", "h", U.m, h, { traps: [[Math.sqrt(f[0]) * RE, "That's the distance from Earth's center. Subtract $R_E$."]] })],
       steps: [L([`g = \\dfrac{GM_E}{r^2}`, `\\dfrac{g_{surface}}{g} = \\dfrac{r^2}{R_E^2} = ${f[0]}`, `r = \\sqrt{${f[0]}}\\,R_E = ${sf(Math.sqrt(f[0]))}R_E`, `h = r - R_E = ${sf(Math.sqrt(f[0]) - 1)}R_E = ${sci(h)}\\text{ m}`])] };
@@ -170,7 +171,7 @@
   };
   P.psTunnel = () => {
     const m = pick([5, 10, 20]), f = pick([0.25, 0.5, 0.75]);
-    return { title: "Gravity: Inside a Uniform Earth",
+    return { title: "Gravity: Inside a Uniform Earth", diagram: FIG.tunnel(f),
       intro: `Imagine a tunnel through the center of a uniform-density Earth. Calculate the gravitational force on a ${m} kg object at $r = ${f}R_E$ from the center. (Use $g = 10$ N/kg at the surface.)` + psCredit("2.6 #6"),
       parts: [num("Force", "F_g", U.N, m * G * f, { traps: [[m * G / (f * f), "Inside a uniform sphere only the mass closer to the center pulls, so $F \\propto r$, not $1/r^2$."]] })],
       steps: [S.say("By the shell theorem, only the mass inside radius $r$ pulls, and that mass grows as $r^3$, so inside Earth $F_g \\propto r$:"), L([`F_G = \\dfrac{GM_{inside}m}{r^2},\\; M_{inside} = M_E\\dfrac{r^3}{R_E^3}`, `F_G = \\dfrac{GM_E m}{R_E^2}\\cdot\\dfrac{r}{R_E} = mg\\dfrac{r}{R_E}`, `F_G = (${m})(10)(${f}) = ${q(m * G * f, U.N)}`])] };
@@ -178,17 +179,17 @@
   P.psNeutral = () => {
     const ratio = pick([81, 64, 49]), D = pick([3.84e8, 4.0e8]);
     const x = D * Math.sqrt(ratio) / (Math.sqrt(ratio) + 1);
-    return { title: "Gravity: Where the Pulls Cancel",
+    return { title: "Gravity: Where the Pulls Cancel", diagram: FIG.line([[40, 22, "planet"], [240, 8, "moon"], [175, 4, ""]], [[40, 175, FIG.it("x"), 112], [175, 240, `${FIG.it("D")} − ${FIG.it("x")}`, 112]]),
       intro: `A planet has ${ratio} times the mass of its moon, and their centers are $${sci(D)}$ m apart. How far from the planet's center is the net gravitational force on a spacecraft zero?` + psCredit("2.6 #7"),
       parts: [num("Distance from the planet", "x", U.m, x)],
-      steps: [L([`\\dfrac{GM m}{x^2} = \\dfrac{G(M/${ratio})m}{(D - x)^2}`, `\\dfrac{D - x}{x} = \\dfrac{1}{${Math.sqrt(ratio)}}`, `x = \\dfrac{${Math.sqrt(ratio)}D}{${Math.sqrt(ratio) + 1}} = ${sci(x)}\\text{ m}`])] };
+      steps: [S.say("Let $x$ be the spacecraft's distance from the planet's center. The centers are $D$ apart, so the spacecraft is $D - x$ from the moon's center. The two pulls point in opposite directions, so for zero net force they must have equal magnitude:"), L([`F_g = \\dfrac{Gm_1m_2}{r^2}`, `\\dfrac{GM m}{x^2} = \\dfrac{G(M/${ratio})m}{(D - x)^2}`, `\\dfrac{D - x}{x} = \\dfrac{1}{${Math.sqrt(ratio)}}`, `x = \\dfrac{${Math.sqrt(ratio)}D}{${Math.sqrt(ratio) + 1}} = ${sci(x)}\\text{ m}`])] };
   };
 
   // ---------- 2.7 Friction ----------
   P.psStaticKinetic = () => {
     const m = pick([20, 25, 30]), ms = pick([0.40, 0.50]), mk = pick([0.30, 0.35]), F = pick([60, 80, 120, 150]);
     const fsmax = ms * m * G, moves = F > fsmax, f = moves ? mk * m * G : F, a = moves ? (F - f) / m : 0;
-    return { title: "Friction: Does It Move?",
+    return { title: "Friction: Does It Move?", diagram: FIG.pull(`${m} kg`, `${F} N`, null, FIG.mu2(sf(ms), sf(mk))),
       intro: `A ${m} kg box rests on a floor with $\\mu_s = ${sf(ms)}$ and $\\mu_k = ${sf(mk)}$. You push horizontally with ${F} N. Calculate the friction force and the acceleration.` + psCredit("2.7 #1"),
       parts: [num("Friction force", "f", U.N, f, { traps: [[fsmax, "Static friction only matches the push, up to its maximum."]] }), num("Acceleration", "a", U.ms2, a)],
       steps: [L([`\\Sigma F_y = F_N - mg = 0\\;\\text{(no vertical acceleration)}`, `f_{s,max} = \\mu_s F_N = \\mu_s mg`, `f_{s,max} = ${sf(fsmax)}\\text{ N}`]), S.say(moves ? `The push (${F} N) is larger, so the box slides and kinetic friction acts:` : `The push (${F} N) is smaller, so the box stays put and static friction just matches the push.`),
@@ -197,7 +198,7 @@
   P.psSledRope = () => {
     const m = pick([30, 40]), T = pick([120, 150]), th = pick([20, 30]), mu = pick([0.10, 0.15]);
     const FN = m * G - T * sind(th), a = (T * cosd(th) - mu * FN) / m;
-    return { title: "Friction: Sled Pulled at an Angle",
+    return { title: "Friction: Sled Pulled at an Angle", diagram: FIG.sled(`${m} kg`, `${T} N`, th),
       intro: `A child pulls a ${m} kg sled with a rope at ${th}° above the horizontal. The tension is ${T} N and $\\mu_k = ${sf(mu)}$.` + psCredit("2.7 #2"),
       parts: [num("Normal force", "F_N", U.N, FN), num("Acceleration", "a", U.ms2, a)],
       steps: [L([`F_N + T\\sin\\theta - mg = 0 \\Rightarrow F_N = ${q(FN, U.N)}`, `T\\cos\\theta - \\mu_k F_N = ma`, `a = \\dfrac{${sf(T * cosd(th))} - ${sf(mu * FN)}}{${m}} = ${q(a, U.ms2)}`])] };
@@ -205,7 +206,7 @@
   P.psRoughIncline = () => {
     const th = pick([30, 37, 45]), mu = pick([0.10, 0.20, 0.30]);
     const a = G * (sind(th) - mu * cosd(th));
-    return { title: "Friction: Sliding Down a Rough Ramp",
+    return { title: "Friction: Sliding Down a Rough Ramp", diagram: incline(th, { label: "m" }),
       intro: `A block slides down a ${th}° incline with $\\mu_k = ${sf(mu)}$. Derive its acceleration, then calculate it.` + psCredit("2.7 #3"),
       parts: [num("Acceleration", "a", U.ms2, a)],
       steps: [L([`mg\\sin\\theta - \\mu_k mg\\cos\\theta = ma`, `a = g(\\sin\\theta - \\mu_k\\cos\\theta)`, `a = 10(\\sin ${th}^\\circ - ${sf(mu)}\\cos ${th}^\\circ) = ${q(a, U.ms2)}`])] };
@@ -213,14 +214,14 @@
   P.psStacked = () => {
     const mt = pick([1, 2, 3]), mb = pick([4, 5, 6]), mu = pick([0.20, 0.30, 0.40]);
     const F = mu * G * (mt + mb);
-    return { title: "Friction: Stacked Blocks",
+    return { title: "Friction: Stacked Blocks", diagram: FIG.stacked(`${mt} kg`, `${mb} kg`),
       intro: `A ${mt} kg block sits on a ${mb} kg block on a floor with negligible friction. $\\mu_s = ${sf(mu)}$ between the blocks. A horizontal force pulls the bottom block. Calculate the largest force for which the top block does not slip.` + psCredit("2.7 #5"),
       parts: [num("Largest force", "F", U.N, F, { traps: [[mu * mt * G, "That's the most friction can do for the top block; the whole stack must accelerate at that rate."]] })],
       steps: [S.say("Static friction from the bottom block is the only horizontal force on the top block, so the top block's acceleration is at most:"), L([`\\Sigma F_x = m_t a\\;\\text{(top block)}`, `\\mu_s m_t g = m_t a_{max}`, `a_{max} = \\mu_s g = ${sf(mu * G)}\\text{ m/s}^2`]), S.say("Both blocks move together, so use the system:"), L([`\\Sigma F_x = (m_t + m_b)a`, `F = (m_t + m_b)a_{max}`, `F = ${q(F, U.N)}`])] };
   };
   P.psInclinePulley = () => {
     let m1, m2, th, mu, a; do { m1 = pick([2, 4]); m2 = pick([3, 4, 5]); th = pick([30, 37]); mu = pick([0.10, 0.20]); a = (m2 - m1 * (sind(th) + mu * cosd(th))) * G / (m1 + m2); } while (a < 0.3);
-    return { title: "Friction: Incline and Hanging Block",
+    return { title: "Friction: Incline and Hanging Block", diagram: FIG.rampPulley(th, `1: ${m1} kg`, `2: ${m2} kg`, FIG.mu(sf(mu))),
       intro: `Block 1 (${m1} kg) sits on a ${th}° incline with $\\mu_k = ${sf(mu)}$. A string runs up the slope, over an ideal pulley, to hanging block 2 (${m2} kg). Block 2 falls and block 1 slides up the incline.` + psCredit("2.7 #9"),
       parts: [num("Acceleration", "a", U.ms2, a), num("Tension", "T", U.N, m2 * (G - a))],
       steps: [S.say("Solve for acceleration: use the system. On the ramp, $F_N = m_1 g\\cos\\theta$ (no acceleration off the ramp), so $f_k = \\mu_k m_1 g\\cos\\theta$. Tensions are internal."), L([`\\Sigma F = (m_1 + m_2)a`, `m_2 g - m_1 g\\sin\\theta - \\mu_k m_1 g\\cos\\theta = (m_1 + m_2)a`, `a = \\dfrac{\\left[m_2 - m_1(\\sin\\theta + \\mu_k\\cos\\theta)\\right]g}{m_1 + m_2}`, `a = ${q(a, U.ms2)}`]), S.say("Solve for tension: use the hanging block alone (down +)."), L([`\\Sigma F = m_2 a`, `m_2 g - T = m_2 a`, `T = m_2(g - a)`, `T = ${q(m2 * (G - a), U.N)}`])] };
@@ -229,7 +230,7 @@
   // ---------- 2.8 Springs ----------
   P.psSpringCombo = () => {
     const k = pick([100, 150, 200]), n = pick([2, 3]);
-    return { title: "Springs: Series and Parallel",
+    return { title: "Springs: Series and Parallel", diagram: FIG.springCombo(n),
       intro: `${n === 2 ? "Two" : "Three"} identical springs each have $k = ${k}$ N/m. Calculate the equivalent spring constant in series and in parallel. Then calculate the spring constant of half of one spring cut in two.` + psCredit("2.8 #2 and #3"),
       parts: [num("Series", "k_s", UU.Nm, k / n), num("Parallel", "k_p", UU.Nm, k * n), num("Half a spring", "k_{half}", UU.Nm, 2 * k, { traps: [[k / 2, "A shorter spring is stiffer: the two halves in series give back $k$."]] })],
       steps: [S.say("Start from Hooke's law, $F_s = k\\Delta x$. In series every spring carries the same force and the stretches add, so the stretch is $n$ times bigger. In parallel the springs share the force, so $n$ times the force gives the same stretch."), L([`\\dfrac{1}{k_s} = ${n}\\cdot\\dfrac{1}{${k}} \\Rightarrow k_s = ${q(k / n, UU.Nm)}`, `k_p = ${n}(${k}) = ${q(k * n, UU.Nm)}`, `\\dfrac{1}{k} = \\dfrac{2}{k_{half}} \\Rightarrow k_{half} = 2k = ${q(2 * k, UU.Nm)}`])] };
@@ -237,14 +238,14 @@
   P.psSpringSeries = () => {
     const m = pick([0.8, 1.0, 2.0]), k1 = pick([100, 200]), k2 = pick([300, 400]);
     const F = m * G;
-    return { title: "Springs: Two Springs in a Chain",
+    return { title: "Springs: Two Springs in a Chain", diagram: FIG.hangSpring(`${sf(m)} kg`, "chain"),
       intro: `A ${sf(m)} kg mass hangs at rest from two springs in series: $k_1 = ${k1}$ N/m on top and $k_2 = ${k2}$ N/m below. Calculate the stretch of each spring and the total stretch.` + psCredit("2.8 #5"),
       parts: [num("Top spring stretch", "x_1", U.m, F / k1), num("Bottom spring stretch", "x_2", U.m, F / k2), num("Total stretch", "x", U.m, F / k1 + F / k2)],
       steps: [S.say("In series each spring carries the full weight:"), L([`\\Sigma F_y = F_s - mg = 0\\;\\text{(balanced forces)}`, `F_s = mg = ${sf(F)}\\text{ N}`, `F_s = k\\Delta x\\;\\text{so}\\; \\Delta x = \\dfrac{F_s}{k}`, `x_1 = \\dfrac{${sf(F)}}{${k1}} = ${q(F / k1, U.m)},\\; x_2 = \\dfrac{${sf(F)}}{${k2}} = ${q(F / k2, U.m)}`, `x = ${q(F / k1 + F / k2, U.m)}`]), S.say("The softer spring stretches more.")] };
   };
   P.psSpringElev = () => {
     const m = pick([1.0, 1.5, 2.0]), k = pick([100, 200, 300]), a = pick([2.0, 3.0]) * pick([1, -1]);
-    return { title: "Springs: Spring Scale in an Elevator",
+    return { title: "Springs: Spring Scale in an Elevator", diagram: FIG.hangSpring(`${sf(m)} kg`, "one", { elevator: true, a }),
       intro: `A ${sf(m)} kg mass hangs from a spring ($k = ${k}$ N/m) in an elevator accelerating ${a > 0 ? "upward" : "downward"} at ${sf(Math.abs(a))} m/s². Calculate the stretch, and the stretch at rest.` + psCredit("2.8 #7"),
       parts: [num("Stretch", "x", U.m, m * (G + a) / k), num("Stretch at rest", "x_0", U.m, m * G / k)],
       steps: [L([`kx - mg = ma`, `x = \\dfrac{m(g + a)}{k} = \\dfrac{(${sf(m)})(${sf(G + a)})}{${k}} = ${q(m * (G + a) / k, U.m)}`, `x_0 = \\dfrac{mg}{k} = ${q(m * G / k, U.m)}`])] };

@@ -95,7 +95,7 @@
     () => { const [m1, m2, s] = pick([[4, 1, 2], [9, 1, 3], [16, 1, 4], [25, 1, 5]]), d = pick([30, 60, 90]), x = d * s / (s + 1);
       return it(`A $${m1}M$ sphere and an $M$ sphere are ${d} cm apart. How far from the $${m1}M$ sphere is the point between them where their net gravitational force on a small mass is zero?`,
         [nv(x, "\\text{ cm}", OK), nv(d / 2, "\\text{ cm}", "The bigger sphere pulls harder, so the point is closer to the smaller sphere."), nv(d * m1 / (m1 + 1), "\\text{ cm}", "Gravity goes as $1/r^2$, so the distances go as the square roots of the masses."), nv(d / (s + 1), "\\text{ cm}", "That is the distance from the smaller sphere.")],
-        "Equal pulls", [`F_g = \\dfrac{Gm_1m_2}{r^2}`, `\\dfrac{G(${m1}M)m}{x^2} = \\dfrac{GMm}{(d - x)^2}`, `\\dfrac{x}{d - x} = \\sqrt{${m1}} = ${s}`, `x = \\dfrac{${s}}{${s + 1}}(${d}) = ${sf(x)}\\text{ cm}`]); },
+        "Equal pulls", [`\\text{Let } x \\text{ be the distance from the } ${m1}M \\text{ sphere, so the distance from the } M \\text{ sphere is } d - x.`, `F_g = \\dfrac{Gm_1m_2}{r^2}`, `\\dfrac{G(${m1}M)m}{x^2} = \\dfrac{GMm}{(d - x)^2}`, `\\dfrac{x}{d - x} = \\sqrt{${m1}} = ${s}`, `x = \\dfrac{${s}}{${s + 1}}(${d}) = ${sf(x)}\\text{ cm}`]); },
     () => { const [f, h] = pick([[4, 1], [9, 2], [16, 3]]);
       return it(`At what height above a planet's surface is the free-fall acceleration $1/${f}$ of its surface value? Let $R$ be the planet's radius.`,
         [[$(h === 1 ? "R" : `${h}R`), OK, h], [$(`${h + 1}R`), "That is the distance from the center. Subtract $R$ to get the height.", h + 1], [$(`${f - 1}R`), "$g$ falls off as $1/r^2$, so take a square root.", f - 1], [$(`\\dfrac{R}{${f}}`), "Smaller $g$ means farther away, and $g$ goes as $1/r^2$.", 1 / f]],
