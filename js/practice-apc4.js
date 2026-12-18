@@ -166,10 +166,10 @@
       steps: [
         S.part(0, "Impulse"),
         S.say(`Impulse is the area under the force–time graph. Change ms to s, then split the ${desc} into simple shapes:`),
-        L([...areas, `J = ${q(J, U.Ns)}`]),
+        L([`J = \\displaystyle\\int F\\,dt = \\text{area under the } F\\text{–}t\\text{ graph}`, ...areas, `J = ${q(J, U.Ns)}`]),
         S.part(1, "Speed after the hit"),
         S.say("Impulse–momentum theorem:"),
-        L([`J = mv_f - mv_i`, `v_f = v_i + \\dfrac{J}{m}`, `v_f = ${vi} + \\dfrac{${sf(J)}}{${sf(m)}}`, `v_f = ${q(vf, U.ms)}`]),
+        L([`J = \\Delta p`, `J = mv_f - mv_i`, `v_f = v_i + \\dfrac{J}{m}`, `v_f = ${vi} + \\dfrac{${sf(J)}}{${sf(m)}}`, `v_f = ${q(vf, U.ms)}`]),
       ],
     };
   }
@@ -267,12 +267,12 @@
       steps: [
         S.part(0, "Speed before the bounce"),
         S.say("Energy for the fall (ball–Earth system):"),
-        L([`mgh_1 = \\tfrac{1}{2}mv_1^2`, `v_1 = \\sqrt{2gh_1}`, `v_1 = \\sqrt{2(10)(${sf(h1)})}`, `v_1 = ${q(v1, U.ms)}`]),
+        L([`K_i + U_i = K_f + U_f`, `0 + mgh_1 = \\tfrac{1}{2}mv_1^2 + 0`, `v_1 = \\sqrt{2gh_1}`, `v_1 = \\sqrt{2(10)(${sf(h1)})}`, `v_1 = ${q(v1, U.ms)}`]),
         S.part(1, "Speed after the bounce"),
-        L([`v_2 = \\sqrt{2gh_2}`, `v_2 = \\sqrt{2(10)(${sf(h2)})}`, `v_2 = ${q(v2, U.ms)}`]),
+        L([`K_i + U_i = K_f + U_f\\;\\text{(rising to } h_2)`, `\\tfrac{1}{2}mv_2^2 + 0 = 0 + mgh_2`, `v_2 = \\sqrt{2gh_2}`, `v_2 = \\sqrt{2(10)(${sf(h2)})}`, `v_2 = ${q(v2, U.ms)}`]),
         S.part(2, "Peak force"),
         S.say("During the short contact the floor's force is so large that the impulse from gravity can be neglected. Up is +, so $v_i = -v_1$:"),
-        L([`\\Delta p = mv_2 - m(-v_1) = m(v_2 + v_1)`, `\\Delta p = (${sf(m)})(${sf(v2)} + ${sf(v1)}) = ${q(dp, U.p)}`]),
+        L([`\\Delta p = mv_f - mv_i`, `\\Delta p = mv_2 - m(-v_1) = m(v_2 + v_1)`, `\\Delta p = (${sf(m)})(${sf(v2)} + ${sf(v1)}) = ${q(dp, U.p)}`]),
         L([`\\tfrac{1}{2}F_{max}\\Delta t = \\Delta p`, `F_{max} = \\dfrac{2\\Delta p}{\\Delta t}`, `F_{max} = \\dfrac{2(${sf(dp)})}{${sf(dtms * 1e-3)}}`, `F_{max} = ${q(Fm, U.N)}`]),
       ],
     };
@@ -293,13 +293,13 @@
       steps: [
         S.part(0, "Speed at the bottom"),
         S.say("Energy (cart–Earth system). The cart drops a height $d\\sin\\theta$:"),
-        L([`mgd\\sin\\theta = \\tfrac{1}{2}mv_1^2`, `v_1 = \\sqrt{2gd\\sin\\theta}`, `v_1 = \\sqrt{2(10)(${sf(d)})\\sin ${th}^\\circ}`, `v_1 = ${q(v1, U.ms)}`]),
+        L([`K_i + U_i = K_f + U_f`, `mgd\\sin\\theta = \\tfrac{1}{2}mv_1^2`, `v_1 = \\sqrt{2gd\\sin\\theta}`, `v_1 = \\sqrt{2(10)(${sf(d)})\\sin ${th}^\\circ}`, `v_1 = ${q(v1, U.ms)}`]),
         S.part(1, "Impulse"),
         L([`J = \\tfrac{1}{2}F_{max}\\Delta t`, `J = \\tfrac{1}{2}(${Fp})(${sf(dtms * 1e-3)})`, `J = ${q(J, U.Ns)}`]),
         S.part(2, "Speed after the bounce"),
         L([`J = mv_2 - m(-v_1)`, `v_2 = \\dfrac{J}{m} - v_1`, `v_2 = \\dfrac{${sf(J)}}{${sf(m)}} - ${sf(v1)}`, `v_2 = ${q(v2, U.ms)}`]),
         S.part(3, "Distance back up"),
-        L([`\\tfrac{1}{2}mv_2^2 = mgd_2\\sin\\theta`, `d_2 = \\dfrac{v_2^2}{2g\\sin\\theta}`, `d_2 = \\dfrac{(${sf(v2)})^2}{2(10)\\sin ${th}^\\circ}`, `d_2 = ${q(d2, U.m)}`]),
+        L([`K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}mv_2^2 = mgd_2\\sin\\theta`, `d_2 = \\dfrac{v_2^2}{2g\\sin\\theta}`, `d_2 = \\dfrac{(${sf(v2)})^2}{2(10)\\sin ${th}^\\circ}`, `d_2 = ${q(d2, U.m)}`]),
       ],
     };
   }

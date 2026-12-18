@@ -143,7 +143,7 @@
         num("Average net force on the ball", "F_{net}", U.N, Fn),
         num("Average force of the floor on the ball", "F_{floor}", U.N, Ff, { traps: [[Fn - m * G, "The net force is $F_{floor} - mg$, so $F_{floor} = F_{net} + mg$."], [Fn, "That is the net force. Gravity also acts, so the floor pushes a little harder."]] })],
       steps: [
-        S.part(0, "Speed before"), S.say("Energy is conserved on the way down (ball–Earth system):"), L([`mgh_1 = \\tfrac{1}{2}mv_1^2`, `v_1 = \\sqrt{2gh_1}`, `v_1 = \\sqrt{2(10)(${sf(h1)})}`, `v_1 = ${q(v1, U.ms)}`]),
+        S.part(0, "Speed before"), S.say("Energy is conserved on the way down (ball–Earth system):"), L([`K_i + U_i = K_f + U_f`, `mgh_1 = \\tfrac{1}{2}mv_1^2`, `v_1 = \\sqrt{2gh_1}`, `v_1 = \\sqrt{2(10)(${sf(h1)})}`, `v_1 = ${q(v1, U.ms)}`]),
         S.part(1, "Speed after"), L([`v_2 = \\sqrt{2gh_2}`, `v_2 = \\sqrt{2(10)(${sf(h2)})}`, `v_2 = ${q(v2, U.ms)}`]),
         S.part(2, "Change in momentum"), L([`\\Delta p = mv_f - mv_i`, `\\Delta p = (${sf(m)})(${sf(v2)}) - (${sf(m)})(-${sf(v1)})`, `\\Delta p = ${q(dp, U.p)}`]),
         S.part(3, "Average net force"), L([`F_{net}\\Delta t = \\Delta p`, `F_{net} = \\dfrac{${sf(dp)}}{${sf(dt)}}`, `F_{net} = ${q(Fn, U.N)}`]),
@@ -193,7 +193,8 @@
         mc("When during the 6 s is the cart moving fastest?", (() => { const sp = v.map(Math.abs), i = sp.indexOf(Math.max(...sp)); return [`At t = ${T[i]} s`, ...[0, 1, 2, 3].filter(k => k !== i).map(k => `At t = ${T[k]} s`)]; })(),
           ["The speed is largest when the impulse has added the most momentum in the direction of motion.", "Check the velocity at each time by adding the areas.", "Check the velocity at each time by adding the areas.", "Check the velocity at each time by adding the areas."])],
       steps: [
-        S.say("The impulse over each interval is the area under the force graph, and $\\Delta v = J/m$:"),
+        S.say("The impulse over each interval is the area under the force graph. Start from the impulse–momentum theorem:"),
+        L([`J = \\Delta p = mv_f - mv_i`, `v_f = v_i + \\dfrac{J}{m}\\;\\text{with}\\; J = F\\Delta t`]),
         L(Fs.map((f, i) => `v(${T[i + 1]}) = v(${T[i]}) + \\dfrac{(${f})(${T[i + 1] - T[i]})}{${sf(m)}} = ${sf(v[i + 1])}\\text{ m/s}`)),
         S.part(0, `Velocity at ${T[ask]} s`), S.say(`$v = ${q(v[ask], U.ms)}$`),
         S.part(1, "Fastest"), S.say(`Compare the speeds: ${v.map((x, i) => `${sf(Math.abs(x))} m/s at ${T[i]} s`).join(", ")}. The speed changes linearly within each interval, so the largest is at an endpoint.`),
@@ -214,7 +215,7 @@
         S.part(0, "Impulse"), S.say("The driver goes from moving to stopped either way, so the impulse is the same:"), L([`J = |\\Delta p| = mv`, `J = (${m})(${v})`, `J = ${q(J, U.Ns)}`]),
         S.part(1, "With airbag"), L([`F_1 = \\dfrac{J}{\\Delta t_1} = \\dfrac{${sf(J)}}{${sf(t1)}} = ${q(F1, U.N)}`]),
         S.part(2, "Without airbag"), L([`F_2 = \\dfrac{J}{\\Delta t_2} = \\dfrac{${sf(J)}}{${sf(t2)}} = ${q(F2, U.N)}`]),
-        S.part(3, "Distance"), S.say("A constant force gives a constant acceleration, so the average velocity is halfway between $v$ and 0:"), L([`d = \\dfrac{v_i + v_f}{2}t`, `d = \\dfrac{${v} + 0}{2}(${sf(t1)})`, `d = ${q(d, U.m)}`]),
+        S.part(3, "Distance"), S.say("A constant force gives a constant acceleration, so the average velocity is halfway between $v$ and 0:"), L([`v_f = at + v_i\\;\\text{so}\\; a = -\\dfrac{${v}}{${sf(t1)}}`, `x_f = \\tfrac{1}{2}at^2 + v_it + x_i`, `x_f = \\tfrac{1}{2}\\left(-\\dfrac{${v}}{${sf(t1)}}\\right)(${sf(t1)})^2 + (${v})(${sf(t1)})`, `d = \\dfrac{${v} + 0}{2}(${sf(t1)})`, `d = ${q(d, U.m)}`]),
         S.say(`Same impulse, ${sf(t1 / t2)} times longer, so ${sf(t1 / t2)} times less force.`),
       ],
     };
@@ -384,7 +385,7 @@
       steps: [
         S.part(0, "Speed"), S.say("System: astronaut + tool, starting at rest, with no external force:"), L([`0 = mu - Mv`, `v = \\dfrac{mu}{M}`, `v = \\dfrac{(${sf(m)})(${sf(u)})}{${M}}`, `v = ${q(v, U.ms)}`]),
         S.part(1, "Time"), S.say("She moves at constant velocity:"), L([`t = \\dfrac{d}{v} = \\dfrac{${d}}{${sf(v)}} = ${q(t, U.s)}`]),
-        S.part(2, "Work"), S.say("The work she does becomes the kinetic energy of both:"), L([`W = \\tfrac{1}{2}mu^2 + \\tfrac{1}{2}Mv^2`, `W = \\tfrac{1}{2}(${sf(m)})(${sf(u)})^2 + \\tfrac{1}{2}(${M})(${sf(v)})^2`, `W = ${q(W, U.J)}`]),
+        S.part(2, "Work"), S.say("The work she does becomes the kinetic energy of both:"), L([`W_{ext} = \\Delta K`, `W = \\tfrac{1}{2}mu^2 + \\tfrac{1}{2}Mv^2`, `W = \\tfrac{1}{2}(${sf(m)})(${sf(u)})^2 + \\tfrac{1}{2}(${M})(${sf(v)})^2`, `W = ${q(W, U.J)}`]),
       ],
     };
   }
@@ -400,9 +401,9 @@
         num("Time for each piece to reach the ground", "t", U.s, t), num(`Distance from the point below the split where the ${sf(m2)} kg piece lands`, "x_2", U.m, x2),
         num("Where the center of mass of the pieces lands (distance from the point below the split)", "x_{cm}", U.m, xcm, { traps: [[x2 / 2, "Weight each landing spot by its mass."]] })],
       steps: [
-        S.part(0, "Velocity"), S.say("The split lasts an instant, so momentum is conserved (gravity's impulse is negligible):"), L([`mv = m_1(0) + m_2 v_2`, `v_2 = \\dfrac{mv}{m_2}`, `v_2 = \\dfrac{(${sf(m)})(${v})}{${sf(m2)}}`, `v_2 = ${q(v2, U.ms)}`]),
-        S.part(1, "Fall time"), S.say("Both pieces start with no vertical velocity:"), L([`h = \\tfrac{1}{2}gt^2`, `t = \\sqrt{\\dfrac{2h}{g}}`, `t = \\sqrt{\\dfrac{2(${h})}{10}}`, `t = ${q(t, U.s)}`]),
-        S.part(2, "Landing spot"), L([`x_2 = v_2 t = (${sf(v2)})(${sf(t)}) = ${q(x2, U.m)}`]), S.say("The piece at rest falls straight down and lands at 0."),
+        S.part(0, "Velocity"), S.say("The split lasts an instant, so momentum is conserved (gravity's impulse is negligible):"), L([`\\Sigma p_i = \\Sigma p_f`, `mv = m_1(0) + m_2 v_2`, `v_2 = \\dfrac{mv}{m_2}`, `v_2 = \\dfrac{(${sf(m)})(${v})}{${sf(m2)}}`, `v_2 = ${q(v2, U.ms)}`]),
+        S.part(1, "Fall time"), S.say("Both pieces start with no vertical velocity:"), L([`y_f = \\tfrac{1}{2}a_yt^2 + v_{iy}t + y_i`, `0 = \\tfrac{1}{2}(-g)t^2 + 0 + h`, `t = \\sqrt{\\dfrac{2h}{g}}`, `t = \\sqrt{\\dfrac{2(${h})}{10}}`, `t = ${q(t, U.s)}`]),
+        S.part(2, "Landing spot"), L([`x_f = v_{ix}t\\;\\text{(no horizontal acceleration)}`, `x_2 = v_2 t = (${sf(v2)})(${sf(t)}) = ${q(x2, U.m)}`]), S.say("The piece at rest falls straight down and lands at 0."),
         S.part(3, "Center of mass"), L([`x_{cm} = \\dfrac{m_1(0) + m_2 x_2}{m}`, `x_{cm} = \\dfrac{(${sf(m2)})(${sf(x2)})}{${sf(m)}}`, `x_{cm} = ${q(xcm, U.m)}`]),
         S.say("That is where the unbroken shell would have landed: the explosion's forces are internal, so the center of mass follows the same path."),
       ],
@@ -421,9 +422,9 @@
         num("Direction, degrees north of east", "\\theta", U.deg, a), num("Length of the skid", "d", U.m, d)],
       steps: [
         S.part(0, "Speed"), S.say("The crash lasts a very short time, so friction's impulse during it is negligible. Momentum is conserved in each direction:"),
-        L([`m_1 v_1 = (m_1 + m_2)v_x`, `v_x = \\dfrac{(${m1})(${v1})}{${M}} = ${sf(vx)}\\text{ m/s}`, `m_2 v_2 = (m_1 + m_2)v_y`, `v_y = \\dfrac{(${m2})(${v2})}{${M}} = ${sf(vy)}\\text{ m/s}`, `v_f = \\sqrt{v_x^2 + v_y^2} = ${q(vf, U.ms)}`]),
+        L([`\\Sigma p_{x,i} = \\Sigma p_{x,f}`, `m_1 v_1 = (m_1 + m_2)v_x`, `v_x = \\dfrac{(${m1})(${v1})}{${M}} = ${sf(vx)}\\text{ m/s}`, `m_2 v_2 = (m_1 + m_2)v_y`, `v_y = \\dfrac{(${m2})(${v2})}{${M}} = ${sf(vy)}\\text{ m/s}`, `v_f = \\sqrt{v_x^2 + v_y^2} = ${q(vf, U.ms)}`]),
         S.part(1, "Direction"), L([`\\theta = \\tan^{-1}\\left(\\dfrac{${sf(vy)}}{${sf(vx)}}\\right) = ${sf(a)}^\\circ\\text{ north of east}`]),
-        S.part(2, "Skid"), S.say("Friction is the only horizontal force, so $a = \\mu_k g$. Then use kinematics with $v_f = 0$:"), L([`0 = v_f^2 - 2\\mu_k g d`, `d = \\dfrac{v_f^2}{2\\mu_k g}`, `d = \\dfrac{(${sf(vf)})^2}{2(${sf(mu)})(10)}`, `d = ${q(d, U.m)}`]),
+        S.part(2, "Skid"), S.say("Friction is the only horizontal force on the wreck. Then use kinematics with a final speed of 0:"), L([`\\Sigma F = ma`, `-\\mu_k (m_1 + m_2) g = (m_1 + m_2)a`, `a = -\\mu_k g`, `v_f^2 = v_i^2 + 2a(x_f - x_i)`, `0 = v_f^2 - 2\\mu_k g d`, `d = \\dfrac{v_f^2}{2\\mu_k g}`, `d = \\dfrac{(${sf(vf)})^2}{2(${sf(mu)})(10)}`, `d = ${q(d, U.m)}`]),
       ],
     };
   }
@@ -464,7 +465,7 @@
       steps: [
         S.say("System: person + canoe. No horizontal external force and the system starts at rest, so the center of mass does not move."),
         S.part(0, "Canoe distance"), S.say("The person moves $d_p = L - d_c$ toward the dock while the canoe moves $d_c$ away. The center of mass stays put:"),
-        L([`m_p d_p = m_c d_c`, `m_p(L - d_c) = m_c d_c`, `m_p L = (m_p + m_c)d_c`, `d_c = \\dfrac{m_p L}{m_p + m_c}`, `d_c = \\dfrac{(${mp})(${sf(Ld)})}{${mp + mcn}}`, `d_c = ${q(dc, U.m)}`]),
+        L([`x_{cm} = \\dfrac{m_p x_p + m_c x_c}{m_p + m_c}\\;\\text{stays the same}`, `m_p\\Delta x_p + m_c\\Delta x_c = 0`, `m_p d_p = m_c d_c\\;\\text{(opposite directions)}`, `m_p(L - d_c) = m_c d_c`, `m_p L = (m_p + m_c)d_c`, `d_c = \\dfrac{m_p L}{m_p + m_c}`, `d_c = \\dfrac{(${mp})(${sf(Ld)})}{${mp + mcn}}`, `d_c = ${q(dc, U.m)}`]),
         S.part(1, "Direction"), S.say("The person pushes the canoe backward with their feet, so it moves away from the dock."),
         S.part(2, "Person"), L([`d_p = L - d_c = ${sf(Ld)} - ${sf(dc)} = ${q(dp, U.m)}`]),
       ],
