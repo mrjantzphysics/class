@@ -445,6 +445,28 @@
     if (m) return `<p class="cnote">${m[1]}</p><div class="ceq">$\\displaystyle ${m[2]}$</div>`;
     return `<p class="cnote">${t}</p>`;
   };
+  /* Always, Sometimes, Never: scenario first, then labeled steps with the work; the step where the
+     misconception breaks is a red callout; wrap-up line + red Misconception box (Riley 12-18; data in asn-expl.js) */
+  const scenLine = (t, k) => {
+    if (t[0] === ">") return `<p class="cxstep"><b>Step ${k}:</b> ${t.slice(1)}</p>`;
+    if (t[0] === "!") return `<div class="cxbrk"><b>This is where the misconception breaks.</b> ${t.slice(1)}</div>`;
+    const m = t.match(/^\$([^$]+)\$( \(.*\))?$/);
+    if (m) return `<div class="ceq">$\\displaystyle ${m[1]}$${m[2] || ""}</div>`;
+    return `<p class="cxp">${t}</p>`;
+  };
+  const scenHtml = (ex, ok, pick, ans) => {
+    const n = ex.s.length, why = n > 1 ? "Walk through the two scenarios to see why." : "Walk through this scenario to see why.";
+    return `<div class="cxres ${ok ? "ok" : "bad"}">${ok ? `<span class="cok">✓ ${ans}.</span>` : `<span class="cbad">✗ Your answer: ${pick}.</span> The answer is <b>${ans}</b>.`} ${why}</div>`
+      + ex.s.map(([sit, fig, lines, verdict, t], i) => {
+        let k = 0;
+        return `<div class="cxsc"><div class="cxpic">${sv(fig)}</div><div class="cxbody">
+          <p class="cxh">${n > 1 ? `Scenario ${i + 1}` : "Scenario"}</p><p class="cxsit">${sit}</p>
+          ${lines.map(x => scenLine(x, x[0] === ">" ? ++k : k)).join("")}
+          <p class="cxv ${t ? "t" : "f"}">${t ? "✓" : "✗"} ${verdict}</p></div></div>`;
+      }).join("")
+      + `<p class="cxso">${ex.so}</p>`
+      + `<div class="cxmis"><p class="cxmh">Misconception: “${ex.mis[0]}”</p><p>${ex.mis[1]}</p></div>`;
+  };
   const chainHtml = ch => `<div class="cchain">${ch.map(chainLine).join("")}</div>`;
   const TITLES = { ideas: "Big Ideas Sheet", misconceptions: "Misconception Check", asn: "Always, Sometimes, Never" };
   const UNITS = { 1: "Unit 1: 1D Kinematics", 2: "Unit 2: Vectors and Projectile Motion", 3: "Unit 3: Forces and Newton's Laws" };
@@ -564,8 +586,10 @@
         if (!ok) b.classList.add("cno");
         done++; if (ok) got++;
         const fb = qd.querySelector(".cfb");
-        fb.innerHTML = (ok ? `<span class="cok">✓ ${NAME[q[1]]}.</span> ` : `<span class="cbad">✗ Your answer: ${NAME[b.dataset.x]}.</span> The answer is ${NAME[q[1]]}. `) + misLine(q[2])
-          + `<div class="cfigs">${q[3].map(([cap, k, t]) => `<div class="cfig"><b class="${t ? "cok" : "cbad"}">${cap}</b>${sv(k)}</div>`).join("")}</div>`
+        const ex = (window.ASN_EXPL || {})[u] && window.ASN_EXPL[u][ASN[u].indexOf(q)];
+        fb.innerHTML = (ex ? scenHtml(ex, ok, NAME[b.dataset.x], NAME[q[1]])
+          : (ok ? `<span class="cok">✓ ${NAME[q[1]]}.</span> ` : `<span class="cbad">✗ Your answer: ${NAME[b.dataset.x]}.</span> The answer is ${NAME[q[1]]}. `) + misLine(q[2])
+          + `<div class="cfigs">${q[3].map(([cap, k, t]) => `<div class="cfig"><b class="${t ? "cok" : "cbad"}">${cap}</b>${sv(k)}</div>`).join("")}</div>`)
           + `<div class="ctest" data-pool="${ASNP[u][ASN[u].indexOf(q)]}"></div>`;
         tex(fb);
         initQ(fb.querySelector(".ctest"));
