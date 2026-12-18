@@ -101,7 +101,7 @@
   window.APC_BANK = window.APC_BANK || {};
   window.APC_BANK[4] = {
     secs: SECS,
-    credit: "Most of these problem types are our own versions of the end-of-chapter questions in Knight, <i>Physics for Scientists and Engineers</i>, Chapter 11 (Impulse and Momentum). Each one lists the book's question numbers (Ex. = Exercise, P. = Problem, CP = Challenge Problem, CQ = Conceptual Question), so you can also try the original in the book. The rest are new versions of our problem sets. Every problem draws new numbers each time.",
-    notOnline: "Not online: Exercises 35–37 and Problems 73, 74 and 84 (rocket propulsion, which is beyond the AP course), and Problems 75–78 (write your own problem).",
+    credit: "Many of these problems are based on the end-of-chapter questions in Knight, <i>Physics for Scientists and Engineers</i>, Chapter 11. Each problem lists the question it is based on.",
+    notOnline: "",
   };
 })();

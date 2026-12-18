@@ -978,11 +978,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   // Riley 12-18: AP online practice bank, by section: our versions of the textbook's questions (credited by number), then problem-set variations.
   const apHref = (un, sid, k) => `#apc-u${un}-${sid}-practice${k ? "." + k : ""}`;
   function apBankList(c, u, bank) {
-    const row = (s, r) => r.head ? `<div class="msh">${esc(r.head)}</div>` : `<a class="mrow" href="${apHref(u.num, s.sid, r.k)}"><span>${esc(r.name)}</span><small>${esc(r.note)}</small><b>›</b></a>`;
+    // Riley 12-18: "too busy": one plain list per section (no book/problem set numbers or subheads; each problem shows its own credit line)
+    const row = (s, r) => r.head ? "" : `<a class="mrow" href="${apHref(u.num, s.sid, r.k)}"><span>${esc(r.name)}</span><b>›</b></a>`;
     return `<p class="small apcredit">${bank.credit}</p>
       <p class="mixbtn"><a class="mbtn" href="${apHref(u.num, "all")}">Practice a Mix</a></p>
       <div class="mmenu apb">${bank.secs.map(s => `<div class="mhd"><a href="${apHref(u.num, s.sid)}">${esc(s.sec)} ${esc(s.title)}</a> <a class="hmix" href="${apHref(u.num, s.sid)}">Mix ›</a></div>${s.rows.map(r => row(s, r)).join("")}`).join("")}</div>
-      <p class="small">${esc(bank.notOnline)}</p>`;
+      ${bank.notOnline ? `<p class="small">${esc(bank.notOnline)}</p>` : ""}`;
   }
   function apBankView({ c, un, sid }) {
     const bank = APC_BANK[un], u = c.units.find(x => x.num === un), s = bank.secs.find(x => x.sid === sid);
