@@ -113,6 +113,7 @@
       if (hash === `${c.id}-frq` && c.id === "apc" && window.APC_FRQ) return { view: "frqpage", c };
       if (hash === `${c.id}-mc` && c.id === "apc" && window.APC_MC && window.APC_FRQ) return { view: "mcpage", c };   // Riley 12-13: Past AP MC
       if (hash === `${c.id}-labs` && (SITE.labs || {})[c.id]) return { view: "labs", c };   // Riley 12-12: Labs page
+      if (hash === `${c.id}-labtools` && (c.id === "honors" || c.id === "general") && window.LAB_TOOLS_VIEW) return { view: "labtools", c };   // Riley 12-18: SparkVue + stopwatch, linked from the Calendar
       // AP exam prep page (js/units/apc-ap.js), linked in the top bar as "AP Exam".
       if (hash === `${c.id}-ap` && c.id === "apc" && window.APC_AP) return { view: "apprep", c };
       // Riley 12-08: the top tab is a Calendar of every unit (each unit keeps its own By day).
@@ -888,6 +889,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const i = months.indexOf(cur);
       app.innerHTML = `
         <h1>${esc(c.name)} · Calendar</h1>
+        ${(c.id === "honors" || c.id === "general") && window.LAB_TOOLS_VIEW ? `<p class="small callab"><a href="#${c.id}-labtools">Lab Tools</a>: SparkVue and a stopwatch</p>` : ""}
         <div class="calmonths">${months.map(k => k === cur ? `<b>${MONTHS[+k.slice(5) - 1].slice(0, 3)}</b>` : `<button data-m="${k}">${MONTHS[+k.slice(5) - 1].slice(0, 3)}</button>`).join("")}</div>
         <div class="calnav">${i > 0 ? `<button data-m="${months[i - 1]}">‹ ${MONTHS[+months[i - 1].slice(5) - 1]}</button>` : "<span></span>"}
           <h2>${MONTHS[m - 1]} ${y}</h2>
@@ -2256,7 +2258,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (keyHandler && f.view !== "item") { document.removeEventListener("keydown", keyHandler); keyHandler = null; }
     siteNav(f);
     document.body.dataset.cls = f.c ? f.c.id : "";
-    ({ home, midterm: midtermView, frqpage: frqPageView, mcpage: mcPageView, labs: labsView, apprep: apPrepView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, split: splitView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
+    ({ home, midterm: midtermView, frqpage: frqPageView, mcpage: mcPageView, labs: labsView, labtools: f => window.LAB_TOOLS_VIEW(app, f.c), apprep: apPrepView, landing: landingView, unit: unitView, item: itemView, ttype: testTypeView, schedule: scheduleView, calendar: calendarView, onlinehub: onlineHubView, split: splitView, pset: psetView, teacher: teacherView, retake: retakeView, grades: f => window.GRADE_VIEW(app, f.c), info: infoView, ps: psView, psmid: psMidView, hgmid: hgMidView, psprac: f => window.PS_PRACTICE_VIEW(app, f.c, f.u, f.lv),
       psmc: f => window.PS_MC_VIEW(app, f.c),
       hgmc: f => window.HG_MC_VIEW(app, f.c, f.only, f.core),
       hgcon: f => window.CONCEPT_VIEW(app, f.c, f.kind, f.un),
