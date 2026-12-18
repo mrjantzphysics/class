@@ -1,7 +1,7 @@
 global.window = global; global.location = global.location || { hash: "" };
 require('../vendor/katex/katex.min.js');
 const katex = global.katex || require('../vendor/katex/katex.min.js');
-require('../js/diagrams.js'); require('../js/sol.js'); require('../js/practice.js'); require('../js/practice-forces.js'); require('../js/practice-34.js'); require('../js/practice-1d.js'); require('../js/practice-apc4.js'); require('../js/practice-apc4b.js'); require('../js/practice-apc4c.js'); require('../js/practice-apc4d.js'); require('../js/practice-apc4-bank.js'); require('../js/practice-apc3.js'); require('../js/practice-apc3b.js'); require('../js/practice-apc3c.js'); require('../js/practice-apc3d.js'); require('../js/practice-apc3-bank.js');
+require('../js/diagrams.js'); require('../js/sol.js'); require('../js/practice.js'); require('../js/practice-forces.js'); require('../js/practice-34.js'); require('../js/practice-1d.js'); require('../js/practice-apc4.js'); require('../js/practice-apc4b.js'); require('../js/practice-apc4c.js'); require('../js/practice-apc4d.js'); require('../js/practice-apc4-bank.js'); require('../js/practice-apc3.js'); require('../js/practice-apc3b.js'); require('../js/practice-apc3c.js'); require('../js/practice-apc3d.js'); require('../js/practice-apc3-bank.js'); require('../js/practice-apc2-fig.js'); require('../js/practice-apc2.js'); require('../js/practice-apc2b.js'); require('../js/practice-apc2c.js'); require('../js/practice-apc2d.js'); require('../js/practice-apc2-bank.js');
 let errs = 0;
 for (const [k, p] of Object.entries(PRACTICE)) {
   for (let i = 0; i < 300; i++) {

@@ -2,7 +2,7 @@
 // (Riley 12-18: "throw in some variations of the problems you've mocked up for the problem set ... sorted by section").
 // Loaded after practice-apc4.js and practice-apc4b.js.
 (function () {
-  const { G, D2R, sf, S, pick, rnd, shuffle, U, q, num, choice, mc, L, pv, dirLR, svg, tx, ln, box, ball, floor, vel, ftGraph, arrows2D } = window.APC_PRACTICE4._h;
+  const { G, D2R, sf, S, pick, rnd, shuffle, U, q, num, choice, mc, L, pv, dirLR, svg, tx, ln, box, ball, floor, vel, ftGraph, arrows2D, an, An, collOK, bounceOK } = window.APC_PRACTICE4._h;
   const psCredit = (set, n) => `<br><span class="small credit">Variation of Problem Set ${set}, problem ${n}.</span>`;
   const deg = r => r / D2R;
 
@@ -32,7 +32,7 @@
     const vt = mc_ * vc / mt;
     return {
       title: "Momentum: Basics and Kinetic Energy",
-      intro: `(a) Calculate the momentum of a ${sf(mb)} kg ball thrown at ${vb} m/s.<br>(b) Calculate the speed a ${sf(mt)} kg truck needs to have the same momentum as a ${sf(mc_)} kg car moving at ${vc} m/s.<br>(c) Two carts have the same momentum. Cart 1 has ${n} times the mass of cart 2. Calculate the ratio of their kinetic energies, $\\dfrac{K_1}{K_2}$.` + psCredit("4.1–4.2", 1),
+      intro: `(a) Calculate the momentum of ${an(sf(mb))} ${sf(mb)} kg ball thrown at ${vb} m/s.<br>(b) Calculate the speed ${an(sf(mt))} ${sf(mt)} kg truck needs to have the same momentum as ${an(sf(mc_))} ${sf(mc_)} kg car moving at ${vc} m/s.<br>(c) Two carts have the same momentum. Cart 1 has ${n} times the mass of cart 2. Calculate the ratio of their kinetic energies, $\\dfrac{K_1}{K_2}$.` + psCredit("4.1–4.2", 1),
       parts: [num("Momentum of the ball", "p", U.p, mb * vb), num("Speed of the truck", "v_t", U.ms, vt),
         num("Ratio of kinetic energies", "\\dfrac{K_1}{K_2}", "", 1 / n, { traps: [[n, "Upside down: with the same $p$, $K = \\dfrac{p^2}{2m}$, so the heavier cart has less kinetic energy."], [1 / (n * n), "Write $K$ in terms of $p$: $K = \\dfrac{p^2}{2m}$."]] })],
       steps: [
@@ -47,10 +47,11 @@
   // PS 4.1–4.2 #2: ball bounces vs clay sticks
   function psBallClay() {
     const m = pick([0.20, 0.25, 0.40, 0.50]), v = pick([8, 10, 12, 15]), vb = pick([4, 5, 6, 8]);
+    if (!bounceOK(v, -vb)) return psBallClay();   // the wall can't send the ball back faster than it came
     const dpb = m * (-vb) - m * v, dpc = -m * v;
     return {
       title: "Impulse: Bounce or Stick?",
-      intro: `A ${sf(m)} kg ball moving at ${v} m/s hits a wall straight on and bounces straight back at ${vb} m/s. A ${sf(m)} kg lump of clay moving at ${v} m/s hits the same wall and sticks. Take the direction toward the wall as +.` + psCredit("4.1–4.2", 2),
+      intro: `${An(sf(m))} ${sf(m)} kg ball moving at ${v} m/s hits a wall straight on and bounces straight back at ${vb} m/s. ${An(sf(m))} ${sf(m)} kg lump of clay moving at ${v} m/s hits the same wall and sticks. Take the direction toward the wall as +.` + psCredit("4.1–4.2", 2),
       parts: [num("Change in momentum of the ball", "\\Delta p_{ball}", U.p, dpb, { traps: [[m * (vb - v), "The ball reverses, so $v_f$ is negative."], [-dpb, "Check the sign: the change points away from the wall."]] }),
         num("Change in momentum of the clay", "\\Delta p_{clay}", U.p, dpc),
         mc("Which receives the larger impulse from the wall?", ["The ball", "The clay", "Both the same"],
@@ -79,7 +80,7 @@
       const m = pick([1.0, 2.0, 4.0]), c = pick([2.0, 3.0, 4.0, 6.0]), t = pick([1.0, 2.0]), J = c * Math.pow(t, 4) / 4, v = J / m;
       return {
         title: "Impulse Calculus: Speed From a Force Function",
-        intro: `A ${sf(m)} kg cart starts from rest. The net force on it is $F = ${sf(c)}t^3$, with $F$ in newtons and $t$ in seconds. Calculate its speed at $t = ${sf(t)}$ s.` + psCredit("4.1–4.2", 3),
+        intro: `${An(sf(m))} ${sf(m)} kg cart starts from rest. The net force on it is $F = ${sf(c)}t^3$, with $F$ in newtons and $t$ in seconds. Calculate its speed at $t = ${sf(t)}$ s.` + psCredit("4.1–4.2", 3),
         parts: [num("Impulse from 0 to t", "J", U.Ns, J, { traps: [[c * Math.pow(t, 4), "The antiderivative of $t^3$ is $t^4/4$."], [c * Math.pow(t, 3) * t, "The force is not constant, so integrate."]] }), num("Speed", "v", U.ms, v)],
         steps: [S.part(0, "Impulse"), S.say("The force changes with time, so integrate it:"),
           L([`J = \\int_0^{t} F\\,dt`, `J = \\int_0^{${sf(t)}} ${sf(c)}t^3\\,dt`, `J = \\dfrac{${sf(c)}}{4}t^4\\Big|_0^{${sf(t)}}`, `J = ${q(J, U.Ns)}`]),
@@ -90,7 +91,7 @@
       const m = pick([0.50, 2.0, 4.0]), v0 = pick([1.0, 2.0]), kk = pick([0.50, 1.5, 2.0, 3.0]), t1 = pick([1.0, 2.0]), J = m * kk * t1 * t1;
       return {
         title: "Impulse Calculus: Force From Velocity",
-        intro: `The velocity of a ${sf(m)} kg cart is $v = ${sf(v0)} + ${sf(kk)}t^2$, with $v$ in m/s and $t$ in seconds. Derive an expression for the net force on the cart as a function of $t$. Then calculate the impulse on the cart from $t = 0$ to $t = ${sf(t1)}$ s.` + psCredit("4.1–4.2", 3),
+        intro: `The velocity of ${an(sf(m))} ${sf(m)} kg cart is $v = ${sf(v0)} + ${sf(kk)}t^2$, with $v$ in m/s and $t$ in seconds. Derive an expression for the net force on the cart as a function of $t$. Then calculate the impulse on the cart from $t = 0$ to $t = ${sf(t1)}$ s.` + psCredit("4.1–4.2", 3),
         parts: [num(`Net force at t = ${sf(t1)} s`, "F", U.N, 2 * m * kk * t1), num(`Impulse from 0 to ${sf(t1)} s`, "J", U.Ns, J, { traps: [[2 * m * kk * t1 * t1, "The force is not constant, so you can't multiply by the time. Use $J = \\Delta p$ or integrate."]] })],
         steps: [S.part(0, "Net force"), L([`F = \\dfrac{dp}{dt} = m\\dfrac{dv}{dt}`, `F = (${sf(m)})(2)(${sf(kk)})t`, `F = ${sf(2 * m * kk)}t`, `F = ${sf(2 * m * kk)}(${sf(t1)}) = ${q(2 * m * kk * t1, U.N)}`]),
           S.part(1, "Impulse"), S.say("Impulse is the change in momentum:"),
@@ -117,7 +118,7 @@
     return {
       title: "Impulse: Momentum–Time Graph",
       diagram: grid({ xs: [0, 1, 2, 3, 4, 5, 6], ys: [0, 2, 4, 6, 8, 10], pts: T.map((t, i) => [t, p[i]]), xLabel: "t (s)", yLabel: "p (kg·m/s)" }),
-      intro: `A ${sf(m)} kg object moves along the x-axis. The graph shows its momentum $p$ as a function of time $t$.` + psCredit("4.1–4.2", 4),
+      intro: `${An(sf(m))} ${sf(m)} kg object moves along the x-axis. The graph shows its momentum $p$ as a function of time $t$.` + psCredit("4.1–4.2", 4),
       parts: [num(`Net force from ${T[iAsk]} s to ${T[iAsk + 1]} s`, "F_{net}", U.N, F[iAsk], { traps: [[-F[iAsk], "Check the sign: the force is the slope of the p–t graph."], [p[iAsk + 1], "That is the momentum. The force is the slope."]] }),
         num("Velocity at t = 6 s", "v", U.ms, p[3] / m, { traps: [[p[3] * m, "$p = mv$, so $v = p/m$."]] }),
         num("Impulse from t = 0 to t = 6 s", "J", U.Ns, p[3] - p[0], { traps: [[F.reduce((a, b) => a + b, 0), "Impulse is the change in momentum: final minus initial."]] })],
@@ -135,9 +136,10 @@
     const m = pick([0.45, 0.50, 0.60, 0.62]), h1 = pick([1.25, 1.8, 2.45, 3.2]), h2s = { 1.25: [0.45, 0.8], 1.8: [0.8, 1.25], 2.45: [1.25, 1.8], 3.2: [1.8, 2.45] }[h1];
     const h2 = pick(h2s), dt = pick([0.020, 0.025, 0.030, 0.040]);
     const v1 = Math.sqrt(2 * G * h1), v2 = Math.sqrt(2 * G * h2), dp = m * (v2 + v1), Fn = dp / dt, Ff = Fn + m * G;
+    if (!bounceOK(-v1, v2)) return psBasketball();
     return {
       title: "Impulse: Bouncing Basketball",
-      intro: `A ${sf(m)} kg basketball is dropped from rest ${sf(h1)} m above the floor. It bounces straight back up to a height of ${sf(h2)} m. The ball touches the floor for ${sf(dt)} s. Ignore air resistance. Take up as +.` + psCredit("4.1–4.2", 5),
+      intro: `${An(sf(m))} ${sf(m)} kg basketball is dropped from rest ${sf(h1)} m above the floor. It bounces straight back up to a height of ${sf(h2)} m. The ball touches the floor for ${sf(dt)} s. Ignore air resistance. Take up as +.` + psCredit("4.1–4.2", 5),
       parts: [num("Speed just before hitting the floor", "v_1", U.ms, v1), num("Speed just after leaving the floor", "v_2", U.ms, v2),
         num("Change in momentum during the bounce", "\\Delta p", U.p, dp, { traps: [[m * (v2 - v1), "The velocity reverses: just before the bounce it is negative (down)."]] }),
         num("Average net force on the ball", "F_{net}", U.N, Fn),
@@ -157,12 +159,12 @@
   function psSensor() {
     let m, v, tc, Fp, J, vf;
     do { m = pick([0.25, 0.50, 0.75, 1.0]); v = pick([0.40, 0.60, 0.80, 1.0, 1.2]); tc = pick([0.06, 0.08, 0.10, 0.12]); Fp = pick([4, 6, 8, 10, 12, 14, 16, 20, 24]); J = 0.5 * Fp * tc; vf = -v + J / m; }
-    while (!(vf > 0.3 * v && vf < 0.95 * v));
+    while (!(vf > 0.3 * v && vf < 0.95 * v) || !bounceOK(-v, vf));
     const Favg = J / tc;
     return {
       title: "Impulse: Smart Cart and Force Sensor",
       diagram: ftGraph({ pts: [[0, 0], [tc / 2, Fp], [tc, 0]], tks: [tc / 2, tc], fks: [Fp], tUnit: "s" }),
-      intro: `A ${sf(m)} kg Smart Cart rolls at ${sf(v)} m/s toward a force sensor fixed to the end of a track. The cart's spring bumper hits the sensor and the cart bounces back. The graph shows the force the sensor exerts on the cart. Friction is negligible. Take the direction away from the sensor as +.` + psCredit("4.1–4.2", 6),
+      intro: `${An(sf(m))} ${sf(m)} kg Smart Cart rolls at ${sf(v)} m/s toward a force sensor fixed to the end of a track. The cart's spring bumper hits the sensor and the cart bounces back. The graph shows the force the sensor exerts on the cart. Friction is negligible. Take the direction away from the sensor as +.` + psCredit("4.1–4.2", 6),
       parts: [num("Impulse the sensor exerts on the cart", "J", U.Ns, J, { traps: [[Fp * tc, "The area of a triangle is half of base times height."]] }),
         num("Velocity after the bounce (+ away from the sensor)", "v_f", U.ms, vf, { traps: [[v + J / m, "The cart moves toward the sensor at first, so $v_i$ is negative."]] }),
         num("Average force on the cart during the contact", "F_{avg}", U.N, Favg)],
@@ -185,19 +187,30 @@
       v = [vi]; for (let i = 0; i < 3; i++) v.push(v[i] + Fs[i] * (T[i + 1] - T[i]) / m);
     } while (new Set(v.map(x => Math.abs(x).toFixed(3))).size < 4);
     const ask = pick([1, 2, 3]);
+    // Fastest: compare speeds |v| at the interval ends. Each wrong time gets the mistake that picks it.
+    const sp = v.map(Math.abs), iF = sp.indexOf(Math.max(...sp)), others = [0, 1, 2, 3].filter(k => k !== iF);
+    const iMaxV = v.indexOf(Math.max(...v)), iMaxF = Fs.map(Math.abs).indexOf(Math.max(...Fs.map(Math.abs)));
+    const fastWhy = k => {
+      const cmp = ` At ${T[k]} s the speed is only ${sf(sp[k])} m/s, less than ${sf(sp[iF])} m/s at ${T[iF]} s.`;
+      if (k === iMaxV && v[iF] < 0) return "That's the largest velocity counting its sign. A large negative velocity is a large speed in the − direction." + cmp;
+      if (k === 0) return "That assumes the forces only slow the cart down. Some of the impulse is in the direction of motion and adds speed." + cmp;
+      if (k === 3) return "The speed doesn't keep growing: a force opposite the motion takes speed away." + cmp;
+      if (k === iMaxF + 1) return "That's where the largest force acts, not where the velocity is largest. The velocity adds up the areas." + cmp;
+      return "Add the areas in order, keeping their signs, to get the velocity at each time." + cmp;
+    };
     return {
       title: "Impulse: Net Force Graph to Velocity",
       diagram: grid({ xs: [0, 1, 2, 3, 4, 5, 6], ys: [-8, -6, -4, -2, 0, 2, 4, 6, 8], steps: Fs.map((f, i) => [T[i], T[i + 1], f]), xLabel: "t (s)", yLabel: "F (N)" }),
-      intro: `A ${sf(m)} kg cart moves at ${vi ? "+" + sf(vi) : "0"} m/s along a level track at $t = 0$. The graph shows the net force on the cart for the next 6.0 s.` + psCredit("4.1–4.2", 7),
+      intro: `${An(sf(m))} ${sf(m)} kg cart moves at ${vi ? "+" + sf(vi) : "0"} m/s along a level track at $t = 0$. The graph shows the net force on the cart for the next 6.0 s.` + psCredit("4.1–4.2", 7),
       parts: [num(`Velocity at t = ${T[ask]} s`, "v", U.ms, v[ask], { traps: [[v[ask] - vi, "Add the starting velocity: $v_f = v_i + J/m$."]] }),
-        mc("When during the 6 s is the cart moving fastest?", (() => { const sp = v.map(Math.abs), i = sp.indexOf(Math.max(...sp)); return [`At t = ${T[i]} s`, ...[0, 1, 2, 3].filter(k => k !== i).map(k => `At t = ${T[k]} s`)]; })(),
-          ["The speed is largest when the impulse has added the most momentum in the direction of motion.", "Check the velocity at each time by adding the areas.", "Check the velocity at each time by adding the areas.", "Check the velocity at each time by adding the areas."])],
+        mc("When during the 6 s is the cart moving fastest?", [`At t = ${T[iF]} s`, ...others.map(k => `At t = ${T[k]} s`)],
+          [`The speed is $|v|$. It is largest at ${T[iF]} s, where $|v| = ${sf(sp[iF])}$ m/s.`, ...others.map(fastWhy)])],
       steps: [
         S.say("The impulse over each interval is the area under the force graph. Start from the impulse–momentum theorem:"),
         L([`J = \\Delta p = mv_f - mv_i`, `v_f = v_i + \\dfrac{J}{m}\\;\\text{with}\\; J = F\\Delta t`]),
         L(Fs.map((f, i) => `v(${T[i + 1]}) = v(${T[i]}) + \\dfrac{(${f})(${T[i + 1] - T[i]})}{${sf(m)}} = ${sf(v[i + 1])}\\text{ m/s}`)),
         S.part(0, `Velocity at ${T[ask]} s`), S.say(`$v = ${q(v[ask], U.ms)}$`),
-        S.part(1, "Fastest"), S.say(`Compare the speeds: ${v.map((x, i) => `${sf(Math.abs(x))} m/s at ${T[i]} s`).join(", ")}. The speed changes linearly within each interval, so the largest is at an endpoint.`),
+        S.part(1, "Fastest"), S.say(`The force is constant in each interval, so the velocity changes linearly there. The speed $|v|$ is then largest at one end of an interval${v.some((x, i) => i < 3 && x * v[i + 1] < 0) ? " (where the velocity changes sign, the speed dips to zero in between and grows again)" : ""}. Compare the speeds: ${v.map((x, i) => `${sf(Math.abs(x))} m/s at ${T[i]} s`).join(", ")}. The cart is fastest at ${T[iF]} s.`),
       ],
     };
   }
@@ -208,14 +221,17 @@
     const J = m * v, F1 = J / t1, F2 = J / t2, d = v * t1 / 2;
     return {
       title: "Impulse: Airbags",
-      intro: `A ${m} kg driver moving at ${v} m/s stops in a crash. With an airbag, the driver stops in ${sf(t1)} s. Without one, the driver's head and chest hit the steering wheel and stop in ${sf(t2)} s.` + psCredit("4.1–4.2", 8),
+      intro: `${An(m)} ${m} kg driver moving at ${v} m/s stops in a crash. With an airbag, the driver stops in ${sf(t1)} s. Without one, the driver's head and chest hit the steering wheel and stop in ${sf(t2)} s.` + psCredit("4.1–4.2", 8),
       parts: [num("Magnitude of the impulse on the driver (either case)", "J", U.Ns, J), num("Average force with the airbag", "F_1", U.N, F1), num("Average force without the airbag", "F_2", U.N, F2),
         num("Stopping distance with the airbag (constant force)", "d", U.m, d, { traps: [[v * t1, "The driver slows down, so use the average speed, $v/2$."]] })],
       steps: [
         S.part(0, "Impulse"), S.say("The driver goes from moving to stopped either way, so the impulse is the same:"), L([`J = |\\Delta p| = mv`, `J = (${m})(${v})`, `J = ${q(J, U.Ns)}`]),
-        S.part(1, "With airbag"), L([`F_1 = \\dfrac{J}{\\Delta t_1} = \\dfrac{${sf(J)}}{${sf(t1)}} = ${q(F1, U.N)}`]),
-        S.part(2, "Without airbag"), L([`F_2 = \\dfrac{J}{\\Delta t_2} = \\dfrac{${sf(J)}}{${sf(t2)}} = ${q(F2, U.N)}`]),
-        S.part(3, "Distance"), S.say("A constant force gives a constant acceleration, so the average velocity is halfway between $v$ and 0:"), L([`v_f = at + v_i\\;\\text{so}\\; a = -\\dfrac{${v}}{${sf(t1)}}`, `x_f = \\tfrac{1}{2}at^2 + v_it + x_i`, `x_f = \\tfrac{1}{2}\\left(-\\dfrac{${v}}{${sf(t1)}}\\right)(${sf(t1)})^2 + (${v})(${sf(t1)})`, `d = \\dfrac{${v} + 0}{2}(${sf(t1)})`, `d = ${q(d, U.m)}`]),
+        S.part(1, "With airbag"), L([`F_1\\Delta t_1 = J`, `F_1 = \\dfrac{J}{\\Delta t_1}`, `F_1 = \\dfrac{${sf(J)}}{${sf(t1)}}`, `F_1 = ${q(F1, U.N)}`]),
+        S.part(2, "Without airbag"), L([`F_2\\Delta t_2 = J`, `F_2 = \\dfrac{J}{\\Delta t_2}`, `F_2 = \\dfrac{${sf(J)}}{${sf(t2)}}`, `F_2 = ${q(F2, U.N)}`]),
+        S.part(3, "Distance"), S.say("A constant force gives a constant acceleration. First find the acceleration from the stopping time (direction of motion is +):"),
+        L([`v_f = at + v_i`, `0 = a(${sf(t1)}) + ${v}`, `a = ${sf(-v / t1)}\\text{ m/s}^2`]),
+        S.say("Then the distance from the position equation, starting at $x_i = 0$:"),
+        L([`x_f = \\tfrac{1}{2}at^2 + v_it + x_i`, `d = \\tfrac{1}{2}(${sf(-v / t1)})(${sf(t1)})^2 + (${v})(${sf(t1)}) + 0`, `d = ${q(d, U.m)}`]),
         S.say(`Same impulse, ${sf(t1 / t2)} times longer, so ${sf(t1 / t2)} times less force.`),
       ],
     };
@@ -231,9 +247,9 @@
       parts: [num("Extra force the locomotive must exert", "F", U.N, F, { traps: [[0, "The speed is constant, but the moving mass grows, so the momentum grows. A net force is needed."]] }),
         num("Power this force delivers", "P", "\\text{ W}", P), num("Rate the coal's kinetic energy increases", "\\dfrac{dK}{dt}", "\\text{ W}", Kr, { traps: [[P, "Only half of the power ends up as kinetic energy. The rest is thermal energy as the coal slides to match the car's speed."]] })],
       steps: [
-        S.part(0, "Force"), S.say("The velocity is constant, but the mass changes, so $F = v\\dfrac{dm}{dt}$:"), L([`F = \\dfrac{dp}{dt} = v\\dfrac{dm}{dt}`, `F = (${sf(v)})(${r})`, `F = ${q(F, U.N)}`]),
+        S.part(0, "Force"), S.say("System: car + the coal landing in it. The force is the rate of change of horizontal momentum. Use the product rule; the velocity is constant, so only the mass term is left:"), L([`F = \\dfrac{dp}{dt}`, `F = \\dfrac{d(mv)}{dt}`, `F = m\\dfrac{dv}{dt} + v\\dfrac{dm}{dt}`, `F = 0 + v\\dfrac{dm}{dt}`, `F = (${sf(v)})(${r})`, `F = ${q(F, U.N)}`]),
         S.part(1, "Power"), L([`P = Fv`, `P = (${sf(F)})(${sf(v)})`, `P = ${q(P, "\\text{ W}")}`]),
-        S.part(2, "Kinetic energy rate"), L([`\\dfrac{dK}{dt} = \\tfrac{1}{2}v^2\\dfrac{dm}{dt}`, `\\dfrac{dK}{dt} = \\tfrac{1}{2}(${sf(v)})^2(${r})`, `\\dfrac{dK}{dt} = ${q(Kr, "\\text{ W}")}`]),
+        S.part(2, "Kinetic energy rate"), S.say("The coal's kinetic energy is $K = \\tfrac{1}{2}mv^2$ with $v$ constant, so differentiate only the mass:"), L([`K = \\tfrac{1}{2}mv^2`, `\\dfrac{dK}{dt} = \\tfrac{1}{2}v^2\\dfrac{dm}{dt}`, `\\dfrac{dK}{dt} = \\tfrac{1}{2}(${sf(v)})^2(${r})`, `\\dfrac{dK}{dt} = ${q(Kr, "\\text{ W}")}`]),
         S.say("Exactly half of the power goes into kinetic energy. The other half becomes thermal energy as the coal is dragged up to speed."),
       ],
     };
@@ -246,7 +262,7 @@
     return {
       title: "Impulse: Hockey Puck in 2-D",
       diagram: arrows2D([{ deg: 0, len: v1, label: `${v1} m/s, before` }, { deg: 90, len: v2, label: `${v2} m/s, after` }]),
-      intro: `A ${sf(m)} kg hockey puck slides east at ${v1} m/s. A player's stick hits it, and the puck leaves moving north at ${v2} m/s. The stick touches the puck for ${sf(dt)} s. Ignore friction from the ice. Take east and north as +.` + psCredit("4.1–4.2", 10),
+      intro: `${An(sf(m))} ${sf(m)} kg hockey puck slides east at ${v1} m/s. A player's stick hits it, and the puck leaves moving north at ${v2} m/s. The stick touches the puck for ${sf(dt)} s. Ignore friction from the ice. Take east and north as +.` + psCredit("4.1–4.2", 10),
       parts: [num("East component of the change in momentum", "\\Delta p_x", U.p, Jx, { traps: [[-Jx, "The east momentum goes from $mv_1$ to 0, so the change is negative."]] }),
         num("North component of the change in momentum", "\\Delta p_y", U.p, Jy),
         num("Magnitude of the impulse", "J", U.Ns, J, { traps: [[m * (v1 + v2), "Add the components as vectors: $J = \\sqrt{J_x^2 + J_y^2}$."], [m * Math.abs(v2 - v1), "Add the components as vectors, not as numbers."]] }),
@@ -297,7 +313,7 @@
     const v2 = m1 * v1 / m2, J = m1 * v1, K = 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2;
     return {
       title: "Conservation: Skaters Push Off",
-      intro: `A ${m1} kg skater and a ${m2} kg skater stand at rest on ice, facing each other. They push off each other, and the ${m1} kg skater moves away at ${sf(v1)} m/s. Friction from the ice is negligible. The push lasts ${sf(dt)} s.` + psCredit("4.3", 2),
+      intro: `${An(m1)} ${m1} kg skater and ${an(m2)} ${m2} kg skater stand at rest on ice, facing each other. They push off each other, and the ${m1} kg skater moves away at ${sf(v1)} m/s. Friction from the ice is negligible. The push lasts ${sf(dt)} s.` + psCredit("4.3", 2),
       parts: [num(`Speed of the ${m2} kg skater`, "v_2", U.ms, v2, { traps: [[v1, "Equal and opposite momenta, not equal speeds."], [m2 * v1 / m1, "Upside down: the heavier skater moves slower."]] }),
         num("Magnitude of the impulse on each skater", "J", U.Ns, J), num("Average force on each skater", "F_{avg}", U.N, J / dt),
         num("Total kinetic energy after the push", "K", U.J, K)],
@@ -325,6 +341,7 @@
     ["A hockey stick hits a puck on ice with negligible friction. System: the puck.", "Not constant: the force from the stick"],
   ];
   const SYS_OPTS = ["Constant", "Not constant: friction from the road", "Not constant: the normal force from the floor", "Not constant: the normal force from the wall", "Not constant: gravity from Earth", "Not constant: the force from the stick"];
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   function psSystemIdeas() {
     const chosen = shuffle(SYS).slice(0, 3);
     return {
@@ -332,7 +349,7 @@
       intro: "For each situation, choose whether the total momentum of the chosen system is constant. If it is not, choose the external force that changes it." + psCredit("4.3", 3),
       parts: chosen.map(([s, a]) => { const wrong = shuffle(SYS_OPTS.filter(o => o !== a)).slice(0, 2); if (a !== "Constant" && !wrong.includes("Constant")) wrong[1] = "Constant"; if (a === "Constant") wrong.splice(0, 2, ...shuffle(SYS_OPTS.slice(1)).slice(0, 2));
         return mc(s, [a, ...wrong], [a === "Constant" ? "Every force that matters is internal to this system, and internal forces cancel in pairs." : `That force comes from outside the system, so it changes the system's momentum.`, "Look for a force from an object outside the system.", "Look for a force from an object outside the system."]); }),
-      steps: chosen.flatMap(([s, a], j) => [S.part(j, a), S.say(a === "Constant" ? "The forces between the objects are internal and cancel in pairs, and no net external force acts, so the total momentum is constant." : `The ${a.replace("Not constant: ", "")} is exerted by an object outside the system, so it changes the system's momentum.`)]),
+      steps: chosen.flatMap(([s, a], j) => [S.part(j, a), S.say(a === "Constant" ? "The forces between the objects are internal and cancel in pairs, and no net external force acts, so the total momentum is constant." : `${cap(a.replace("Not constant: ", ""))} is exerted by an object outside the system, so it changes the system's momentum.`)]),
     };
   }
 
@@ -359,14 +376,15 @@
   function psSandbag() {
     const M = pick([15, 20, 25, 30]), m = pick([5, 10, 15]), v = pick([2.0, 3.0, 4.0]);
     const vf = M * v / (M + m), Ki = 0.5 * M * v * v, Kf = 0.5 * (M + m) * vf * vf;
+    if (!collOK([M, m], [v, 0], [vf, vf], { line: false })) return psSandbag();   // dropped in from above: energy check only
     return {
       title: "Conservation: Sandbag Into a Cart",
-      intro: `A ${M} kg cart rolls at ${sf(v)} m/s on a level floor with negligible friction. A ${m} kg bag of sand is dropped straight down into the cart.` + psCredit("4.3", 5),
+      intro: `${An(M)} ${M} kg cart rolls at ${sf(v)} m/s on a level floor with negligible friction. ${An(m)} ${m} kg bag of sand is dropped straight down into the cart.` + psCredit("4.3", 5),
       parts: [num("Speed of the cart and bag afterward", "v_f", U.ms, vf), num("Kinetic energy before", "K_i", U.J, Ki), num("Kinetic energy after", "K_f", U.J, Kf),
         mc("Where did the missing kinetic energy go?", ["Thermal energy and sound as the sand slid to match the cart's speed", "Gravitational potential energy of the bag", "Nowhere: kinetic energy is conserved here"],
           ["The bag slides and deforms as it is dragged up to speed. That turns kinetic energy into thermal energy and sound.", "The bag ends up lower, not higher.", "$K_f$ is less than $K_i$, so some kinetic energy was transformed."])],
       steps: [
-        S.part(0, "Speed afterward"), S.say("System: cart + bag. The bag has no horizontal momentum, and no horizontal external force acts:"), L([`Mv_i = (M + m)v_f`, `v_f = \\dfrac{Mv_i}{M + m}`, `v_f = \\dfrac{(${M})(${sf(v)})}{${M + m}}`, `v_f = ${q(vf, U.ms)}`]),
+        S.part(0, "Speed afterward"), S.say("System: cart + bag. The bag has no horizontal momentum, and no horizontal external force acts:"), L([`\\Sigma p_{x,i} = \\Sigma p_{x,f}`, `Mv_i = (M + m)v_f`, `v_f = \\dfrac{Mv_i}{M + m}`, `v_f = \\dfrac{(${M})(${sf(v)})}{${M + m}}`, `v_f = ${q(vf, U.ms)}`]),
         S.part(1, "KE before"), L([`K_i = \\tfrac{1}{2}(${M})(${sf(v)})^2 = ${q(Ki, U.J)}`]),
         S.part(2, "KE after"), L([`K_f = \\tfrac{1}{2}(${M + m})(${sf(vf)})^2 = ${q(Kf, U.J)}`]),
         S.part(3, "Missing energy"), S.say(`${sf(Ki - Kf)} J became thermal energy and sound. (The extra upward floor force is vertical, so it does not change the horizontal momentum.)`),
@@ -380,7 +398,7 @@
     const v = m * u / M, t = d / v, W = 0.5 * m * u * u + 0.5 * M * v * v;
     return {
       title: "Conservation: Stranded Astronaut",
-      intro: `A ${M} kg astronaut floats at rest ${d} m from her spacecraft. To get back, she throws a ${sf(m)} kg tool directly away from the spacecraft at ${sf(u)} m/s.` + psCredit("4.3", 6),
+      intro: `${An(M)} ${M} kg astronaut floats at rest ${d} m from her spacecraft. To get back, she throws ${an(sf(m))} ${sf(m)} kg tool directly away from the spacecraft at ${sf(u)} m/s.` + psCredit("4.3", 6),
       parts: [num("Astronaut's speed after the throw", "v", U.ms, v, { traps: [[u, "Momentum, not speed, is shared equally."]] }), num("Time to reach the spacecraft", "t", U.s, t), num("Work she does on the astronaut–tool system", "W", U.J, W, { traps: [[0.5 * m * u * u, "She speeds up too: include her own kinetic energy."]] })],
       steps: [
         S.part(0, "Speed"), S.say("System: astronaut + tool, starting at rest, with no external force:"), L([`0 = mu - Mv`, `v = \\dfrac{mu}{M}`, `v = \\dfrac{(${sf(m)})(${sf(u)})}{${M}}`, `v = ${q(v, U.ms)}`]),
@@ -392,11 +410,12 @@
 
   // PS 4.3 #7: firework shell splits at the top
   function psFirework() {
-    const m = pick([2.0, 3.0, 4.0]), m1 = m / 2 >= 1 ? pick([1.0, m / 2]) : m / 2, m2 = m - m1, h = pick([45, 80, 125]), v = pick([10, 12, 15, 20]);
+    // never two equal halves, so "the 1.00 kg piece" always names one piece
+    const m = pick([2.0, 3.0, 4.0]), m1 = pick([0.5, 1.0, 1.5].filter(x => x < m && Math.abs(x - m / 2) > 1e-9)), m2 = m - m1, h = pick([45, 80, 125]), v = pick([10, 12, 15, 20]);
     const v2 = m * v / m2, t = Math.sqrt(2 * h / G), x2 = v2 * t, xcm = v * t;
     return {
       title: "Conservation: Firework Splits",
-      intro: `A ${sf(m)} kg firework shell is at the top of its path, ${h} m above level ground, moving horizontally at ${v} m/s. It splits into a ${sf(m1)} kg piece and a ${sf(m2)} kg piece. Just after the split, the ${sf(m1)} kg piece is at rest. Ignore air resistance.` + psCredit("4.3", 7),
+      intro: `${An(sf(m))} ${sf(m)} kg firework shell is at the top of its path, ${h} m above level ground, moving horizontally at ${v} m/s. It splits into ${an(sf(m1))} ${sf(m1)} kg piece and ${an(sf(m2))} ${sf(m2)} kg piece. Just after the split, the ${sf(m1)} kg piece is at rest. Ignore air resistance.` + psCredit("4.3", 7),
       parts: [num(`Velocity of the ${sf(m2)} kg piece just after the split`, "v_2", U.ms, v2, { traps: [[v, "The moving piece has to carry all of the shell's momentum."]] }),
         num("Time for each piece to reach the ground", "t", U.s, t), num(`Distance from the point below the split where the ${sf(m2)} kg piece lands`, "x_2", U.m, x2),
         num("Where the center of mass of the pieces lands (distance from the point below the split)", "x_{cm}", U.m, xcm, { traps: [[x2 / 2, "Weight each landing spot by its mass."]] })],
@@ -414,10 +433,11 @@
   function psIntersection() {
     const m1 = pick([1200, 1500, 1800]), v1 = pick([12, 15, 18, 20]), m2 = pick([2000, 2200, 2500]), v2 = pick([8, 10, 12, 14]), mu = pick([0.60, 0.70, 0.80]);
     const M = m1 + m2, vx = m1 * v1 / M, vy = m2 * v2 / M, vf = Math.hypot(vx, vy), a = deg(Math.atan2(vy, vx)), d = vf * vf / (2 * mu * G);
+    if (!collOK([m1, m2], [[v1, 0], [0, v2]], [[vx, vy], [vx, vy]])) return psIntersection();
     return {
       title: "Conservation: Collision at an Intersection",
       diagram: arrows2D([{ deg: 0, len: m1 * v1, label: "car" }, { deg: 90, len: m2 * v2, label: "SUV" }]),
-      intro: `A ${m1} kg car heading east at ${v1} m/s collides with a ${m2} kg SUV heading north at ${v2} m/s. The vehicles lock together and skid on level road. The coefficient of kinetic friction between the tires and the road is ${sf(mu)}.` + psCredit("4.3", 8),
+      intro: `${An(m1)} ${m1} kg car heading east at ${v1} m/s collides with ${an(m2)} ${m2} kg SUV heading north at ${v2} m/s. The vehicles lock together and skid on level road. The coefficient of kinetic friction between the tires and the road is ${sf(mu)}.` + psCredit("4.3", 8),
       parts: [num("Speed of the wreck just after the collision", "v_f", U.ms, vf, { traps: [[(m1 * v1 + m2 * v2) / M, "Add the momenta as vectors, east and north separately."]] }),
         num("Direction, degrees north of east", "\\theta", U.deg, a), num("Length of the skid", "d", U.m, d)],
       steps: [
@@ -432,17 +452,17 @@
   // PS 4.3 #9: ball bounces off a cart; impulses, v_cm, elastic or not
   function psBallCart() {
     let m, v, vb, M, V, Ki, Kf;
-    do { m = pick([0.25, 0.50, 0.40]); v = pick([4.0, 5.0, 6.0, 8.0]); vb = pick([1.0, 2.0, 3.0]); M = pick([1.0, 1.5, 2.0, 3.0]); V = m * (v + vb) / M; Ki = 0.5 * m * v * v; Kf = 0.5 * m * vb * vb + 0.5 * M * V * V; } while (Kf > Ki + 1e-9);
+    do { m = pick([0.25, 0.50, 0.40]); v = pick([4.0, 5.0, 6.0, 8.0]); vb = pick([1.0, 2.0, 3.0]); M = pick([1.0, 1.5, 2.0, 3.0]); V = m * (v + vb) / M; Ki = 0.5 * m * v * v; Kf = 0.5 * m * vb * vb + 0.5 * M * V * V; } while (!collOK([m, M], [v, 0], [-vb, V]));
     const el = Math.abs(Kf - Ki) < 1e-6;
     return {
       title: "Conservation: Ball Bounces Off a Cart",
-      intro: `A ${sf(m)} kg ball moving at ${sf(v)} m/s hits a ${sf(M)} kg cart at rest on a track with negligible friction. The ball bounces straight back at ${sf(vb)} m/s. Take the ball's starting direction as +.` + psCredit("4.3", 9),
+      intro: `${An(sf(m))} ${sf(m)} kg ball moving at ${sf(v)} m/s hits ${an(sf(M))} ${sf(M)} kg cart at rest on a track with negligible friction. The ball bounces straight back at ${sf(vb)} m/s. Take the ball's starting direction as +.` + psCredit("4.3", 9),
       parts: [num("Velocity of the cart after the collision", "V", U.ms, V, { traps: [[m * (v - vb) / M, "The ball reverses, so its final velocity is negative. The cart gets more momentum, not less."]] }),
         num("Impulse on the cart", "J_{cart}", U.Ns, M * V), num("Impulse on the ball", "J_{ball}", U.Ns, -M * V),
         num("Velocity of the center of mass", "v_{cm}", U.ms, m * v / (m + M)),
         choice("Is the total kinetic energy the same before and after?", ["Yes, the collision is elastic", "No, kinetic energy decreases"], el ? 0 : 1)],
       steps: [
-        S.part(0, "Cart velocity"), L([`mv = m(-v_b) + MV`, `V = \\dfrac{m(v + v_b)}{M}`, `V = \\dfrac{(${sf(m)})(${sf(v)} + ${sf(vb)})}{${sf(M)}}`, `V = ${q(V, U.ms)}`]),
+        S.part(0, "Cart velocity"), L([`\\Sigma p_i = \\Sigma p_f`, `mv = m(-v_b) + MV`, `V = \\dfrac{m(v + v_b)}{M}`, `V = \\dfrac{(${sf(m)})(${sf(v)} + ${sf(vb)})}{${sf(M)}}`, `V = ${q(V, U.ms)}`]),
         S.part(1, "Impulse on cart"), L([`J_{cart} = MV - 0 = ${q(M * V, U.Ns)}`]),
         S.part(2, "Impulse on ball"), S.say("Equal and opposite (Newton's third law):"), L([`J_{ball} = m(-v_b) - mv = ${q(-M * V, U.Ns)}`]),
         S.part(3, "Center of mass"), S.say("The total momentum doesn't change, so neither does $v_{cm}$:"), L([`v_{cm} = \\dfrac{mv}{m + M} = \\dfrac{${sf(m * v)}}{${sf(m + M)}} = ${q(m * v / (m + M), U.ms)}`]),
@@ -458,7 +478,7 @@
     const dc = mp * Ld / (mp + mcn), dp = Ld - dc;
     return {
       title: "Systems: Walking in a Canoe",
-      intro: `A ${mp} kg person stands at the back of a ${mcn} kg canoe that floats at rest next to a dock. The person walks ${sf(Ld)} m forward along the canoe, toward the dock. Ignore the water's drag on the canoe.` + psCredit("4.3", 10),
+      intro: `${An(mp)} ${mp} kg person stands at the back of ${an(mcn)} ${mcn} kg canoe that floats at rest next to a dock. The person walks ${sf(Ld)} m forward along the canoe, toward the dock. Ignore the water's drag on the canoe.` + psCredit("4.3", 10),
       parts: [num("Distance the canoe moves", "d_c", U.m, dc, { traps: [[mp * Ld / mcn, "The person moves $L - d_c$ relative to the dock, not $L$."]] }),
         choice("Direction the canoe moves", ["Away from the dock", "Toward the dock", "It doesn't move"], 0),
         num("Distance the person moves relative to the dock", "d_p", U.m, dp, { traps: [[Ld, "The canoe slides back under the person, so they move less than the length they walk."]] })],

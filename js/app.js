@@ -1509,7 +1509,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
   // Riley 12-08: capitalize practice names and problem titles (display only; examples.js keys stay as written)
   const SMALLW = new Set(["a", "an", "and", "or", "the", "of", "to", "at", "from", "with", "vs.", "into", "on", "for", "in", "by", "off"]);
-  const titleCase = t => String(t).split(" ").map((w, i, a) => /^[xva]-t,?$/.test(w) || (i && !a[i - 1].endsWith(":") && SMALLW.has(w.toLowerCase())) ? w
+  const titleCase = t => String(t).split(" ").map((w, i, a) => /^[xva]-t,?$/.test(w) || /^[b-zB-Z][?,.]?$/.test(w) || /[\/=_^]/.test(w) || (i && !a[i - 1].endsWith(":") && SMALLW.has(w.toLowerCase())) ? w
     : w.split("-").map(x => x.charAt(0).toUpperCase() + x.slice(1)).join("-")).join(" ");
   const PTYPE_GROUPS = [
     ["Splitting", ["splitComp"]],
@@ -2072,7 +2072,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
 
   // part labels (a), (b), ...: a part with join shares the letter above it (lab practice: honors derive, then Solve);
   // a plain part has none (lab practice: the average and the check run, as on the real station sheets, Riley 12-14)
-  function partLbls(parts) { let n = 0; return parts.map(pt => pt.join || pt.plain ? "" : `(${String.fromCharCode(97 + n++)})`); }
+  function partLbls(parts) {
+    // a problem whose asks already carry their own "(a) ..." letters (tied to the question text) gets no second label
+    if (parts.some(pt => /^\([a-z]\)\s/.test(pt.ask || ""))) return parts.map(() => "");
+    let n = 0; return parts.map(pt => pt.join || pt.plain ? "" : `(${String.fromCharCode(97 + n++)})`);
+  }
   // Riley 12-13: "much more clearly define what each variable is": [symbol, what it is, value] rows under the setup
   const varsTable = vs => vs && vs.length ? `<table class="lvars"><tr><th>Symbol</th><th>What it is</th><th>Value</th></tr>${vs.map(([sym, what, val]) =>
     `<tr><td class="vsym">${renderMath("$" + sym + "$")}</td><td>${/\$/.test(what) ? renderMath(esc(what)) : esc(what)}</td><td class="vval">${/\$/.test(val) ? renderMath(esc(val)) : `<i>${esc(val)}</i>`}</td></tr>`).join("")}</table>` : "";
