@@ -982,6 +982,7 @@ table.lvars td.vval i { color: #555; }
 .cxv.t { background: #eaf7ef; color: var(--cgrn); } .cxv.f { background: #fdecec; color: var(--cred); }
 .cxso { border-top: 1px solid #ddd; padding-top: 12px; font-size: 18px; margin: 6px 0 10px; }
 .cxmis { border: 2px solid var(--cred); border-radius: 6px; padding: 10px 14px; margin: 10px 0 4px; }
+.cxfbd { width: 240px; margin: 6px auto 4px; border: 1px solid #e2e2e2; border-radius: 6px; padding: 4px; background: #fff; }
 .cxpic svg + svg { margin-top: 8px; padding-top: 8px; border-top: 1px solid #eee; }
 .cxmis p { margin: 4px 0; } .cxmh { color: var(--cred); font-weight: bold; font-size: 17px; }
 @media (max-width: 700px) { .cxsc { grid-template-columns: minmax(0, 1fr); gap: 8px; } .cxpic { max-width: 240px; } }

@@ -20,7 +20,7 @@
           [">What is the velocity at the top?", "It stops for an instant.", "$v = 0$",
            ">Is the velocity changing?",
            "!Yes. A moment before the top it was moving up, and a moment after it is moving down. It is changing direction, so it is accelerating even though $v = 0$.",
-           r`>How big is the acceleration? Only gravity acts on the ball.`, r`$\Sigma F = ma$`, r`$\cancel{m}g = \cancel{m}a$`, r`$a = g = 9.8\ \text{m/s}^2 \text{ down}$`],
+           ">How big is the acceleration? Draw the FBD at the top: only gravity acts.", "#fbdTop", r`$\Sigma F = ma$`, r`$\cancel{m}g = \cancel{m}a$`, r`$a = g = 9.8\ \text{m/s}^2 \text{ down}$`],
           r`False here: $v = 0$ but $a = 9.8\ \text{m/s}^2$ down`, 0]],
         so: "True in Scenario 1, false in Scenario 2, so the statement is <b>sometimes</b> true.",
         mis: ["If it isn't moving, it isn't accelerating.", r`Acceleration doesn't depend on what the velocity is right now. It depends on whether the velocity is <b>changing</b>. Scenario 2 has $v = 0$ and still has $a = g$.`] },
@@ -39,7 +39,7 @@
         mis: ["Negative acceleration means slowing down.", "The sign of $a$ only tells its direction. Compare it to $v$: the same direction speeds up, the opposite direction slows down."] },
 
       { s: [["Mr. Jantz drops a light tennis ball and a heavy bowling ball from the same height at the same time. Ignore air resistance.", "drop",
-          [">Net force equation for each ball. Only gravity acts.", r`$\Sigma F = ma$`, r`$mg = ma$`,
+          [">Draw the FBD for each ball. Only gravity acts.", "#fbdG", ">Net force equation for each ball.", r`$\Sigma F = ma$`, r`$mg = ma$`,
            ">Solve for $a$. Divide both sides by $m$:", r`$\cancel{m}g = \cancel{m}a$`, r`$a = g = 9.8\ \text{m/s}^2$`,
            "!The mass cancels. The bowling ball has more gravity on it, but it also has more mass to speed up, so both get $a = g$.",
            ">Same start, same $v_i = 0$, same $a$: they have the same y-value at every moment, so they land together."],
@@ -175,7 +175,7 @@
     2: [
       { s: [["Mr. Vincenzo shoots a basketball at 8 m/s, 50° above the horizontal.", "vx",
           [">Split the launch velocity. $v_{ix}$ is next to the 50° angle:", r`$v_{ix} = v_i\cos\theta = 8\cos 50^\circ = 5.1\ \text{m/s}$`,
-           ">Net force equation for x. Only gravity acts, and it points down.", r`$\Sigma F_x = ma_x$`, r`$0 = ma_x \quad \text{(no sideways forces)}$`, r`$a_x = 0$`,
+           ">Draw the FBD. Only gravity acts, and it points down.", "#fbdProj", ">Net force equation for x.", r`$\Sigma F_x = ma_x$`, r`$0 = ma_x \quad \text{(no sideways forces)}$`, r`$a_x = 0$`,
            ">Use the x-world kinematics.", r`$v_{fx} = a_x t + v_{ix}$`, r`$v_{fx} = 0 + 5.1 = 5.1\ \text{m/s}$`,
            "!Nothing pushes or pulls sideways, so $v_x$ can't change."],
           "False: $v_x$ stays 5.1 m/s the whole flight", 0]],
@@ -204,7 +204,7 @@
         mis: ["A projectile stops at the top.", "Only the y part stops. Any $v_x$ it was launched with is still there."] },
 
       { s: [["Mr. Graham kicks a football. Look at it at any point after it leaves his foot, even the top.", "accDown",
-          [">What touches the ball? Nothing, so only gravity acts.",
+          [">What touches the ball? Nothing, so only gravity acts. Draw the FBD.", "#fbdProj",
            ">Net force equation for x.", r`$\Sigma F_x = ma_x$`, r`$0 = ma_x \quad \text{(no sideways forces)}$`, r`$a_x = 0$`,
            ">Net force equation for y.", r`$\Sigma F_y = ma_y$`, r`$-\cancel{m}g = \cancel{m}a_y$`, r`$a_y = -g = -9.8\ \text{m/s}^2$`,
            "!This is true at the top too, where $v_y = 0$. The velocity is still changing from up to down, so $a_y = -9.8$ m/s²."],
@@ -347,7 +347,7 @@
 
       { s: [["Mr. White pushes a 20 kg sled east. It speeds up from 1 m/s to 3 m/s in 2 s.", "speedUp",
           [">Calculate the acceleration. Pick east as +.", r`$a = \dfrac{v_f - v_i}{t}$`, r`$a = \dfrac{3 - 1}{2} = +1\ \text{m/s}^2$`,
-           ">Calculate the net force.", r`$\Sigma F = ma$`, r`$\Sigma F = (20)(1) = +20\ \text{N}$`,
+           ">Draw the FBD and calculate the net force.", "#fbdPush", r`$\Sigma F = ma$`, r`$\Sigma F = (20)(1) = +20\ \text{N}$`,
            "!Speeding up means $a$ points the same way as $v$ (east). Newton's second law says the net force points the same way as $a$, so it points east too."],
           "True: net force east, velocity east", 1]],
         so: "Speeding up always means $a$ along $v$, so the statement is <b>always</b> true.",
@@ -362,7 +362,7 @@
         mis: ["Equal and opposite forces cancel.", "Forces only cancel when they act on the same object. A third law pair never does."] },
 
       { s: [["A 2 kg box and a 10 kg box slide down the same frictionless 30° ramp.", "ramp2",
-          [">Split $F_g$. $F_{gx}$ is across from the 30° angle:", r`$F_{gx} = mg\sin\theta$`,
+          [">Draw the FBD for either box: gravity and the normal force.", "#ramp", ">Split $F_g$. $F_{gx}$ is across from the 30° angle:", r`$F_{gx} = mg\sin\theta$`,
            ">Net force equation along the ramp.", r`$\Sigma F_x = ma$`, r`$mg\sin\theta = ma$`,
            ">Solve for $a$. Divide both sides by $m$:", r`$\cancel{m}g\sin\theta = \cancel{m}a$`, r`$a = g\sin\theta = 9.8\sin 30^\circ = 4.9\ \text{m/s}^2$`,
            "!The mass cancels. The heavier box has more force down the ramp, but also more mass to speed up."],
@@ -371,7 +371,7 @@
         mis: ["Heavier objects slide down faster.", "$a = g\\sin\\theta$ has no $m$ in it."] },
 
       { s: [["Mrs. Codding's box slides to the right across the floor.", "fric",
-          [">Kinetic friction opposes the sliding along the surface, so $F_{kf}$ points left.",
+          [">Draw the FBD. Kinetic friction opposes the sliding along the surface, so $F_{kf}$ points left.", "#fbdFric",
            ">Net force equation for x. Pick right as +.", r`$\Sigma F_x = ma_x$`, r`$-F_{kf} = ma_x$`, "$a_x$ is negative: the box slows down.",
            "!Kinetic friction goes by the sliding, not by which way the box is pushed. Whatever direction it slides, friction points the other way."],
           "True: friction points opposite the sliding", 1]],
@@ -398,7 +398,7 @@
 
       { s: [["Mr. Jantz holds a 1 kg book in one hand and a 5 kg bowling ball in the other.", "fgTwo",
           [">Calculate each force of gravity.", r`$F_g = mg$`, r`$\text{book: } F_g = (1)(9.8) = 9.8\ \text{N}$`, r`$\text{ball: } F_g = (5)(9.8) = 49\ \text{N}$`,
-           ">If he lets go, calculate each acceleration.", r`$\cancel{m}g = \cancel{m}a$`, r`$a = g$ (for both)`,
+           ">If he lets go, only gravity acts on each one. Calculate each acceleration.", "#fbdG", r`$\cancel{m}g = \cancel{m}a$`, r`$a = g$ (for both)`,
            "!More mass gives more gravity, but the same $a$. A bigger force and the same acceleration aren't a contradiction."],
           "True: 49 N is more than 9.8 N", 1]],
         so: "$F_g = mg$ grows with $m$ in any one place, so the statement is <b>always</b> true.",
@@ -421,10 +421,10 @@
         mis: ["Mass and weight are the same thing.", "Mass is how much stuff. Weight is the force of gravity, $F_g = mg$, which depends on $g$."] },
 
       { s: [["Mrs. Codding's box slides to the right across the floor.", "fric",
-          [">Kinetic friction opposes the sliding, so $F_{kf}$ points left, opposite the motion."],
+          [">Draw the FBD. Kinetic friction opposes the sliding, so $F_{kf}$ points left, opposite the motion.", "#fbdFric"],
           "True here: friction opposite the motion", 1],
         ["Mrs. Gordon starts running forward from rest.", "shoe",
-          [">Her shoe pushes back on the ground.", ">Third law partner: the ground pushes her shoe forward. That's static friction.",
+          [">Her shoe pushes back on the ground.", ">Third law partner: the ground pushes her shoe forward. That's static friction. Draw her FBD.", "#fbdRun",
            ">Net force equation for x. Pick forward as +.", r`$\Sigma F_x = ma_x$`, r`$F_{sf} = ma_x$`,
            "!Friction points forward, the same way she moves. It's the force that speeds her up."],
           "False here: friction points the way she moves", 0]],
@@ -444,7 +444,7 @@
         mis: ["A scale always reads your weight.", "A scale reads $F_N$. It equals your weight only when $a = 0$."] },
 
       { s: [["Mr. White pushes a 1000 kg cart on frictionless rails with a net force of 30 N.", "speedUp",
-          [">Newton's second law.", r`$\Sigma F = ma$`, r`$a = \dfrac{F_{net}}{m}$`, r`$a = \dfrac{30}{1000} = 0.03\ \text{m/s}^2$`,
+          [">Draw the FBD. $F_N$ and $F_g$ balance, so the net force is the 30 N push.", "#fbdPush", ">Newton's second law.", r`$\Sigma F = ma$`, r`$a = \dfrac{F_{net}}{m}$`, r`$a = \dfrac{30}{1000} = 0.03\ \text{m/s}^2$`,
            "!Any net force that isn't zero gives an acceleration that isn't zero, even a small one on a big mass."],
           "True: $a$ = 0.03 m/s², small but not zero", 1]],
         so: "$a = \\dfrac{F_{net}}{m}$ for every object, so the statement is <b>always</b> true.",

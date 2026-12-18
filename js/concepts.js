@@ -23,6 +23,15 @@
   const rampBox = (cx, cy, w = 34, h = 24) => `<g transform="rotate(-26.6 ${cx} ${cy})">${BOX(cx - w / 2, cy - h / 2, w, h)}</g>`;
 
   const F = {
+    /* free-body diagrams for the scenario steps (Riley 12-18): a dot, forces drawn from it, labels beside the arrows */
+    fbdG: `<circle cx="90" cy="46" r="3.5" fill="currentColor"/>` + arrow(90, 46, 90, 108) + T(97, 100, "F_g") + T(90, 18, "only gravity acts", undefined, 11, "middle"),
+    fbdTop: `<circle cx="90" cy="46" r="3.5" fill="currentColor"/>` + arrow(90, 46, 90, 108) + T(97, 100, "F_g") + T(100, 42, "v = 0", B, 11) + T(90, 18, "at the top: only gravity", undefined, 11, "middle"),
+    fbdProj: `<circle cx="90" cy="50" r="3.5" fill="currentColor"/>` + arrow(90, 50, 90, 110) + T(97, 102, "F_g") + arrow(118, 40, 160, 26, B) + T(150, 46, "v", B) + T(90, 16, "in the air: only gravity", undefined, 11, "middle"),
+    fbdSledPush: `<circle cx="90" cy="66" r="3.5" fill="currentColor"/>` + arrow(90, 66, 90, 28) + T(96, 36, "F_N") + arrow(90, 66, 90, 104) + T(96, 102, "F_g") + arrow(90, 66, 150, 66) + T(118, 82, "F_P = 50 N", undefined, 10) + arrow(90, 66, 54, 66) + T(14, 82, "F_kf = 30 N", undefined, 10) + arrow(130, 16, 170, 16, B) + T(118, 20, "v", B) + T(8, 16, "while pushing", undefined, 11),
+    fbdSledGo: `<circle cx="90" cy="66" r="3.5" fill="currentColor"/>` + arrow(90, 66, 90, 28) + T(96, 36, "F_N") + arrow(90, 66, 90, 104) + T(96, 102, "F_g") + arrow(90, 66, 54, 66) + T(14, 82, "F_kf = 30 N", undefined, 10) + arrow(130, 16, 170, 16, B) + T(118, 20, "v", B) + T(8, 16, "after letting go", undefined, 11),
+    fbdFric: `<circle cx="90" cy="66" r="3.5" fill="currentColor"/>` + arrow(90, 66, 90, 28) + T(96, 36, "F_N") + arrow(90, 66, 90, 104) + T(96, 102, "F_g") + arrow(90, 66, 50, 66) + T(40, 82, "F_kf") + arrow(130, 16, 170, 16, B) + T(118, 20, "v", B) + T(8, 16, "sliding right", undefined, 11),
+    fbdPush: `<circle cx="90" cy="66" r="3.5" fill="currentColor"/>` + arrow(90, 66, 90, 28) + T(96, 36, "F_N") + arrow(90, 66, 90, 104) + T(96, 102, "F_g") + arrow(90, 66, 146, 66) + T(122, 82, "F_P") + arrow(130, 16, 170, 16, B) + T(118, 20, "v", B),
+    fbdRun: `<circle cx="90" cy="66" r="3.5" fill="currentColor"/>` + arrow(90, 66, 90, 28) + T(96, 36, "F_N") + arrow(90, 66, 90, 104) + T(96, 102, "F_g") + arrow(90, 66, 140, 66) + T(116, 82, "F_sf") + T(8, 16, "starting to run", undefined, 11),
     // v–t line below the axis, sloping down: moving farther from the axis = speeding up (Riley 12-15)
     vtDownNeg: `<line x1="20" y1="10" x2="20" y2="118" stroke="currentColor"/><line x1="20" y1="34" x2="170" y2="34" stroke="currentColor"/>` + T(4, 18, "v") + T(162, 28, "t") + `<line x1="20" y1="44" x2="160" y2="104" stroke="${B}" stroke-width="2.5"/>` + T(26, 100, "away from the axis:", undefined, 11) + T(26, 114, "speeding up", undefined, 11),
     // the same motion as xtCurve, drawn along a 1D track (Riley 12-15)
@@ -449,6 +458,7 @@
      misconception breaks is a red callout; wrap-up line + red Misconception box (Riley 12-18; data in asn-expl.js) */
   const scenLine = (t, k) => {
     if (t[0] === ">") return `<p class="cxstep"><b>Step ${k}:</b> ${t.slice(1)}</p>`;
+    if (t[0] === "#") return `<div class="cxfbd">${sv(t.slice(1))}</div>`;
     if (t[0] === "!") return `<div class="cxbrk"><b>This is where the misconception breaks.</b> ${t.slice(1)}</div>`;
     const m = t.match(/^\$([^$]+)\$( \(.*\))?$/);
     if (m) return `<div class="ceq">$\\displaystyle ${m[1]}$${m[2] || ""}</div>`;
