@@ -13,6 +13,9 @@
   const credit = (ch, refs) => `<br><span class="small credit">Based on ${BOOK}, Ch. ${ch}, ${refs}.</span>`;
   const UU = { ...U, W: "\\text{ W}", kW: "\\text{ kW}", Nm: "\\text{ N/m}", kWh: "\\text{ kWh}", MJ: "\\text{ MJ}" };
   const cosd = d => Math.cos(d * D2R), sind = d => Math.sin(d * D2R);
+  // "an 8 kg", "an 80 kg", "an 18 N", "an 11 m", "an 800 kg"; "a" before any other number
+  const an = n => { const t = String(n).replace(/,/g, ""), w = t.split(".")[0];
+    return /^8/.test(t) || /^(11|18)(\d{3}|\d{6})?$/.test(w) ? "an" : "a"; };
 
   // ---------- graph on a grid: xs / ys tick lists; pts polyline; shade = fill the area between the line and y = 0 ----------
   function graph({ xs, ys, pts, xLabel, yLabel, shade, labels }) {
@@ -24,7 +27,8 @@
     if (shade) g += `<polygon points="${[[pts[0][0], 0], ...pts, [pts[pts.length - 1][0], 0]].map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(" ")}" fill="#cfd6ee" stroke="none"/>`;
     g += ln(ox, Y(0), ox + wpx, Y(0), { w: 1.2 }) + ln(ox, top + hpx, ox, top, { w: 1.2 });
     g += `<polyline points="${pts.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(" ")}" fill="none" stroke="#1a4fb0" stroke-width="2.4" stroke-linejoin="round"/>`;
-    if (labels) g += labels.map(([x, y, s]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="2.6" fill="#1a4fb0"/>` + tx(X(x), Y(y) - 8, s, { s: 11 })).join("");
+    // labels: [x, y, text] or [x, y, text, dx, dy] (dx, dy shift only the text, e.g. off the y-axis and away from the line)
+    if (labels) g += labels.map(([x, y, s, dx = 0, dy = 0]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="2.6" fill="#1a4fb0"/>` + tx(X(x) + dx, Y(y) - 8 + dy, s, { s: 11 })).join("");
     g += tx(ox + wpx, top + hpx + 28, xLabel, { a: "end", s: 11 }) + tx(ox - 30, top - 14, yLabel, { a: "start", s: 11 });
     return svg(g, 280, 212);
   }
@@ -40,6 +44,17 @@
     const cx = bx - 14 * Math.sin(t), cy = by - 14 * Math.cos(t);
     if (opts.push === "h") g += ln(cx - 62, cy, cx - 22, cy, { c: "#1a4fb0", ar: 1, w: 2.2 }) + tx(cx - 66, cy + 4, "F", { a: "end", i: 1, c: "#1a4fb0" });
     if (typeof opts.pull === "number") { const a = (th + opts.pull) * D2R; g += ln(cx + 18 * Math.cos(t), cy - 18 * Math.sin(t), cx + 70 * Math.cos(a), cy - 70 * Math.sin(a), { c: "#1a4fb0", ar: 1, w: 2.2 }) + tx(cx + 76 * Math.cos(a), cy - 76 * Math.sin(a), "T", { i: 1, c: "#1a4fb0", a: "start" }); }
+    // opts.spring (fraction of the ramp length, e.g. 0.28): a spring lying along the ramp from a stop near the bottom to that point
+    // (0.368 puts its end against the block)
+    if (typeof opts.spring === "number") {
+      const P = (f, up) => `${(x0 + f * len * Math.cos(t) - up * Math.sin(t)).toFixed(1)},${(y0 - f * len * Math.sin(t) - up * Math.cos(t)).toFixed(1)}`;
+      const s0 = 0.05, s1 = opts.spring, h = 11, n = 9, zz = [P(s0, h)];
+      for (let i = 1; i < 2 * n; i++) zz.push(P(s0 + (s1 - s0) * i / (2 * n), h + (i % 2 ? 6 : -6)));
+      zz.push(P(s1, h));
+      g += `<polyline points="${P(s0, 0)} ${P(s0, 24)}" fill="none" stroke="#000" stroke-width="4"/>` +
+        `<polyline points="${zz.join(" ")}" fill="none" stroke="#333" stroke-width="1.5" stroke-linejoin="round"/>` +
+        `<polyline points="${P(s1, h - 8)} ${P(s1, h + 8)}" fill="none" stroke="#333" stroke-width="2"/>`;
+    }
     return svg(g, 280, 180);
   }
 
@@ -64,10 +79,10 @@
         S.part(0, "Speed times " + n),
         L([`K = \\tfrac{1}{2}mv^2`, `K_2 = \\tfrac{1}{2}m(${n}v)^2 = ${n * n}\\left(\\tfrac{1}{2}mv^2\\right) = ${n * n}K_1`]),
         S.part(1, "Solve for the speed ratio"),
-        S.say("Write $v = \\sqrt{2K/m}$ for each ball and divide:"),
-        L([`\\dfrac{v_A}{v_B} = \\sqrt{\\dfrac{K_A}{K_B}\\cdot\\dfrac{m_B}{m_A}}`, `\\dfrac{v_A}{v_B} = \\sqrt{(${b})(${a})}`, `\\dfrac{v_A}{v_B} = ${sf(Math.sqrt(a * b))}`]),
+        S.say("Solve $K = \\tfrac{1}{2}mv^2$ for the speed (take the square root), write it for each ball, and divide:"),
+        L([`K = \\tfrac{1}{2}mv^2`, `v = \\sqrt{\\dfrac{2K}{m}}`, `\\dfrac{v_A}{v_B} = \\sqrt{\\dfrac{K_A}{K_B}\\cdot\\dfrac{m_B}{m_A}}`, `\\dfrac{v_A}{v_B} = \\sqrt{(${b})(${a})}`, `\\dfrac{v_A}{v_B} = ${sf(Math.sqrt(a * b))}`]),
         S.part(2, "Same kinetic energy"),
-        L([`\\tfrac{1}{2}m_c v_c^2 = \\tfrac{1}{2}m_p v_p^2`, `\\dfrac{v_c}{v_p} = \\sqrt{\\dfrac{m_p}{m_c}} = \\sqrt{${r}}`, `\\dfrac{v_c}{v_p} = ${sf(Math.sqrt(r))}`]),
+        L([`K = \\tfrac{1}{2}mv^2`, `\\tfrac{1}{2}m_c v_c^2 = \\tfrac{1}{2}m_p v_p^2`, `\\dfrac{v_c}{v_p} = \\sqrt{\\dfrac{m_p}{m_c}} = \\sqrt{${r}}`, `\\dfrac{v_c}{v_p} = ${sf(Math.sqrt(r))}`]),
       ],
     };
   }
@@ -80,7 +95,7 @@
     const Vms = V / 3.6, vc = Vms * Math.sqrt(M / m), h = vc * vc / (2 * G);
     return {
       title: "Kinetic Energy: Compare Objects",
-      intro: `(a) Calculate the kinetic energy of a ${mb} g bullet moving at ${vb} m/s and of a ${mr} kg runner moving at ${sf(vr)} m/s.<br>(b) A ${m} kg car and a ${M.toLocaleString()} kg truck have the same kinetic energy. The truck moves at ${V} km/h. Calculate the car's speed.<br>(c) From what height would the car have to fall from rest to reach that speed? Ignore air resistance.` + credit("9 and 10", "Ch. 9 Exercises 1 and 2, Ch. 10 Exercise 4"),
+      intro: `(a) Calculate the kinetic energy of ${an(mb)} ${mb} g bullet moving at ${vb} m/s and of ${an(mr)} ${mr} kg runner moving at ${sf(vr)} m/s.<br>(b) A ${m} kg car and a ${M.toLocaleString()} kg truck have the same kinetic energy. The truck moves at ${V} km/h. Calculate the car's speed.<br>(c) From what height would the car have to fall from rest to reach that speed? Ignore air resistance.` + credit("9 and 10", "Ch. 9 Exercises 1 and 2, Ch. 10 Exercise 4"),
       parts: [
         num("(a) Kinetic energy of the bullet", "K_b", U.J, Kb, { traps: [[0.5 * mb * vb * vb, "Convert grams to kilograms first."]] }),
         num("(a) Kinetic energy of the runner", "K_r", U.J, Kr),
@@ -88,14 +103,14 @@
         num("(c) Drop height", "h", U.m, h),
       ],
       steps: [
-        S.part(0, "Kinetic energies"),
-        L([`K_b = \\tfrac{1}{2}mv^2 = \\tfrac{1}{2}(${sf(mb / 1000)})(${vb})^2`, `K_b = ${q(Kb, U.J)}`]),
+        S.partL([0, 1], "a", "Kinetic energies"),
+        L([`K = \\tfrac{1}{2}mv^2`, `K_b = \\tfrac{1}{2}(${sf(mb / 1000)})(${vb})^2`, `K_b = ${q(Kb, U.J)}`]),
         L([`K_r = \\tfrac{1}{2}(${mr})(${sf(vr)})^2`, `K_r = ${q(Kr, U.J)}`]),
-        S.part(2, "Same kinetic energy"),
-        S.say(`Convert: ${V} km/h $= ${sf(Vms)}$ m/s. Set the two kinetic energies equal:`),
-        L([`K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}m v_c^2 = \\tfrac{1}{2}M V^2`, `v_c = V\\sqrt{\\dfrac{M}{m}}`, `v_c = (${sf(Vms)})\\sqrt{\\dfrac{${M}}{${m}}}`, `v_c = ${q(vc, U.ms)}`]),
-        S.part(3, "Drop height"),
-        S.say("Falling from rest, gravity does work $mgh$, which becomes kinetic energy:"),
+        S.partL(2, "b", "Same kinetic energy"),
+        S.say(`Convert: ${V} km/h $= ${sf(Vms)}$ m/s. The car and the truck are different objects, so write $K = \\tfrac{1}{2}mv^2$ for each and set them equal:`),
+        L([`K = \\tfrac{1}{2}mv^2`, `\\tfrac{1}{2}m v_c^2 = \\tfrac{1}{2}M V^2`, `v_c = V\\sqrt{\\dfrac{M}{m}}`, `v_c = (${sf(Vms)})\\sqrt{\\dfrac{${M}}{${m}}}`, `v_c = ${q(vc, U.ms)}`]),
+        S.partL(3, "c", "Drop height"),
+        S.say("Car–Earth system falling from rest, no outside work: the gravitational energy $mgh$ becomes kinetic energy:"),
         L([`K_i + U_i = K_f + U_f`, `mgh = \\tfrac{1}{2}mv_c^2`, `h = \\dfrac{v_c^2}{2g}`, `h = \\dfrac{(${sf(vc)})^2}{2(10)}`, `h = ${q(h, U.m)}`]),
       ],
     };
@@ -125,7 +140,7 @@
       const vi = Math.sqrt(2 * T * d / m);
       return {
         title: "Work: Rope Stops a Sliding Box",
-        intro: `A ${m} kg box slides across a frictionless floor. A rope pulling backward on it with a constant ${T} N brings it to rest in ${sf(d * 100)} cm. Calculate the work done by the rope and the box's speed when the rope first pulled.` + credit(9, "Exercise 5"),
+        intro: `A ${m} kg box slides across a floor with negligible friction. A rope pulling backward on it with a constant ${T} N brings it to rest in ${sf(d * 100)} cm. Calculate the work done by the rope and the box's speed when the rope first pulled.` + credit(9, "Exercise 5"),
         parts: [num("Work done by the rope", "W_T", U.J, -T * d, { traps: [[T * d, "The rope pulls opposite the motion, so its work is negative."]] }), num("Starting speed", "v_i", U.ms, vi)],
         steps: [
           S.part(0, "Work by the rope"),
@@ -200,23 +215,24 @@
   // Ch. 9 Ex. 18, 19: several forces do work
   function multiForceWork() {
     let T1, T2, a1, a2, f, d, m, W1, W2, Wf, Wn;
-    do {
-      T1 = pick([200, 250, 300, 400]); T2 = pick([150, 200, 300]); a1 = pick([20, 25, 30, 40]); a2 = pick([20, 30, 45]);
+    do {   // the ropes' sideways pulls cancel (T1 sin a1 = T2 sin a2, within 0.5%), so the crate really moves in a straight line
+      [T1, a1, T2, a2] = pick([[200, 30, 200, 30], [250, 20, 250, 20], [300, 25, 300, 25], [300, 37, 225, 53], [400, 37, 300, 53], [400, 30, 250, 53], [250, 37, 300, 30]]);
+      if (Math.random() < 0.5) [T1, a1, T2, a2] = [T2, a2, T1, a1];
       m = pick([60, 80, 100]); f = pick([150, 200, 250, 300]); d = pick([2.0, 3.0, 4.0]);
       W1 = T1 * d * cosd(a1); W2 = T2 * d * cosd(a2); Wf = -f * d; Wn = W1 + W2 + Wf;
     } while (Wn < 100);
     const v = Math.sqrt(2 * Wn / m);
     return {
       title: "Work: Several Forces on a Crate",
-      intro: `Two workers drag a ${m} kg crate ${sf(d)} m in a straight line across a level floor, starting from rest. Seen from above, rope 1 pulls with ${T1} N at ${a1}° to the left of the direction of motion and rope 2 pulls with ${T2} N at ${a2}° to the right of it. Kinetic friction on the crate is ${f} N.` + credit(9, "Exercises 18 and 19"),
+      intro: `Two workers drag ${an(m)} ${m} kg crate ${sf(d)} m in a straight line across a level floor, starting from rest. Seen from above, rope 1 pulls with ${T1} N at ${a1}° to the left of the direction of motion and rope 2 pulls with ${T2} N at ${a2}° to the right of it. Both ropes are horizontal, and their sideways pulls cancel. Kinetic friction on the crate is ${f} N.` + credit(9, "Exercises 18 and 19"),
       parts: [num("Work done by rope 1", "W_1", U.J, W1), num("Work done by rope 2", "W_2", U.J, W2), num("Work done by friction", "W_f", U.J, Wf, { traps: [[f * d, "Friction opposes the motion, so its work is negative."]] }), num("Crate's speed after " + sf(d) + " m", "v", U.ms, v)],
       steps: [
-        S.part(0, "Rope 1"), L([`W_1 = T_1 d\\cos\\theta_1 = (${T1})(${sf(d)})\\cos ${a1}^\\circ`, `W_1 = ${q(W1, U.J)}`]),
-        S.part(1, "Rope 2"), L([`W_2 = (${T2})(${sf(d)})\\cos ${a2}^\\circ`, `W_2 = ${q(W2, U.J)}`]),
-        S.part(2, "Friction"), L([`W_f = -fd = -(${f})(${sf(d)})`, `W_f = ${q(Wf, U.J)}`]),
+        S.part(0, "Rope 1"), S.say("Only the component of the rope's pull along the motion does work:"), L([`W_1 = \\vec T_1\\cdot\\Delta\\vec r = T_1 d\\cos\\theta_1`, `W_1 = (${T1})(${sf(d)})\\cos ${a1}^\\circ`, `W_1 = ${q(W1, U.J)}`]),
+        S.part(1, "Rope 2"), L([`W_2 = T_2 d\\cos\\theta_2`, `W_2 = (${T2})(${sf(d)})\\cos ${a2}^\\circ`, `W_2 = ${q(W2, U.J)}`]),
+        S.part(2, "Friction"), L([`W_f = -fd`, `W_f = -(${f})(${sf(d)})`, `W_f = ${q(Wf, U.J)}`]),
         S.part(3, "Speed"),
-        S.say("Gravity and the normal force are perpendicular to the motion and do no work. The net work equals the change in kinetic energy:"),
-        L([`W_{net} = W_1 + W_2 + W_f = ${q(Wn, U.J)}`, `W_{net} = \\tfrac{1}{2}mv^2 - 0`, `v = \\sqrt{\\dfrac{2(${sf(Wn)})}{${m}}}`, `v = ${q(v, U.ms)}`]),
+        S.say("Gravity and the normal force are perpendicular to the motion and do no work, and the sideways parts of the rope pulls cancel. The net work equals the change in kinetic energy:"),
+        L([`W_{net} = \\Delta K`, `W_1 + W_2 + W_f = \\tfrac{1}{2}mv^2 - 0`, `${sf(W1)} + ${pv(W2)} ${sf(Wf).replace("-", "- ")} = \\tfrac{1}{2}(${m})v^2`, `v = \\sqrt{\\dfrac{2(${sf(Wn)})}{${m}}}`, `v = ${q(v, U.ms)}`]),
       ],
     };
   }
@@ -260,7 +276,7 @@
     const W = K[i + 1] - K[i], F = K[j + 1] - K[j], v = Math.sqrt(2 * K[p] / m);
     return {
       title: "Work: Kinetic Energy Graph",
-      diagram: graph({ xs: [0, 1, 2, 3, 4], ys: [0, 2, 4, 6, 8, 10, 12], pts: K.map((k, x) => [x, k]), xLabel: "x (m)", yLabel: "K (J)", labels: K.map((k, x) => [x, k, names[x]]) }),
+      diagram: graph({ xs: [0, 1, 2, 3, 4], ys: [0, 2, 4, 6, 8, 10, 12], pts: K.map((k, x) => [x, k]), xLabel: "x (m)", yLabel: "K (J)", labels: K.map((k, x) => x === 0 ? [x, k, names[x], 10, K[1] > K[0] ? 23 : 0] : [x, k, names[x], 0, x < 4 && k < K[x - 1] && k < K[x + 1] ? 23 : 0]) }),   // "A" off the y-axis; labels away from the line (below a valley)
       intro: `The graph shows the kinetic energy of a ${sf(m)} kg cart as it moves along the $+x$ direction on a straight track.` + credit(9, "Exercise 8"),
       parts: [
         num(`Net work done on the cart from ${names[i]} to ${names[i + 1]}`, "W_{net}", U.J, W, { traps: [[-W, "Net work = final K minus initial K."]] }),
@@ -338,6 +354,16 @@
   // 3.3–3.4 Variable forces, springs, friction, conservative forces
   // =====================================================================
 
+  // K(x) = K0 + area under the piecewise-linear F from 0 to x, sampled every 1 cm: true if the object never stops (turns
+  // back) before x = 4 m. Starting from rest it also needs a forward force at x = 0 to get going.
+  const keepsMoving = (F, K0) => {
+    if (K0 === 0 && F[0] <= 0) return false;
+    const f = x => { const k = Math.min(F.length - 2, Math.floor(x)); return F[k] + (F[k + 1] - F[k]) * (x - k); };
+    let K = K0;
+    for (let i = 1; i <= 400; i++) { K += (f((i - 1) / 100) + f(i / 100)) / 2 * 0.01; if (K <= 0.01) return false; }
+    return true;
+  };
+
   // Ch. 9 Ex. 20, 21, 22: work from an F–x graph, then speed
   function fxGraph() {
     let F, m, v0, Ks;
@@ -346,7 +372,7 @@
       m = pick([0.5, 1.0, 2.0]); v0 = pick([0, 2.0, 4.0]);
       const W = x => F.slice(0, x + 1).reduce((s, f, k) => k === 0 ? 0 : s + (F[k - 1] + f) / 2, 0);
       Ks = [2, 4].map(x => 0.5 * m * v0 * v0 + W(x));
-    } while (Ks.some(k => k <= 0.5) || new Set(F).size < 3);
+    } while (Ks.some(k => k <= 0.5) || new Set(F).size < 3 || !keepsMoving(F, 0.5 * m * v0 * v0));
     const W2 = Ks[0] - 0.5 * m * v0 * v0, W4 = Ks[1] - 0.5 * m * v0 * v0, v4 = Math.sqrt(2 * Ks[1] / m);
     const pieces = F.slice(1).map((f, k) => `\\text{${k} to ${k + 1} m:}\\; \\dfrac{${pv(F[k])} + ${pv(f)}}{2}(1) = ${sf((F[k] + f) / 2)}\\text{ J}`);
     return {
@@ -513,7 +539,7 @@
       const Eth = m * G * h - 0.5 * m * vf * vf;
       return {
         title: "Friction: Thermal Energy on a Slide",
-        intro: `A ${m} kg child starts from rest at the top of a playground slide and slides ${sf(h)} m down to the bottom, reaching ${sf(vf)} m/s. Calculate the thermal energy produced in the child and slide.` + credit(9, "Exercise 35"),
+        intro: `A ${m} kg child starts from rest at the top of a playground slide and slides to the bottom, dropping ${sf(h)} m in height, and reaches ${sf(vf)} m/s. Calculate the thermal energy produced in the child and slide.` + credit(9, "Exercise 35"),
         parts: [num("Thermal energy produced", "\\Delta E_{th}", U.J, Eth)],
         steps: [S.say("Take the child, slide and Earth as the system. No outside work is done, so the energy that isn't kinetic at the bottom became thermal:"),
           L([`K_i + U_i = K_f + U_f + \\Delta E_{th}`, `mgh = \\tfrac{1}{2}mv^2 + \\Delta E_{th}`, `\\Delta E_{th} = (${m})(10)(${sf(h)}) - \\tfrac{1}{2}(${m})(${sf(vf)})^2`, `\\Delta E_{th} = ${q(Eth, U.J)}`])],
@@ -540,13 +566,15 @@
     return {
       title: "Friction: Pull a Crate Up a Ramp",
       diagram: incline(th, { pull: ph, label: "m" }),
-      intro: `A rope pulls a ${sf(m)} kg crate ${sf(d)} m up a ${th}° ramp, starting from rest. The rope pulls with ${T} N at ${ph}° above the ramp's surface. The coefficient of kinetic friction is ${sf(mu)}.` + credit(9, "Exercise 34"),
+      intro: `A rope pulls ${an(sf(m))} ${sf(m)} kg crate ${sf(d)} m up a ${th}° ramp, starting from rest. The rope pulls with ${T} N at ${ph}° above the ramp's surface. The coefficient of kinetic friction is ${sf(mu)}.` + credit(9, "Exercise 34"),
       parts: [num("Work done by the rope", "W_T", U.J, WT), num("Work done by gravity", "W_g", U.J, Wg), num("Thermal energy produced by friction", "\\Delta E_{th}", U.J, -Wf, { traps: [[mu * m * G * cosd(th) * d, "The rope pulls partly away from the ramp, which reduces the normal force."]] }), num("Speed after " + sf(d) + " m", "v", U.ms, v)],
       steps: [
-        S.part(0, "Rope"), L([`W_T = Td\\cos\\phi = (${T})(${sf(d)})\\cos ${ph}^\\circ = ${q(WT, U.J)}`]),
-        S.part(1, "Gravity"), L([`W_g = -mgd\\sin\\theta = -(${sf(m)})(10)(${sf(d)})\\sin ${th}^\\circ = ${q(Wg, U.J)}`]),
+        S.part(0, "Rope"), L([`W_T = Td\\cos\\phi`, `W_T = (${T})(${sf(d)})\\cos ${ph}^\\circ`, `W_T = ${q(WT, U.J)}`]),
+        S.part(1, "Gravity"), S.say("The crate rises $d\\sin\\theta$:"), L([`W_g = -mgd\\sin\\theta`, `W_g = -(${sf(m)})(10)(${sf(d)})\\sin ${th}^\\circ`, `W_g = ${q(Wg, U.J)}`]),
         S.part(2, "Friction"), S.say("No acceleration perpendicular to the ramp:"),
-        L([`F_N + T\\sin\\phi - mg\\cos\\theta = 0`, `F_N = ${q(FN, U.N)}`, `\\Delta E_{th} = \\mu_k F_N d = (${sf(mu)})(${sf(FN)})(${sf(d)}) = ${q(-Wf, U.J)}`]),
+        L([`\\Sigma F_\\perp = F_N + T\\sin\\phi - mg\\cos\\theta = 0`, `F_N = mg\\cos\\theta - T\\sin\\phi`, `F_N = (${sf(m)})(10)\\cos ${th}^\\circ - (${T})\\sin ${ph}^\\circ`, `F_N = ${q(FN, U.N)}`]),
+        S.say("Friction turns $f_k d$ into thermal energy:"),
+        L([`f_k = \\mu_k F_N`, `\\Delta E_{th} = \\mu_k F_N d`, `\\Delta E_{th} = (${sf(mu)})(${sf(FN)})(${sf(d)})`, `\\Delta E_{th} = ${q(-Wf, U.J)}`]),
         S.part(3, "Speed"), L([`W_{net} = \\Delta K`, `W_T + W_g - \\mu_k F_N d = \\tfrac{1}{2}mv^2`, `${sf(Wn)} = \\tfrac{1}{2}(${sf(m)})v^2`, `v = ${q(v, U.ms)}`]),
       ],
     };
@@ -570,11 +598,11 @@
       title: "Conservative Forces: Work Along Two Paths",
       diagram: dia,
       intro: `An object moves from A at the origin to B at (${a} m, ${b} m) while a force $\\vec{F} = ${F}$ acts on it, with $x$ and $y$ in meters. Path 1 goes along the $x$-axis and then straight up. Path 2 goes up the $y$-axis and then straight across.` + credit(10, "Exercises 35 and 36, Problems 63 and 64"),
-      parts: [num("Work along Path 1", "W_1", U.J, W1), num("Work along Path 2", "W_2", U.J, W2), choice("Is this force conservative?", ["Yes, the work is the same along both paths", "No, the work depends on the path", "Can't tell from two paths"], W1 === W2 ? 0 : 1)],
+      parts: [num("Work along Path 1", "W_1", U.J, W1), num("Work along Path 2", "W_2", U.J, W2), choice("What do your two results show about this force?", ["The work is the same along both paths, which is what a conservative force gives", "The work depends on the path, so the force is not conservative", "The work depends on the path, which is what a conservative force gives"], W1 === W2 ? 0 : 1)],
       steps: [S.say("On each straight piece, only the force component along the motion does work: $dW = F_x\\,dx + F_y\\,dy$."),
         S.part(0, "Path 1"), L([...s1, `W_1 = ${q(W1, U.J)}`]), S.part(1, "Path 2"), L([...s2, `W_2 = ${q(W2, U.J)}`]),
         S.part(2, W1 === W2 ? "Same work" : "Different work"),
-        S.say(W1 === W2 ? "The work is the same along both paths, as it must be for a conservative force. (Two paths can't prove it on their own, but this force passes every test; for a conservative force you can define a potential energy.)" : "The two paths give different work, so the force is not conservative: no potential energy can be defined for it.")],
+        S.say(W1 === W2 ? "The work is the same along both paths, which is what a conservative force gives: its work depends only on the start and end points. (Two paths alone can't prove a force is conservative, so the result only fits one. This force is in fact conservative, so a potential energy can be defined for it.)" : "The two paths give different work, so the force is not conservative: no potential energy can be defined for it.")],
     };
   }
 
@@ -582,6 +610,6 @@
   Object.assign(window.APC_PRACTICE3, {
     keRatios, keCompare, workRope, workSigns, dotWork, multiForceWork, liftWork, keGraph, angledPush, pileDriver,
     fxGraph, calcWork, hooke, springWork, thermal, inclinePull, pathWork,
-    _h: { ...H, L, G, credit, UU, cosd, sind, graph, curve, incline },
+    _h: { ...H, L, G, credit, UU, cosd, sind, graph, curve, incline, an },
   });
 })();

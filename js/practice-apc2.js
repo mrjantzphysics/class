@@ -10,7 +10,11 @@
   const P = {};
   const FIG = window.APC2_FIG;
   const word = f => ({ 0.5: "halved", 1: "unchanged", 2: "doubled", 3: "tripled", 4: "quadrupled" }[f]);
-  const blueArrow = (x1, y1, x2, y2, label, la = "start") => ln(x1, y1, x2, y2, { c: "#1a4fb0", ar: 1, w: 2.2 }) + (label ? tx(x2 + (la === "end" ? -4 : 4), y2 - 5, label, { a: la, i: 1, c: "#1a4fb0" }) : "");
+  // given forces are black arrows (practice-apc2-fig.js convention)
+  const fArrow = (x1, y1, x2, y2) => ln(x1, y1, x2, y2, { ar: 1, w: 2.2 });
+  // "a" or "an" before a number: an 8, an 11, an 18, an 80, an 800, an 8000, an 11000
+  const an = n => { const s = String(n); return /^8/.test(s) || /^(11|18)(\d{3})?(\.|$)/.test(s) ? "an" : "a"; };
+  const An = n => an(n) === "an" ? "An" : "A";
 
   // =====================================================================
   // 2.1–2.3 Systems, forces, and Newton's third law
@@ -22,7 +26,7 @@
     const cases = shuffle([[2, 1], [1, 2], [2, 2], [2, 0.5], [0.5, 1], [1, 0.5], [3, 1], [0.5, 2]]).slice(0, 3);
     return { title: "Second Law: How Acceleration Scales",
       intro: `A net force $F$ gives an object of mass $m$ an acceleration of ${a0} m/s². Calculate the new acceleration in each case.<br>` +
-        cases.map(([f, m], j) => `(${"abc"[j]}) The force is ${word(f)} and the mass is ${word(m)}.`).join("<br>") + credit(5, "Conceptual Questions 6–8 and Exercises 6, 7, 33, 34"),
+        cases.map(([f, m], j) => `(${"abc"[j]}) The force is ${word(f)} and the mass is ${word(m)}.`).join("<br>") + credit(5, "Conceptual Questions 6–8, Exercises 6, 7 and Problems 33, 34"),
       parts: cases.map(([f, m], j) => num(`(${"abc"[j]}) New acceleration`, "a", U.ms2, a0 * f / m, { traps: [[a0 * f * m, "Mass is in the denominator: more mass means less acceleration."]] })),
       steps: [L([`\\Sigma F = ma`, `a = \\dfrac{\\Sigma F}{m}`]), ...cases.flatMap(([f, m], j) => [S.part(j, `Force ${word(f)}, mass ${word(m)}`), L([`a_{new} = \\dfrac{(${sf(f)})F}{(${sf(m)})m} = ${sf(f / m)}\\left(\\dfrac{F}{m}\\right)`, `a_{new} = ${sf(f / m)}(${a0}) = ${q(a0 * f / m, U.ms2)}`])])] };
   };
@@ -34,7 +38,7 @@
     return { title: "Second Law: Reading an Acceleration–Force Graph",
       intro: `The graph shows the acceleration of an object as a function of the net force on it.<br>(a) Calculate the object's mass.<br>(b) Calculate the net force that would give it an acceleration of ${sf(aNew)} m/s².<br>(c) A second object has twice the mass. Calculate its acceleration when the net force is 4.0 N.` + credit(5, "Exercises 8, 9, 12–15"),
       diagram: graph({ xs: [0, 1, 2, 3, 4], ys, pts: [[0, 0], [4, aMax]], xLabel: "F (N)", yLabel: "a (m/s²)" }),
-      parts: [num("(a) Mass", "m", U.kg, m, { traps: [[1 / m, "The slope is $a/F = 1/m$, so the mass is the reciprocal of the slope."]] }), num("(b) Net force", "F", U.N, m * aNew), num("(c) Acceleration of the second object", "a", U.ms2, aMax / 2)],
+      parts: [num("(a) Mass", "m", U.kg, m, { traps: [[1 / m, "The slope is $\\tfrac{a}{F} = \\tfrac{1}{m}$, so the mass is the reciprocal of the slope."]] }), num("(b) Net force", "F", U.N, m * aNew), num("(c) Acceleration of the second object", "a", U.ms2, aMax / 2)],
       steps: [S.part(0, "Mass from the slope"), L([`\\Sigma F = ma`, `a = \\left(\\dfrac{1}{m}\\right)F`, `\\text{slope} = \\dfrac{1}{m} = \\dfrac{${sf(aMax)}\\text{ m/s}^2}{4.0\\text{ N}} = ${sf(aMax / 4)}\\text{ kg}^{-1}`, `m = \\dfrac{1}{${sf(aMax / 4)}} = ${q(m, U.kg)}`]),
         S.part(1, "Force for the new acceleration"), L([`\\Sigma F = ma`, `F = (${sf(m)})(${sf(aNew)}) = ${q(m * aNew, U.N)}`]),
         S.part(2, "Twice the mass"), L([`\\Sigma F = ma`, `a = \\dfrac{F}{2m} = \\dfrac{4.0}{${sf(2 * m)}} = ${q(aMax / 2, U.ms2)}`])] };
@@ -47,7 +51,7 @@
     const slope = Fs.reduce((s, F, i) => s + F * as[i], 0) / Fs.reduce((s, F) => s + F * F, 0);
     return { title: "Second Law: Mass From a Best-Fit Line",
       intro: `Students pull a cart with a force sensor and measure its acceleration.<table class="seq"><tr><th>Force (N)</th>${Fs.map(F => `<td>${F.toFixed(2)}</td>`).join("")}</tr><tr><th>Acceleration (m/s²)</th>${as.map(a => `<td>${a.toFixed(2)}</td>`).join("")}</tr></table>Graph acceleration versus force, include the point (0, 0), draw a best-fit line, and use its slope to calculate the cart's mass.` + credit(5, "Problem 41"),
-      parts: [num("Mass of the cart", "m", U.kg, 1 / slope, { tol: 0.06, traps: [[slope, "The slope of $a$ versus $F$ is $1/m$, not $m$."]] })],
+      parts: [num("Mass of the cart", "m", U.kg, 1 / slope, { tol: 0.06, traps: [[slope, "The slope of $a$ versus $F$ is $\\tfrac{1}{m}$, not $m$."]] })],
       steps: [S.say("Write Newton's second law in the form of the graph, $y = (\\text{slope})x$:"), L([`\\Sigma F = ma`, `a = \\left(\\dfrac{1}{m}\\right)F`, `\\text{slope} = \\dfrac{1}{m}`]),
         S.say("A best-fit line through the origin has a slope of about:"), L([`\\text{slope} \\approx ${sf(slope)}\\text{ kg}^{-1}`, `m = \\dfrac{1}{\\text{slope}} = \\dfrac{1}{${sf(slope)}}`, `m \\approx ${q(1 / slope, U.kg)}`]),
         S.say("Any answer within a few percent is fine; your best-fit line may differ a little.")] };
@@ -56,7 +60,7 @@
   // Ch. 5 CQ 9–14, P 53–57; Ch. 6 CQ 1, 2, 12; Ch. 7 CQ 2, 5–9: force concepts
   P.forceIdeas = () => {
     const bank = [
-      ["An object is at rest. Which statement must be true?", "The net force on it is zero", ["No forces act on it", "Only gravity acts on it", "The forces on it are all vertical"], "At rest for more than an instant means $a = 0$, so $\\Sigma F = ma = 0$. Forces can still act; they balance."],
+      ["An object remains at rest. Which statement must be true?", "The net force on it is zero", ["No forces act on it", "Only gravity acts on it", "The forces on it are all vertical"], "Staying at rest means $a = 0$, so $\\Sigma F = ma = 0$. Forces can still act; they balance."],
       ["A hockey puck slides at constant velocity across ice with negligible friction. What is the net force on it?", "Zero", ["A forward force equal to $mv$", "A forward force that slowly decreases", "Gravity, pointing down"], "Constant velocity means $a = 0$, so $\\Sigma F = 0$. Nothing is needed to keep it moving."],
       ["A book is pressed against a wall by a horizontal push and does not slide. The friction force on the book points", "up", ["down", "toward the wall", "away from the wall"], "Static friction balances gravity: $\\Sigma F_y = f_s - mg = 0$, so friction points up."],
       ["A ball is thrown straight up. At its highest point, its velocity is zero. Is it in equilibrium?", "No: gravity still acts, so $a = g$ downward", ["Yes: its velocity is zero", "Yes: no forces act at the top", "No: the throwing force still acts"], "Equilibrium means $\\Sigma F = 0$. At the top only gravity acts, so $a = g$ down."],
@@ -75,9 +79,9 @@
   // Ch. 7 Ex. 9; CQ 13; P 27: blocks in a row
   P.blocksInRow = () => {
     const m = [pick([1, 2]), pick([2, 3]), pick([3, 4, 5])], F = pick([12, 18, 24, 30]), M = m[0] + m[1] + m[2], a = F / M;
-    const dia = svg(floor(20, 270, 120) + box(70, 80, 46, 40, `${m[0]} kg`) + box(116, 80, 56, 40, `${m[1]} kg`) + box(172, 80, 66, 40, `${m[2]} kg`) + blueArrow(22, 100, 66, 100, "F", "end") + tx(93, 74, "1") + tx(144, 74, "2") + tx(205, 74, "3"), 280, 140);
+    const dia = svg(floor(20, 270, 120) + box(70, 80, 46, 40, `${m[0]} kg`) + box(116, 80, 56, 40, `${m[1]} kg`) + box(172, 80, 66, 40, `${m[2]} kg`) + fArrow(18, 100, 68, 100) + tx(42, 90, `${F} N`, { s: 12 }) + tx(93, 74, "1") + tx(144, 74, "2") + tx(205, 74, "3"), 280, 140);
     return { title: "Third Law: Blocks in a Row",
-      intro: `Three blocks sit in a row on a floor with negligible friction. A ${F} N horizontal force pushes block 1, as shown.` + credit(7, "Exercise 9"),
+      intro: `Three blocks sit in a row on a floor with negligible friction. ${An(F)} ${F} N horizontal force pushes block 1, as shown.` + credit(7, "Exercise 9"),
       diagram: dia,
       parts: [num("Acceleration", "a", U.ms2, a), num("Force of block 2 on block 3", "F_{2\\text{ on }3}", U.N, m[2] * a), num("Force of block 2 on block 1", "F_{2\\text{ on }1}", U.N, (m[1] + m[2]) * a, { traps: [[F, "Block 1 also needs some of the push for its own acceleration."]] })],
       steps: [S.say("Solve for acceleration: use the whole system. The contact forces between blocks are internal and cancel."), L([`\\Sigma F_x = (m_1 + m_2 + m_3)a`, `F = (m_1 + m_2 + m_3)a`, `a = \\dfrac{F}{m_1 + m_2 + m_3} = \\dfrac{${F}}{${M}}`, `a = ${q(a, U.ms2)}`]),
@@ -92,7 +96,7 @@
     return { title: "Third Law: A Car Pushes a Truck", diagram: FIG.carTruck(`${mc_} kg`, `${mt} kg`, "rolling friction negligible"),
       intro: `A ${mc_} kg car pushes a ${mt} kg truck whose engine is off. The car's drive wheels push back on the ground with a ${F} N horizontal force. Ignore rolling friction.` + credit(7, "Exercise 8 and Conceptual Question 7"),
       parts: [num("Acceleration", "a", U.ms2, a), num("Force of the car on the truck", "F_{CT}", U.N, mt * a, { traps: [[F, "The ground's push is shared: the truck only needs enough force for its own acceleration."]] }), num("Force of the truck on the car", "F_{TC}", U.N, mt * a)],
-      steps: [S.say("By the third law, the ground pushes forward on the car's wheels with 'F' = " + F + " N. Use the car and truck as one system; the forces between them are internal.".replace("'F'", "$F$")), L([`\\Sigma F_x = (m_c + m_t)a`, `F = (m_c + m_t)a`, `a = \\dfrac{${F}}{${mc_ + mt}} = ${q(a, U.ms2)}`]),
+      steps: [S.say(`By the third law, the ground pushes forward on the car's wheels with $F = ${F}$ N. Use the car and truck as one system; the forces between them are internal.`), L([`\\Sigma F_x = (m_c + m_t)a`, `F = (m_c + m_t)a`, `a = \\dfrac{${F}}{${mc_ + mt}} = ${q(a, U.ms2)}`]),
         S.say("Truck alone: the car's push is the only horizontal force."), L([`\\Sigma F_x = m_t a`, `F_{CT} = (${mt})(${sf(a)}) = ${q(mt * a, U.N)}`]), S.say("The truck pushes back on the car with the same magnitude (third-law pair).")] };
   };
 
@@ -101,9 +105,9 @@
     const ma = pick([60, 75, 80]), ms = pick([400, 500, 640, 800]), F = pick([50, 80, 100]), t1 = pick([0.5, 1.0]), T = pick([30, 60]);
     const aa = F / ma, as = F / ms, arel = aa + as, x = 0.5 * arel * t1 * t1 + arel * t1 * (T - t1);
     return { title: "Third Law: Pushing Off in Space", diagram: FIG.astronaut(`${ma} kg`, `${ms} kg`),
-      intro: `A ${ma} kg astronaut floating at rest pushes a ${ms} kg satellite, also at rest, with a ${F} N force for ${sf(t1)} s. How far apart are they ${T} s after the push begins?` + credit(7, "Exercise 13"),
+      intro: `${An(ma)} ${ma} kg astronaut floating at rest pushes ${an(ms)} ${ms} kg satellite, also at rest, with ${an(F)} ${F} N force for ${sf(t1)} s. How far apart are they ${T} s after the push begins?` + credit(7, "Exercise 13"),
       parts: [num("Astronaut's acceleration during the push", "a_A", U.ms2, aa), num("Satellite's acceleration during the push", "a_S", U.ms2, as), num("Separation", "d", U.m, x)],
-      steps: [S.say("Third law: the satellite pushes back on the astronaut with the same 'F'.".replace("'F'", "$F$")), L([`\\Sigma F = ma`, `a_A = \\dfrac{F}{m_A} = \\dfrac{${F}}{${ma}} = ${q(aa, U.ms2)}`, `a_S = \\dfrac{F}{m_S} = \\dfrac{${F}}{${ms}} = ${q(as, U.ms2)}`]),
+      steps: [S.say("Third law: the satellite pushes back on the astronaut with the same force $F$."), L([`\\Sigma F = ma`, `a_A = \\dfrac{F}{m_A} = \\dfrac{${F}}{${ma}} = ${q(aa, U.ms2)}`, `a_S = \\dfrac{F}{m_S} = \\dfrac{${F}}{${ms}} = ${q(as, U.ms2)}`]),
         S.say("They move apart, so their separation grows with acceleration $a_A + a_S$ during the push, then at a constant rate:"), L([`v_{rel} = (a_A + a_S)t_1 = (${sf(arel)})(${sf(t1)}) = ${q(arel * t1, U.ms)}`, `d = \\tfrac{1}{2}(a_A + a_S)t_1^2 + v_{rel}(T - t_1)`, `d = \\tfrac{1}{2}(${sf(arel)})(${sf(t1)})^2 + (${sf(arel * t1)})(${sf(T - t1)})`, `d = ${q(x, U.m)}`])] };
   };
 
@@ -120,20 +124,20 @@
 
   // Ch. 7 Ex. 12, 18; Ch. 7 P 28: a cable with mass
   P.cableMass = () => {
-    const mb = pick([10, 20, 25]), F = pick([60, 100, 120]), v = pick([3, 4]), d = pick([2, 3, 4]);
-    const a = v * v / (2 * d), mc_ = F / a - mb;
-    if (mc_ <= 0.5) return P.cableMass();
+    // a light steel cable (1–4 kg) dragging a 10–25 kg block; (v, d) pairs give a = 1.5, 2, 3 or 4 m/s²
+    const mb = pick([10, 20, 25]), mc_ = pick([1, 2, 3, 4]), [v, d] = pick([[3, 3], [2, 1], [4, 4], [3, 1.5], [4, 2]]);
+    const a = v * v / (2 * d), F = (mb + mc_) * a;
     return { title: "Third Law: A Cable With Mass", diagram: FIG.cableBlock(`${mb} kg`, `${F} N`),
-      intro: `A steel cable drags a ${mb} kg block across a floor with negligible friction. A ${F} N horizontal force pulls the front of the cable. Starting from rest, the block reaches ${v} m/s after moving ${d} m.` + credit(7, "Exercises 12 and 18"),
+      intro: `A steel cable drags a ${mb} kg block across a floor with negligible friction. ${An(F)} ${F} N horizontal force pulls the front of the cable. Starting from rest, the block reaches ${v} m/s after moving ${sf(d)} m.` + credit(7, "Exercises 12 and 18"),
       parts: [num("Acceleration", "a", U.ms2, a), num("Mass of the cable", "m_c", U.kg, mc_), num("Tension where the cable meets the block", "T", U.N, mb * a)],
-      steps: [S.say("Kinematics for the block (constant force, so constant acceleration):"), L([`v_f^2 = v_i^2 + 2a(x_f - x_i)`, `a = \\dfrac{v_f^2}{2d} = \\dfrac{${v}^2}{2(${d})} = ${q(a, U.ms2)}`]),
+      steps: [S.say("Kinematics for the block (constant force, so constant acceleration):"), L([`v_f^2 = v_i^2 + 2a(x_f - x_i)`, `a = \\dfrac{v_f^2}{2d} = \\dfrac{${v}^2}{2(${sf(d)})} = ${q(a, U.ms2)}`]),
         S.say("Cable and block as one system:"), L([`\\Sigma F_x = (m_c + m_b)a`, `m_c = \\dfrac{F}{a} - m_b = \\dfrac{${F}}{${sf(a)}} - ${mb}`, `m_c = ${q(mc_, U.kg)}`]),
         S.say("Block alone: the cable's pull is the only horizontal force."), L([`\\Sigma F_x = m_b a`, `T = (${mb})(${sf(a)}) = ${q(mb * a, U.N)}`])] };
   };
 
   // Ch. 7 Ex. 11, 15: friction is the forward force
   P.sprinter = () => {
-    const m = pick([55, 60, 70]), v = pick([2.0, 3.0, 4.0]), t = pick([0.25, 0.40, 0.50]), f = pick([0.5, 0.6, 2 / 3]), mu = pick([0.8, 1.0]);
+    const m = pick([55, 60, 70]), v = pick([2.0, 3.0, 4.0]), t = pick([0.50, 0.60, 0.80]), f = pick([0.5, 0.6, 2 / 3]), mu = pick([0.8, 1.0]);
     return { title: "Third Law: Friction Pushes You Forward",
       intro: `(a) A ${m} kg sprinter goes from rest to ${sf(v)} m/s in ${sf(t)} s. Calculate the friction force from the track on the sprinter.<br>(b) The drive wheels of a car carry ${f === 2 / 3 ? "two-thirds" : sf(f * 100) + "%"} of its weight. The coefficient of static friction between the tires and the road is ${sf(mu)}. Calculate the car's largest possible acceleration.` + credit(7, "Exercises 11 and 15"),
       parts: [num("(a) Friction force", "f_s", U.N, m * v / t), num("(b) Largest acceleration", "a_{max}", U.ms2, f * mu * G, { traps: [[mu * G, "Only the drive wheels push; they carry part of the weight."]] })],
@@ -148,7 +152,13 @@
   // Ch. 6 Ex. 1, 2: a ring held by three ropes
   P.ringRopes = () => {
     const T1 = pick([30, 40, 50, 60]), T2 = pick([40, 50, 80, 90]), T3 = Math.hypot(T1, T2), th = Math.atan2(T2, T1) / D2R;
-    const dia = svg(tx(140, 150, "") + `<circle cx="140" cy="90" r="9" fill="none" stroke="#000" stroke-width="2"/>` + blueArrow(131, 90, 50, 90, "T₁", "end") + blueArrow(140, 81, 140, 15, "T₂") + ln(149, 96, 220, 145, { d: 1 }) + tx(222, 160, "T₃ ?", { i: 1 }), 280, 170);
+    // drawn to the numbers: arrow lengths proportional to T1 and T2, rope 3 (dashed, unknown) along its true direction
+    const k = 72 / Math.max(T1, T2), cx = 140, cy = 100, rr = 9, c3 = Math.cos(th * D2R), s3 = Math.sin(th * D2R), L3 = 72;
+    const e3 = [cx + (rr + L3) * c3, cy + (rr + L3) * s3];
+    const dia = svg(`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="#000" stroke-width="2"/>` +
+      fArrow(cx - rr, cy, cx - rr - k * T1, cy) + tx(cx - rr - k * T1 - 8, cy + 4, `${FIG.it("T")}₁ = ${T1} N`, { a: "end", s: 12 }) +
+      fArrow(cx, cy - rr, cx, cy - rr - k * T2) + tx(cx + 8, cy - rr - k * T2 / 2 + 4, `${FIG.it("T")}₂ = ${T2} N`, { a: "start", s: 12 }) +
+      ln(cx + rr * c3, cy + rr * s3, e3[0], e3[1], { d: 1 }) + tx(e3[0] + 6, e3[1] + 10, `${FIG.it("T")}₃ = ?`, { a: "start", s: 12 }), 280, 190);
     return { title: "First Law: A Ring Held by Three Ropes",
       intro: `A ring is held at rest by three ropes. Rope 1 pulls left with ${T1} N and rope 2 pulls straight up with ${T2} N. Calculate the magnitude of the tension in rope 3 and its angle below the horizontal.` + credit(6, "Exercises 1 and 2"),
       diagram: dia,
@@ -160,8 +170,11 @@
   P.speakerCables = () => {
     const m = pick([10, 20, 25, 30]), [h, Lc] = pick([[1.5, 2.5], [2.0, 3.0], [1.2, 2.0], [2.4, 3.0]]);
     const T = m * G * Lc / (2 * h), phi = Math.acos(h / Lc) / D2R;
-    const dx = 110 * Math.sqrt(1 - (h / Lc) ** 2), dy = 110 * h / Lc;
-    const dia = svg(ln(20, 20, 260, 20, { w: 2 }) + ln(140 - dx, 20, 140, 20 + dy) + ln(140 + dx, 20, 140, 20 + dy) + box(122, 20 + dy, 36, 26, "") + ln(140, 20, 140, 20 + dy, { d: 1, c: "#888" }) + tx(146, 20 + dy / 2, `${sf(h)} m`, { a: "start", s: 11 }) + tx(140 - dx / 2 - 8, 14 + dy / 2, `${sf(Lc)} m`, { a: "end", s: 11 }), 280, 50 + dy);
+    const sc = 100, dx = sc * Math.sqrt(1 - (h / Lc) ** 2), dy = sc * h / Lc, yk = 20 + dy, xd = 140 - dx - 16;   // knot at (140, yk)
+    const ux = dx / sc, uy = dy / sc;                                                                                // unit vector along a cable
+    const dia = svg(FIG.ceiling(20, 260, 20) + ln(140 - dx, 20, 140, yk) + ln(140 + dx, 20, 140, yk) + box(122, yk, 36, 26, "") +
+      tx(140 + dx / 2 + 10 * uy + 2, 20 + dy / 2 + 10 * ux + 6, `${sf(Lc)} m`, { a: "start", s: 11 }) +
+      ln(122, yk, xd - 4, yk, { d: 1, w: 1, c: "#888" }) + FIG.dim(xd, 20, xd, yk, `${sf(h)} m`, { lx: xd - 8, ly: 20 + dy / 2 + 4, a: "end" }), 280, 50 + dy);
     return { title: "First Law: Hanging From Two Cables",
       intro: `A ${m} kg speaker hangs at rest ${sf(h)} m below the ceiling from two ${sf(Lc)} m cables attached to the ceiling on either side, as shown. Calculate the tension in each cable.` + credit(6, "Exercise 4 and Problem 39"),
       diagram: dia,
@@ -174,6 +187,7 @@
   P.componentAccel = () => {
     const m = pick([2, 4, 5]), F1 = pick([5, 10, 20]), th = pick([30, 37, 53, 60]), F2 = pick([2, 3, 4]), F3 = pick([2, 3, 5]);
     const Fx = F1 * cosd(th) - F2, Fy = F1 * sind(th) - F3;
+    if (Math.abs(Fx) < 1 || Math.abs(Fy) < 1) return P.componentAccel();   // avoid components that are zero or nearly zero
     return { title: "Second Law: Acceleration Components", diagram: FIG.vectors([[th, 75, `${F1} N`], [180, 50, `${F2} N`], [270, 50, `${F3} N`]], "top view"),
       intro: `Three forces act on a ${m} kg object in a horizontal plane (viewed from above): ${F1} N at ${th}° above the $+x$-axis, ${F2} N in the $-x$ direction, and ${F3} N in the $-y$ direction. Calculate the components of its acceleration.` + credit(6, "Exercises 8 and 9"),
       parts: [num("$x$-component", "a_x", U.ms2, Fx / m), num("$y$-component", "a_y", U.ms2, Fy / m)],
@@ -183,7 +197,7 @@
   // Ch. 6 Ex. 10: net force from a velocity–time graph
   P.vtToForce = () => {
     const m = pick([2, 3, 4]), v1 = pick([4, 6, 8]), v2 = v1 + pick([2, 4]);
-    const vmax = Math.ceil(v2 / 2) * 2, ys = [0, vmax / 4, vmax / 2, 3 * vmax / 4, vmax];
+    const ys = Array.from({ length: v2 / 2 + 1 }, (_, k) => 2 * k);   // v1 and v2 are even, so both land on gridlines
     const s1 = v1 / 2, s2 = (v2 - v1) / 4;
     return { title: "Second Law: Net Force From a Velocity Graph",
       intro: `The graph shows the velocity of a ${m} kg object moving in a straight line. Calculate the net force on it at $t = 1$ s, $t = 4$ s, and $t = 7$ s.` + credit(6, "Exercise 10"),
@@ -231,12 +245,12 @@
   // Ch. 6 Ex. 21, 22: rocket thrust
   P.rocketThrust = () => {
     const M = pick([20000, 25000, 30000]), a0 = pick([2, 4, 5]), a2 = a0 + pick([2, 4]);
-    const Fth = M * (G + a0), m2 = Fth / (G + a2);
+    const Fth = M * (G + a0), m2 = Fth / (G + a2), m2r = Math.round(m2 / 10) * 10;   // m2 to the nearest 10 kg (4 s.f.) so the subtraction shows consistent numbers
     return { title: "Second Law: Rocket Thrust",
       intro: `A ${M.toLocaleString()} kg rocket lifts off with a constant upward thrust of ${sf(Fth / 1000)} kN. Ignore air resistance.<br>(a) Calculate its initial acceleration.<br>(b) Later its acceleration is ${a2} m/s². Calculate the mass of fuel it has burned.` + credit(6, "Exercises 21 and 22"),
       parts: [num("(a) Initial acceleration", "a", U.ms2, a0, { traps: [[Fth / M, "Gravity also acts on the rocket."]] }), num("(b) Fuel burned", "\\Delta m", U.kg, M - m2)],
       steps: [S.part(0, "Lift-off"), L([`\\Sigma F_y = ma`, `F_{th} - Mg = Ma`, `a = \\dfrac{F_{th} - Mg}{M} = \\dfrac{${sf(Fth)} - ${sf(M * G)}}{${M}} = ${q(a0, U.ms2)}`]),
-        S.part(1, "Later"), L([`\\Sigma F_y = ma`, `F_{th} - mg = ma`, `m = \\dfrac{F_{th}}{g + a} = \\dfrac{${sf(Fth)}}{10 + ${a2}} = ${q(m2, U.kg)}`, `\\Delta m = ${M} - ${sf(m2)} = ${q(M - m2, U.kg)}`])] };
+        S.part(1, "Later"), L([`\\Sigma F_y = ma`, `F_{th} - mg = ma`, `m = \\dfrac{F_{th}}{g + a} = \\dfrac{${sf(Fth)}}{10 + ${a2}} = ${m2r}\\text{ kg}`, `\\Delta m = M - m`, `\\Delta m = ${M} - ${m2r} = ${M - m2r}\\text{ kg}`])] };
   };
 
   // Ch. 6 Ex. 16; P 61: force from a position function
@@ -258,9 +272,9 @@
       intro: `A ${m} kg object starts from rest on a surface with negligible friction. A horizontal force $F = F_0\\left(1 - \\dfrac{t}{T}\\right)$ acts on it from $t = 0$ to $t = T$, where $F_0 = ${F0}$ N and $T = ${T}$ s. Calculate its speed and how far it has moved at $t = T$.` + credit(6, "Problems 62–64"),
       parts: [num("Speed at $t = T$", "v", U.ms, v, { traps: [[F0 * T / m, "The force fades to zero, so it is not $F_0$ the whole time."]] }), num("Distance at $t = T$", "x", U.m, x)],
       steps: [S.say("Start from Newton's second law to get the acceleration as a function of time:"), L([`\\Sigma F = ma`, `a = \\dfrac{F}{m} = \\dfrac{F_0}{m}\\left(1 - \\dfrac{t}{T}\\right)`]),
-        S.say("Acceleration is $\\dfrac{dv}{dt}$, so the velocity is the integral of $a(t)$. It starts from rest, so integrate from 0:"), L([`v = \\displaystyle\\int_0^t \\dfrac{F_0}{m}\\left(1 - \\dfrac{t}{T}\\right)dt`, `v = \\dfrac{F_0}{m}\\left(t - \\dfrac{t^2}{2T}\\right)`]),
+        S.say("Acceleration is $\\dfrac{dv}{dt}$, so the velocity is the integral of $a(t)$. It starts from rest, so integrate from 0 to $t$ ($t'$ is the integration variable):"), L([`v = \\displaystyle\\int_0^t \\dfrac{F_0}{m}\\left(1 - \\dfrac{t'}{T}\\right)dt'`, `v = \\dfrac{F_0}{m}\\left(t - \\dfrac{t^2}{2T}\\right)`]),
         S.say("Evaluate at $t = T$:"), L([`v(T) = \\dfrac{F_0}{m}\\left(T - \\dfrac{T}{2}\\right) = \\dfrac{F_0 T}{2m}`, `v(T) = \\dfrac{(${F0})(${T})}{2(${m})} = ${q(v, U.ms)}`]),
-        S.say("Velocity is $\\dfrac{dx}{dt}$, so the distance is the integral of $v(t)$, again starting from 0:"), L([`x = \\displaystyle\\int_0^t \\dfrac{F_0}{m}\\left(t - \\dfrac{t^2}{2T}\\right)dt = \\dfrac{F_0}{m}\\left(\\dfrac{t^2}{2} - \\dfrac{t^3}{6T}\\right)`, `x(T) = \\dfrac{F_0}{m}\\left(\\dfrac{T^2}{2} - \\dfrac{T^2}{6}\\right) = \\dfrac{F_0 T^2}{3m}`, `x(T) = \\dfrac{(${F0})(${T})^2}{3(${m})} = ${q(x, U.m)}`])] };
+        S.say("Velocity is $\\dfrac{dx}{dt}$, so the distance is the integral of $v(t)$, again starting from 0:"), L([`x = \\displaystyle\\int_0^t \\dfrac{F_0}{m}\\left(t' - \\dfrac{t'^2}{2T}\\right)dt'`, `x = \\dfrac{F_0}{m}\\left(\\dfrac{t^2}{2} - \\dfrac{t^3}{6T}\\right)`, `x(T) = \\dfrac{F_0}{m}\\left(\\dfrac{T^2}{2} - \\dfrac{T^2}{6}\\right) = \\dfrac{F_0 T^2}{3m}`, `x(T) = \\dfrac{(${F0})(${T})^2}{3(${m})} = ${q(x, U.m)}`])] };
   };
 
   // Ch. 6 P 42, 46; Ch. 7 P 31: stopping force over a distance
@@ -268,9 +282,10 @@
     const m = pick([60, 70, 80]), v = pick([12, 15, 20]), d1 = pick([0.8, 1.0, 1.2]), d2 = pick([0.005, 0.01]);
     const F = d => m * v * v / (2 * d);
     return { title: "Second Law: Stopping Force",
-      intro: `A ${m} kg car passenger moving at ${v} m/s stops in a crash. Calculate the average net force on the passenger if (a) a seat belt and airbag stop the passenger over ${sf(d1)} m, and (b) the dashboard stops the passenger over ${sf(d2 * 1000)} mm.` + credit(6, "Problems 42, 46 and Ch. 7, Problem 31"),
+      intro: `${An(m)} ${m} kg car passenger moving at ${v} m/s stops in a crash. Calculate the average net force on the passenger if (a) a seat belt and airbag stop the passenger over ${sf(d1)} m, and (b) the dashboard stops the passenger over ${sf(d2 * 1000)} mm.` + credit(6, "Problems 42, 46 and Ch. 7, Problem 31"),
       parts: [num("(a) Average force over " + sf(d1) + " m", "F", U.N, F(d1)), num("(b) Average force over " + sf(d2 * 1000) + " mm", "F", U.N, F(d2))],
-      steps: [S.say("Find the (average) acceleration from kinematics, then use Newton's second law."), L([`v_f^2 = v_i^2 + 2a(x_f - x_i)`, `0 = v^2 + 2ad`, `a = -\\dfrac{v^2}{2d}`, `\\Sigma F = ma`, `F = \\dfrac{mv^2}{2d}`]),
+      steps: [S.say("Find the (average) acceleration from kinematics, then use Newton's second law."), L([`v_f^2 = v_i^2 + 2a(x_f - x_i)`, `0 = v^2 + 2ad`, `a = -\\dfrac{v^2}{2d}`, `\\Sigma F = ma`, `\\Sigma F = -\\dfrac{mv^2}{2d}`]),
+        S.say("The minus sign only says the force points backward, opposite the motion. The question asks for the size of the force, so drop the sign:"), L([`F = \\dfrac{mv^2}{2d}`]),
         S.part(0, "Seat belt"), L([`F = \\dfrac{(${m})(${v})^2}{2(${sf(d1)})} = ${q(F(d1), U.N)}`]), S.part(1, "Dashboard"), L([`F = \\dfrac{(${m})(${v})^2}{2(${sf(d2)})} = ${q(F(d2), U.N)}`])] };
   };
 
@@ -313,7 +328,7 @@
     const m1 = pick([1, 2, 3]), m2 = pick([5, 8, 10]), th = pick([20, 30, 37]);
     const a = G * Math.tan(th * D2R), F = (m1 + m2) * a;
     return { title: "Second Law: Pushing a Wedge", diagram: FIG.wedge(th, `${m1} kg`, `${m2} kg`),
-      intro: `A ${m1} kg block sits on the ${th}° face of a ${m2} kg wedge. All surfaces have negligible friction. A horizontal force pushes the wedge so that the block stays at rest relative to the wedge. Calculate the acceleration and the force.` + credit(7, "Problem 49"),
+      intro: `A ${m1} kg block sits on the ${th}° face of ${an(m2)} ${m2} kg wedge. All surfaces have negligible friction. A horizontal force pushes the wedge so that the block stays at rest relative to the wedge. Calculate the acceleration and the force.` + credit(7, "Problem 49"),
       parts: [num("Acceleration", "a", U.ms2, a), num("Pushing force", "F", U.N, F, { traps: [[m1 * a, "The push accelerates the wedge too."]] })],
       steps: [S.say("Block alone: only gravity and the normal force act. It has no vertical acceleration and moves with the wedge's horizontal acceleration."), L([`\\Sigma F_y = F_N\\cos\\theta - m_1 g = 0`, `\\Sigma F_x = F_N\\sin\\theta = m_1 a`, `\\dfrac{F_N\\sin\\theta}{F_N\\cos\\theta} = \\dfrac{m_1 a}{m_1 g}`, `a = g\\tan\\theta = (10)\\tan ${th}^\\circ = ${q(a, U.ms2)}`]),
         S.say("Block and wedge as one system:"), L([`\\Sigma F_x = (m_1 + m_2)a`, `F = (${m1 + m2})(${sf(a)}) = ${q(F, U.N)}`])] };

@@ -25,6 +25,27 @@
   const sgn = v => (v < 0 ? "-" : "");
   const pv = v => (v < 0 ? `(${sf(v)})` : sf(v));   // a signed value inside a product
   const dirLR = v => (v >= 0 ? "to the right" : "to the left");
+  // "a" or "an" before a number as it is read aloud: an 8 kg, an 11 m, an 18 N, an 80 kg, an 800 g (but a 1800 kg)
+  const an = x => { const i = String(x).replace(/^[-−]/, "").split(".")[0]; return /^8/.test(i) || ((i.length === 2 || i.length === 5) && /^1[18]/.test(i)) ? "an" : "a"; };
+  const An = x => an(x) === "an" ? "An" : "A";
+  // Physical-consistency checks (Riley 12-18 review). Every collision generator redraws until these hold.
+  // collOK: bodies on a line, listed rear (−) to front (+); ms masses, vi / vf velocities (or [vx, vy] pairs for 2-D, energy check only).
+  //   Non-explosive (default): K_f ≤ K_i. On a line: the rear body was closing in (vi[k] > vi[k + 1]) and does not pass
+  //   through the front one (vf[k] ≤ vf[k + 1]); o.pass = true when the rear body is meant to go through (a bullet), so it must end up at least as fast.
+  const KE = (ms, vs) => ms.reduce((s, m, i) => s + 0.5 * m * (Array.isArray(vs[i]) ? vs[i][0] * vs[i][0] + vs[i][1] * vs[i][1] : vs[i] * vs[i]), 0);
+  const collOK = (ms, vi, vf, o = {}) => {
+    const Ki = KE(ms, vi), Kf = KE(ms, vf), tol = 1e-9 * Math.max(1, Ki);
+    if (![Ki, Kf].every(isFinite)) return false;
+    if (!o.explosive && Kf > Ki + tol) return false;
+    if (Array.isArray(vi[0]) || o.line === false) return true;
+    for (let k = 0; k + 1 < ms.length; k++) {
+      if (!o.explosive && !(vi[k] > vi[k + 1])) return false;
+      if (o.pass ? vf[k] < vf[k + 1] - 1e-9 : vf[k] > vf[k + 1] + 1e-9) return false;
+    }
+    return true;
+  };
+  // bounceOK: a body hits something fixed (wall, floor, bumper): it must reverse and leave no faster than it came in
+  const bounceOK = (vi, vf) => vi * vf < 0 && Math.abs(vf) <= Math.abs(vi) + 1e-9;
 
   // ---------- small svg helpers ----------
   const svg = (body, w = 280, h = 185) => `<svg class="pdiagram" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
@@ -38,9 +59,9 @@
   const floor = (x1, x2, y) => ln(x1, y, x2, y) + Array.from({ length: Math.floor((x2 - x1) / 12) }, (_, k) => ln(x1 + 6 + k * 12, y, x1 + k * 12, y + 6, { w: 1 })).join("");
   const vel = (x, y, dx, label, o = {}) => ln(x, y, x + dx, y, { c: "#1a4fb0", ar: 1, w: 2 }) + (label ? tx(x + dx / 2, y - 6, label, { c: "#1a4fb0", s: 11, ...o }) : "");
   // force-time graph from points [[t, F], ...] (t in the given unit); F ticks at fks, t ticks at tks
-  function ftGraph({ pts, tks, fks, tUnit = "ms", fLabel = "F (N)", fmax = null }) {
+  function ftGraph({ pts, tks, fks, tUnit = "ms", fLabel = "F (N)", fmax = null, tPad = 1.08 }) {   // tPad: extra room past the last time, so a shape ending there clears the "t" label
     const ox = 48, bot = 162, top = 24, wpx = 205;
-    const tMax = Math.max(...tks, ...pts.map(p => p[0])) * 1.08;
+    const tMax = Math.max(...tks, ...pts.map(p => p[0])) * tPad;
     const vals = [...fks.filter(v => typeof v === "number"), ...pts.map(p => p[1])];
     const fTop = Math.max(0, ...vals) * 1.15, fLo = Math.min(0, ...vals) * 1.15, span = (fTop - fLo) || 1;
     const X = t => ox + t / tMax * wpx, YY = f => top + (fTop - f) / span * (bot - top), y0 = YY(0);
@@ -55,14 +76,21 @@
   }
   // momentum "arrow" pictures for 2-D problems: arrows from a dot, labels at the tips
   function arrows2D(list, opts = {}) {
-    const cx = opts.cx || 140, cy = opts.cy || 95, R = opts.R || 70;
+    const cx = opts.cx || 140, cy = opts.cy || 95, R = opts.R || 70, W = 280;
+    // opts.fit: keep long tip labels inside the picture (estimated width) by moving them above the arrow, inside the edge
+    const wid = s => 5.8 * String(s).replace(/<[^>]+>/g, "").length;
     const big = Math.max(...list.map(a => a.len || 1));
     return svg(ln(cx - 110, cy, cx + 110, cy, { w: 0.7, c: "#999" }) + ln(cx, cy - 85, cx, cy + 85, { w: 0.7, c: "#999" }) +
       tx(cx + 108, cy + 16, "E", { a: "start", s: 11 }) + tx(cx - 6, cy - 76, "N", { a: "end", s: 11 }) +
       list.map(a => { const r = (a.len || 1) / big * R, th = a.deg * D2R, x2 = cx + r * Math.cos(th), y2 = cy - r * Math.sin(th);
         const co = Math.cos(th), vert = Math.abs(co) <= 0.3, an = vert || co > 0 ? "start" : "end";
-        return ln(cx, cy, x2, y2, { c: a.c || "#1a4fb0", ar: 1, w: 2 }) + (vert ? tx(x2 + 8, y2 + 8, a.label, { s: 11, a: "start" })
-          : tx(x2 + 6 * co, y2 - 10 * Math.sin(th) + 4 + (Math.sin(th) < -0.3 ? 6 : 0), a.label, { s: 11, a: an })); }).join("") +
+        let lx = vert ? x2 + 8 : x2 + 6 * co, ly = vert ? y2 + 8 : y2 - 10 * Math.sin(th) + 4 + (Math.sin(th) < -0.3 ? 6 : 0), la = vert ? "start" : an;
+        if (opts.fit) {
+          const w = wid(a.label), up = Math.sin(th) < -0.3 ? 14 : -10;
+          if (la === "start" && lx + w > W - 4) { lx = W - 4; la = "end"; ly = Math.min(ly, y2) + up; }
+          else if (la === "end" && lx - w < 4) { lx = 4; la = "start"; ly = Math.min(ly, y2) + up; }
+        }
+        return ln(cx, cy, x2, y2, { c: a.c || "#1a4fb0", ar: 1, w: 2 }) + tx(lx, ly, a.label, { s: 11, a: la }); }).join("") +
       `<circle cx="${cx}" cy="${cy}" r="3"/>`, 280, 190);
   }
 
@@ -72,16 +100,18 @@
 
   // Ex. 11.1, 11.2: equal momenta
   function sameMomentum() {
-    const c = pick([
-      { a: "a car", ma: rnd(1100, 1900, -2), va: rnd(3.0, 8.0, 1), b: "a bicycle and its rider", mbL: 70, mbH: 110 },
-      { a: "a loaded truck", ma: rnd(2500, 4000, -2), va: rnd(2.0, 6.0, 1), b: "a motorcycle and its rider", mbL: 250, mbH: 400 },
-      { a: "a baseball", ma: rnd(0.140, 0.150, 3), va: rnd(30, 45, 0), b: "a softball", mbL: 0.18, mbH: 0.19 },
+    // Masses and speeds are drawn together so both objects move at realistic speeds (bike ≤ 12 m/s, motorcycle ≤ 35 m/s).
+    const kind = pick([
+      { a: "a car creeping through a parking lot", ma: () => rnd(1100, 1900, -2), va: () => rnd(0.4, 1.2, 1), b: "a bicycle and its rider", mb: () => rnd(70, 110, -1), vL: 3, vH: 12, combined: true },
+      { a: "a loaded truck", ma: () => rnd(2500, 4000, -2), va: () => rnd(1.5, 4.0, 1), b: "a motorcycle and its rider", mb: () => rnd(250, 400, -1), vL: 10, vH: 35, combined: true },
+      { a: "a baseball", ma: () => rnd(0.140, 0.150, 3), va: () => rnd(30, 45, 0), b: "a softball", mb: () => rnd(0.18, 0.19, 3), vL: 20, vH: 40, combined: false },
     ]);
-    const mb = c.mbL < 1 ? rnd(c.mbL, c.mbH, 3) : rnd(c.mbL, c.mbH, -1);
-    const pa = c.ma * c.va, vb = pa / mb;
+    let c, mb, vb;
+    do { c = { ...kind, ma: kind.ma(), va: kind.va() }; mb = kind.mb(); vb = c.ma * c.va / mb; } while (vb < kind.vL || vb > kind.vH);
+    const pa = c.ma * c.va;
     return {
       title: "Momentum: Equal Momenta",
-      intro: `Calculate the magnitude of the momentum of ${c.a} of mass ${sf(c.ma)} kg moving at ${sf(c.va)} m/s. Then calculate the speed at which ${c.b}, with a combined mass of ${sf(mb)} kg, has the same momentum.` + credit("Exercises 1 and 2"),
+      intro: `Calculate the magnitude of the momentum of ${c.a}, of mass ${sf(c.ma)} kg, moving at ${sf(c.va)} m/s. Then calculate the speed at which ${c.b}, ${c.combined ? "with a combined mass of" : "of mass"} ${sf(mb)} kg, has the same momentum.` + credit("Exercises 1 and 2"),
       parts: [num(`Momentum of ${c.a}`, "p", U.p, pa), num(`Speed of ${c.b}`, "v", U.ms, vb, { traps: [[c.va * c.ma / mb / c.va, "Momentum is mass times velocity: set $m_b v_b = p$ and solve for $v_b$."]] })],
       steps: [
         S.part(0, "Momentum"),
@@ -97,19 +127,24 @@
 
   // Conceptual 11.1: rank momenta
   function rankMomenta() {
-    let objs;
+    // Each wrong ranking comes from a named mistake and keeps its own explanation; redraw until three different ones exist.
+    let objs, by, right, wrongs;
     do {
       objs = "ABCDE".split("").map(n => ({ n, m: pick([10, 20, 50, 100, 200]), v: pick([0.1, 0.5, 1, 2, 4]) }));
       objs.forEach(o => { o.p = o.m * o.v; o.k = 0.5 * o.m * o.v * o.v; });
-    } while (new Set(objs.map(o => o.p)).size < 5 || new Set(objs.map(o => o.k)).size < 5 || new Set(objs.map(o => o.m)).size < 3);
-    const by = f => objs.slice().sort((a, b) => f(b) - f(a)).map(o => o.n).join(" > ");
-    const right = by(o => o.p), wrongs = [by(o => o.v), by(o => o.m), by(o => o.k)].filter((w, i, a) => w !== right && a.indexOf(w) === i);
-    while (wrongs.length < 3) { const w = shuffle(objs).map(o => o.n).join(" > "); if (w !== right && !wrongs.includes(w)) wrongs.push(w); }
+      by = f => objs.slice().sort((a, b) => f(b) - f(a)).map(o => o.n).join(" > ");
+      right = by(o => o.p);
+      wrongs = [[by(o => o.v), "That ranks by speed only. A heavy, slow cart can still have a lot of momentum."],
+        [by(o => o.m), "That ranks by mass only. Speed counts too."],
+        [by(o => o.k), "That ranks by kinetic energy, which depends on $v^2$. Momentum depends on $v$."],
+        [by(o => -o.p), "That's smallest to largest. The question asks for largest first."]]
+        .filter((w, i, a) => w[0] !== right && a.findIndex(x => x[0] === w[0]) === i);
+    } while (new Set(objs.map(o => o.p)).size < 5 || new Set(objs.map(o => o.k)).size < 5 || new Set(objs.map(o => o.m)).size < 3 || wrongs.length < 3);
     return {
       title: "Momentum: Rank the Momenta",
       intro: `Five carts roll to the right:${objs.map(o => `<br>&emsp;Cart ${o.n}: ${o.m} g at ${o.v} m/s`).join("")}<br>Rank the magnitudes of their momenta from largest to smallest.` + credit("Conceptual Question 1"),
-      parts: [mc("Ranking, largest to smallest", [right, ...wrongs.slice(0, 3)],
-        ["Momentum is $mv$: both mass and speed count.", "That ranks by speed only. A heavy, slow cart can still have a lot of momentum.", "That ranks by mass only. Speed counts too.", "That ranks by kinetic energy, which depends on $v^2$. Momentum depends on $v$."])],
+      parts: [mc("Ranking, largest to smallest", [right, ...wrongs.slice(0, 3).map(w => w[0])],
+        ["Momentum is $mv$: both mass and speed count.", ...wrongs.slice(0, 3).map(w => w[1])])],
       steps: [
         S.say("Calculate $p = mv$ for each cart (grams are fine for comparing):"),
         L(objs.map(o => `p_${o.n} = (${o.m})(${o.v}) = ${sf(o.p)}\\text{ g·m/s}`)),
@@ -125,8 +160,8 @@
     const J = F * dt, vf = vi + J / m;
     return {
       title: "Impulse: Constant Force",
-      diagram: ftGraph({ pts: [[0, 0], [0, F], [dt, F], [dt, 0]], tks: [dt], fks: [F], tUnit: "s" }),
-      intro: `A ${sf(m)} kg cart moves ${dirLR(vi)} at ${sf(Math.abs(vi))} m/s on a level track with negligible friction. Then the net force shown in the graph acts on it. Take to the right as +.` + credit("Exercises 8 and 9, Conceptual Questions 2 and 3, Problem 42"),
+      diagram: ftGraph({ pts: [[0, 0], [0, F], [dt, F], [dt, 0]], tks: [dt], fks: [F], tUnit: "s", tPad: 1.25 }),
+      intro: `${An(sf(m))} ${sf(m)} kg cart moves ${dirLR(vi)} at ${sf(Math.abs(vi))} m/s on a level track with negligible friction. Then the net force shown in the graph acts on it. Take to the right as +.` + credit("Exercises 8 and 9, Conceptual Questions 2 and 3, Problem 42"),
       parts: [
         num("Impulse on the cart", "J", U.Ns, J, { traps: [[F / dt, "Impulse is force times time: $J = F\\Delta t$."]] }),
         num("Velocity after the force ends (+ right, − left)", "v_f", U.ms, vf, { traps: [[Math.abs(vf), "Velocity has a sign. Which way is the cart moving?"], [-vf, "Check the sign: + is to the right."], [J / m, "The impulse changes the momentum. Add it to the starting momentum: $p_f = p_i + J$."]] }),
@@ -135,10 +170,10 @@
       steps: [
         S.part(0, "Impulse"),
         S.say("The force is constant, so the impulse is the area of the rectangle:"),
-        L([`J = F\\Delta t`, `J = (${pv(F)})(${sf(dt)})`, `J = ${q(J, U.Ns)}`]),
+        L([`J = F\\Delta t`, `J = (${sf(F)})(${sf(dt)})`, `J = ${q(J, U.Ns)}`]),
         S.part(1, "Final velocity"),
         S.say("Impulse–momentum theorem: the impulse changes the momentum."),
-        L([`J = \\Delta p = mv_f - mv_i`, `v_f = v_i + \\dfrac{J}{m}`, `v_f = ${pv(vi)} + \\dfrac{${pv(J)}}{${sf(m)}}`, `v_f = ${q(vf, U.ms)}`]),
+        L([`J = \\Delta p = mv_f - mv_i`, `v_f = v_i + \\dfrac{J}{m}`, `v_f = ${pv(vi)} + \\dfrac{${sf(J)}}{${sf(m)}}`, `v_f = ${q(vf, U.ms)}`]),
         S.part(2, "Direction"),
         S.say(Math.abs(vf) < 1e-9 ? "The impulse exactly cancels the starting momentum, so the cart stops." : `$v_f$ is ${vf > 0 ? "positive" : "negative"}, so the cart moves ${dirLR(vf)}.${vf * vi < 0 ? " The impulse was large enough to reverse the cart." : ""}`),
       ],
@@ -160,7 +195,7 @@
     return {
       title: "Impulse: Area Under a Force–Time Graph",
       diagram: ftGraph({ pts, tks, fks: [Fm] }),
-      intro: `The graph shows the net force on a ${sf(m)} kg ball during a hit. ${vi ? `Just before, the ball moves at ${vi} m/s in the + direction.` : "The ball starts at rest."} Time is in milliseconds.` + credit("Exercises 3, 4 and 11"),
+      intro: `The graph shows the net force on ${an(sf(m))} ${sf(m)} kg ball during a hit. ${vi ? `Just before, the ball moves at ${vi} m/s in the + direction.` : "The ball starts at rest."} Time is in milliseconds.` + credit("Exercises 3, 4 and 11"),
       parts: [num("Impulse on the ball", "J", U.Ns, J, { traps: [[J * 1000, "Change milliseconds to seconds before multiplying."], [Fm * (pts[pts.length - 1][0] - pts[0][0]) * k, "Only the shaded area counts. A triangle is half of base times height."]] }),
         num("Speed of the ball just after the hit", "v_f", U.ms, vf)],
       steps: [
@@ -182,7 +217,7 @@
     return {
       title: "Impulse: Peak Force of a Bounce",
       diagram: ftGraph({ pts: [[0, 0], [a, 1], [b, 1], [c2, 0]], tks: [a, b, c2], fks: [], fmax: 1, fLabel: "F (N)" }),
-      intro: `A ${sf(m)} kg ball moving at ${v} m/s hits a wall straight on and bounces straight back at the same speed. The graph shows the force of the wall on the ball, which rises to a peak value $F_{max}$ (time in ms). Take the bounce direction as +.` + credit("Exercise 5 and Problem 39"),
+      intro: `${An(sf(m))} ${sf(m)} kg ball moving at ${v} m/s hits a wall straight on and bounces straight back at the same speed. The graph shows the force of the wall on the ball, which rises to a peak value $F_{max}$ (time in ms). Take the bounce direction as +.` + credit("Exercise 5 and Problem 39"),
       parts: [num("Change in the ball's momentum", "\\Delta p", U.p, dp, { traps: [[0, "The speed is the same, but the velocity reverses: $\\Delta p = mv - (-mv) = 2mv$."], [m * v, "The velocity reverses, so $\\Delta p = 2mv$."]] }),
         num("Peak force of the wall on the ball", "F_{max}", U.N, Fmax, { traps: [[Fmax / 2, "Use $\\Delta p = 2mv$, not $mv$."]] })],
       steps: [
@@ -190,8 +225,8 @@
         S.say("The ball's velocity goes from $-v$ to $+v$:"),
         L([`\\Delta p = mv_f - mv_i`, `\\Delta p = (${sf(m)})(${v}) - (${sf(m)})(-${v})`, `\\Delta p = ${q(dp, U.p)}`]),
         S.part(1, "Peak force"),
-        S.say(`The impulse is the area of the trapezoid. Its two sloped ends make one triangle of base ${a} ms, so the area is $F_{max}$ times ${b} ms:`),
-        L([`J = F_{max}\\left[\\tfrac{1}{2}(${sf(a * 1e-3)}) + (${sf((b - a) * 1e-3)}) + \\tfrac{1}{2}(${sf(a * 1e-3)})\\right]`, `J = F_{max}(${sf(b * 1e-3)}\\text{ s})`]),
+        S.say(`The impulse is the area of the trapezoid. Its two sloped ends together make one triangle of base ${2 * a} ms and height $F_{max}$, with area $F_{max}$ times ${a} ms. Adding the flat middle (${b - a} ms) makes the whole area $F_{max}$ times ${b} ms:`),
+        L([`J = \\displaystyle\\int F\\,dt`, `J = F_{max}\\left[\\tfrac{1}{2}(${sf(a * 1e-3)}) + (${sf((b - a) * 1e-3)}) + \\tfrac{1}{2}(${sf(a * 1e-3)})\\right]`, `J = F_{max}(${sf(b * 1e-3)}\\text{ s})`]),
         S.say("The impulse equals the change in momentum:"),
         L([`F_{max}(${sf(b * 1e-3)}) = ${sf(dp)}`, `F_{max} = \\dfrac{${sf(dp)}}{${sf(b * 1e-3)}}`, `F_{max} = ${q(Fmax, U.N)}`]),
       ],
@@ -206,7 +241,7 @@
       const vf = rnd(2, 12, 0), dp = m * (vf - vi), F = dp / (dtms * 1e-3);
       return {
         title: "Impulse: Average Force",
-        intro: `A ${sf(m)} kg ball moving to the left at ${-vi} m/s is hit and moves to the right at ${vf} m/s. The contact lasts ${dtms} ms. Take to the right as +.` + credit("Exercises 6 and 7"),
+        intro: `${An(sf(m))} ${sf(m)} kg ball moving to the left at ${-vi} m/s is hit and moves to the right at ${vf} m/s. The contact lasts ${dtms} ms. Take to the right as +.` + credit("Exercises 6 and 7"),
         parts: [num("Change in momentum", "\\Delta p", U.p, dp, { traps: [[m * (vf + vi), "The ball reverses: $v_i$ is negative."]] }),
           num("Average force on the ball", "F_{avg}", U.N, F, { traps: [[dp / dtms, "Change ms to s."]] })],
         steps: [
@@ -219,11 +254,19 @@
         ],
       };
     }
-    const F = pick([200, 300, 400, 500, 800]), J = F * dtms * 1e-3, vf = vi + J / m;
+    // A wall can only send the ball back no faster than it arrived: redraw until 0 < v_f ≤ |v_i|.
+    let mw = m, viw = vi, dw = dtms, F, J, vf, t = 0;
+    do {
+      if (t++ % 10 === 9) { mw = pick([0.050, 0.10, 0.25, 0.50, 2.0]); viw = -rnd(4, 15, 0); dw = pick([5, 8, 10, 20]); }
+      F = pick([20, 40, 50, 80, 100, 200, 300, 400, 500, 800]); J = F * dw * 1e-3; vf = viw + J / mw;
+    } while (!bounceOK(viw, vf) || vf < 0.3 * -viw);
+    return wallHit(mw, viw, dw, F, J, vf);
+  }
+  function wallHit(m, vi, dtms, F, J, vf) {
     return {
       title: "Impulse: Velocity After a Hit",
-      diagram: ftGraph({ pts: [[0, 0], [0, F], [dtms, F], [dtms, 0]], tks: [dtms], fks: [F] }),
-      intro: `A ${sf(m)} kg ball moving to the left at ${-vi} m/s hits a wall. The graph shows the force of the wall on the ball (+ is to the right, time in ms).` + credit("Exercise 13"),
+      diagram: ftGraph({ pts: [[0, 0], [0, F], [dtms, F], [dtms, 0]], tks: [dtms], fks: [F], tPad: 1.25 }),
+      intro: `${An(sf(m))} ${sf(m)} kg ball moving to the left at ${-vi} m/s hits a wall. The graph shows the force of the wall on the ball (+ is to the right, time in ms).` + credit("Exercise 13"),
       parts: [num("Impulse on the ball", "J", U.Ns, J), num("Velocity after the collision (+ right)", "v_f", U.ms, vf, { traps: [[-vf, "Check your signs: the ball started moving left, so $v_i$ is negative."]] })],
       steps: [
         S.part(0, "Impulse"),
@@ -241,7 +284,7 @@
     return {
       title: "Impulse: How Long Is the Contact?",
       diagram: ftGraph({ pts: [[0, 0], [1, Fp], [2, 0]], tks: [], fks: [Fp], tUnit: "s", fLabel: "F (N)" }),
-      intro: `A ${sf(m)} kg air-track glider moving at ${sf(v)} m/s hits a spring bumper at the end of the track and bounces back at the same speed. The spring's force on the glider rises and falls like the triangle shown, with a peak of ${Fp} N.` + credit("Exercise 12"),
+      intro: `${An(sf(m))} ${sf(m)} kg air-track glider moving at ${sf(v)} m/s hits a spring bumper at the end of the track and bounces back at the same speed. The spring's force on the glider rises and falls like the triangle shown, with a peak of ${Fp} N.` + credit("Exercise 12"),
       parts: [num("Change in the glider's momentum (magnitude)", "\\Delta p", U.p, dp), num("Time the glider touches the spring", "\\Delta t", U.s, dt, { traps: [[dp / Fp, "The area of a triangle is half of base times height."]] })],
       steps: [
         S.part(0, "Change in momentum"),
@@ -258,10 +301,11 @@
   function dropBounce() {
     const m = pick([0.15, 0.20, 0.25, 0.40]), h1 = rnd(1.5, 3.0, 1), h2 = Math.round(h1 * rnd(0.5, 0.85, 2) * 10) / 10, dtms = pick([4, 5, 6, 8]);
     const v1 = Math.sqrt(2 * G * h1), v2 = Math.sqrt(2 * G * h2), dp = m * (v1 + v2), Fm = 2 * dp / (dtms * 1e-3);
+    if (!bounceOK(-v1, v2) || h2 >= h1) return dropBounce();
     return {
       title: "Impulse: Ball Bouncing on the Floor",
       diagram: ftGraph({ pts: [[0, 0], [dtms / 2, 1], [dtms, 0]], tks: [dtms], fks: [], fmax: 1, fLabel: "F (N)" }),
-      intro: `A ${sf(m)} kg ball is dropped from ${sf(h1)} m, bounces on a hard floor and rises to ${sf(h2)} m. The floor's force on the ball is the triangle shown (contact time ${dtms} ms). Use $g = 10\\text{ m/s}^2$ and ignore air resistance. Take up as +.` + credit("Problem 41"),
+      intro: `${An(sf(m))} ${sf(m)} kg ball is dropped from ${sf(h1)} m, bounces on a hard floor and rises to ${sf(h2)} m. The floor's force on the ball is the triangle shown (contact time ${dtms} ms). Use $g = 10\\text{ m/s}^2$ and ignore air resistance. Take up as +.` + credit("Problem 41"),
       parts: [num("Speed just before hitting the floor", "v_1", U.ms, v1), num("Speed just after leaving the floor", "v_2", U.ms, v2),
         num("Peak force of the floor on the ball", "F_{max}", U.N, Fm, { traps: [[Fm / 2, "The impulse is the area of a triangle: $\\tfrac{1}{2}F_{max}\\Delta t$."], [2 * m * (v1 - v2) / (dtms * 1e-3), "The velocity reverses: $\\Delta p = mv_2 - m(-v_1)$."]] })],
       steps: [
@@ -282,12 +326,12 @@
   function rampBounce() {
     const m = pick([0.50, 0.40, 0.25]), d = rnd(0.60, 1.50, 2), th = pick([20, 25, 30, 35]), Fp = pick([100, 150, 200, 250]), dtms = pick([20, 25, 30]);
     const v1 = Math.sqrt(2 * G * d * Math.sin(th * D2R)), J = 0.5 * Fp * dtms * 1e-3, v2 = J / m - v1;
-    if (v2 <= 0.2 || v2 > v1 * 1.3) return rampBounce();
+    if (v2 <= 0.2 || v2 >= v1 || !bounceOK(-v1, v2)) return rampBounce();   // a passive bumper can't add kinetic energy
     const d2 = v2 * v2 / (2 * G * Math.sin(th * D2R));
     return {
       title: "Impulse: Cart Bounces Back Up a Ramp",
       diagram: ftGraph({ pts: [[0, 0], [dtms / 2, Fp], [dtms, 0]], tks: [dtms], fks: [Fp] }),
-      intro: `A ${sf(m)} kg cart is released from rest ${sf(d)} m up a ${th}° ramp with negligible friction. It rolls down and bounces off a rubber bumper at the bottom. The graph shows the bumper's force on the cart (time in ms). Use $g = 10\\text{ m/s}^2$. Take up the ramp as +.` + credit("Problem 40"),
+      intro: `${An(sf(m))} ${sf(m)} kg cart is released from rest ${sf(d)} m up ${an(th)} ${th}° ramp with negligible friction. It rolls down and bounces off a rubber bumper at the bottom. The graph shows the bumper's force on the cart (time in ms). Use $g = 10\\text{ m/s}^2$. Take up the ramp as +.` + credit("Problem 40"),
       parts: [num("Speed at the bottom, just before the bounce", "v_1", U.ms, v1), num("Impulse from the bumper", "J", U.Ns, J),
         num("Speed just after the bounce", "v_2", U.ms, v2, { traps: [[J / m + v1, "Up the ramp is +, so the cart arrives with $v_i = -v_1$."]] }), num("Distance the cart rolls back up the ramp", "d_2", U.m, d2)],
       steps: [
@@ -329,7 +373,7 @@
       const J = F0 * T / Math.PI, vf = J / m;
       return {
         title: "Impulse: Integrate a Force",
-        intro: `A force $F = (${F0}\\text{ N})\\sin\\left(\\dfrac{2\\pi t}{${sf(T)}\\text{ s}}\\right)$ acts on a ${sf(m)} kg particle from $t = 0$ to $t = ${sf(T / 2)}\\text{ s}$. The particle starts at rest and no other forces act.` + credit("Problem 60"),
+        intro: `A force $F = (${F0}\\text{ N})\\sin\\left(\\dfrac{2\\pi t}{${sf(T)}\\text{ s}}\\right)$ acts on ${an(sf(m))} ${sf(m)} kg particle from $t = 0$ to $t = ${sf(T / 2)}\\text{ s}$. The particle starts at rest and no other forces act.` + credit("Problem 60"),
         parts: [num("Impulse on the particle", "J", U.Ns, J), num(`Speed at $t = ${sf(T / 2)}$ s`, "v", U.ms, vf)],
         steps: [
           S.part(0, "Impulse"),
@@ -345,7 +389,7 @@
       const J = 2 * (a * r - r * r * r / 3), vf = vi + J / m;
       return {
         title: "Impulse: Integrate a Force",
-        intro: `A ${sf(m)} kg particle has velocity $v = ${vi}\\text{ m/s}$ at $t = -${r}\\text{ s}$. A force $F = (${a} - t^2)\\text{ N}$, with $t$ in seconds, acts on it from $t = -${r}\\text{ s}$ to $t = ${r}\\text{ s}$. It is the only force. Calculate the particle's velocity at $t = ${r}\\text{ s}$.` + credit("Problem 61"),
+        intro: `${An(sf(m))} ${sf(m)} kg particle has velocity $v = ${vi}\\text{ m/s}$ at $t = -${r}\\text{ s}$. A force $F = (${a} - t^2)\\text{ N}$, with $t$ in seconds, acts on it from $t = -${r}\\text{ s}$ to $t = ${r}\\text{ s}$. It is the only force. Calculate the particle's velocity at $t = ${r}\\text{ s}$.` + credit("Problem 61"),
         parts: [num("Impulse", "J", U.Ns, J), num(`Velocity at $t = ${r}$ s`, "v_f", U.ms, vf)],
         steps: [
           S.part(0, "Impulse"),
@@ -369,21 +413,24 @@
 
   // Problem 11.38: tennis racket hits a ball
   function racket() {
-    const M = pick([0.30, 0.35, 1.0]), V = rnd(10, 30, 0), m = pick([0.057, 0.060]), u = rnd(15, 25, 0), w = rnd(30, 50, 0), dtms = pick([4, 5, 10]);
-    const Vf = V - m * (w + u) / M, F = m * (w + u) / (dtms * 1e-3), ratio = F / (m * G);
+    // Redraw until the hit is possible: K_f ≤ K_i, the racket keeps moving forward, and the ball leaves ahead of it.
+    let M, V, m, u, w, dtms, Vf;
+    do { M = pick([0.30, 0.35, 1.0]); V = rnd(10, 30, 0); m = pick([0.057, 0.060]); u = rnd(15, 25, 0); w = rnd(30, 50, 0); dtms = pick([4, 5, 10]); Vf = V - m * (w + u) / M; }
+    while (!(Vf > 0.2 * V) || !collOK([M, m], [V, -u], [Vf, w]));
+    const F = m * (w + u) / (dtms * 1e-3), ratio = F / (m * G);
     return {
       title: "Impulse: Racket Hits a Ball",
-      intro: `A player swings a ${sf(M)} kg racket at ${V} m/s and hits a ${sf(m)} kg tennis ball coming toward it at ${u} m/s. The ball leaves at ${w} m/s in the direction of the swing. The contact lasts ${dtms} ms. Ignore the player's hand during the brief hit. Take the swing direction as +.` + credit("Problem 38"),
+      intro: `A player swings ${an(sf(M))} ${sf(M)} kg racket at ${V} m/s and hits ${an(sf(m))} ${sf(m)} kg tennis ball coming toward it at ${u} m/s. The ball leaves at ${w} m/s in the direction of the swing. The contact lasts ${dtms} ms. Ignore the player's hand during the brief hit. Take the swing direction as +.` + credit("Problem 38"),
       parts: [num("Racket speed just after the hit", "V_f", U.ms, Vf, { traps: [[V - m * (w - u) / M, "The ball was coming toward the racket: its starting velocity is negative."]] }),
         num("Average force of the racket on the ball", "F_{avg}", U.N, F), num("That force divided by the ball's weight", "F/mg", "", ratio)],
       steps: [
         S.part(0, "Racket speed"),
         S.say("System: racket + ball. During the hit the forces between them are internal, so momentum is conserved:"),
-        L([`MV + m(-u) = MV_f + mw`, `V_f = V - \\dfrac{m(w + u)}{M}`, `V_f = ${V} - \\dfrac{(${sf(m)})(${w} + ${u})}{${sf(M)}}`, `V_f = ${q(Vf, U.ms)}`]),
+        L([`\\Sigma p_i = \\Sigma p_f`, `MV + m(-u) = MV_f + mw`, `V_f = V - \\dfrac{m(w + u)}{M}`, `V_f = ${V} - \\dfrac{(${sf(m)})(${w} + ${u})}{${sf(M)}}`, `V_f = ${q(Vf, U.ms)}`]),
         S.part(1, "Average force on the ball"),
         L([`F_{avg}\\Delta t = mw - m(-u)`, `F_{avg} = \\dfrac{m(w + u)}{\\Delta t}`, `F_{avg} = \\dfrac{(${sf(m)})(${w + u})}{${sf(dtms * 1e-3)}}`, `F_{avg} = ${q(F, U.N)}`]),
         S.part(2, "Compare to the weight"),
-        L([`\\dfrac{F_{avg}}{mg} = \\dfrac{${sf(F)}}{(${sf(m)})(10)} = ${sf(ratio)}`]),
+        L([`\\dfrac{F_{avg}}{mg} = \\dfrac{${sf(F)}}{(${sf(m)})(10)}`, `\\dfrac{F_{avg}}{mg} = ${sf(ratio)}`]),
         S.say("The hitting force is hundreds of times the weight, which is why gravity can be ignored during a collision."),
       ],
     };
@@ -395,11 +442,11 @@
       const M = rnd(4000, 8000, -2), v1 = rnd(15, 25, 0), v2 = v1 - pick([1, 2, 3]), mw = M * (v1 - v2) / v2;
       return {
         title: "Changing Mass: Rain in an Open Rail Car",
-        intro: `A ${sf(M)} kg open rail car coasts on level track with negligible friction at ${v1} m/s when it starts to rain straight down. A few minutes later the car's speed is ${v2} m/s. What mass of water has collected in the car?` + credit("Exercise 14"),
+        intro: `${An(sf(M))} ${sf(M)} kg open rail car coasts on level track with negligible friction at ${v1} m/s when it starts to rain straight down. A few minutes later the car's speed is ${v2} m/s. What mass of water has collected in the car?` + credit("Exercise 14"),
         parts: [num("Mass of water collected", "m_w", U.kg, mw, { traps: [[M * (v1 - v2) / v1, "After the rain, the moving mass is the car plus the water: $(M + m_w)v_2$."]] })],
         steps: [
           S.say("System: car + rain. The rain falls straight down, so it brings no horizontal momentum, and no horizontal external force acts. Horizontal momentum is conserved:"),
-          L([`Mv_1 = (M + m_w)v_2`, `m_w = \\dfrac{M(v_1 - v_2)}{v_2}`, `m_w = \\dfrac{(${sf(M)})(${v1} - ${v2})}{${v2}}`, `m_w = ${q(mw, U.kg)}`]),
+          L([`\\Sigma p_i = \\Sigma p_f`, `Mv_1 = (M + m_w)v_2`, `m_w = \\dfrac{M(v_1 - v_2)}{v_2}`, `m_w = \\dfrac{(${sf(M)})(${v1} - ${v2})}{${v2}}`, `m_w = ${q(mw, U.kg)}`]),
         ],
       };
     }
@@ -410,11 +457,11 @@
       parts: [num("Extra force from the engine", "F", U.N, F), num(`Momentum the water gains in ${t} s`, "p", U.p, F * t)],
       steps: [
         S.part(0, "Extra force"),
-        S.say("The velocity is constant but mass is added, so $F = v\\dfrac{dm}{dt}$:"),
-        L([`F = v\\dfrac{dm}{dt}`, `F = (${v})(${sf(r)})`, `F = ${q(F, U.N)}`]),
+        S.say("System: car + the rain landing in it. The engine's extra force is the rate of change of the system's horizontal momentum. Use the product rule; the velocity is constant, so only the mass term is left:"),
+        L([`F = \\dfrac{dp}{dt}`, `F = \\dfrac{d(mv)}{dt}`, `F = m\\dfrac{dv}{dt} + v\\dfrac{dm}{dt}`, `F = 0 + v\\dfrac{dm}{dt}`, `F = (${v})(${sf(r)})`, `F = ${q(F, U.N)}`]),
         S.part(1, "Momentum gained"),
         S.say("The force is constant, so the impulse is $F\\Delta t$:"),
-        L([`\\Delta p = F\\Delta t`, `\\Delta p = (${sf(F)})(${t})`, `\\Delta p = ${q(F * t, U.p)}`]),
+        L([`J = F\\Delta t = \\Delta p`, `\\Delta p = (${sf(F)})(${t})`, `\\Delta p = ${q(F * t, U.p)}`]),
       ],
     };
   }
@@ -450,6 +497,6 @@
   window.APC_PRACTICE4 = window.APC_PRACTICE4 || {};
   Object.assign(window.APC_PRACTICE4, {
     sameMomentum, rankMomenta, impulseConst, ftArea, ftPeak, avgForce, contactTime, dropBounce, rampBounce, frictionTime, calcImpulse, racket, rainCar, impulseIdeas,
-    _h: { G, D2R, sf, S, pick, rnd, fx, shuffle, U, q, num, choice, mc, L, credit, pv, dirLR, svg, tx, ln, box, ball, floor, vel, ftGraph, arrows2D },
+    _h: { G, D2R, sf, S, pick, rnd, fx, shuffle, U, q, num, choice, mc, L, credit, pv, dirLR, svg, tx, ln, box, ball, floor, vel, ftGraph, arrows2D, an, An, collOK, bounceOK },
   });
 })();

@@ -2,7 +2,11 @@
 // (Riley 12-18): Problem Sets 2.1–2.9 and Skill Checks 2.1–2.9. Reuses the Unit 3 helpers (js/practice-apc3.js).
 (function () {
   const { D2R, sf, S, pick, rnd, shuffle, U, q, num, choice, mc, L, pv, svg, tx, ln, G, UU, cosd, sind, graph, incline } = window.APC_PRACTICE3._h;
-  const psCredit = n => `<br><span class="small credit">Variation of Problem Set ${String(n).split(" #")[0]}, problem${/and/.test(n) ? "s" : ""} ${String(n).split(" #")[1]}.</span>`;
+  // "2.1 #2 and #3" -> "Problem Set 2.1, problems 2 and 3"; "2.2 #5" -> "Problem Set 2.2, problem 5"
+  const psCredit = n => { const str = String(n), sp = str.indexOf(" "), list = str.slice(sp + 1).replace(/#/g, "");
+    return `<br><span class="small credit">Variation of Problem Set ${str.slice(0, sp)}, problem${/,| and /.test(list) ? "s" : ""} ${list}.</span>`; };
+  const an = n => /^(8|11|18|80|8\d|800|8\d\d)(\D|$)/.test(String(n)) ? "an" : "a";
+  const An = n => an(n) === "an" ? "An" : "A";
   const scCredit = n => `<br><span class="small credit">Variation of Skill Check ${n}.</span>`;
   const Gc = 6.67e-11, ME = 5.97e24, RE = 6.37e6, GM = 3.98e14;
   const sci = (x, d = 3) => { const e = Math.floor(Math.log10(Math.abs(x))), m = x / 10 ** e; return `${sf(m, d)}\\times 10^{${e}}`; };
@@ -24,31 +28,53 @@
   P.psCmRod = () => {
     const a = pick([2, 3]), b = pick([1, 2]), Lr = pick([1, 2]);
     const M = a * Lr + b * Lr * Lr / 2, mom = a * Lr * Lr / 2 + b * Lr ** 3 / 3, xc = mom / M;
-    return { title: "Center of Mass: Nonuniform Rod", diagram: FIG.rod(Lr, `λ = ${a} + ${b}x`),
-      intro: `A rod lies along the $x$-axis from $x = 0$ to $x = ${Lr}$ m. Its linear mass density is $\\lambda = ${a} + ${b}x$ (kg/m, with $x$ in m). Calculate its mass and its center of mass.` + psCredit("2.1 #4 and #5"),
+    const bx = b === 1 ? "" : b, lam = `${a} + ${bx}x`;
+    const cf = (n, d) => n % d === 0 ? (n / d === 1 ? "" : `${n / d}`) : `\\tfrac{${n}}{${d}}`;   // coefficient n/d, simplified
+    return { title: "Center of Mass: Nonuniform Rod", diagram: FIG.rod(Lr, `λ = ${a} + ${bx}x`),
+      intro: `A rod lies along the $x$-axis from $x = 0$ to $x = ${Lr}$ m. Its linear mass density is $\\lambda = ${lam}$ (kg/m, with $x$ in m). Calculate its mass and its center of mass.` + psCredit("2.1 #4 and #5"),
       parts: [num("Mass", "M", U.kg, M), num("Center of mass", "x_{cm}", U.m, xc, { traps: [[Lr / 2, "The rod is denser at larger $x$, so the center of mass is past the middle."]] })],
-      steps: [L([`M = \\displaystyle\\int_0^{${Lr}} (${a} + ${b}x)\\,dx = ${a}(${Lr}) + \\tfrac{${b}}{2}(${Lr})^2 = ${q(M, U.kg)}`, `x_{cm} = \\dfrac{1}{M}\\displaystyle\\int_0^{${Lr}} x(${a} + ${b}x)\\,dx = \\dfrac{${sf(mom)}}{${sf(M)}} = ${q(xc, U.m)}`])] };
+      steps: [S.say("A small piece of length $dx$ has mass $dm = \\lambda\\,dx$. Add up the pieces from $x = 0$ to the end:"),
+        L([`M = \\displaystyle\\int dm = \\int_0^{${Lr}} (${lam})\\,dx`, `M = \\left[${a}x + ${cf(b, 2)}x^2\\right]_0^{${Lr}}`, `M = ${a}(${Lr}) + ${cf(b, 2)}(${Lr})^2 = ${q(M, U.kg)}`]),
+        S.say("Center of mass: weight each piece by its position $x$:"),
+        L([`x_{cm} = \\dfrac{1}{M}\\displaystyle\\int x\\,dm = \\dfrac{1}{M}\\int_0^{${Lr}} x(${lam})\\,dx`, `\\displaystyle\\int_0^{${Lr}} (${a}x + ${bx}x^2)\\,dx = \\left[${cf(a, 2)}x^2 + ${cf(b, 3)}x^3\\right]_0^{${Lr}}`, `\\displaystyle\\int_0^{${Lr}} (${a}x + ${bx}x^2)\\,dx = ${cf(a, 2)}(${Lr})^2 + ${cf(b, 3)}(${Lr})^3 = ${sf(mom)}\\text{ kg}\\cdot\\text{m}`, `x_{cm} = \\dfrac{${sf(mom)}}{${sf(M)}} = ${q(xc, U.m)}`])] };
   };
 
   // ---------- 2.2 Forces and free-body diagrams ----------
   P.psNetForce = () => {
-    const a = pick([3, 6, 30, 12]), b = pick([4, 8, 40, 5]);
-    const F = Math.hypot(a, b), th = Math.atan2(b, a) / D2R;
-    return { title: "Forces: Net Force of Perpendicular Forces", diagram: FIG.vectors([[0, 80, `${a} N`], [90, 70, `${b} N`]], "top view"),
+    const [a, b] = pick([[3, 4], [6, 8], [30, 40], [12, 5], [5, 12], [8, 6], [20, 15], [9, 12]]);
+    const F = Math.hypot(a, b), th = Math.atan2(b, a) / D2R, sc = 66 / Math.max(a, b);   // arrows drawn to scale (66 px keeps the north label inside the figure)
+    return { title: "Forces: Net Force of Perpendicular Forces", diagram: FIG.vectors([[0, a * sc, `${a} N`], [90, b * sc, `${b} N`]], "top view"),
       intro: `Two horizontal forces act on a puck: ${a} N east and ${b} N north. Calculate the magnitude and direction of the net force.` + psCredit("2.2 #5"),
       parts: [num("Magnitude", "F_{net}", U.N, F), num("Angle north of east", "\\theta", U.deg, th)],
-      steps: [L([`\\Sigma F_x = ${a}\\text{ N},\\; \\Sigma F_y = ${b}\\text{ N}`, `F_{net} = \\sqrt{(\\Sigma F_x)^2 + (\\Sigma F_y)^2}`, `F_{net} = \\sqrt{${a}^2 + ${b}^2}`, `F_{net} = ${q(F, U.N)}`, `\\theta = \\tan^{-1}\\left(\\dfrac{\\Sigma F_y}{\\Sigma F_x}\\right)`, `\\theta = \\tan^{-1}\\left(\\dfrac{${b}}{${a}}\\right) = ${q(th, U.deg)}`])] };
+      steps: [S.say("Add the two forces as vectors, east as $+x$ and north as $+y$:"), L([`\\Sigma F_x = ${a}\\text{ N}`, `\\Sigma F_y = ${b}\\text{ N}`, `F_{net} = \\sqrt{(\\Sigma F_x)^2 + (\\Sigma F_y)^2}`, `F_{net} = \\sqrt{${a}^2 + ${b}^2}`, `F_{net} = ${q(F, U.N)}`, `\\theta = \\tan^{-1}\\left(\\dfrac{\\Sigma F_y}{\\Sigma F_x}\\right)`, `\\theta = \\tan^{-1}\\left(\\dfrac{${b}}{${a}}\\right) = ${q(th, U.deg)}`])] };
   };
   P.psFbdIdeas = () => {
+    // [question, correct, [[wrong option, what that mistake is], ...], explanation]
     const bank = [
-      ["A ball is thrown straight up. At the top of its path, which forces act on it? (Ignore air resistance.)", "Gravity only", ["Gravity and an upward force from the throw", "No forces, because it is momentarily at rest", "Gravity and a force of motion"], "Once the ball leaves the hand only Earth pulls on it. Being at rest for an instant doesn't remove gravity."],
-      ["A puck slides across rough ice. Which force does NOT belong on its free-body diagram?", "A forward \"force of motion\"", ["Gravity", "The normal force", "Kinetic friction"], "Every force needs an agent. Nothing pushes the puck forward; it keeps moving by inertia."],
-      ["You sit still in a chair. Which statement is correct?", "Two balanced forces act on you: gravity and the normal force", ["No forces act on you", "Only gravity acts on you", "The normal force is larger than gravity"], "At rest means zero net force, not zero forces."],
-      ["A crate rides on a truck that is speeding up to the right without slipping. Friction on the crate points", "to the right", ["to the left", "there is no friction", "down"], "Static friction is the only horizontal force on the crate, and the crate accelerates to the right."],
+      ["A ball is thrown straight up. At the top of its path, which forces act on it? (Ignore air resistance.)", "Gravity only", [
+        ["Gravity and an upward force from the throw", "The hand's push ends the moment the ball leaves the hand. Nothing touches the ball after that."],
+        ["No forces, because it is momentarily at rest", "Zero velocity for an instant doesn't switch off gravity. The ball still accelerates downward at $g$."],
+        ["Gravity and a force of motion", "There is no \"force of motion\": every force needs an agent, and nothing pushes the ball along its path."]],
+        "Once the ball leaves the hand only Earth pulls on it. Being at rest for an instant doesn't remove gravity."],
+      ["A puck slides across rough ice. Which force does NOT belong on its free-body diagram?", "A forward \"force of motion\"", [
+        ["Gravity", "Earth pulls down on the puck, so gravity belongs on the diagram."],
+        ["The normal force", "The ice pushes up on the puck where they touch, so the normal force belongs on the diagram."],
+        ["Kinetic friction", "The puck slides on rough ice, so kinetic friction acts on it, opposite its motion."]],
+        "Every force needs an agent. Nothing pushes the puck forward; it keeps moving by inertia."],
+      ["You sit still in a chair. Which statement is correct?", "Two balanced forces act on you: gravity and the normal force", [
+        ["No forces act on you", "At rest means zero net force, not zero forces: Earth still pulls you down and the chair still pushes up."],
+        ["Only gravity acts on you", "With gravity alone you would accelerate downward. The chair's normal force balances it."],
+        ["The normal force is larger than gravity", "Then the net force would point up and you would accelerate upward. At rest, the two are equal."]],
+        "At rest means zero net force, not zero forces."],
+      ["A crate rides on a truck that is speeding up to the right without slipping. Friction on the crate points", "to the right", [
+        ["to the left", "Friction opposes slipping between the surfaces. Without it the crate would slide back (left) relative to the bed, so friction points right."],
+        ["there is no friction", "The crate accelerates to the right, so a horizontal force must act on it, and friction is the only one."],
+        ["down", "Friction acts along the contact surface, which is horizontal here."]],
+        "Static friction is the only horizontal force on the crate, and the crate accelerates to the right."],
     ];
     const pk = shuffle(bank).slice(0, 3);
-    return { title: "Forces: Free-Body Diagram Check", intro: "Choose the best answer to each question." + psCredit("2.2 #1, #2 and #4").replace("problem", "problems"),
-      parts: pk.map(([qq, a, w, why]) => mc(qq, [a, ...w], [why, "Check which objects actually touch or pull on it.", "Check which objects actually touch or pull on it.", "Check which objects actually touch or pull on it."])),
+    return { title: "Forces: Free-Body Diagram Check", intro: "Choose the best answer to each question." + psCredit("2.2 #1, #2 and #4"),
+      parts: pk.map(([qq, a, w, why]) => mc(qq, [a, ...w.map(x => x[0])], [why, ...w.map(x => x[1])])),
       steps: pk.flatMap(([qq, a, w, why], j) => [S.part(j, a), S.say(why)]) };
   };
 
@@ -65,7 +91,7 @@
     const mr = pick([1, 2]), mb = pick([6, 8]), F = pick([40, 50, 60]);
     const a = F / (mr + mb);
     return { title: "Third Law: Rope With Mass", diagram: FIG.cableBlock(`${mb} kg`, `${F} N`, `rope, ${mr} kg`),
-      intro: `A ${mr} kg rope pulls a ${mb} kg block across a floor with negligible friction. A ${F} N horizontal force pulls the front end of the rope.` + psCredit("2.3 #4"),
+      intro: `A ${mr} kg rope pulls ${an(mb)} ${mb} kg block across a floor with negligible friction. A ${F} N horizontal force pulls the front end of the rope.` + psCredit("2.3 #4"),
       parts: [num("Acceleration", "a", U.ms2, a), num("Tension where the rope meets the block", "T", U.N, mb * a), num("Tension at the rope's midpoint", "T", U.N, (mb + mr / 2) * a)],
       steps: [S.say("Solve for acceleration: use the rope and block as one system."), L([`\\Sigma F_x = (m_r + m_b)a`, `a = \\dfrac{F}{m_r + m_b} = \\dfrac{${F}}{${mr + mb}}`, `a = ${q(a, U.ms2)}`]), S.say("Block alone: the rope's pull is the only horizontal force."), L([`\\Sigma F_x = m_b a`, `T_{block} = m_b a = ${q(mb * a, U.N)}`]), S.say("At the midpoint the rope pulls the block plus the back half of the rope:"), L([`\\Sigma F_x = \\left(m_b + \\tfrac{1}{2}m_r\\right)a`, `T_{mid} = \\left(m_b + \\tfrac{1}{2}m_r\\right)a = ${q((mb + mr / 2) * a, U.N)}`])] };
   };
@@ -91,7 +117,7 @@
     const m = pick([8, 10, 12]), T = pick([30, 40, 50]), th = pick([20, 25, 37]);
     const f = T * cosd(th), FN = m * G - T * sind(th);
     return { title: "First Law: Pulled at Constant Velocity", diagram: FIG.pull(`${m} kg`, `${T} N`, th, "constant velocity"),
-      intro: `A ${m} kg box is pulled across a rough floor at constant velocity by a rope at ${th}° above the horizontal. The tension is ${T} N. Calculate the friction force and the normal force.` + psCredit("2.4 #4"),
+      intro: `${An(m)} ${m} kg box is pulled across a rough floor at constant velocity by a rope at ${th}° above the horizontal. The tension is ${T} N. Calculate the friction force and the normal force.` + psCredit("2.4 #4"),
       parts: [num("Friction force", "f", U.N, f), num("Normal force", "F_N", U.N, FN, { traps: [[m * G, "The rope pulls partly up, so $F_N < mg$."]] }), num("Coefficient of kinetic friction", "\\mu_k", "", f / FN)],
       steps: [S.say("Constant velocity: balanced forces in both directions."), L([`T\\cos\\theta - f = 0 \\Rightarrow f = ${q(f, U.N)}`, `F_N + T\\sin\\theta - mg = 0 \\Rightarrow F_N = ${q(FN, U.N)}`, `\\mu_k = \\dfrac{f}{F_N} = ${sf(f / FN)}`])] };
   };
@@ -99,9 +125,13 @@
     const m = pick([2, 5, 8]), th = pick([20, 30, 37]);
     const F = m * G * Math.tan(th * D2R), FN = m * G / cosd(th);
     return { title: "First Law: Held on a Ramp by a Horizontal Push", diagram: incline(th, { push: "h", label: "m" }),
-      intro: `A ${m} kg block is held at rest on a ${th}° incline with negligible friction by a horizontal force $F$. Calculate $F$ and the normal force.` + psCredit("2.4 #5"),
+      intro: `${An(m)} ${m} kg block is held at rest on a ${th}° incline with negligible friction by a horizontal force $F$. Calculate $F$ and the normal force.` + psCredit("2.4 #5"),
       parts: [num("Horizontal force", "F", U.N, F), num("Normal force", "F_N", U.N, FN, { traps: [[m * G * cosd(th), "The horizontal push also presses the block into the ramp."]] })],
-      steps: [S.say("Use axes along and perpendicular to the ramp. Balanced forces:"), L([`F\\cos\\theta - mg\\sin\\theta = 0 \\Rightarrow F = mg\\tan\\theta = ${q(F, U.N)}`, `F_N - mg\\cos\\theta - F\\sin\\theta = 0 \\Rightarrow F_N = \\dfrac{mg}{\\cos\\theta} = ${q(FN, U.N)}`])] };
+      steps: [S.say("Use axes along ($x$, up the ramp) and perpendicular to ($y$) the ramp. The block is at rest, so the forces balance. The horizontal push has a part $F\\cos\\theta$ up the ramp and a part $F\\sin\\theta$ into the ramp."),
+        L([`\\Sigma F_x = F\\cos\\theta - mg\\sin\\theta = 0`, `F = mg\\tan\\theta`, `F = (${m})(10)\\tan ${th}^\\circ = ${q(F, U.N)}`]),
+        S.say("Perpendicular to the ramp, the normal force balances both gravity's part and the push's part into the ramp:"),
+        L([`\\Sigma F_y = F_N - mg\\cos\\theta - F\\sin\\theta = 0`, `F_N = mg\\cos\\theta + F\\sin\\theta`, `F_N = (${m * G})\\cos ${th}^\\circ + (${sf(F)})\\sin ${th}^\\circ = ${q(FN, U.N)}`]),
+        S.say("Check: with $F = mg\\tan\\theta$ this is $mg\\cos\\theta + \\dfrac{mg\\sin^2\\theta}{\\cos\\theta} = \\dfrac{mg}{\\cos\\theta}$, more than $mg$.")] };
   };
 
   // ---------- 2.5 Newton's second law ----------
@@ -142,7 +172,7 @@
   P.psStringPull = () => {
     const mH = pick([4, 6, 8]), mL = pick([1, 2]), F = pick([12, 18, 24]);
     return { title: "Second Law: Which Pull Gives More Tension?", diagram: FIG.tied(`H: ${mH} kg`, `L: ${mL} kg`, { pull: `${F} N` }),
-      intro: `Heavy block H (${mH} kg) and light block L (${mL} kg) on a floor with negligible friction are tied by a light string. A ${F} N force pulls one of them.` + psCredit("2.5 #9"),
+      intro: `Heavy block H (${mH} kg) and light block L (${mL} kg) on a floor with negligible friction are tied by a light string. ${An(F)} ${F} N force pulls one of them.` + psCredit("2.5 #9"),
       parts: [num("Tension when the force pulls L", "T", U.N, mH * F / (mH + mL)), num("Tension when the force pulls H", "T", U.N, mL * F / (mH + mL)), choice("Larger tension when the force pulls", ["L", "H", "same either way"], 0)],
       steps: [S.say("Solve for acceleration: use the system. The string's pulls are internal."), L([`\\Sigma F = (m_H + m_L)a`, `a = \\dfrac{F}{m_H + m_L} = \\dfrac{${F}}{${mH + mL}}`, `a = ${sf(F / (mH + mL))}\\text{ m/s}^2`]), S.say("The string pulls the block that is NOT pulled by F, so it must accelerate that block:"), L([`\\Sigma F = ma\\;\\text{(the block the string pulls)}`, `T = m_H a = ${q(mH * F / (mH + mL), U.N)}\\;\\text{(pulling L)}`, `T = m_L a = ${q(mL * F / (mH + mL), U.N)}\\;\\text{(pulling H)}`])] };
   };
@@ -159,7 +189,7 @@
   P.psGHeight = () => {
     const f = pick([[2, "half"], [4, "one-fourth"], [9, "one-ninth"]]);
     const h = (Math.sqrt(f[0]) - 1) * RE;
-    return { title: "Gravity: Where Is g Smaller?", diagram: FIG.planetHeight("h = ?"),
+    return { title: "Gravity: Where Is g Smaller?", diagram: FIG.planetHeight("h = ?", `R<tspan baseline-shift="sub" font-size="9">E</tspan>`),
       intro: `At what height above Earth's surface is $g$ ${f[1]} of its surface value? ($R_E = 6.37\\times 10^6$ m)` + psCredit("2.6 #3"),
       parts: [num("Height", "h", U.m, h, { traps: [[Math.sqrt(f[0]) * RE, "That's the distance from Earth's center. Subtract $R_E$."]] })],
       steps: [L([`g = \\dfrac{GM_E}{r^2}`, `\\dfrac{g_{surface}}{g} = \\dfrac{r^2}{R_E^2} = ${f[0]}`, `r = \\sqrt{${f[0]}}\\,R_E = ${sf(Math.sqrt(f[0]))}R_E`, `h = r - R_E = ${sf(Math.sqrt(f[0]) - 1)}R_E = ${sci(h)}\\text{ m}`])] };
@@ -174,28 +204,30 @@
   P.psTunnel = () => {
     const m = pick([5, 10, 20]), f = pick([0.25, 0.5, 0.75]);
     return { title: "Gravity: Inside a Uniform Earth", diagram: FIG.tunnel(f),
-      intro: `Imagine a tunnel through the center of a uniform-density Earth. Calculate the gravitational force on a ${m} kg object at $r = ${f}R_E$ from the center. (Use $g = 10$ N/kg at the surface.)` + psCredit("2.6 #6"),
+      intro: `Imagine a tunnel through the center of a uniform-density Earth. Earth's radius is $R$. Calculate the gravitational force on a ${m} kg object at $r = ${f}R$ from the center. (Use $g = 10$ N/kg at the surface.)` + psCredit("2.6 #6"),
       parts: [num("Force", "F_g", U.N, m * G * f, { traps: [[m * G / (f * f), "Inside a uniform sphere only the mass closer to the center pulls, so $F \\propto r$, not $1/r^2$."]] })],
-      steps: [S.say("By the shell theorem, only the mass inside radius $r$ pulls, and that mass grows as $r^3$, so inside Earth $F_g \\propto r$:"), L([`F_G = \\dfrac{GM_{inside}m}{r^2},\\; M_{inside} = M_E\\dfrac{r^3}{R_E^3}`, `F_G = \\dfrac{GM_E m}{R_E^2}\\cdot\\dfrac{r}{R_E} = mg\\dfrac{r}{R_E}`, `F_G = (${m})(10)(${f}) = ${q(m * G * f, U.N)}`])] };
+      steps: [S.say("By the shell theorem, only the mass inside radius $r$ pulls, and that mass grows as $r^3$, so inside Earth $F_g \\propto r$:"), L([`F_g = \\dfrac{GM_{inside}m}{r^2}`, `M_{inside} = M_E\\dfrac{r^3}{R^3}`, `F_g = \\dfrac{GM_E m}{R^2}\\cdot\\dfrac{r}{R}`]), S.say("At the surface, $\\dfrac{GM_E m}{R^2} = mg$, so:"), L([`F_g = mg\\dfrac{r}{R}`, `F_g = (${m})(10)(${f}) = ${q(m * G * f, U.N)}`])] };
   };
   P.psNeutral = () => {
     const ratio = pick([81, 64, 49]), D = pick([3.84e8, 4.0e8]);
     const x = D * Math.sqrt(ratio) / (Math.sqrt(ratio) + 1);
-    return { title: "Gravity: Where the Pulls Cancel", diagram: FIG.line([[40, 22, "planet"], [240, 8, "moon"], [175, 4, ""]], [[40, 175, FIG.it("x"), 112], [175, 240, `${FIG.it("D")} − ${FIG.it("x")}`, 112]]),
+    const xs = 40 + 200 * x / D;   // spacecraft drawn at its true fraction of D
+    return { title: "Gravity: Where the Pulls Cancel", diagram: FIG.line([[40, 22, "planet"], [240, 8, "moon"], [xs, 4, ""]], [[40, xs, FIG.it("x"), 112], [xs, 240, `${FIG.it("D")} − ${FIG.it("x")}`, 112]]),
       intro: `A planet has ${ratio} times the mass of its moon, and their centers are $${sci(D)}$ m apart. How far from the planet's center is the net gravitational force on a spacecraft zero?` + psCredit("2.6 #7"),
       parts: [num("Distance from the planet", "x", U.m, x)],
-      steps: [S.say("Let $x$ be the spacecraft's distance from the planet's center. The centers are $D$ apart, so the spacecraft is $D - x$ from the moon's center. The two pulls point in opposite directions, so for zero net force they must have equal magnitude:"), L([`F_g = \\dfrac{Gm_1m_2}{r^2}`, `\\dfrac{GM m}{x^2} = \\dfrac{G(M/${ratio})m}{(D - x)^2}`, `\\dfrac{D - x}{x} = \\dfrac{1}{${Math.sqrt(ratio)}}`, `x = \\dfrac{${Math.sqrt(ratio)}D}{${Math.sqrt(ratio) + 1}} = ${sci(x)}\\text{ m}`])] };
+      steps: [S.say("Let $x$ be the spacecraft's distance from the planet's center. The centers are $D$ apart, so the spacecraft is $D - x$ from the moon's center. The two pulls point in opposite directions, so for zero net force they must have equal magnitude:"), L([`F_g = \\dfrac{Gm_1m_2}{r^2}`, `\\dfrac{GMm}{x^2} = \\dfrac{G\\left(\\dfrac{M}{${ratio}}\\right)m}{(D - x)^2}`, `\\dfrac{(D - x)^2}{x^2} = \\dfrac{1}{${ratio}}`]), S.say("Take the square root of both sides (both distances are positive), then solve for $x$:"), L([`\\dfrac{D - x}{x} = \\dfrac{1}{${Math.sqrt(ratio)}}`, `${Math.sqrt(ratio)}(D - x) = x`, `x = \\dfrac{${Math.sqrt(ratio)}D}{${Math.sqrt(ratio) + 1}} = ${sci(x)}\\text{ m}`])] };
   };
 
   // ---------- 2.7 Friction ----------
   P.psStaticKinetic = () => {
-    const m = pick([20, 25, 30]), ms = pick([0.40, 0.50]), mk = pick([0.30, 0.35]), F = pick([60, 80, 120, 150]);
-    const fsmax = ms * m * G, moves = F > fsmax, f = moves ? mk * m * G : F, a = moves ? (F - f) / m : 0;
+    let m, ms, mk, F, fsmax;   // the push is never equal (or nearly equal) to the largest static friction
+    do { m = pick([20, 25, 30]); ms = pick([0.40, 0.50]); mk = pick([0.30, 0.35]); F = pick([60, 80, 120, 150]); fsmax = ms * m * G; } while (Math.abs(F - fsmax) < 10);
+    const moves = F > fsmax, f = moves ? mk * m * G : F, a = moves ? (F - f) / m : 0;
     return { title: "Friction: Does It Move?", diagram: FIG.pull(`${m} kg`, `${F} N`, null, FIG.mu2(sf(ms), sf(mk))),
       intro: `A ${m} kg box rests on a floor with $\\mu_s = ${sf(ms)}$ and $\\mu_k = ${sf(mk)}$. You push horizontally with ${F} N. Calculate the friction force and the acceleration.` + psCredit("2.7 #1"),
       parts: [num("Friction force", "f", U.N, f, { traps: [[fsmax, "Static friction only matches the push, up to its maximum."]] }), num("Acceleration", "a", U.ms2, a)],
       steps: [L([`\\Sigma F_y = F_N - mg = 0\\;\\text{(no vertical acceleration)}`, `f_{s,max} = \\mu_s F_N = \\mu_s mg`, `f_{s,max} = ${sf(fsmax)}\\text{ N}`]), S.say(moves ? `The push (${F} N) is larger, so the box slides and kinetic friction acts:` : `The push (${F} N) is smaller, so the box stays put and static friction just matches the push.`),
-        L(moves ? [`f = \\mu_k mg = ${q(f, U.N)}`, `a = \\dfrac{${F} - ${sf(f)}}{${m}} = ${q(a, U.ms2)}`] : [`f = ${F}\\text{ N},\\; a = 0`])] };
+        L(moves ? [`f_k = \\mu_k F_N = \\mu_k mg = ${q(f, U.N)}`, `\\Sigma F_x = F - f_k = ma`, `a = \\dfrac{${F} - ${sf(f)}}{${m}} = ${q(a, U.ms2)}`] : [`\\Sigma F_x = F - f_s = 0`, `f_s = ${F}\\text{ N}`, `a = 0`])] };
   };
   P.psSledRope = () => {
     const m = pick([30, 40]), T = pick([120, 150]), th = pick([20, 30]), mu = pick([0.10, 0.15]);
@@ -211,7 +243,7 @@
     return { title: "Friction: Sliding Down a Rough Ramp", diagram: incline(th, { label: "m" }),
       intro: `A block slides down a ${th}° incline with $\\mu_k = ${sf(mu)}$. Derive its acceleration, then calculate it.` + psCredit("2.7 #3"),
       parts: [num("Acceleration", "a", U.ms2, a)],
-      steps: [L([`mg\\sin\\theta - \\mu_k mg\\cos\\theta = ma`, `a = g(\\sin\\theta - \\mu_k\\cos\\theta)`, `a = 10(\\sin ${th}^\\circ - ${sf(mu)}\\cos ${th}^\\circ) = ${q(a, U.ms2)}`])] };
+      steps: [S.say("Tilt the axes: $x$ down the ramp, $y$ perpendicular to it. There is no acceleration perpendicular to the ramp."), L([`\\Sigma F_y = F_N - mg\\cos\\theta = 0`, `F_N = mg\\cos\\theta`, `\\Sigma F_x = mg\\sin\\theta - \\mu_k F_N = ma`, `mg\\sin\\theta - \\mu_k mg\\cos\\theta = ma`, `a = g(\\sin\\theta - \\mu_k\\cos\\theta)`, `a = 10(\\sin ${th}^\\circ - ${sf(mu)}\\cos ${th}^\\circ) = ${q(a, U.ms2)}`])] };
   };
   P.psStacked = () => {
     const mt = pick([1, 2, 3]), mb = pick([4, 5, 6]), mu = pick([0.20, 0.30, 0.40]);
@@ -243,7 +275,7 @@
     return { title: "Springs: Two Springs in a Chain", diagram: FIG.hangSpring(`${sf(m)} kg`, "chain"),
       intro: `A ${sf(m)} kg mass hangs at rest from two springs in series: $k_1 = ${k1}$ N/m on top and $k_2 = ${k2}$ N/m below. Calculate the stretch of each spring and the total stretch.` + psCredit("2.8 #5"),
       parts: [num("Top spring stretch", "x_1", U.m, F / k1), num("Bottom spring stretch", "x_2", U.m, F / k2), num("Total stretch", "x", U.m, F / k1 + F / k2)],
-      steps: [S.say("In series each spring carries the full weight:"), L([`\\Sigma F_y = F_s - mg = 0\\;\\text{(balanced forces)}`, `F_s = mg = ${sf(F)}\\text{ N}`, `F_s = k\\Delta x\\;\\text{so}\\; \\Delta x = \\dfrac{F_s}{k}`, `x_1 = \\dfrac{${sf(F)}}{${k1}} = ${q(F / k1, U.m)},\\; x_2 = \\dfrac{${sf(F)}}{${k2}} = ${q(F / k2, U.m)}`, `x = ${q(F / k1 + F / k2, U.m)}`]), S.say("The softer spring stretches more.")] };
+      steps: [S.say("In series each spring carries the full weight:"), L([`\\Sigma F_y = F_s - mg = 0\\;\\text{(balanced forces)}`, `F_s = mg = ${sf(F)}\\text{ N}`, `F_s = k\\Delta x`, `\\Delta x = \\dfrac{F_s}{k}`, `x_1 = \\dfrac{${sf(F)}}{${k1}} = ${q(F / k1, U.m)}`, `x_2 = \\dfrac{${sf(F)}}{${k2}} = ${q(F / k2, U.m)}`, `x = x_1 + x_2 = ${q(F / k1 + F / k2, U.m)}`]), S.say("The softer spring stretches more.")] };
   };
   P.psSpringElev = () => {
     const m = pick([1.0, 1.5, 2.0]), k = pick([100, 200, 300]), a = pick([2.0, 3.0]) * pick([1, -1]);
@@ -287,7 +319,9 @@
     return { title: "Drag: Terminal Speed Ideas",
       intro: `(a) An object is dropped from rest with drag $F = -bv$. What is its acceleration, as a fraction of $g$, when its speed is ${f[1]} of the terminal speed?<br>(b) Two balls of the same size fall through the same fluid ($F = -bv$, same $b$). Ball 2 has twice the mass. Calculate $\\dfrac{v_{T2}}{v_{T1}}$.` + psCredit("2.9 #6 and #8"),
       parts: [num("(a) $a/g$", "a/g", "", 1 - 1 / f[0]), num("(b) Ratio", "v_{T2}/v_{T1}", "", 2, { traps: [[Math.SQRT2, "With linear drag $v_T = mg/b$, proportional to $m$."]] })],
-      steps: [L([`\\Sigma F_y = ma\\;\\text{(+ down)}`, `ma = mg - bv = mg - b\\dfrac{v_T}{${f[0]}} = mg - \\dfrac{mg}{${f[0]}}`, `a = ${sf(1 - 1 / f[0])}g`, `v_T = \\dfrac{mg}{b} \\propto m \\Rightarrow \\text{ratio} = 2`])] };
+      steps: [S.say("At terminal speed the forces balance (+ down):"), L([`\\Sigma F_y = mg - bv_T = 0`, `v_T = \\dfrac{mg}{b}`]),
+        S.part(0, "Speed below terminal speed"), L([`\\Sigma F_y = ma`, `mg - bv = ma`, `v = \\dfrac{v_T}{${f[0]}}`, `bv = \\dfrac{bv_T}{${f[0]}} = \\dfrac{mg}{${f[0]}}`, `ma = mg - \\dfrac{mg}{${f[0]}}`, `a = ${sf(1 - 1 / f[0])}g`]),
+        S.part(1, "Twice the mass"), S.say("With the same $b$, $v_T = \\dfrac{mg}{b}$ is proportional to $m$:"), L([`\\dfrac{v_{T2}}{v_{T1}} = \\dfrac{2mg}{b}\\cdot\\dfrac{b}{mg}`, `\\dfrac{v_{T2}}{v_{T1}} = 2`])] };
   };
 
   // ---------- Skill Checks 2.1–2.9 ----------
@@ -315,10 +349,10 @@
     () => { const m = pick([50, 60, 70]); return it(`Force a ${m} kg student standing still exerts on the floor`, "F", U.N, m * G, "Pairs", [`\\Sigma F_y = F_N - mg = 0\\;\\text{(balanced forces)}`, `F_N = mg = (${m})(10) = ${m * G}\\text{ N}`, `F_{\\text{student on floor}} = F_N\\;\\text{(third-law pair)}`, `F = ${q(m * G, U.N)}\\;\\text{(down)}`]); },
   ]);
   P.sc24 = drill("2.4", "Newton's First Law", [
-    () => { const m = pick([80, 70]); return it(`Air resistance on a ${m} kg skydiver falling at constant speed`, "F_{air}", U.N, m * G, "Balanced forces", [`\\Sigma F_y = F_{air} - mg = 0\\;\\text{(constant speed, balanced forces)}`, `F_{air} = mg`, `F_{air} = (${m})(10)`, `F_{air} = ${q(m * G, U.N)}`]); },
-    () => { const m = pick([6, 8]); return it(`Tension in each of two vertical ropes sharing a ${m} kg sign`, "T", U.N, m * G / 2, "Balanced", [`\\Sigma F_y = 2T - mg = 0\\;\\text{(balanced forces)}`, `T = \\dfrac{mg}{2}`, `T = \\dfrac{(${m})(10)}{2}`, `T = ${q(m * G / 2, U.N)}`]); },
+    () => { const m = pick([80, 70]); return it(`Air resistance on ${an(m)} ${m} kg skydiver falling at constant speed`, "F_{air}", U.N, m * G, "Balanced forces", [`\\Sigma F_y = F_{air} - mg = 0\\;\\text{(constant speed, balanced forces)}`, `F_{air} = mg`, `F_{air} = (${m})(10)`, `F_{air} = ${q(m * G, U.N)}`]); },
+    () => { const m = pick([6, 8]); return it(`Tension in each of two vertical ropes sharing ${an(m)} ${m} kg sign`, "T", U.N, m * G / 2, "Balanced", [`\\Sigma F_y = 2T - mg = 0\\;\\text{(balanced forces)}`, `T = \\dfrac{mg}{2}`, `T = \\dfrac{(${m})(10)}{2}`, `T = ${q(m * G / 2, U.N)}`]); },
     () => { const m = pick([4, 5]), th = pick([20, 30]); return it(`Static friction on a ${m} kg block at rest on a ${th}° ramp`, "f_s", U.N, m * G * sind(th), "On a ramp", [`\\Sigma F_x = f_s - mg\\sin\\theta = 0\\;\\text{(along the ramp, balanced)}`, `f_s = mg\\sin\\theta`, `f_s = (${m})(10)\\sin ${th}^\\circ`, `f_s = ${q(m * G * sind(th), U.N)}`]); },
-    () => { const m = pick([5, 8]), F = pick([20, 30]); return it(`Normal force on a ${m} kg box on a level floor pushed straight down with ${F} N`, "F_N", U.N, m * G + F, "Balanced", [`\\Sigma F_y = F_N - mg - F = 0\\;\\text{(no vertical acceleration)}`, `F_N = mg + F`, `F_N = (${m})(10) + ${F}`, `F_N = ${q(m * G + F, U.N)}`]); },
+    () => { const m = pick([5, 8]), F = pick([20, 30]); return it(`Normal force on ${an(m)} ${m} kg box on a level floor pushed straight down with ${F} N`, "F_N", U.N, m * G + F, "Balanced", [`\\Sigma F_y = F_N - mg - F = 0\\;\\text{(no vertical acceleration)}`, `F_N = mg + F`, `F_N = (${m})(10) + ${F}`, `F_N = ${q(m * G + F, U.N)}`]); },
   ]);
   P.sc25 = drill("2.5", "Newton's Second Law", [
     () => { const F = pick([12, 20]), m = pick([4, 5]); return it(`Acceleration of a ${m} kg cart with a ${F} N net force`, "a", U.ms2, F / m, "a = F/m", [`\\Sigma F = ma`, `a = \\dfrac{\\Sigma F}{m}`, `a = \\dfrac{${F}}{${m}}`, `a = ${q(F / m, U.ms2)}`]); },
@@ -333,22 +367,22 @@
     () => { const m = pick([60, 70]), d = pick([1.0, 0.5]); return it(`Gravitational force between two ${m} kg students ${sf(d)} m apart`, "F_G", U.N, Gc * m * m / (d * d), "Tiny force", [`F_G = \\dfrac{Gm_1 m_2}{r^2}`, `F_G = \\dfrac{(6.67\\times 10^{-11})(${m})(${m})}{(${sf(d)})^2}`, `F_G = ${sci(Gc * m * m / (d * d))}\\text{ N}`]); },
   ]);
   P.sc27 = drill("2.7", "Kinetic and Static Friction", [
-    () => { const m = pick([4, 10]), mu = pick([0.25, 0.30]); return it(`Kinetic friction on a ${m} kg box sliding on a level floor, $\\mu_k = ${sf(mu)}$`, "f_k", U.N, mu * m * G, "f = μF_N", [`f_k = \\mu_k F_N`, `\\Sigma F_y = F_N - mg = 0\\;\\text{(no vertical acceleration)}`, `F_N = mg = (${m})(10)`, `f_k = (${sf(mu)})(${m * G})`, `f_k = ${q(mu * m * G, U.N)}`]); },
+    () => { const m = pick([4, 10]), mu = pick([0.25, 0.30]); return it(`Kinetic friction on a ${m} kg box sliding on a level floor, $\\mu_k = ${sf(mu)}$`, "f_k", U.N, mu * m * G, "Friction force", [`f_k = \\mu_k F_N`, `\\Sigma F_y = F_N - mg = 0\\;\\text{(no vertical acceleration)}`, `F_N = mg = (${m})(10)`, `f_k = (${sf(mu)})(${m * G})`, `f_k = ${q(mu * m * G, U.N)}`]); },
     () => { const th = pick([30, 35, 40]); return it(`$\\mu_s$ if a block starts to slip when a board is tilted to ${th}°`, "\\mu_s", "", Math.tan(th * D2R), "Tilted board", [`\\Sigma F_x = mg\\sin\\theta - f_{s,max} = 0\\;\\text{(just about to slip)}`, `\\Sigma F_y = F_N - mg\\cos\\theta = 0`, `mg\\sin\\theta = \\mu_s mg\\cos\\theta`, `\\mu_s = \\tan\\theta = \\tan ${th}^\\circ`, `\\mu_s = ${sf(Math.tan(th * D2R))}`]); },
     () => { const v = pick([3.0, 4.0]), t = pick([2.0, 4.0]); return it(`$\\mu_k$ for a box that slides on a level floor from ${sf(v)} m/s to rest in ${sf(t)} s`, "\\mu_k", "", v / t / G, "From motion", [`v_f = at + v_i`, `a = \\dfrac{0 - ${sf(v)}}{${sf(t)}} = ${sf(-v / t)}\\text{ m/s}^2`, `\\Sigma F_x = -\\mu_k mg = ma\\;\\text{(friction is the only horizontal force)}`, `\\mu_k = \\dfrac{|a|}{g} = \\dfrac{${sf(v / t)}}{10}`, `\\mu_k = ${sf(v / t / G)}`]); },
     () => { const v = pick([20, 25]), mu = pick([0.80, 0.70]); return it(`Shortest stopping distance on a level road from ${v} m/s with $\\mu_s = ${sf(mu)}$ (tires don't skid)`, "d", U.m, v * v / (2 * mu * G), "Braking", [`\\Sigma F_x = -\\mu_s mg = ma\\;\\text{(greatest static friction)}`, `a = -\\mu_s g = ${sf(-mu * G)}\\text{ m/s}^2`, `v_f^2 = v_i^2 + 2a(x_f - x_i)`, `0 = (${v})^2 + 2(${sf(-mu * G)})x_f`, `x_f = ${q(v * v / (2 * mu * G), U.m)}`]); },
   ]);
   P.sc28 = drill("2.8", "Spring Forces", [
     () => { const F = pick([15, 12]), x = pick([0.060, 0.040]); return it(`Spring constant if ${F} N stretches a spring ${sf(x)} m`, "k", UU.Nm, F / x, "Hooke's law", [`F_s = k\\Delta x`, `k = \\dfrac{F_s}{\\Delta x}`, `k = \\dfrac{${F}}{${sf(x)}}`, `k = ${q(F / x, UU.Nm)}`]); },
-    () => { const k = pick([200, 400]), x = pick([0.10, -0.05]); return it(`Spring force $F_x$ (with sign) when the end of a ${k} N/m spring is at $x = ${x}$ m`, "F_x", U.N, -k * x, "Sign", [`\\vec F_s = -k\\Delta\\vec x\\;\\text{(points back toward the relaxed length)}`, `F_x = -(${k})(${x})`, `F_x = ${q(-k * x, U.N)}`]); },
+    () => { const k = pick([200, 400]), x = pick([0.10, -0.05]), xs = x.toFixed(2); return it(`Spring force $F_x$ (with sign) when the end of a ${k} N/m spring is at $x = ${xs}$ m. The spring is at its relaxed length when its end is at $x = 0$.`, "F_x", U.N, -k * x, "Sign", [`\\vec F_s = -k\\Delta\\vec x\\;\\text{(points back toward the relaxed length)}`, `F_x = -(${k})(${xs})`, `F_x = ${q(-k * x, U.N)}`]); },
     () => { const m = pick([2, 3]), k = pick([400, 500]); return it(`Stretch of a ${k} N/m spring holding a ${m} kg mass at rest`, "\\Delta x", U.m, m * G / k, "Balanced", [`\\Sigma F_y = k\\Delta x - mg = 0\\;\\text{(balanced forces)}`, `\\Delta x = \\dfrac{mg}{k}`, `\\Delta x = \\dfrac{(${m})(10)}{${k}}`, `\\Delta x = ${q(m * G / k, U.m)}`]); },
     () => { const F = pick([10, 15]), k = pick([200, 300]); return it(`Stretch when two students each pull an end of a ${k} N/m spring with ${F} N`, "\\Delta x", U.m, F / k, "Tension, not 2F", [`F_s = k\\Delta x\\;\\text{(the spring's tension is } ${F}\\text{ N, not } ${2 * F}\\text{ N)}`, `\\Delta x = \\dfrac{F_s}{k}`, `\\Delta x = \\dfrac{${F}}{${k}}`, `\\Delta x = ${q(F / k, U.m)}`]); },
   ]);
   P.sc29 = drill("2.9", "Resistive Forces", [
     () => { const m = pick([0.40, 0.50]), b = pick([1.0, 2.0]); return it(`Terminal speed of a ${sf(m)} kg ball with drag $bv$, $b = ${sf(b)}$ kg/s`, "v_T", U.ms, m * G / b, "Terminal speed", [`\\Sigma F_y = mg - bv_T = 0\\;\\text{(terminal speed, so } a = 0)`, `v_T = \\dfrac{mg}{b}`, `v_T = \\dfrac{(${sf(m)})(10)}{${sf(b)}}`, `v_T = ${q(m * G / b, U.ms)}`]); },
-    () => { const m = pick([80, 90]), c = pick([0.25, 0.30]); return it(`Terminal speed of a ${m} kg skydiver with drag $cv^2$, $c = ${sf(c)}$ kg/m`, "v_T", U.ms, Math.sqrt(m * G / c), "Quadratic drag", [`\\Sigma F_y = mg - cv_T^2 = 0\\;\\text{(terminal speed, so } a = 0)`, `v_T = \\sqrt{\\dfrac{mg}{c}}`, `v_T = \\sqrt{\\dfrac{(${m})(10)}{${sf(c)}}}`, `v_T = ${q(Math.sqrt(m * G / c), U.ms)}`]); },
+    () => { const m = pick([80, 90]), c = pick([0.25, 0.30]); return it(`Terminal speed of ${an(m)} ${m} kg skydiver with drag $cv^2$, $c = ${sf(c)}$ kg/m`, "v_T", U.ms, Math.sqrt(m * G / c), "Quadratic drag", [`\\Sigma F_y = mg - cv_T^2 = 0\\;\\text{(terminal speed, so } a = 0)`, `v_T = \\sqrt{\\dfrac{mg}{c}}`, `v_T = \\sqrt{\\dfrac{(${m})(10)}{${sf(c)}}}`, `v_T = ${q(Math.sqrt(m * G / c), U.ms)}`]); },
     () => { const m = pick([200, 400]), b = pick([100, 200]), v = pick([4, 2]); return it(`Acceleration of a ${m} kg coasting boat at ${v} m/s with drag $bv$, $b = ${b}$ kg/s`, "a", U.ms2, -b * v / m, "a = −bv/m", [`\\Sigma F_x = ma\\;\\text{(+ forward)}`, `-bv = ma`, `a = -\\dfrac{bv}{m}`, `a = -\\dfrac{(${b})(${v})}{${m}}`, `a = ${q(-b * v / m, U.ms2)}`]); },
-    () => { const m = pick([0.005, 0.004]), vT = pick([9, 8]); return it(`Drag constant $b$ for a ${sf(m * 1000)} g raindrop with terminal speed ${vT} m/s (drag $bv$)`, "b", "\\text{ kg/s}", m * G / vT, "At terminal speed", [`\\Sigma F_y = mg - bv_T = 0\\;\\text{(terminal speed)}`, `b = \\dfrac{mg}{v_T}`, `b = \\dfrac{(${sf(m)})(10)}{${vT}}`, `b = ${sci(m * G / vT)}\\text{ kg/s}`]); },
+    () => { const [m, vT] = pick([[3.0e-5, 8], [5.0e-5, 9]]); return it(`Drag constant $b$ for a ${sf(m * 1000)} g raindrop with terminal speed ${vT} m/s (drag $bv$). Enter very small numbers in e-notation, for example 6.7e-11.`, "b", "\\text{ kg/s}", m * G / vT, "At terminal speed", [`\\Sigma F_y = mg - bv_T = 0\\;\\text{(terminal speed)}`, `b = \\dfrac{mg}{v_T}`, `b = \\dfrac{(${sci(m, 2)})(10)}{${vT}}`, `b = ${sci(m * G / vT)}\\text{ kg/s}`]); },
   ]);
 
   window.APC_PRACTICE2 = window.APC_PRACTICE2 || {};

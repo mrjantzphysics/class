@@ -2,14 +2,15 @@
 // Our own versions of Knight, Physics for Scientists and Engineers, Ch. 9 and Ch. 10 questions, credited by number (Riley 12-18).
 // Loaded after practice-apc3.js.
 (function () {
-  const { D2R, sf, S, pick, rnd, shuffle, U, q, num, choice, mc, L, pv, svg, tx, ln, box, ball, floor, G, credit, UU, cosd, sind, graph, curve, incline } = window.APC_PRACTICE3._h;
+  const { D2R, sf, S, pick, rnd, shuffle, U, q, num, choice, mc, L, pv, svg, tx, ln, box, ball, floor, G, credit, UU, cosd, sind, graph, curve, incline, an } = window.APC_PRACTICE3._h;
   const lerpX = (x0, u0, x1, u1, u) => x0 + (u - u0) / (u1 - u0) * (x1 - x0);
 
   // energy bar chart: bars = [[label, value or null for "?"], ...]; "|" entries draw the = sign
-  function barChart(bars, top = 4) {
-    const ox = 30, base = 120, unit = 80 / top, w = 26, gap = 12;
-    let x = ox + 10, g = ln(ox, base, ox + 250, base, { w: 1.2 }) + ln(ox, 30, ox, base + 40, { w: 1.2 });
-    for (let k = -2; k <= top; k++) g += k ? ln(ox - 3, base - k * unit, ox + 250, base - k * unit, { w: 0.4, c: "#ccc" }) + tx(ox - 6, base - k * unit + 4, String(k).replace("-", "−"), { a: "end", s: 10 }) : tx(ox - 6, base + 4, "0", { a: "end", s: 10 });
+  // opts.min: lowest grid line (default −2 J); with min 0 the axis stops at 0 and the labels sit below the bars on clear space
+  function barChart(bars, top = 4, opts = {}) {
+    const ox = 30, base = 120, unit = 80 / top, w = 26, gap = 12, min = opts.min == null ? -2 : opts.min;
+    let x = ox + 10, g = ln(ox, base, ox + 250, base, { w: 1.2 }) + ln(ox, 30, ox, min < 0 ? base + 40 : base, { w: 1.2 });
+    for (let k = min; k <= top; k++) g += k ? ln(ox - 3, base - k * unit, ox + 250, base - k * unit, { w: 0.4, c: "#ccc" }) + tx(ox - 6, base - k * unit + 4, String(k).replace("-", "−"), { a: "end", s: 10 }) : tx(ox - 6, base + 4, "0", { a: "end", s: 10 });
     for (const b of bars) {
       if (b === "|") { g += tx(x + 2, base + 30, "=", { s: 14 }); x += 12; continue; }
       const [lab, v] = b;
@@ -43,7 +44,7 @@
         L([`\\Delta U_g = mg(y_f - y_i) = (${m})(10)(${H} - (-${d}))`, `\\Delta U_g = ${q(dU, U.J)}`]),
         S.part(1, "Least launch speed"), S.say("At the ceiling the ball just stops. Ball–Earth system, no outside work:"),
         L([`K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}mv_0^2 + mgy_0 = mgy_{top}`, `v_0 = \\sqrt{2g(y_{top} - y_0)} = \\sqrt{2(10)(${sf(roof - h0)})}`, `v_0 = ${q(v0, U.ms)}`]),
-        S.part(2, "Hitting the floor"), S.say("It falls from rest at the ceiling all the way to the floor:"), L([`K_i + U_i = K_f + U_f`, `mgy_{top} = \\tfrac{1}{2}mv^2`, `v = \\sqrt{2gy_{top}} = \\sqrt{2(10)(${sf(roof)})}`, `v = ${q(vg, U.ms)}`]),
+        S.partL(2, "b", "Hitting the floor"), S.say("It falls from rest at the ceiling all the way to the floor:"), L([`K_i + U_i = K_f + U_f`, `mgy_{top} = \\tfrac{1}{2}mv^2`, `v = \\sqrt{2gy_{top}} = \\sqrt{2(10)(${sf(roof)})}`, `v = ${q(vg, U.ms)}`]),
       ],
     };
   }
@@ -68,7 +69,10 @@
         intro: `(a) A stretched spring stores ${sf(E)} J. Calculate the energy stored when it is stretched ${n} times as far.<br>(b) A spring gun launches a ball at ${sf(v0)} m/s. Calculate the launch speed when the spring is compressed ${c} times as far. Ignore friction.` + credit(10, "Exercises 16 and 18, Conceptual Question 7"),
         parts: [num("(a) Energy stored", "U_s", U.J, E * n * n, { traps: [[E * n, "Spring energy depends on $x^2$."]] }), num("(b) Launch speed", "v", U.ms, v0 * c, { traps: [[v0 * c * c, "Kinetic energy is $c^2$ times as big, so the speed is $c$ times as big."], [v0 * Math.sqrt(c), "The energy depends on $x^2$, so $v$ is proportional to $x$."]] })],
         steps: [S.part(0, "Stretched " + n + " times as far"), L([`U_s = \\tfrac{1}{2}k(${n}x)^2 = ${n * n}\\left(\\tfrac{1}{2}kx^2\\right) = ${n * n}(${sf(E)})`, `U_s = ${q(E * n * n, U.J)}`]),
-          S.part(1, "Compressed " + c + " times as far"), S.say("All the spring energy becomes kinetic energy: $\\tfrac{1}{2}kx^2 = \\tfrac{1}{2}mv^2$, so $v = x\\sqrt{k/m}$, which is proportional to $x$."), L([`v = ${c}(${sf(v0)}) = ${q(v0 * c, U.ms)}`])],
+          S.part(1, "Compressed " + c + " times as far"), S.say("Ball–spring system, no outside work: all the spring energy becomes kinetic energy."),
+          L([`K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}kx^2 = \\tfrac{1}{2}mv^2`, `v = x\\sqrt{\\dfrac{k}{m}}`]),
+          S.say(`The speed is proportional to $x$, so ${c} times the compression gives ${c} times the speed:`),
+          L([`v_2 = ${c}v_1`, `v_2 = ${c}(${sf(v0)})`, `v_2 = ${q(v0 * c, U.ms)}`])],
       };
     }
     if (v === "book") {
@@ -85,7 +89,7 @@
     const vv = x * Math.sqrt(k / m);
     return {
       title: "Spring Energy: Arresting Cable",
-      intro: `As a ${m.toLocaleString()} kg jet lands on an aircraft carrier, its tail hook catches a cable attached to a spring-like system with $k = ${k.toLocaleString()}$ N/m. The system stretches ${x} m as it stops the jet. Ignoring friction, calculate the jet's landing speed.` + credit(10, "Exercises 19 and 20"),
+      intro: `As ${an(m.toLocaleString())} ${m.toLocaleString()} kg jet lands on an aircraft carrier, its tail hook catches a cable attached to a spring-like system with $k = ${k.toLocaleString()}$ N/m. The system stretches ${x} m as it stops the jet. Ignoring friction, calculate the jet's landing speed.` + credit(10, "Exercises 19 and 20"),
       parts: [num("Landing speed", "v", U.ms, vv)],
       steps: [L([`K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}mv^2 = \\tfrac{1}{2}kx^2`, `v = x\\sqrt{\\dfrac{k}{m}} = (${x})\\sqrt{\\dfrac{${k}}{${m}}}`, `v = ${q(vv, U.ms)}`])],
     };
@@ -166,7 +170,7 @@
         S.part(0, "Potential energy"), S.say("$U(x) = -\\int_0^x F\\,dx$ is minus the signed area under the F–x graph. The area is negative here, so $U$ increases:"),
         L([`U(${xq}) = -(\\text{area from 0 to } ${xq}) = ${q(Uat(xq), U.J)}`]),
         S.part(1, "Turning point"), S.say("The total energy stays constant. The particle turns around where $U = E$:"),
-        L([`E = \\tfrac{1}{2}mv^2 + U(${xa}) = \\tfrac{1}{2}(${m})(${v0})^2 + ${Ua} = ${q(E, U.J)}`, ...(inFlat ? [`U(x) = ${F0}x = ${sf(E)}`] : [`U(x) = ${F0 * x1} + ${F0}s - ${sf(F0 / 2)}s^2 = ${sf(E)},\\quad s = x - ${x1}`, `s = 1 - \\sqrt{1 - \\dfrac{2(${sf(E - F0 * x1)})}{${F0}}} = ${sf(xt - x1)}\\text{ m}`]), `x = ${q(xt, U.m)}`]),
+        L([`E = \\tfrac{1}{2}mv^2 + U(${xa}) = \\tfrac{1}{2}(${m})(${v0})^2 + ${Ua} = ${q(E, U.J)}`, ...(inFlat ? [`U(x) = ${F0}x = ${sf(E)}`] : [`s = x - ${x1}`, `U(x) = ${F0 * x1} + ${F0}s - ${sf(F0 / 2)}s^2 = ${sf(E)}`, `s = 1 - \\sqrt{1 - \\dfrac{2(${sf(E - F0 * x1)})}{${F0}}} = ${sf(xt - x1)}\\text{ m}`]), `x = ${q(xt, U.m)}`]),
       ],
     };
   }
@@ -220,7 +224,7 @@
       title: "Energy Graphs: Equilibrium From U(x)",
       intro: `A system has potential energy $U(x) = x + ${c === 1 ? "" : c}\\sin\\left((2\\text{ rad/m})x\\right)$, in joules with $x$ in meters, as a particle moves over $0 \\le x \\le \\pi$ m. Determine the two equilibrium positions in this range and whether each is stable or unstable.` + credit(10, "Problem 57"),
       parts: [num("Smaller equilibrium position", "x_1", U.m, x1), choice("Equilibrium at $x_1$ is", ["stable", "unstable"], 1), num("Larger equilibrium position", "x_2", U.m, x2), choice("Equilibrium at $x_2$ is", ["stable", "unstable"], 0)],
-      steps: [L([`F_x = -\\dfrac{dU}{dx} = 0\\;\\text{(equilibrium)}`, `\\dfrac{dU}{dx} = 1 + ${2 * c}\\cos(2x) = 0`, `\\cos(2x) = -\\dfrac{1}{${2 * c}}`, `2x = ${sf(2 * x1)} \\text{ or } ${sf(2 * x2)}\\text{ rad}`, `x_1 = ${q(x1, U.m)},\\quad x_2 = ${q(x2, U.m)}`]),
+      steps: [L([`F_x = -\\dfrac{dU}{dx} = 0\\;\\text{(equilibrium)}`, `\\dfrac{dU}{dx} = 1 + ${2 * c}\\cos(2x) = 0`, `\\cos(2x) = -\\dfrac{1}{${2 * c}}`, `2x = ${sf(2 * x1)} \\text{ or } ${sf(2 * x2)}\\text{ rad}`, `x_1 = ${q(x1, U.m)}`, `x_2 = ${q(x2, U.m)}`]),
         S.say("Curvature: $\\dfrac{d^2U}{dx^2} = -" + 4 * c + "\\sin(2x)$."), L([`x_1:\\; -${4 * c}\\sin(${sf(2 * x1)}) = ${sf(-4 * c * Math.sin(2 * x1))} < 0 \\Rightarrow \\text{hill: unstable}`, `x_2:\\; -${4 * c}\\sin(${sf(2 * x2)}) = ${sf(-4 * c * Math.sin(2 * x2))} > 0 \\Rightarrow \\text{valley: stable}`])],
     };
   }
@@ -229,13 +233,13 @@
   // 3.8 Conservation of energy
   // =====================================================================
 
-  // Ch. 10 Ex. 6–11; CQ 3: frictionless slides, ramps and pendulums
+  // Ch. 10 Ex. 6–11; CQ 3: slides, ramps and pendulums with negligible friction
   function frictionless() {
     const v = pick(["slide", "pipe", "ramp", "pend", "valley"]);
     if (v === "slide") {
       const m = pick([25, 30, 35]), vv = pick([4.0, 4.5, 5.0, 6.0]), n = pick([2, 3]);
       const h = vv * vv / (2 * G);
-      return { title: "Conservation: Playground Slide", intro: `How tall must a frictionless playground slide be for a ${m} kg child starting from rest to reach the bottom at ${sf(vv)} m/s? How tall must it be for the child to go ${n} times as fast?` + credit(10, "Exercise 6, Conceptual Question 3"),
+      return { title: "Conservation: Playground Slide", intro: `How tall must a playground slide with negligible friction be for a ${m} kg child starting from rest to reach the bottom at ${sf(vv)} m/s? How tall must it be for the child to go ${n} times as fast?` + credit(10, "Exercise 6, Conceptual Question 3"),
         parts: [num("Height", "h", U.m, h), num(`Height for ${n} times the speed`, "h'", U.m, h * n * n, { traps: [[h * n, "Speed depends on $\\sqrt{h}$: the height must grow by $" + n + "^2$."]] })],
         steps: [L([`K_i + U_i = K_f + U_f`, `mgh = \\tfrac{1}{2}mv^2`, `h = \\dfrac{v^2}{2g} = \\dfrac{(${sf(vv)})^2}{2(10)} = ${q(h, U.m)}`]), S.say(`The mass cancels. $h \\propto v^2$, so ${n} times the speed needs ${n * n} times the height: ${sf(h * n * n)} m.`)] };
     }
@@ -250,14 +254,17 @@
       const vv = Math.sqrt(2 * G * Lr * sind(th));
       return { title: "Conservation: Up a Ramp", intro: `What minimum speed does a ${m} g puck need to reach the top of a ${sf(Lr)}-m-long ramp inclined at ${th}°, with negligible friction?` + credit(10, "Exercise 8"),
         parts: [num("Minimum speed", "v", U.ms, vv, { traps: [[Math.sqrt(2 * G * Lr), "The puck rises $L\\sin\\theta$, not $L$."]] })],
-        steps: [L([`h = L\\sin\\theta = (${sf(Lr)})\\sin ${th}^\\circ = ${sf(Lr * sind(th))}\\text{ m}`, `\\tfrac{1}{2}mv^2 = mgh`, `v = \\sqrt{2gh} = ${q(vv, U.ms)}`])] };
+        steps: [S.say("Puck–Earth system, no outside work. The puck just reaches the top with zero speed:"), L([`K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}mv^2 + 0 = 0 + mgh`]),
+          S.say("Going $L$ along the ramp, the puck rises $h = L\\sin\\theta$:"), L([`\\tfrac{1}{2}mv^2 = mgL\\sin\\theta`, `v = \\sqrt{2gL\\sin\\theta}`, `v = \\sqrt{2(10)(${sf(Lr)})\\sin ${th}^\\circ}`, `v = ${q(vv, U.ms)}`])] };
     }
     if (v === "pend") {
       const Ls = pick([0.75, 1.5, 3.0]), th = pick([30, 45, 60]);
       const vv = Math.sqrt(2 * G * Ls * (1 - cosd(th)));
       return { title: "Conservation: Pendulum or Swing", intro: `A pendulum of length ${sf(Ls)} m is pulled ${th}° to one side and released from rest. Calculate its speed at the lowest point.` + credit(10, "Exercises 9 and 10"),
         parts: [num("Speed at the bottom", "v", U.ms, vv, { traps: [[Math.sqrt(2 * G * Ls * sind(th)), "The height drop is $L(1 - \\cos\\theta)$."]] })],
-        steps: [S.say("The string does no work (it is perpendicular to the motion). The ball drops $L - L\\cos\\theta$:"), L([`h = L(1 - \\cos\\theta) = ${sf(Ls)}(1 - \\cos ${th}^\\circ) = ${sf(Ls * (1 - cosd(th)))}\\text{ m}`, `v = \\sqrt{2gh} = ${q(vv, U.ms)}`])] };
+        steps: [S.say("Ball–Earth system: the string does no work (it is perpendicular to the motion). Put $U_g = 0$ at the lowest point:"), L([`K_i + U_i = K_f + U_f`, `0 + mgh = \\tfrac{1}{2}mv^2 + 0`]),
+          S.say("The ball starts $L\\cos\\theta$ below the pivot and ends $L$ below it, so it drops $h = L - L\\cos\\theta$:"),
+          L([`h = L(1 - \\cos\\theta)`, `h = ${sf(Ls)}(1 - \\cos ${th}^\\circ)`, `h = ${sf(Ls * (1 - cosd(th)))}\\text{ m}`, `v = \\sqrt{2gh} = \\sqrt{2(10)(${sf(Ls * (1 - cosd(th)))})}`, `v = ${q(vv, U.ms)}`])] };
     }
     const vi = pick([12, 14, 16]), h1 = pick([10, 12]), h2 = pick([13, 15, 16]);
     const vv = Math.sqrt(vi * vi - 2 * G * (h2 - h1));
@@ -283,7 +290,8 @@
   function verticalCircle() {
     const v = pick(["pipe", "loop", "dome"]);
     if (v === "pipe") {
-      const d = pick([0.20, 0.30, 0.40]), vb = pick([3.0, 3.5, 4.0]);
+      let d, vb;   // keep v_top² ≥ g r (r = d/2) so the cube stays on the wall all the way over the top
+      do { d = pick([0.20, 0.30, 0.40]); vb = pick([3.0, 3.5, 4.0]); } while (vb * vb - 2 * G * d < G * d / 2);
       const vt = Math.sqrt(vb * vb - 2 * G * d);
       return { title: "Conservation: Around a Vertical Pipe", intro: `An ice cube slides without friction around the inside of a vertical circular pipe ${sf(d * 100)} cm in diameter. Its speed at the bottom is ${sf(vb)} m/s. Calculate its speed at the top.` + credit(10, "Problem 41"),
         parts: [num("Speed at the top", "v_{top}", U.ms, vt, { traps: [[Math.sqrt(vb * vb - G * d), "The top is a full diameter above the bottom."]] })],
@@ -291,13 +299,13 @@
     }
     if (v === "loop") {
       const R = pick([0.20, 0.30, 0.50, 1.0]);
-      return { title: "Conservation: Loop-the-Loop", intro: `A block slides down a frictionless track into a vertical loop of radius ${sf(R)} m. From what minimum height above the bottom of the loop must it start from rest to go around without leaving the track?` + credit(10, "Problem 45"),
+      return { title: "Conservation: Loop-the-Loop", intro: `A block slides down a track with negligible friction into a vertical loop of radius ${sf(R)} m. From what minimum height above the bottom of the loop must it start from rest to go around without leaving the track?` + credit(10, "Problem 45"),
         parts: [num("Minimum starting height", "h", U.m, 2.5 * R, { traps: [[2 * R, "At the top the block still needs speed: $v^2 = gR$."]] })],
         steps: [S.say("At the top, the least speed is when gravity alone supplies the centripetal force (Unit 2): $mg = mv^2/R$, so $v^2 = gR$."), L([`K_i + U_i = K_f + U_f`, `mgh = \\tfrac{1}{2}mv^2 + mg(2R)`, `gh = \\tfrac{1}{2}gR + 2gR`, `h = \\tfrac{5}{2}R = ${q(2.5 * R, U.m)}`])] };
     }
     const R = pick([5, 8, 10]);
     const ph = Math.acos(2 / 3) / D2R, vv = Math.sqrt(G * R * 2 / 3);
-    return { title: "Conservation: Sled on a Dome", intro: `A sled starts from rest at the top of a frictionless hemispherical hill of radius ${R} m and slides down. At what angle from the top does it leave the surface, and how fast is it moving then?` + credit(10, "Challenge Problem 74"),
+    return { title: "Conservation: Sled on a Dome", intro: `A sled starts from rest at the top of a hemispherical hill with negligible friction of radius ${R} m and slides down. At what angle from the top does it leave the surface, and how fast is it moving then?` + credit(10, "Challenge Problem 74"),
       parts: [num("Angle from vertical", "\\phi", U.deg, ph), num("Speed", "v", U.ms, vv)],
       steps: [S.say("Energy: after turning through $\\phi$ the sled has dropped $R(1 - \\cos\\phi)$, so $v^2 = 2gR(1 - \\cos\\phi)$."),
         S.say("Forces (Unit 2): it leaves when $F_N = 0$, so the radial part of gravity alone supplies the centripetal force: $mg\\cos\\phi = mv^2/R$."),
@@ -318,28 +326,32 @@
       const m = pick([5, 10]), d = pick([2.0, 4.0]), th = 30, k = pick([250, 400, 500]);
       const a = 0.5 * k, b = -m * G * sind(th), c = -m * G * sind(th) * d;
       const x = (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a), xv = m * G * sind(th) / k;
-      return { title: "Conservation: Box Slides Into a Spring", diagram: incline(th, { label: "m" }),
-        intro: `A ${m} kg box starts from rest and slides ${sf(d)} m down a frictionless ${th}° ramp before it hits a spring ($k = ${k}$ N/m) lying along the ramp.` + credit(10, "Challenge Problem 72"),
+      return { title: "Conservation: Box Slides Into a Spring", diagram: incline(th, { label: "m", spring: 0.28 }),
+        intro: `A ${m} kg box starts from rest and slides ${sf(d)} m down a ${th}° ramp with negligible friction before it hits a spring ($k = ${k}$ N/m) lying along the ramp.` + credit(10, "Challenge Problem 72"),
         parts: [num("Maximum compression", "x", U.m, x), num("Compression when the box is fastest", "x", U.m, xv, { traps: [[0, "The box keeps speeding up after it touches the spring, until the net force is zero."]] })],
         steps: [S.part(0, "Maximum compression"), S.say("From release to the lowest point the box drops $(d + x)\\sin\\theta$:"),
           L([`K_i + U_i = K_f + U_f`, `mg(d + x)\\sin\\theta = \\tfrac{1}{2}kx^2`, `${sf(a)}x^2 - ${sf(-b)}x - ${sf(-c)} = 0`, `x = ${q(x, U.m)}`]),
           S.part(1, "Fastest"), S.say("It speeds up while the spring force is less than the component of gravity down the ramp, and is fastest where they balance:"), L([`kx = mg\\sin\\theta`, `x = \\dfrac{(${m})(10)\\sin 30^\\circ}{${k}} = ${q(xv, U.m)}`])] };
     }
-    const H = pick([60, 80, 100]), Lc = pick([20, 30]), k = pick([40, 50, 60]), m = pick([60, 70, 80]);
-    const a = 0.5 * k, b = -m * G, c = -m * G * Lc, x = (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a);
+    let H, Lc, k, m, a, b, c, x;
+    do {   // the lowest point must stay well above the water (at least 5 m)
+      H = pick([60, 80, 100]); Lc = pick([20, 30]); k = pick([40, 50, 60]); m = pick([60, 70, 80]);
+      a = 0.5 * k; b = -m * G; c = -m * G * Lc; x = (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a);
+    } while (H - Lc - x < 5);
     return { title: "Conservation: Bungee Jump", intro: `You step off a bridge ${H} m above a river with a ${Lc}-m-long bungee cord that acts like a spring with $k = ${k}$ N/m. Your mass is ${m} kg. Calculate how far above the water you are at the lowest point.` + credit(10, "Challenge Problem 71"),
       parts: [num("Height above the water", "y", U.m, H - Lc - x)],
-      steps: [S.say(`You fall freely for ${Lc} m, then the cord stretches by $x$. From rest to rest:`), L([`K_i + U_i = K_f + U_f`, `mg(${Lc} + x) = \\tfrac{1}{2}kx^2`, `${sf(a)}x^2 - ${sf(-b)}x - ${sf(-c)} = 0`, `x = ${sf(x)}\\text{ m}`, `y = ${H} - ${Lc} - ${sf(x)} = ${q(H - Lc - x, U.m)}`])] };
+      steps: [S.say(`You fall freely for ${Lc} m, then the cord stretches by $x$. From rest to rest:`), L([`K_i + U_i = K_f + U_f`, `mg(${Lc} + x) = \\tfrac{1}{2}kx^2`, `${sf(a)}x^2 - ${sf(-b)}x - ${sf(-c)} = 0`, `x = ${sf(x)}\\text{ m}`, `y = H - L - x`, `y = ${H} - ${Lc} - ${sf(x)}`, `y = ${q(H - Lc - x, U.m)}`])] };
   }
 
   // Ch. 10 Problems 42, 51, 53, 54: spring launches up a slope, with and without friction
   function springSlope() {
     const m = pick([0.050, 0.10, 2.0]), k = m < 1 ? pick([25, 40]) : pick([400, 500]), x = m < 1 ? pick([0.10, 0.08]) : pick([0.30, 0.25]), th = pick([20, 30]), mu = pick([0.15, 0.20]);
     const Us = 0.5 * k * x * x, d0 = Us / (m * G * sind(th)), d1 = Us / (m * G * (sind(th) + mu * cosd(th)));
+    const mass = m < 1 ? `a ${sf(m * 1000)} g` : `a ${sf(m)} kg`;   // 2.0 kg, not "2000 g"
     return {
       title: "Conservation: Spring Launch Up a Slope",
-      diagram: incline(th, { label: "" }),
-      intro: `A spring ($k = ${k}$ N/m) at the bottom of a ${th}° slope is compressed ${sf(x * 100)} cm and launches a ${sf(m * 1000)} g cube up the slope. Measure distances along the slope from the release point, and treat the spring as fully extended right at release.<br>(a) With negligible friction, how far up the slope does the cube go?<br>(b) A different ${sf(m * 1000)} g cube has $\\mu_k = ${sf(mu)}$ with the slope. How far does it go?` + credit(10, "Problems 42, 51, 53 and 54"),
+      diagram: incline(th, { label: "", spring: 0.368 }),
+      intro: `A spring ($k = ${k}$ N/m) at the bottom of a ${th}° slope is compressed ${sf(x * 100)} cm and launches ${mass} cube up the slope. Measure distances along the slope from the release point, and treat the spring as fully extended right at release.<br>(a) With negligible friction, how far up the slope does the cube go?<br>(b) A different ${mass} cube has $\\mu_k = ${sf(mu)}$ with the slope. How far does it go?` + credit(10, "Problems 42, 51, 53 and 54"),
       parts: [num("(a) Distance along the slope", "d", U.m, d0), num("(b) Distance with friction", "d", U.m, d1, { traps: [[Us / (m * G * (sind(th) + mu)), "Friction is $\\mu_k F_N$ with $F_N = mg\\cos\\theta$."]] })],
       steps: [
         S.part(0, "No friction"), L([`K_i + U_i = K_f + U_f`, `\\tfrac{1}{2}kx^2 = mgd\\sin\\theta`, `d = \\dfrac{${sf(Us)}}{(${sf(m)})(10)\\sin ${th}^\\circ} = ${q(d0, U.m)}`]),
@@ -355,7 +367,7 @@
     if (v === "rough") {
       const k = pick([100, 200]), x = pick([0.20, 0.30]), m = pick([2.0, 2.5]), mu = pick([0.10, 0.15]);
       const d = 0.5 * k * x * x / (mu * m * G);
-      return { title: "Energy: Spring Then a Rough Patch", intro: `A spring ($k = ${k}$ N/m) compressed ${sf(x * 100)} cm launches a ${sf(m)} kg box across a frictionless floor. Farther on, the floor becomes rough ($\\mu_k = ${sf(mu)}$). How far does the box slide on the rough part?` + credit(10, "Problem 49"),
+      return { title: "Energy: Spring Then a Rough Patch", intro: `A spring ($k = ${k}$ N/m) compressed ${sf(x * 100)} cm launches a ${sf(m)} kg box across a floor with negligible friction. Farther on, the floor becomes rough ($\\mu_k = ${sf(mu)}$). How far does the box slide on the rough part?` + credit(10, "Problem 49"),
         parts: [num("Distance on the rough floor", "d", U.m, d)], steps: [L([`K_i + U_i - W_f = K_f + U_f`, `\\tfrac{1}{2}kx^2 - \\mu_k mgd = 0`, `d = \\dfrac{\\tfrac{1}{2}(${k})(${sf(x)})^2}{(${sf(mu)})(${sf(m)})(10)} = ${q(d, U.m)}`])] };
     }
     if (v === "truck") {
@@ -377,7 +389,10 @@
       const W = a * x - b * x * x / 2 - mu * m * G * x, vv = Math.sqrt(2 * W / m);
       return { title: "Energy: Variable Pull With Friction", intro: `A ${sf(m)} kg block starts at rest at $x = 0$ on a rough floor ($\\mu_k = ${sf(mu)}$). A horizontal rope pulls it with $F = (${a} - ${b}x)$ N, with $x$ in meters. Calculate its speed at $x = 4.0$ m.` + credit(10, "Problem 56"),
         parts: [num("Speed at $x = 4.0$ m", "v", U.ms, vv)],
-        steps: [L([`W_{rope} = \\displaystyle\\int_0^{4} (${a} - ${b}x)\\,dx = ${a}(4) - \\tfrac{${b}}{2}(4)^2 = ${sf(a * 4 - b * 8)}\\text{ J}`, `W_f = -\\mu_k mgx = -(${sf(mu)})(${sf(m)})(10)(4.0) = ${sf(-mu * m * G * 4)}\\text{ J}`, `\\tfrac{1}{2}mv^2 = ${sf(W)}`, `v = ${q(vv, U.ms)}`])] };
+        steps: [S.say("Work–energy theorem for the block. Gravity and the normal force do no work:"), L([`W_{net} = \\Delta K`, `W_{rope} + W_f = \\tfrac{1}{2}mv^2 - 0`]),
+          S.say("The rope's force changes with $x$, so integrate:"), L([`W_{rope} = \\displaystyle\\int_0^{4} (${a} - ${b}x)\\,dx`, `W_{rope} = ${a}(4) - \\tfrac{${b}}{2}(4)^2`, `W_{rope} = ${sf(a * 4 - b * 8)}\\text{ J}`]),
+          S.say("The floor is level, so $F_N = mg$ and friction is constant:"), L([`W_f = -\\mu_k F_N x = -\\mu_k mgx`, `W_f = -(${sf(mu)})(${sf(m)})(10)(4.0)`, `W_f = ${sf(-mu * m * G * 4)}\\text{ J}`]),
+          L([`\\tfrac{1}{2}(${sf(m)})v^2 = ${sf(a * 4 - b * 8)} ${sf(-mu * m * G * 4).replace("-", "- ")}`, `v = \\sqrt{\\dfrac{2(${sf(W)})}{${sf(m)}}}`, `v = ${q(vv, U.ms)}`])] };
     }
     const T = pick([20, 24, 30]), m = pick([1.5, 2.0]), h = pick([2.0, 3.0]);
     const vv = Math.sqrt(2 * (T - m * G) * h / m);
@@ -392,7 +407,7 @@
     if (!(m - mu * M > 0.2)) return tableHanging();
     return {
       title: "Conservation: Hanging Mass Pulls a Block",
-      intro: `A ${sf(M)} kg block on a table is tied by a string over a light, frictionless pulley to a ${sf(m)} kg hanging mass. ${mu ? `The coefficient of kinetic friction between the block and the table is ${sf(mu)}.` : "Friction on the table is negligible."} The system starts at rest with the hanging mass ${sf(h)} m above the floor. Using work and energy, calculate its speed just before it hits the floor.` + credit(10, "Problem 52"),
+      intro: `A ${sf(M)} kg block on a table is tied by a string over a light pulley with negligible friction to a ${sf(m)} kg hanging mass. ${mu ? `The coefficient of kinetic friction between the block and the table is ${sf(mu)}.` : "Friction on the table is negligible."} The system starts at rest with the hanging mass ${sf(h)} m above the floor. Using work and energy, calculate its speed just before it hits the floor.` + credit(10, "Problem 52"),
       parts: [num("Speed", "v", U.ms, vv, { traps: [[Math.sqrt(2 * G * h * (m - mu * M) / m), "Both objects move, so both have kinetic energy."]] })],
       steps: [S.say("Take both blocks, the string and Earth as the system. Only the hanging mass changes height; friction turns energy into thermal energy:"),
         L([`K_i + U_i - W_f = K_f + U_f`, `mgh = \\tfrac{1}{2}(M + m)v^2 + \\mu_k Mgh`, `v = \\sqrt{\\dfrac{2gh(m - \\mu_k M)}{M + m}} = \\sqrt{\\dfrac{2(10)(${sf(h)})(${sf(m)} - ${sf(mu)}(${sf(M)}))}{${sf(M + m)}}}`, `v = ${q(vv, U.ms)}`])],
@@ -417,7 +432,8 @@
   function barCharts() {
     let Ki, Ui, Kf, Uf, Eth, W;
     do { Ki = pick([0, 1, 2]); Ui = pick([0, 1, 2, 3]); Kf = pick([0, 1, 2, 3]); Uf = pick([0, 1, 2]); Eth = pick([0, 1, 2]); W = Kf + Uf + Eth - Ki - Ui; } while (Math.abs(W) > 2 || W === 0);
-    const bars = [["Kᵢ", Ki], ["Uᵢ", Ui], ["W", null], "|", ["K_f", Kf], ["U_f", Uf], ["ΔE_th", Eth]];
+    const sub = (a, b) => `${a}<tspan dy="3" font-size="8">${b}</tspan>`;   // SVG text: real subscripts, all labels alike
+    const bars = [[sub("K", "i"), Ki], [sub("U", "i"), Ui], ["W", null], "|", [sub("K", "f"), Kf], [sub("U", "f"), Uf], [sub("ΔE", "th"), Eth]];
     const cq = pick([
       ["A system's potential energy decreases while the system does work on its environment. Its kinetic energy", "can't tell without more information", ["increases", "decreases", "stays the same"], "Energy leaves as work ($W < 0$) while $U$ drops: the change in $K$ is $-\\Delta U + W$, which can have either sign."],
       ["A system's potential energy increases while its environment does positive work on it. Its kinetic energy", "can't tell without more information", ["increases", "decreases", "stays the same"], "Both changes are 'in' to the system's bookkeeping in opposite ways: $\\Delta K = W - \\Delta U$ can have either sign."],
@@ -425,7 +441,7 @@
     ]);
     return {
       title: "Energy Bar Charts and Systems",
-      diagram: barChart(bars, 3),
+      diagram: barChart(bars, 3, { min: 0 }),
       intro: `The energy bar chart shows a process for a system ($K_i + U_i + W = K_f + U_f + \\Delta E_{th}$). Each grid line is 1 J.` + credit(10, "Exercises 37, 38 and 39, Conceptual Questions 9 to 12"),
       parts: [num("Work done on the system by its environment", "W", U.J, W, { traps: [[-W, "W is positive when the environment puts energy into the system."]] }),
         choice(`Is energy transferred into the system or out of it?`, ["Into the system", "Out of the system"], W > 0 ? 0 : 1),
@@ -461,7 +477,7 @@
     const v = pick(["elev", "dryer", "sprint", "climb"]);
     if (v === "elev") {
       const m = pick([800, 1000, 1200]), h = pick([50, 80, 100]), t = pick([40, 50, 60]);
-      return { title: "Power: Lift an Elevator", intro: `A motor lifts a ${m} kg elevator ${h} m at constant speed in ${t} s. Calculate the work it does and its average power.` + credit(9, "Exercise 36"),
+      return { title: "Power: Lift an Elevator", intro: `A motor lifts ${an(m)} ${m} kg elevator ${h} m at constant speed in ${t} s. Calculate the work it does and its average power.` + credit(9, "Exercise 36"),
         parts: [num("Work done by the motor", "W", U.J, m * G * h), num("Average power", "P", UU.W, m * G * h / t)], steps: [L([`P_{avg} = \\dfrac{W}{\\Delta t}`, `W = mgh = (${m})(10)(${h}) = ${q(m * G * h, U.J)}`, `P = \\dfrac{W}{\\Delta t} = \\dfrac{${sf(m * G * h)}}{${t}} = ${q(m * G * h / t, UU.W)}`])] };
     }
     if (v === "dryer") {
@@ -480,25 +496,30 @@
     const m = pick([90, 100]), mp = pick([30, 40]), h = pick([15, 20]), t = pick([45, 55, 60]);
     const P = (m + mp) * G * h / t;
     return { title: "Power: Climb With a Pack", intro: `Mr. Lehman (${m} kg) climbs a ${h}-m-high ladder carrying a ${mp} kg pack in ${t} s. Calculate the average power he delivers to raise himself and the pack.` + credit(9, "Problem 60"),
-      parts: [num("Average power", "P", UU.W, P, { traps: [[m * G * h / t, "He lifts the pack too."]] })], steps: [L([`P = \\dfrac{(m + m_p)gh}{\\Delta t} = \\dfrac{(${m + mp})(10)(${h})}{${t}} = ${q(P, UU.W)}`])] };
+      parts: [num("Average power", "P", UU.W, P, { traps: [[m * G * h / t, "He lifts the pack too."]] })], steps: [S.say("He starts and ends at rest, so all the work he does goes into the gravitational energy of him, the pack and Earth:"),
+        L([`K_i + U_i + W = K_f + U_f`, `W = (m + m_p)gh`, `W = (${m + mp})(10)(${h})`, `W = ${q((m + mp) * G * h, U.J)}`, `P_{avg} = \\dfrac{W}{\\Delta t}`, `P_{avg} = \\dfrac{${sf((m + mp) * G * h)}}{${t}}`, `P_{avg} = ${q(P, UU.W)}`])] };
   }
 
   // Ch. 9 Ex. 40; Problems 63, 66, 71: P = Fv
   function powerFv() {
     const v = pick(["sprint", "bale", "sled"]);
     if (v === "sprint") {
-      const m = pick([50, 60, 70]), d = pick([50, 60]), T = pick([7.0, 8.0]), tq = pick([2.0, 4.0, 6.0]);
+      // realistic start: the first 15–20 m of a race in 3–4 s, reaching 8–10 m/s (not 12–17 m/s)
+      const m = pick([50, 60, 70]), [d, T] = pick([[15, 3.0], [16, 4.0], [18, 4.0], [20, 4.0]]), tq = pick([1.0, 2.0, 3.0]);
       const a = 2 * d / (T * T), F = m * a, P = F * a * tq;
-      return { title: "Power: Accelerating Sprinter", intro: `A ${m} kg sprinter runs ${d} m in ${sf(T)} s from rest with constant acceleration. Calculate the net force on the sprinter and the power delivered at $t = ${sf(tq)}$ s.` + credit(9, "Exercise 40"),
+      return { title: "Power: Accelerating Sprinter", intro: `A ${m} kg sprinter starts from rest and runs the first ${d} m of a race in ${sf(T)} s with constant acceleration. Calculate the net force on the sprinter and the power delivered at $t = ${sf(tq)}$ s.` + credit(9, "Exercise 40"),
         parts: [num("Net force", "F", U.N, F), num(`Power at $t = ${sf(tq)}$ s`, "P", UU.W, P, { traps: [[F * d / T, "That's the average power. Instantaneous power is $Fv$ at that moment."]] })],
-        steps: [L([`x_f = \\tfrac{1}{2}at^2 + v_it + x_i`, `d = \\tfrac{1}{2}aT^2 \\Rightarrow a = \\dfrac{2(${d})}{${sf(T)}^2} = ${sf(a)}\\text{ m/s}^2`, `\\Sigma F = ma`, `F = ma = ${q(F, U.N)}`, `v_f = at + v_i`, `v = at = (${sf(a)})(${sf(tq)}) = ${sf(a * tq)}\\text{ m/s}`, `P = \\vec F\\cdot\\vec v = Fv`, `P = (${sf(F)})(${sf(a * tq)}) = ${q(P, UU.W)}`]), S.say("With a constant force, the power grows as the speed grows.")] };
+        steps: [S.part(0, "Net force"), S.say("Starting from rest at $x_i = 0$:"), L([`x_f = \\tfrac{1}{2}at^2 + v_it + x_i`, `d = \\tfrac{1}{2}aT^2`, `a = \\dfrac{2d}{T^2}`, `a = \\dfrac{2(${d})}{(${sf(T)})^2}`, `a = ${sf(a)}\\text{ m/s}^2`, `\\Sigma F = ma`, `F = (${m})(${sf(a)})`, `F = ${q(F, U.N)}`]),
+          S.part(1, "Power"), L([`v_f = at + v_i`, `v = (${sf(a)})(${sf(tq)})`, `v = ${sf(a * tq)}\\text{ m/s}`, `P = \\vec F\\cdot\\vec v = Fv`, `P = (${sf(F)})(${sf(a * tq)})`, `P = ${q(P, UU.W)}`]), S.say("With a constant force, the power grows as the speed grows.")] };
     }
     if (v === "bale") {
       const m = pick([150, 200]), th = pick([10, 15]), mu = pick([0.40, 0.45]), vk = pick([5.0, 6.0]);
       const vv = vk / 3.6, F = m * G * (sind(th) + mu * cosd(th)), P = F * vv;
       return { title: "Power: Drag a Bale Up a Hill", intro: `A tractor pulls a ${m} kg hay bale at a steady ${sf(vk)} km/h up a ${th}° slope. The rope is parallel to the slope, and $\\mu_k = ${sf(mu)}$. Calculate the power the tractor delivers to the bale.` + credit(9, "Problem 63"),
         parts: [num("Rope tension", "T", U.N, F), num("Power", "P", UU.W, P, { traps: [[F * vk, "Convert km/h to m/s."]] })],
-        steps: [S.say("Constant speed, so the forces along the slope balance:"), L([`\\Sigma F_\\parallel = T - mg\\sin\\theta - \\mu_k F_N = 0,\\; F_N = mg\\cos\\theta`, `T = mg\\sin\\theta + \\mu_k mg\\cos\\theta = ${q(F, U.N)}`, `v = ${sf(vk)}/3.6 = ${sf(vv)}\\text{ m/s}`, `P = \\vec F\\cdot\\vec v = Tv`, `P = (${sf(F)})(${sf(vv)}) = ${q(P, UU.W)}`])] };
+        steps: [S.part(0, "Rope tension"), S.say("Constant speed, so the forces balance both across and along the slope:"),
+          L([`\\Sigma F_\\perp = F_N - mg\\cos\\theta = 0`, `F_N = mg\\cos\\theta`, `\\Sigma F_\\parallel = T - mg\\sin\\theta - \\mu_k F_N = 0`, `T = mg\\sin\\theta + \\mu_k mg\\cos\\theta`, `T = (${m})(10)\\sin ${th}^\\circ + (${sf(mu)})(${m})(10)\\cos ${th}^\\circ`, `T = ${q(F, U.N)}`]),
+          S.part(1, "Power"), L([`v = \\dfrac{${sf(vk)}}{3.6}`, `v = ${sf(vv)}\\text{ m/s}`, `P = \\vec F\\cdot\\vec v = Tv`, `P = (${sf(F)})(${sf(vv)})`, `P = ${q(P, UU.W)}`])] };
     }
     const m = pick([200, 220, 250]), mu = pick([0.08, 0.10]), vk = pick([12, 15]);
     const vv = vk / 3.6, P = mu * m * G * vv;

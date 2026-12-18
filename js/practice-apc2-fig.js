@@ -19,16 +19,17 @@
   const ceiling = (x1, x2, y) => ln(x1, y, x2, y, { w: 2 }) + Array.from({ length: Math.floor((x2 - x1) / 12) }, (_, k) => ln(x1 + k * 12, y, x1 + 6 + k * 12, y - 6, { w: 1 })).join("");
   const wall = (x, y1, y2) => ln(x, y1, x, y2, { w: 3 }) + Array.from({ length: Math.floor((y2 - y1) / 12) }, (_, k) => ln(x, y1 + 6 + k * 12, x - 8, y1 + k * 12, { w: 1 })).join("");
   const pulley = (cx, cy, r = 9) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="1.8" fill="#000"/>`;
-  const spring = (x1, y1, x2, y2, n = 7) => {   // zigzag spring between two points
+  const spring = (x1, y1, x2, y2, n = 7, o = {}) => {   // zigzag spring between two points (o.d = dashed outline, o.c = color)
     const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, px = -uy * 6, py = ux * 6, lead = 8;
     let d = `M${x1},${y1} L${x1 + ux * lead},${y1 + uy * lead}`;
     for (let k = 0; k < n; k++) { const s = lead + (L - 2 * lead) * (k + 0.5) / n, sg = k % 2 ? -1 : 1; d += ` L${x1 + ux * s + sg * px},${y1 + uy * s + sg * py}`; }
     d += ` L${x2 - ux * lead},${y2 - uy * lead} L${x2},${y2}`;
-    return `<path d="${d}" fill="none" stroke="#000" stroke-width="1.4"/>`;
+    return `<path d="${d}" fill="none" stroke="${o.c || "#000"}" stroke-width="${o.d ? 1.1 : 1.4}"${o.d ? ' stroke-dasharray="4 3"' : ""}/>`;
   };
   const table = (x, w, y) => `<rect x="${x}" y="${y}" width="${w}" height="9" fill="#ddd" stroke="#000"/>` + ln(x + 12, y + 9, x + 12, 178, { w: 3 }) + ln(x + w - 12, y + 9, x + w - 12, 178, { w: 3 });
   const note = s => s ? tx(140, 174, s, { s: 11 }) : "";
   F.dim = dim;
+  F.ceiling = ceiling;
   F.it = it;
   F.mu = (v, k = "k") => `<tspan font-style="italic">μ</tspan><tspan baseline-shift="sub" font-size="9">${k}</tspan> = ${v}`;
   F.mu2 = (s_, k_) => `${F.mu(s_, "s")},  ${F.mu(k_, "k")}`;
@@ -77,8 +78,8 @@
   F.twoCables = (m, th) => {
     const r = th * D2R, half = Math.min(110, Math.max(72, 80 / Math.tan(r))), dy = half * Math.tan(r);
     return svg(ceiling(20, 260, 18) + ln(140 - half, 18, 140, 18 + dy) + ln(140 + half, 18, 140, 18 + dy) + box(110, 18 + dy, 60, 30, m) +
-      ln(140 - half, 18, 140 - half + 46, 18, { d: 1, w: 1 }) + `<path d="M${140 - half + 30} 18 A 30 30 0 0 1 ${140 - half + 30 * Math.cos(r)} ${18 + 30 * Math.sin(r)}" fill="none" stroke="#000"/>` + tx(140 - half + 36, 34, `${th}°`, { s: 11, a: "start" }) +
-      ln(140 + half, 18, 140 + half - 46, 18, { d: 1, w: 1 }) + `<path d="M${140 + half - 30} 18 A 30 30 0 0 0 ${140 + half - 30 * Math.cos(r)} ${18 + 30 * Math.sin(r)}" fill="none" stroke="#000"/>` + tx(140 + half - 36, 34, `${th}°`, { s: 11, a: "end" }), 280, 60 + dy);
+      ln(140 - half, 18, 140 - half + 46, 18, { d: 1, w: 1 }) + `<path d="M${140 - half + 30} 18 A 30 30 0 0 1 ${140 - half + 30 * Math.cos(r)} ${18 + 30 * Math.sin(r)}" fill="none" stroke="#000"/>` + (th < 30 ? tx(140 - half + 50 * Math.cos(r + 0.21), 22 + 50 * Math.sin(r + 0.21), `${th}°`, { s: 11 }) : tx(140 - half + 36, 34, `${th}°`, { s: 11, a: "start" })) +
+      ln(140 + half, 18, 140 + half - 46, 18, { d: 1, w: 1 }) + `<path d="M${140 + half - 30} 18 A 30 30 0 0 0 ${140 + half - 30 * Math.cos(r)} ${18 + 30 * Math.sin(r)}" fill="none" stroke="#000"/>` + (th < 30 ? tx(140 + half - 50 * Math.cos(r + 0.21), 22 + 50 * Math.sin(r + 0.21), `${th}°`, { s: 11 }) : tx(140 + half - 36, 34, `${th}°`, { s: 11, a: "end" })), 280, 60 + dy);
   };
   // box pulled by a rope at angle th above horizontal (or pushed horizontally from the left when th is null)
   F.pull = (m, label, th, nt) => {
@@ -106,7 +107,8 @@
   };
   // springs in series and in parallel (side view, horizontal)
   F.springCombo = n => {
-    let g = wall(30, 20, 70) + spring(30, 45, 30 + 60 * n, 45, 5 * n) + box(30 + 60 * n, 32, 30, 26, "") + tx(40 + 60 * n + 40, 50, "series", { s: 11, a: "start" });
+    let g = wall(30, 20, 70) + spring(30, 45, 30 + 60 * n, 45, 5 * n) + box(30 + 60 * n, 32, 30, 26, "") +
+      (70 + 60 * n + 40 <= 272 ? tx(70 + 60 * n, 50, "series", { s: 11, a: "start" }) : tx(45 + 60 * n, 25, "series", { s: 11 }));
     g += wall(30, 95, 170);
     for (let i = 0; i < n; i++) { const y = 112 + i * 22 - (n - 2) * 8; g += spring(30, y, 150, y, 6); }
     g += ln(150, 104 - (n - 2) * 8, 150, 120 + (n - 1) * 22 - (n - 2) * 8, { w: 2 }) + box(150, 110, 30, 26, "") + tx(190, 128, "parallel", { s: 11, a: "start" });
@@ -150,7 +152,7 @@
   };
   // a car (or truck) with skid marks of length d
   const car = (x, y, w = 70, lab = "") => `<path d="M${x},${y} L${x},${y - 18} L${x + w * 0.22},${y - 18} L${x + w * 0.32},${y - 32} L${x + w * 0.72},${y - 32} L${x + w * 0.85},${y - 18} L${x + w},${y - 18} L${x + w},${y} z" fill="#e8eef8" stroke="#000" stroke-width="1.5"/><circle cx="${x + w * 0.22}" cy="${y}" r="7" fill="#000"/><circle cx="${x + w * 0.8}" cy="${y}" r="7" fill="#000"/>` + (lab ? tx(x + w / 2, y - 6, lab, { s: 11 }) : "");
-  const truck = (x, y, lab = "") => `<rect x="${x}" y="${y - 40}" width="100" height="34" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/><path d="M${x + 100},${y - 6} L${x + 100},${y - 32} L${x + 122},${y - 32} L${x + 134},${y - 18} L${x + 134},${y - 6} z" fill="#e8eef8" stroke="#000" stroke-width="1.5"/><circle cx="${x + 22}" cy="${y - 2}" r="8" fill="#000"/><circle cx="${x + 112}" cy="${y - 2}" r="8" fill="#000"/>` + (lab ? tx(x + 50, y - 18, lab, { s: 11 }) : "");
+  const truck = (x, y, lab = "") => `<rect x="${x}" y="${y - 40}" width="100" height="34" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/><path d="M${x + 100},${y - 6} L${x + 100},${y - 32} L${x + 122},${y - 32} L${x + 134},${y - 18} L${x + 134},${y - 6} z" fill="#e8eef8" stroke="#000" stroke-width="1.5"/><circle cx="${x + 22}" cy="${y - 6}" r="8" fill="#000"/><circle cx="${x + 112}" cy="${y - 6}" r="8" fill="#000"/>` + (lab ? tx(x + 50, y - 18, lab, { s: 11 }) : "");
   F.skid = d => svg(floor(10, 270, 120) + `<g stroke="#555" stroke-width="3">${ln(30, 117, 190, 117, { w: 3, c: "#777" })}</g>` + car(190, 113) + dim(30, 145, 200, 145, d, { ly: 162 }), 280, 172);
   F.carTruck = (mc, mt, Fl) => svg(floor(10, 270, 130) + car(40, 123, 80) + truck(122, 128) + tx(80, 152, `car, ${mc}`, { s: 11 }) + tx(190, 152, `truck, ${mt}`, { s: 11 }) + tx(140, 172, Fl, { s: 11 }), 280, 180);
   F.truckCrate = (dLabel) => svg(floor(10, 270, 130) + `<rect x="50" y="72" width="22" height="20" fill="#c9a96e" stroke="#000" stroke-width="1.2"/>` + truck(20, 128) +
@@ -168,18 +170,23 @@
   // hanging chain: rope A, block 1, rope B, block 2, pulled up by the hand
   F.ropeChain = (b1, b2) => svg(arrow(140, 40, 140, 6) + tx(150, 22, it("F"), { a: "start", s: 12 }) + `<line x1="140" y1="40" x2="140" y2="78" stroke="#555" stroke-width="4"/>` + tx(150, 62, "rope A", { a: "start", s: 11 }) + box(115, 78, 50, 30, b1) +
     `<line x1="140" y1="108" x2="140" y2="138" stroke="#555" stroke-width="4"/>` + tx(150, 126, "rope B", { a: "start", s: 11 }) + box(115, 138, 50, 30, b2) + arrow(230, 130, 230, 70, { c: BL }) + tx(242, 104, "a", { i: 1, c: BL }), 280, 176);
-  // block on a wedge face, horizontal push on the wedge
-  F.wedge = (th, m1, m2) => { const r = th * D2R, x0 = 90, y0 = 140, w = 150, h = Math.min(w * Math.tan(r), 110), xt = x0 + h / Math.tan(r);
-    const bp = 0.5, bx = x0 + bp * (xt - x0), by = y0 - bp * h;
-    return svg(floor(10, 270, 140) + `<path d="M${x0},${y0} L${x0 + w},${y0} L${x0 + w},${y0 - h} L${xt},${y0 - h} z" fill="#eee" stroke="#000" stroke-width="1.5"/>` +
-      `<g transform="translate(${bx},${by}) rotate(${-th})"><rect x="-14" y="-24" width="28" height="24" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/></g>` + tx(bx - 30, by - 14, m1, { s: 12, a: "end" }) + tx(x0 + w - 30, y0 - 14, m2, { s: 12 }) +
-      arrow(20, y0 - 20, x0 + 20, y0 - 20) + tx(36, y0 - 28, it("F"), { s: 12 }) + `<path d="M${x0 + 28} ${y0} A 28 28 0 0 0 ${x0 + 28 * Math.cos(r)} ${y0 - 28 * Math.sin(r)}" fill="none" stroke="#000"/>` + tx(x0 + 34, y0 - 6, `${th}°`, { s: 11, a: "start" }), 280, 165); };
+  // block on a wedge face, horizontal push on the wedge. The face rises to the left, so the normal force on the block points
+  // up and to the right: the wedge (and block) must accelerate to the right, so the push is on the wedge's left (vertical) side.
+  F.wedge = (th, m1, m2) => { const r = th * D2R, xL = 70, xR = 220, y0 = 140, w = xR - xL, h = Math.min(w * Math.tan(r), 110), xt = xR - h / Math.tan(r);
+    const bp = 0.5, bx = xR - bp * (xR - xt), by = y0 - bp * h;
+    return svg(floor(10, 270, 140) + `<path d="M${xL},${y0} L${xR},${y0} L${xt},${y0 - h} L${xL},${y0 - h} z" fill="#eee" stroke="#000" stroke-width="1.5"/>` +
+      `<g transform="translate(${bx},${by}) rotate(${th})"><rect x="-14" y="-24" width="28" height="24" fill="#f2e6cf" stroke="#000" stroke-width="1.5"/></g>` + tx(bx + 30, by - 14, m1, { s: 12, a: "start" }) + tx(xL + 30, y0 - 14, m2, { s: 12 }) +
+      arrow(14, y0 - 20, xL - 2, y0 - 20) + tx(38, y0 - 28, it("F"), { s: 12 }) + `<path d="M${xR - 28} ${y0} A 28 28 0 0 1 ${xR - 28 * Math.cos(r)} ${y0 - 28 * Math.sin(r)}" fill="none" stroke="#000"/>` + tx(xR - 40, y0 - 3, `${th}°`, { s: 11, a: "end" }), 280, 165); };
   // puck sliding onto a rough strip that starts at x = 0
   F.strip = v => svg(`<rect x="110" y="110" width="160" height="12" fill="#c9b79c" stroke="none"/>` + ln(10, 110, 270, 110) + ln(110, 104, 110, 130, { w: 1 }) + tx(110, 144, it("x") + " = 0", { s: 12 }) + tx(190, 140, "rough strip", { s: 11 }) +
     `<ellipse cx="70" cy="102" rx="20" ry="7" fill="#333"/>` + arrow(60, 80, 110, 80, { c: BL }) + tx(85, 72, v, { s: 12, c: BL }) + arrow(120, 160, 180, 160, { w: 1.2 }) + tx(190, 164, it("x"), { s: 12, a: "start" }), 280, 175);
-  // launcher barrel with a compressed spring and a ball
-  F.barrel = (L) => svg(`<rect x="30" y="70" width="210" height="40" fill="#f4f4f4" stroke="#000" stroke-width="1.5"/>` + ln(30, 70, 30, 110, { w: 4 }) + spring(30, 90, 110, 90, 8) + ball(124, 90, 13) +
-    dim(30, 132, 110, 132, L, { ly: 150 }) + tx(140, 50, "compressed spring", { s: 11 }), 280, 165);
+  // launcher barrel with a compressed spring and a ball. A dashed outline above the barrel shows the spring at its natural
+  // length; the dimension L marks only the compression (natural length minus compressed length).
+  F.barrel = (L) => { const xs = 110, xn = 170;   // compressed end, natural-length end
+    return svg(tx(xn + 6, 38, "natural length", { s: 11, a: "start" }) + ln(30, 26, 30, 46, { w: 2, c: "#888" }) + spring(30, 36, xn, 36, 8, { d: 1, c: "#666" }) +
+      `<rect x="30" y="70" width="210" height="40" fill="#f4f4f4" stroke="#000" stroke-width="1.5"/>` + ln(30, 70, 30, 110, { w: 4 }) + spring(30, 90, xs, 90, 8) + ball(xs + 14, 90, 13) +
+      tx(30, 64, "compressed spring", { s: 11, a: "start" }) +
+      ln(xn, 40, xn, 140, { d: 1, w: 1, c: "#666" }) + ln(xs, 92, xs, 140, { d: 1, w: 1, c: "#666" }) + dim(xs, 134, xn, 134, L, { ly: 152 }), 280, 165); };
   // boat with a person who walks forward
   F.boat = (m, M, d) => svg(`<path d="M20,110 L260,110" stroke="#7aa6d6" stroke-width="2"/><path d="M40,100 L240,100 L220,125 L60,125 z" fill="#c9a96e" stroke="#000" stroke-width="1.5"/>` + tx(150, 118, M, { s: 11 }) +
     `<circle cx="70" cy="62" r="8" fill="none" stroke="#000" stroke-width="1.5"/>` + ln(70, 70, 70, 88) + ln(70, 88, 62, 100) + ln(70, 88, 78, 100) + tx(70, 46, m, { s: 11 }) + dim(70, 30, 70 + 140, 30, d, { ly: 22 }) + tx(232, 80, "front", { s: 11 }), 280, 140);
@@ -188,8 +195,8 @@
     tx(40, 110, "0", { s: 12 }) + tx(240, 110, `${Lr} m`, { s: 12 }) + tx(140, 58, lam, { s: 12 }) + arrow(40, 130, 260, 130, { w: 1.2 }) + tx(266, 134, it("x"), { s: 12, a: "start" }), 280, 150);
   // point masses on an x-y grid: [x, y, label] in m; ext = axis extent
   F.points = (pts, ext) => { const X = x => 50 + x / (ext + 1) * 200, Y = y => 140 - y / (ext + 1) * 115;
-    let g = arrow(50, 140, 262, 140, { w: 1.2 }) + arrow(50, 140, 50, 18, { w: 1.2 }) + tx(262, 130, it("x") + " (m)", { s: 11, a: "end" }) + tx(58, 22, it("y") + " (m)", { s: 11, a: "start" });
-    for (let k = 1; k <= ext; k++) g += ln(X(k), 137, X(k), 143, { w: 1 }) + tx(X(k), 156, k, { s: 10 }) + ln(47, Y(k), 53, Y(k), { w: 1 }) + tx(42, Y(k) + 4, k, { s: 10, a: "end" });
+    let g = arrow(50, 140, 262, 140, { w: 1.2 }) + arrow(50, 140, 50, 18, { w: 1.2 }) + tx(270, 158, it("x") + " (m)", { s: 11, a: "end" }) + tx(58, 22, it("y") + " (m)", { s: 11, a: "start" });
+    for (let k = 1; k <= ext; k++) g += ln(X(k), 137, X(k), 143, { w: 1 }) + tx(X(k), 156, k, { s: 10 }) + ln(47, Y(k), 53, Y(k), { w: 1 }) + tx(37, Y(k) + 4, k, { s: 10, a: "end" });
     pts.forEach(([x, y, l]) => { g += ball(X(x), Y(y), 7) + tx(X(x) + 11, Y(y) - (y ? -4 : 10), l, { s: 11, a: "start" }); });
     return svg(g, 280, 165); };
   // force-time graph for a force that fades linearly to zero

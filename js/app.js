@@ -1509,7 +1509,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
   // Riley 12-08: capitalize practice names and problem titles (display only; examples.js keys stay as written)
   const SMALLW = new Set(["a", "an", "and", "or", "the", "of", "to", "at", "from", "with", "vs.", "into", "on", "for", "in", "by", "off"]);
-  const titleCase = t => String(t).split(" ").map((w, i, a) => /^[xva]-t,?$/.test(w) || (i && !a[i - 1].endsWith(":") && SMALLW.has(w.toLowerCase())) ? w
+  const titleCase = t => String(t).split(" ").map((w, i, a) => /^[xva]-t,?$/.test(w) || /^[b-zB-Z][?,.]?$/.test(w) || /[\/=_^]/.test(w) || (i && !a[i - 1].endsWith(":") && SMALLW.has(w.toLowerCase())) ? w
     : w.split("-").map(x => x.charAt(0).toUpperCase() + x.slice(1)).join("-")).join(" ");
   const PTYPE_GROUPS = [
     ["Splitting", ["splitComp"]],

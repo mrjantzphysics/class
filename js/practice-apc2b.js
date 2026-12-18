@@ -9,6 +9,8 @@
   const FIG = window.APC2_FIG;
   const Gc = 6.67e-11;
   const sci = (x, d = 3) => { const e = Math.floor(Math.log10(Math.abs(x))), m = x / 10 ** e; return `${sf(m, d)}\\times 10^{${e}}`; };
+  const an = n => /^(8|11|18|80|8\d|800|8\d\d)(\D|$)/.test(String(n)) ? "an" : "a";
+  const rLead = m => Math.cbrt(3 * m / (4 * Math.PI * 11300));   // radius of a solid lead sphere of mass m (kg)
   const eNote = "<br><span class=\"small\">Enter very large or small numbers in e-notation, for example 6.7e-11.</span>";
 
   // =====================================================================
@@ -17,7 +19,8 @@
 
   // Ch. 13 Ex. 3, 4; CQ 2, 3: force between two masses and how it scales
   P.gravPair = () => {
-    const m1 = pick([10, 20, 50, 100]), m2 = pick([0.10, 0.50, 1.0, 2.0]), r = pick([0.10, 0.20, 0.50]);
+    let m1, m2, r;   // the lead balls must not overlap: r > sum of their radii
+    do { m1 = pick([10, 20, 50, 100]); m2 = pick([0.10, 0.50, 1.0, 2.0]); r = pick([0.10, 0.20, 0.30, 0.50]); } while (r < 1.1 * (rLead(m1) + rLead(m2)));
     const F = Gc * m1 * m2 / (r * r), kM = pick([2, 3]), kR = pick([2, 3]);
     return { title: "Gravitational Force Between Two Objects", diagram: FIG.twoSpheres(`${m1} kg`, `${sf(m2)} kg`, `${sf(r * 100)} cm`),
       intro: `(a) A ${m1} kg lead ball and a ${sf(m2)} kg lead ball have their centers ${sf(r * 100)} cm apart. Calculate the gravitational force between them.<br>(b) Calculate the ratio of that force to the weight of the ${sf(m2)} kg ball.<br>(c) Both masses are multiplied by ${kM} and the distance by ${kR}. By what factor does the force change?` + credit(13, "Exercises 3, 4 and Conceptual Questions 2, 3") + eNote,
@@ -47,7 +50,8 @@
     return { title: "Gravity: Where Is g Smaller?", diagram: FIG.planetHeight("h = ?"),
       intro: `A spacecraft is at a height where the free-fall acceleration is ${fs} of its value at the surface of the planet below. Calculate its height above the surface (a) as a multiple of the planet's radius $R$, and (b) in km if the planet is Earth ($R = 6370$ km).` + credit(13, "Exercises 10, 32 and Problem 49"),
       parts: [num("(a) Height as a multiple of $R$", "h/R", "", kh, { traps: [[1 / Math.sqrt(f), "That is the distance from the center; subtract $R$ for the height above the surface."], [1 / f - 1, "$g$ falls off as $1/r^2$, so take a square root."]] }), num("(b) Height above Earth", "h", "\\text{ km}", kh * 6370)],
-      steps: [L([`g = \\dfrac{GM}{r^2}`, `\\dfrac{g_h}{g_s} = \\dfrac{R^2}{r^2} = ${sf(f)}`, `r = \\dfrac{R}{\\sqrt{${sf(f)}}} = ${sf(1 / Math.sqrt(f))}R`, `h = r - R = ${sf(kh)}R`, `h = ${sf(kh)}(6370\\text{ km}) = ${sf(kh * 6370)}\\text{ km}`])] };
+      steps: [S.say("The free-fall acceleration at distance $r$ from the center is set by the gravitational force on an object there:"), L([`F_g = \\dfrac{GMm}{r^2} = mg`, `g = \\dfrac{GM}{r^2}`, `\\dfrac{g_h}{g_s} = \\dfrac{R^2}{r^2} = ${sf(f)}`]),
+        S.say("Take the square root of both sides and solve for $r$:"), L([`r = \\dfrac{R}{\\sqrt{${sf(f)}}} = ${sf(1 / Math.sqrt(f))}R`, `h = r - R = ${sf(kh)}R`, `h = ${sf(kh)}(6370\\text{ km}) = ${sf(kh * 6370)}\\text{ km}`])] };
   };
 
   // Ch. 13 Ex. 7; P 41: where the net gravitational force is zero
@@ -62,23 +66,26 @@
 
   // Ch. 13 P 35, 36: net gravitational force in two dimensions
   P.netGrav2D = () => {
-    const mA = pick([10, 20]), mB = pick([5, 10]), mC = pick([10, 20]), a = pick([0.10, 0.20]), b = pick([0.10, 0.20]);
+    const mA = pick([10, 20]), mB = pick([5, 10]), mC = pick([10, 20]), a = pick([0.20, 0.30, 0.40]), b = pick([0.20, 0.30, 0.40]);
     const Fy = Gc * mA * mB / (a * a), Fx = Gc * mA * mC / (b * b), F = Math.hypot(Fx, Fy), th = Math.atan2(Fy, Fx) / D2R;
-    const dia = svg(ln(40, 150, 260, 150, { w: 1, ar: 1 }) + ln(60, 170, 60, 15, { w: 1, ar: 1 }) + tx(262, 164, "x", { i: 1 }) + tx(70, 18, "y", { i: 1 }) + ball(60, 150, 14, "A") + ball(60, 50, 10, "B") + ball(190, 150, 12, "C") + tx(48, 100, `${sf(a * 100)} cm`, { a: "end", s: 11 }) + tx(125, 168, `${sf(b * 100)} cm`, { s: 11 }), 280, 180);
+    // drawn to scale: positions and lead-sphere radii use one scale (px per m)
+    const ox = 90, oy = 150, sc = Math.min(145 / b, 110 / a, 280), R = m => Math.max(6, rLead(m) * sc), yB = oy - a * sc, xC = ox + b * sc;
+    const dia = svg(ln(ox - 24, oy, 268, oy, { w: 1, ar: 1 }) + ln(ox, oy + 26, ox, 12, { w: 1, ar: 1 }) + tx(270, oy + 16, "x", { i: 1 }) + tx(ox + 10, 18, "y", { i: 1 }) + ball(ox, oy, R(mA), "A") + ball(ox, yB, R(mB), "B") + ball(xC, oy, R(mC), "C") +
+      tx(ox - Math.max(R(mA), R(mB)) - 6, (oy + yB) / 2 + 4, `${sf(a * 100)} cm`, { a: "end", s: 11 }) + tx((ox + xC) / 2, oy + Math.max(R(mA), R(mC)) + 14, `${sf(b * 100)} cm`, { s: 11 }), 280, 195);
     return { title: "Gravity: Net Force in Two Dimensions",
-      intro: `Sphere A (${mA} kg) is at the origin. Sphere B (${mB} kg) is ${sf(a * 100)} cm away on the $+y$-axis and sphere C (${mC} kg) is ${sf(b * 100)} cm away on the $+x$-axis. Calculate the magnitude and direction of the net gravitational force on A.` + credit(13, "Problems 35 and 36") + eNote,
+      intro: `Three solid lead spheres lie in a horizontal plane. Sphere A (${mA} kg) is at the origin. Sphere B (${mB} kg) is ${sf(a * 100)} cm away on the $+y$-axis and sphere C (${mC} kg) is ${sf(b * 100)} cm away on the $+x$-axis. Calculate the magnitude and direction of the net gravitational force on A.` + credit(13, "Problems 35 and 36") + eNote,
       diagram: dia,
       parts: [num("Magnitude", "F_{net}", U.N, F, { traps: [[Fx + Fy, "Add the forces as vectors."]] }), num("Angle above the $+x$-axis", "\\theta", U.deg, th)],
       steps: [S.say("Each sphere pulls A toward itself: B pulls in $+y$ and C pulls in $+x$."), L([`F_g = \\dfrac{Gm_1m_2}{r^2}`, `F_{B} = \\dfrac{(6.67\\times 10^{-11})(${mA})(${mB})}{(${sf(a)})^2} = ${sci(Fy)}\\text{ N}`, `F_{C} = \\dfrac{(6.67\\times 10^{-11})(${mA})(${mC})}{(${sf(b)})^2} = ${sci(Fx)}\\text{ N}`]),
-        L([`\\Sigma F_x = F_C,\\; \\Sigma F_y = F_B`, `F_{net} = \\sqrt{(\\Sigma F_x)^2 + (\\Sigma F_y)^2} = ${sci(F)}\\text{ N}`, `\\theta = \\tan^{-1}\\left(\\dfrac{\\Sigma F_y}{\\Sigma F_x}\\right) = ${q(th, U.deg)}`])] };
+        S.say("Add the two forces as vectors:"), L([`\\Sigma F_x = F_C`, `\\Sigma F_y = F_B`, `F_{net} = \\sqrt{(\\Sigma F_x)^2 + (\\Sigma F_y)^2} = ${sci(F)}\\text{ N}`, `\\theta = \\tan^{-1}\\left(\\dfrac{\\Sigma F_y}{\\Sigma F_x}\\right) = ${q(th, U.deg)}`])] };
   };
 
   // Ch. 13 P 44: a planet's mass from a dropped rock
   P.planetFromDrop = () => {
-    const R = pick([3.0, 5.0, 7.0]) * 1e6, h = pick([50, 80, 100, 120]), t = pick([4, 5, 6, 8]);
-    const g = 2 * h / (t * t), M = g * R * R / Gc;
+    let R, h, t, g, M;   // keep the planet's average density realistic (rock and ice: 1500–6000 kg/m³)
+    do { R = pick([3.0, 5.0, 7.0]) * 1e6; h = pick([50, 80, 100, 120]); t = pick([4, 5, 6, 8]); g = 2 * h / (t * t); M = g * R * R / Gc; } while (!(M / (4 / 3 * Math.PI * R ** 3) >= 1500 && M / (4 / 3 * Math.PI * R ** 3) <= 6000));
     return { title: "Gravity: Weighing a Planet With a Dropped Rock",
-      intro: `On a planet of radius $${sci(R, 2)}$ m, an astronaut drops a rock from rest into a ${h} m deep crevasse. It hits the bottom ${t} s later. Ignore air resistance. Calculate the free-fall acceleration and the planet's mass.` + credit(13, "Problem 44") + eNote,
+      intro: `On a planet of radius $${sci(R, 2)}$ m, an astronaut drops a rock from rest into ${an(h)} ${h} m deep crevasse. It hits the bottom ${t} s later. Ignore air resistance. Calculate the free-fall acceleration and the planet's mass.` + credit(13, "Problem 44") + eNote,
       parts: [num("Free-fall acceleration", "g", U.ms2, g), num("Mass of the planet", "M", U.kg, M)],
       steps: [S.say("Kinematics, from rest:"), L([`y_f = \\tfrac{1}{2}at^2 + v_i t + y_i`, `h = \\tfrac{1}{2}gt^2`, `g = \\dfrac{2h}{t^2} = \\dfrac{2(${h})}{${t}^2} = ${q(g, U.ms2)}`]),
         S.say("At the surface, the rock's weight is the gravitational force from the planet:"), L([`F_g = \\dfrac{GMm}{R^2} = mg`, `M = \\dfrac{gR^2}{G} = \\dfrac{(${sf(g)})(${sci(R, 2)})^2}{6.67\\times 10^{-11}}`, `M = ${sci(M)}\\text{ kg}`])] };
@@ -137,8 +144,9 @@
 
   // Ch. 6 Ex. 26; P 55; Ch. 7 P 29: cargo that must not slide
   P.cargoSlide = () => {
-    const mus = pick([0.40, 0.50, 0.60]), v = pick([20, 25]), d = pick([40, 55, 70, 90]);
-    const need = v * v / (2 * d), max = mus * G, slides = need > max;
+    let mus, v, d, need, max;   // never a tie between the needed deceleration and the largest one
+    do { mus = pick([0.40, 0.50, 0.60]); v = pick([20, 25]); d = pick([40, 55, 70, 90]); need = v * v / (2 * d); max = mus * G; } while (Math.abs(need - max) < 0.3);
+    const slides = need > max;
     return { title: "Friction: Will the Cargo Slide?", diagram: FIG.truckCrate(`${d} m`),
       intro: `A truck carries a crate in its bed. The coefficient of static friction between the crate and the bed is ${sf(mus)}.<br>(a) Calculate the largest acceleration the truck can have without the crate sliding.<br>(b) The truck is moving at ${v} m/s when the driver sees a hazard ${d} m ahead. Calculate the smallest constant deceleration that stops the truck in time.<br>(c) Can the truck stop in time without the crate sliding?` + credit(6, "Exercise 26 and Problem 55; Ch. 7, Problem 29"),
       parts: [num("(a) Largest acceleration", "a_{max}", U.ms2, max), num("(b) Deceleration needed", "a", U.ms2, need), choice("(c) Can it stop without the crate sliding?", ["Yes", "No"], slides ? 1 : 0)],
@@ -162,7 +170,7 @@
     const m = pick([2, 3, 5]), M = pick([8, 10, 15]), mus = pick([0.30, 0.40, 0.50]);
     const a = mus * G, T = (M + m) * a;
     return { title: "Friction: Keeping the Top Box From Slipping", diagram: FIG.stacked(`${m} kg`, `${M} kg`),
-      intro: `A ${m} kg box sits on a ${M} kg box on a floor with negligible friction. The coefficient of static friction between the boxes is ${sf(mus)}. A rope pulls the bottom box horizontally. Calculate the largest acceleration and the largest tension for which the top box does not slip.` + credit(6, "Problems 53, 54; Ch. 7, Exercise 24"),
+      intro: `A ${m} kg box sits on ${an(M)} ${M} kg box on a floor with negligible friction. The coefficient of static friction between the boxes is ${sf(mus)}. A rope pulls the bottom box horizontally. Calculate the largest acceleration and the largest tension for which the top box does not slip.` + credit(6, "Problems 53, 54; Ch. 7, Exercise 24"),
       parts: [num("Largest acceleration", "a_{max}", U.ms2, a), num("Largest tension", "T_{max}", U.N, T, { traps: [[mus * m * G, "That is the friction on the top box; the rope must accelerate both boxes."]] })],
       steps: [S.say("Top box alone: static friction from the bottom box is the only horizontal force on it."), L([`\\Sigma F_y = F_N - mg = 0`, `\\Sigma F_x = f_s = ma`, `\\mu_s mg = ma_{max}`, `a_{max} = \\mu_s g = ${q(a, U.ms2)}`]),
         S.say("Both boxes as one system: the friction between them is internal."), L([`\\Sigma F_x = (M + m)a`, `T_{max} = (${M + m})(${sf(a)}) = ${q(T, U.N)}`])] };
@@ -173,7 +181,7 @@
     const F = pick([5, 6, 8]), mus = pick([0.6, 0.8]), m = pick([1, 2, 3]), muw = pick([0.4, 0.5]);
     const mMax = 2 * mus * F / G, P0 = m * G / muw;
     return { title: "Friction: Pinched and Pressed", diagram: FIG.pinch(`${F} N`, "book"),
-      intro: `(a) You pinch a book between your thumb and fingers with a ${F} N squeeze on each side. The coefficient of static friction between skin and book is ${sf(mus)}. Calculate the largest mass of book you can hold this way.<br>(b) A ${m} kg block is pressed against a vertical wall by a horizontal push. The coefficient of static friction is ${sf(muw)}. Calculate the smallest push that keeps it from sliding.` + credit(6, "Problems 56–58"),
+      intro: `(a) You pinch a book between your thumb and fingers with ${an(F)} ${F} N squeeze on each side. The coefficient of static friction between skin and book is ${sf(mus)}. Calculate the largest mass of book you can hold this way.<br>(b) A ${m} kg block is pressed against a vertical wall by a horizontal push. The coefficient of static friction is ${sf(muw)}. Calculate the smallest push that keeps it from sliding.` + credit(6, "Problems 56–58"),
       parts: [num("(a) Largest mass", "m", U.kg, mMax, { traps: [[mus * F / G, "Both sides of the book have friction."]] }), num("(b) Smallest push", "P", U.N, P0)],
       steps: [S.part(0, "Book"), S.say("Each side has normal force $F$ and can supply static friction up to $\\mu_s F$. Two sides hold the weight."), L([`\\Sigma F_y = 2f_s - mg = 0`, `2\\mu_s F = m_{max} g`, `m_{max} = \\dfrac{2\\mu_s F}{g} = \\dfrac{2(${sf(mus)})(${F})}{10} = ${q(mMax, U.kg)}`]),
         S.part(1, "Block on the wall"), S.say("The wall's normal force balances the push, and static friction holds the weight."), L([`\\Sigma F_x = P - F_N = 0`, `\\Sigma F_y = f_s - mg = 0`, `\\mu_s P \\ge mg`, `P_{min} = \\dfrac{mg}{\\mu_s} = \\dfrac{(${m})(10)}{${sf(muw)}} = ${q(P0, U.N)}`])] };
@@ -254,9 +262,10 @@
 
   // Ch. 6 P 59; CQ 17: acceleration with drag, moving up versus down
   P.dragUpDown = () => {
-    const n = pick([2, 3, 4]), vT = pick([10, 20, 30]);
+    let n, vT;   // a hand throw stays at or below about 30 m/s
+    do { n = pick([2, 3, 4]); vT = pick([5, 6, 8, 10]); } while (n * vT > 30);
     return { title: "Resistive Forces: Thrown Faster Than Terminal Speed",
-      intro: `A ball has a terminal speed of ${vT} m/s. Air resistance is modeled as $F_r = -bv$.<br>(a) The ball is thrown straight up at ${n * vT} m/s. Calculate the magnitude of its acceleration just after it leaves your hand.<br>(b) The ball is thrown straight down at ${n * vT} m/s. Calculate the magnitude of its acceleration just after it leaves your hand.` + credit(6, "Problem 59 and Conceptual Question 17"),
+      intro: `A light plastic ball has a terminal speed of ${vT} m/s. Air resistance is modeled as $F_r = -bv$.<br>(a) The ball is thrown straight up at ${n * vT} m/s. Calculate the magnitude of its acceleration just after it leaves your hand.<br>(b) The ball is thrown straight down at ${n * vT} m/s. Calculate the magnitude of its acceleration just after it leaves your hand.` + credit(6, "Problem 59 and Conceptual Question 17"),
       parts: [num("(a) Thrown up", "a", U.ms2, G * (1 + n), { traps: [[G, "Drag also points down while the ball rises."]] }), choice("(b) Direction of the acceleration when thrown down", ["Up", "Down"], 0), num("(b) Thrown down (magnitude)", "a", U.ms2, G * (n - 1))],
       steps: [S.say("At terminal speed drag balances gravity, which gives $b$ in terms of $v_T$:"), L([`mg - bv_T = 0`, `b = \\dfrac{mg}{v_T}`]),
         S.part(0, "Moving up"), S.say("Gravity and drag both point down. Down is +."), L([`\\Sigma F = ma`, `mg + bv = ma`, `a = g + \\dfrac{g}{v_T}v = g\\left(1 + \\dfrac{v}{v_T}\\right)`, `a = 10(1 + ${n}) = ${q(G * (1 + n), U.ms2)}`]),
