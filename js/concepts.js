@@ -23,6 +23,15 @@
   const rampBox = (cx, cy, w = 34, h = 24) => `<g transform="rotate(-26.6 ${cx} ${cy})">${BOX(cx - w / 2, cy - h / 2, w, h)}</g>`;
 
   const F = {
+    /* free-body diagrams for the scenario steps (Riley 12-18): a dot, forces drawn from it, labels beside the arrows */
+    fbdG: `<circle cx="90" cy="46" r="3.5" fill="currentColor"/>` + arrow(90, 46, 90, 108) + T(97, 100, "F_g") + T(90, 18, "only gravity acts", undefined, 11, "middle"),
+    fbdTop: `<circle cx="90" cy="46" r="3.5" fill="currentColor"/>` + arrow(90, 46, 90, 108) + T(97, 100, "F_g") + T(100, 42, "v = 0", B, 11) + T(90, 18, "at the top: only gravity", undefined, 11, "middle"),
+    fbdProj: `<circle cx="90" cy="50" r="3.5" fill="currentColor"/>` + arrow(90, 50, 90, 110) + T(97, 102, "F_g") + arrow(118, 40, 160, 26, B) + T(150, 46, "v", B) + T(90, 16, "in the air: only gravity", undefined, 11, "middle"),
+    fbdSledPush: `<circle cx="90" cy="66" r="3.5" fill="currentColor"/>` + arrow(90, 66, 90, 28) + T(96, 36, "F_N") + arrow(90, 66, 90, 104) + T(96, 102, "F_g") + arrow(90, 66, 150, 66) + T(118, 82, "F_P = 50 N", undefined, 10) + arrow(90, 66, 54, 66) + T(14, 82, "F_kf = 30 N", undefined, 10) + arrow(130, 16, 170, 16, B) + T(118, 20, "v", B) + T(8, 16, "while pushing", undefined, 11),
+    fbdSledGo: `<circle cx="90" cy="66" r="3.5" fill="currentColor"/>` + arrow(90, 66, 90, 28) + T(96, 36, "F_N") + arrow(90, 66, 90, 104) + T(96, 102, "F_g") + arrow(90, 66, 54, 66) + T(14, 82, "F_kf = 30 N", undefined, 10) + arrow(130, 16, 170, 16, B) + T(118, 20, "v", B) + T(8, 16, "after letting go", undefined, 11),
+    fbdFric: `<circle cx="90" cy="66" r="3.5" fill="currentColor"/>` + arrow(90, 66, 90, 28) + T(96, 36, "F_N") + arrow(90, 66, 90, 104) + T(96, 102, "F_g") + arrow(90, 66, 50, 66) + T(40, 82, "F_kf") + arrow(130, 16, 170, 16, B) + T(118, 20, "v", B) + T(8, 16, "sliding right", undefined, 11),
+    fbdPush: `<circle cx="90" cy="66" r="3.5" fill="currentColor"/>` + arrow(90, 66, 90, 28) + T(96, 36, "F_N") + arrow(90, 66, 90, 104) + T(96, 102, "F_g") + arrow(90, 66, 146, 66) + T(122, 82, "F_P") + arrow(130, 16, 170, 16, B) + T(118, 20, "v", B),
+    fbdRun: `<circle cx="90" cy="66" r="3.5" fill="currentColor"/>` + arrow(90, 66, 90, 28) + T(96, 36, "F_N") + arrow(90, 66, 90, 104) + T(96, 102, "F_g") + arrow(90, 66, 140, 66) + T(116, 82, "F_sf") + T(8, 16, "starting to run", undefined, 11),
     // v–t line below the axis, sloping down: moving farther from the axis = speeding up (Riley 12-15)
     vtDownNeg: `<line x1="20" y1="10" x2="20" y2="118" stroke="currentColor"/><line x1="20" y1="34" x2="170" y2="34" stroke="currentColor"/>` + T(4, 18, "v") + T(162, 28, "t") + `<line x1="20" y1="44" x2="160" y2="104" stroke="${B}" stroke-width="2.5"/>` + T(26, 100, "away from the axis:", undefined, 11) + T(26, 114, "speeding up", undefined, 11),
     // the same motion as xtCurve, drawn along a 1D track (Riley 12-15)
@@ -445,6 +454,33 @@
     if (m) return `<p class="cnote">${m[1]}</p><div class="ceq">$\\displaystyle ${m[2]}$</div>`;
     return `<p class="cnote">${t}</p>`;
   };
+  /* Always, Sometimes, Never: scenario first, then labeled steps with the work; the step where the
+     misconception breaks is a red callout; wrap-up line + red Misconception box (Riley 12-18; data in asn-expl.js) */
+  const scenLine = (t, k) => {
+    if (t[0] === ">") return `<p class="cxstep"><b>Step ${k}:</b> ${t.slice(1)}</p>`;
+    if (t[0] === "#") return `<div class="cxfbd">${sv(t.slice(1))}</div>`;
+    if (t[0] === "!") return `<div class="cxbrk"><b>This is where the misconception breaks.</b> ${t.slice(1)}</div>`;
+    const m = t.match(/^\$([^$]+)\$( \(.*\))?$/);
+    if (m) return `<div class="ceq">$\\displaystyle ${m[1]}$${m[2] || ""}</div>`;
+    return `<p class="cxp">${t}</p>`;
+  };
+  const scenHtml = (ex, ok, pick, ans) => {
+    const n = ex.s.length, why = n > 1 ? "Walk through the two scenarios to see why." : "Walk through this scenario to see why.";
+    return `<div class="cxres ${ok ? "ok" : "bad"}">${ok ? `<span class="cok">✓ ${ans}.</span>` : `<span class="cbad">✗ Your answer: ${pick}.</span> The answer is <b>${ans}</b>.`} ${why}</div>` + scenBody(ex);
+  };
+  // the scenarios + wrap-up + Misconception box (shared by Always, Sometimes, Never and the Misconception Check cards)
+  const scenBody = ex => {
+    const n = ex.s.length;
+    return ex.s.map(([sit, fig, lines, verdict, t], i) => {
+        let k = 0;
+        return `<div class="cxsc"><div class="cxpic">${[].concat(fig).map(sv).join("")}</div><div class="cxbody">
+          <p class="cxh">${n > 1 ? `Scenario ${i + 1}` : "Scenario"}</p><p class="cxsit">${sit}</p>
+          ${lines.map(x => scenLine(x, x[0] === ">" ? ++k : k)).join("")}
+          <p class="cxv ${t ? "t" : "f"}">${t ? "✓" : "✗"} ${verdict}</p></div></div>`;
+      }).join("")
+      + `<p class="cxso">${ex.so}</p>`
+      + `<div class="cxmis"><p class="cxmh">Misconception: “${ex.mis[0]}”</p><p>${ex.mis[1]}</p></div>`;
+  };
   const chainHtml = ch => `<div class="cchain">${ch.map(chainLine).join("")}</div>`;
   const TITLES = { ideas: "Big Ideas Sheet", misconceptions: "Misconception Check", asn: "Always, Sometimes, Never" };
   const UNITS = { 1: "Unit 1: 1D Kinematics", 2: "Unit 2: Vectors and Projectile Motion", 3: "Unit 3: Forces and Newton's Laws" };
@@ -475,7 +511,8 @@
           <div class="cbtns"><button class="cb" data-ag="1">True</button><button class="cb" data-ag="0">False</button></div>
           <div class="chide crev">
             <p class="cagr"></p>
-            <div class="cphys"><div class="cpic">${(x.figs || [x.fig]).map(sv).join("")}</div><div><b>Explanation</b>${chainHtml(x.chain)}</div></div>
+            ${(window.CARD_EXPL || {})[u] && window.CARD_EXPL[u][CARDS[u].indexOf(x)] ? `<div class="cxwrap">${scenBody(window.CARD_EXPL[u][CARDS[u].indexOf(x)])}</div>`
+              : `<div class="cphys"><div class="cpic">${(x.figs || [x.fig]).map(sv).join("")}</div><div><b>Explanation</b>${chainHtml(x.chain)}</div></div>`}
             <div class="ctest" data-pool="${x.pool || x.fig}" data-first="1"></div>
             ${ONE && i < cards.length - 1 ? `<p class="cnextcard"><button class="cb cfwd2">Next card ›</button></p>` : ""}
           </div>
@@ -564,8 +601,10 @@
         if (!ok) b.classList.add("cno");
         done++; if (ok) got++;
         const fb = qd.querySelector(".cfb");
-        fb.innerHTML = (ok ? `<span class="cok">✓ ${NAME[q[1]]}.</span> ` : `<span class="cbad">✗ Your answer: ${NAME[b.dataset.x]}.</span> The answer is ${NAME[q[1]]}. `) + misLine(q[2])
-          + `<div class="cfigs">${q[3].map(([cap, k, t]) => `<div class="cfig"><b class="${t ? "cok" : "cbad"}">${cap}</b>${sv(k)}</div>`).join("")}</div>`
+        const ex = (window.ASN_EXPL || {})[u] && window.ASN_EXPL[u][ASN[u].indexOf(q)];
+        fb.innerHTML = (ex ? scenHtml(ex, ok, NAME[b.dataset.x], NAME[q[1]])
+          : (ok ? `<span class="cok">✓ ${NAME[q[1]]}.</span> ` : `<span class="cbad">✗ Your answer: ${NAME[b.dataset.x]}.</span> The answer is ${NAME[q[1]]}. `) + misLine(q[2])
+          + `<div class="cfigs">${q[3].map(([cap, k, t]) => `<div class="cfig"><b class="${t ? "cok" : "cbad"}">${cap}</b>${sv(k)}</div>`).join("")}</div>`)
           + `<div class="ctest" data-pool="${ASNP[u][ASN[u].indexOf(q)]}"></div>`;
         tex(fb);
         initQ(fb.querySelector(".ctest"));
