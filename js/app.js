@@ -1104,7 +1104,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   // Splitting into Components lives in Unit 0. No descriptions (Riley: "too busy").
   function onlineHubView({ c }) {
     document.title = `${c.name} · Online Practice`;
-    const A = nextAssess(c), mc = window.HG_MC_VIEW && (window.MIDTERM || {})[c.id];
+    const A = nextAssess(c), mc = (window.HG_MC_VIEW || window.LAZY) && (window.MIDTERM || {})[c.id];
     const li = l => `<li><a href="${l.href}">${esc(l.name)}</a>${l.note ? ` <small>${esc(l.note)}</small>` : ""}</li>`;
     const units = liveUnits(c).map(u => [u, unitTypes(c, u)]).filter(([, t]) => t.length).map(([u, types]) => {
       const secs = (u.items || []).filter(it => it.kind === "section" && (it.practice || []).some(k => PRACTICE[k]));
@@ -1153,7 +1153,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (hasTopics) tabs.push(["topics", "By Topic", base]);
     // Riley 12-08: with By Topic as topic links, the Online Practice tab is gone (each topic page lists its practice;
     // "Practice a Mix" is the last row of the list). #<cls>-unit-N-online still works for old links.
-    const bank = c.id === "apc" && (window.APC_BANK || {})[u.num];   // Riley 12-18: AP units with an online practice bank
+    const bank = c.id === "apc" && ((window.APC_BANK || {})[u.num] || (((window.LAZY || {}).apcBanks || []).includes(u.num) ? { lazy: 1 } : null));   // 12-30: the bank itself loads only on its Online Practice tab   // Riley 12-18: AP units with an online practice bank
     if ((types.length && (c.id === "apc" || !u.topics)) || bank) tabs.push(["online", "Online Practice", `${base}-online`]);
     const order = ["topics", "day", "online"];   // tab order: By topic, By day, Online Practice
     tabs.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
@@ -2226,12 +2226,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const grp = (h, main, sub) => `<div class="mgrp"><h4>${h}</h4><div class="mmain">${main}</div>${sub ? `<div class="mkeys2">${sub}</div>` : ""}</div>`;
     const printedMC = grp("Practice on paper", xl(M.files[1].url, "Multiple Choice Practice"), `${xl(M.keys[0].url, "Answers")} · ${xl(M.keys[1].url, "Full Solutions")}`);
     const printedLab = M.lab ? grp("Practice on paper", xl(M.lab[0].url, "Lab Practical Practice"), xl(M.lab[1].url, "Full Solutions")) : "";
-    const learnMC = window.CONCEPT_VIEW ? grp("Learn it", `<div class="mpair"><a href="#${c.id}-midterm-misconceptions">Misconception Check</a><span>True or false? Then see why</span></div><div class="mpair"><a href="#${c.id}-midterm-asn">Always, Sometimes, Never</a><span>Decide when a statement is true</span></div>`, "") : "";
+    const learnMC = (window.CONCEPT_VIEW || window.LAZY) ? grp("Learn it", `<div class="mpair"><a href="#${c.id}-midterm-misconceptions">Misconception Check</a><span>True or false? Then see why</span></div><div class="mpair"><a href="#${c.id}-midterm-asn">Always, Sometimes, Never</a><span>Decide when a statement is true</span></div>`, "") : "";
     const parts = X ? `<div class="mparts">
         <div class="mpart"><div class="mph"><span>Part 1 · ${X.points.mc} points</span>Multiple Choice by Yourself</div><div class="mpb">
           <p class="mpw">${esc(X.mc)}</p>
           ${learnMC}
-          ${window.HG_MC_VIEW ? grp("Practice online", `<a href="#${c.id}-midterm-test-core">Practice Test</a>`, `<a href="#${c.id}-midterm-test">Harder version</a> (a few questions harder than the midterm, on purpose)`) : ""}
+          ${(window.HG_MC_VIEW || window.LAZY) ? grp("Practice online", `<a href="#${c.id}-midterm-test-core">Practice Test</a>`, `<a href="#${c.id}-midterm-test">Harder version</a> (a few questions harder than the midterm, on purpose)`) : ""}
           ${printedMC}
         </div></div>
         <div class="mpart"><div class="mph"><span>Part 2 · ${X.points.lab} points</span>Lab Practical with a Partner</div><div class="mpb">
@@ -2258,7 +2258,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${u.review.length ? row(u.review[0].title, u.review[0].url, u.review[1] ? null : "") : ""}
           ${u.review[1] ? `<p class="msub">Answers: ${u.review.slice(1).map(k => `<a href="${k.url}" target="_blank" rel="noopener">${esc(k.title)}</a>`).join(" · ")}</p>` : ""}
           ${row("Online Practice", `#${c.id}-midterm-u${u.n}`, `${u.practice.filter(k => PRACTICE[k]).length} problem types`)}
-        </div>`).join("")}${window.CONCEPT_VIEW ? `<div class="mcard">
+        </div>`).join("")}${(window.CONCEPT_VIEW || window.LAZY) ? `<div class="mcard">
           <div class="mhead ucon"><span>Units 1 to 3</span>Concepts and Misconceptions</div>
           ${/* Riley 12-15: Big Ideas Sheet hidden until finalized */ ""}
           ${row("Misconception Check", `#${c.id}-midterm-misconceptions`, "")}
@@ -2268,7 +2268,14 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
 
   // ---------- boot ----------
+  // Riley 12-30: pages load only the script bundles they need (js/loader.js). Wait for them, then draw the page.
+  let routeN = 0;
   function route() {
+    const L = window.LAZY, h = location.hash, n = ++routeN;
+    if (!L || L.has(h)) return routeNow();
+    L.ready(h).then(() => { if (n === routeN) routeNow(); });
+  }
+  function routeNow() {
     const raw = location.hash.slice(1);
     if (/^search(\?|$)/.test(raw)) {   // #search?q=...&c=apc (q is URI-encoded, so read it before decoding the hash)
       const p = new URLSearchParams(raw.slice(7)), cid = CLASSES.some(c => c.id === p.get("c")) ? p.get("c") : "";
