@@ -1,0 +1,31 @@
+# Site check (Riley 12-30): opens every page in a real browser (tools/site_check.js) and runs the practice
+# generator test (tools/test_gen.js). A red X on a pull request means something would break on the live site.
+# The publish workflow runs this first and only merges when it passes.
+name: Site check
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install a browser
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Practice generators give real numbers and valid math
+        run: node tools/test_gen.js
+      - name: Every page opens with no errors (today)
+        run: node tools/site_check.js
+      - name: Every page opens with no errors (next school day schedule)
+        run: node tools/site_check.js $(date -d "+1 day" +%F)

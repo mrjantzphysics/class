@@ -26,6 +26,19 @@ Live site: https://mrjantzphysics.com/ (GitHub Pages, deploys from main; custom 
   number only. Never put the textbook's own wording, figures or answers on the site.
 - tools/test_gen.js: `node tools/test_gen.js` checks that every generator gives finite answers and valid KaTeX.
 
+## Speed, progress and the site check (Riley 12-30)
+
+- **Script bundles:** index.html loads only the core scripts. Practice banks load on the pages that use them, from the bundle
+  lists in `js/loader.js` (Honors/General practice, their midterm concept pages and MC bank, Physical Science practice, and one
+  bundle per AP unit bank). A NEW practice or bank file goes in its bundle in `js/loader.js`, not in index.html. A new AP unit
+  bank: add `apcN` there and N to `apcBanks`.
+- **Practice progress:** `js/progress.js` (window.PROG) saves progress in the browser only (localStorage `phys:progress`).
+  Practice lists show "✓ 3 right" per problem type and "✓ 2 of 5 types" per AP topic mix; unit lists start with a
+  "Your progress" line with Start over; Physical Science levels show the best first-check score.
+- **Site check:** `.github/workflows/site-check.yml` runs `tools/test_gen.js` and `tools/site_check.js` (opens every page,
+  fails on script errors, missing files or blank pages) on every pull request and every push to main. The publish workflow
+  runs it first and only merges when it passes. If a `publish` PR doesn't merge, open its Checks tab, fix what it lists, push again.
+
 ## Adding material (any Claude thread, after Riley approves it)
 
 The site is the class hub (it replaced Canvas, 12-07). When Riley approves a student-facing file, add it here too, like Drive.
@@ -43,7 +56,7 @@ The site is the class hub (it replaced Canvas, 12-07). When Riley approves a stu
    mergeSections() in unit2.js folds the old sections (it.olds) together and redirects old page links (SITE.idAlias); joined workbook PDFs come from tools/join_unit2_workbooks.py. Keys are labeled "Answers" (short key) or "Full Solutions" (worked key).
    Schedule: edit `X.schedule` in the unit file (ISO dates). Announcements: add a line to `js/announcements.js`.
 6. Event ids must be unique across a class's units (use "unit4-test", not "test"). A new unit: copy `js/units/unit3.js` to `unitN.js`, change the unit number, add a `<script>` line in index.html.
-7. Check: `node tools/test_gen.js` (if practice changed) and open index.html through `python3 -m http.server` (add `?today=YYYY-MM-DD` to test the schedule).
+7. Check: `node tools/site_check.js` (every page) and `node tools/test_gen.js` (if practice changed) and open index.html through `python3 -m http.server` (add `?today=YYYY-MM-DD` to test the schedule).
 8. Commit, push the branch, open a PR, then add the `publish` label:
    `gh api repos/mrjantzphysics/class/issues/<PR>/labels -f "labels[]=publish"`.
    The "Publish approved material" workflow merges it into main and rebuilds the site. Check `gh api repos/mrjantzphysics/class/pulls/<PR> --jq .merged`
