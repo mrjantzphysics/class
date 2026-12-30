@@ -10,7 +10,15 @@ permissions:
   pull-requests: write
   pages: write
 jobs:
+  # Riley 12-30: check the whole site first; a PR that breaks a page is not merged (fix it and push again).
+  check:
+    if: >-
+      contains(github.event.pull_request.labels.*.name, 'publish') &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft
+    uses: ./.github/workflows/site-check.yml
   publish:
+    needs: check
     if: >-
       contains(github.event.pull_request.labels.*.name, 'publish') &&
       github.event.pull_request.head.repo.full_name == github.repository &&

@@ -783,7 +783,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const lp = (u.pr.m || []).filter(isLP), mixed = (u.pr.m || []).filter(x => !isLP(x));
     const hasKey = x => !x.x && (isLP(x) || (window.PS_HAS_KEY || []).includes(x.i));
     const cls = xs => xs.length ? xs.map(x => `<div class="li">${dl(x)}${hasKey(x) ? ` <span class="small">(key: last page)</span>` : (window.PS_KEYS || {})[x.i] ? ` · <a href="${DRIVE.f(PS_KEYS[x.i])}" target="_blank" rel="noopener">Key</a>` : (window.PS_SLIDE_KEY || []).includes(x.i) ? ` <span class="small">(answers on the slides)</span>` : ""}</div>`).join("") : `<span class="gray">None</span>`;
-    const ol = l => window.PS_PRACTICE && (PS_PRACTICE[u.n] || {})[l] ? `<div class="li"><a href="#ps-unit-${u.n}-practice-L${l}">Online Practice: Level ${l}</a></div>` : `<span class="gray">None</span>`;
+    const ol = l => window.PS_PRACTICE && (PS_PRACTICE[u.n] || {})[l] ? `<div class="li"><a href="#ps-unit-${u.n}-practice-L${l}">Online Practice: Level ${l}</a>${window.PROG ? " " + PROG.psBadge(`ps:${u.n}-L${l}`) : ""}</div>` : `<span class="gray">None</span>`;
     const allOnl = [window.PS_PRACTICE && PS_PRACTICE[u.n] ? `<div class="li"><a href="#ps-unit-${u.n}-practice">Online Practice: all levels</a></div>` : "",
       !window.PS_TP ? "" : u.tp === 0 ? `<div class="li gray">Target Practice (coming soon)</div>` : `<div class="li"><a href="${window.PS_TP}?unit=${u.n}" target="_blank" rel="noopener">Target Practice</a></div>`].join("");
     app.innerHTML = `
@@ -967,11 +967,11 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
   // Riley 12-08: arranged by section, a header for each section and its problem types under it.
   function onlineList(c, u, types) {
-    const row = (k, it) => `<a class="mrow" href="#${it ? `${c.id}-${itemId(it)}` : `${c.id}-unit-${u.num}`}-practice.${k}"><span>${esc(PRACTICE[k].name)}</span><small>${esc((window.PRACTICE_BLURB || {})[k] || "")}</small><b>›</b></a>`;
+    const row = (k, it) => `<a class="mrow" href="#${it ? `${c.id}-${itemId(it)}` : `${c.id}-unit-${u.num}`}-practice.${k}"><span>${esc(PRACTICE[k].name)} ${(window.PROG ? PROG.badge(k) : "")}</span><small>${esc((window.PRACTICE_BLURB || {})[k] || "")}</small><b>›</b></a>`;
     const secs = (u.items || []).filter(it => it.kind === "section" && (it.practice || []).some(k => PRACTICE[k]));
     const listed = new Set(secs.flatMap(it => it.practice));
     const whole = types.filter(([, it]) => !it), rest = types.filter(([k, it]) => it && !listed.has(k));
-    return `<p class="mixbtn"><a class="mbtn" href="#${c.id}-unit-${u.num}-practice">Practice a Mix</a></p>
+    return `${window.PROG ? PROG.summary(types.map(([k]) => k), "problem types") : ""}<p class="mixbtn"><a class="mbtn" href="#${c.id}-unit-${u.num}-practice">Practice a Mix</a></p>
       <div class="mmenu">${whole.length ? `<div class="mhd">Whole Unit</div>${whole.map(([k]) => row(k, null)).join("")}` : ""}${secs.map(it => `<div class="mhd"><a href="#${c.id}-${itemId(it)}">${esc(it.sec)} ${esc(it.title)}</a></div>${it.practice.filter(k => PRACTICE[k]).map(k => row(k, it)).join("")}`).join("")}
       ${rest.length ? `<div class="mhd">More</div>${rest.map(([k, it]) => row(k, it)).join("")}` : ""}</div>`;
   }
@@ -979,8 +979,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   const apHref = (un, sid, k) => `#apc-u${un}-${sid}-practice${k ? "." + k : ""}`;
   function apBankList(c, u, bank) {
     // Riley 12-18: "too many links": a few topic links per section, each a mix of its problem types
-    const row = (g) => `<a class="mrow" href="${apHref(u.num, g.gid)}"><span>${esc(g.title)}</span><b>›</b></a>`;
-    return `<p class="small apcredit">${bank.credit}</p>
+    const row = (g) => `<a class="mrow" href="${apHref(u.num, g.gid)}"><span>${esc(g.title)} ${(window.PROG ? PROG.badge(g.keys) : "")}</span><b>›</b></a>`;
+    return `${window.PROG ? PROG.summary([...new Set(bank.secs.flatMap(s => s.keys))], "problem types") : ""}<p class="small apcredit">${bank.credit}</p>
       <p class="mixbtn"><a class="mbtn" href="${apHref(u.num, "all")}">Practice a Mix</a></p>
       <div class="mmenu apb">${bank.secs.map(s => `<div class="mhd"><a href="${apHref(u.num, s.sid)}">${esc(s.sec)} ${esc(s.title)}</a> <a class="hmix" href="${apHref(u.num, s.sid)}">Mix ›</a></div>${s.groups.map(row).join("")}`).join("")}</div>`;
   }
@@ -1104,12 +1104,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   // Splitting into Components lives in Unit 0. No descriptions (Riley: "too busy").
   function onlineHubView({ c }) {
     document.title = `${c.name} · Online Practice`;
-    const A = nextAssess(c), mc = window.HG_MC_VIEW && (window.MIDTERM || {})[c.id];
-    const li = l => `<li><a href="${l.href}">${esc(l.name)}</a>${l.note ? ` <small>${esc(l.note)}</small>` : ""}</li>`;
+    const A = nextAssess(c), mc = (window.HG_MC_VIEW || window.LAZY) && (window.MIDTERM || {})[c.id];
+    const li = l => `<li><a href="${l.href}">${esc(l.name)}</a>${l.k && window.PROG ? " " + PROG.badge(l.k) : ""}${l.note ? ` <small>${esc(l.note)}</small>` : ""}</li>`;
     const units = liveUnits(c).map(u => [u, unitTypes(c, u)]).filter(([, t]) => t.length).map(([u, types]) => {
       const secs = (u.items || []).filter(it => it.kind === "section" && (it.practice || []).some(k => PRACTICE[k]));
       const listed = new Set(secs.flatMap(it => it.practice));
-      const lk = (k, it) => ({ name: PRACTICE[k].name, href: `#${it ? `${c.id}-${itemId(it)}` : `${c.id}-unit-${u.num}`}-practice.${k}` });
+      const lk = (k, it) => ({ k, name: PRACTICE[k].name, href: `#${it ? `${c.id}-${itemId(it)}` : `${c.id}-unit-${u.num}`}-practice.${k}` });
       const groups = secs.map(it => ({ title: `${it.sec} ${it.title}`, href: `#${c.id}-${itemId(it)}`, mix: secTypes(it).length > 1 ? `#${c.id}-${itemId(it)}-mix` : "", links: it.practice.filter(k => PRACTICE[k]).map(k => lk(k, it)) }));
       const rest = types.filter(([k, it]) => it && !listed.has(k));
       if (rest.length) groups.push({ title: "More", links: rest.map(([k, it]) => lk(k, it)) });
@@ -1120,7 +1120,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       if (A && A.u === u) test.push({ name: prepName(A).replace(/^Unit \d+ /, ""), href: `#${c.id}-prep`, note: A.it.types ? `Test ${fmtDate(A.iso)}` : fmtDate(A.iso) });
       if (mc && u.num >= 1 && u.num <= 3) test.push({ name: "Multiple Choice Practice", href: `#${c.id}-midterm-test-u${u.num}` });
       test.push(...types.filter(([, it]) => !it).map(([k]) => ({ ...lk(k, null), name: PRACTICE[k].name.replace(/:.*/, "") })));   // Riley 12-10: Ranking Task + Concept Check in the Review line
-      return { u, n: types.length, groups, btns, test };
+      const nd = window.PROG ? types.filter(([k]) => PROG.done(k)).length : 0;
+      return { u, n: types.length, nd, groups, btns, test };
     });
     const cur = A ? A.u.num : units.length ? units[units.length - 1].u.num : -1;
     const body = U => `<div class="hwhole">${U.btns.map(l => `<a class="${l.main ? "mbtn" : "hchip"}" href="${l.href}">${esc(l.name)}</a>`).join(" ")}</div>
@@ -1129,7 +1130,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const dd = (sum, n, inner, open) => `<details class="hdd"${open ? " open" : ""}><summary><span>${sum}</span>${n ? `<small>${n}</small>` : ""}</summary>${inner}</details>`;
     const mid = (window.MIDTERM || {})[c.id] ? dd("Midterm", "", `<div class="hcols hmid"><ul class="hl">${[{ name: "Midterm Review", href: `#${c.id}-midterm` }, ...(mc ? [{ name: "Midterm Multiple Choice Practice Test", href: `#${c.id}-midterm-test`, note: "25 questions, new ones each time" }, { name: "Practice Test: Midterm Level", href: `#${c.id}-midterm-test-core`, note: "no ●●● Advanced questions" }] : [])].map(li).join("")}</ul></div>`) : "";
     app.innerHTML = `<h1>${esc(c.name)} · Online Practice</h1>
-      ${units.map(U => dd(`Unit ${U.u.num}: ${esc(U.u.title)}`, `${U.n} problem types`, body(U), U.u.num === cur)).join("")}${mid}`;
+      ${units.map(U => dd(`Unit ${U.u.num}: ${esc(U.u.title)}`, `${U.n} problem types${U.nd ? ` · ${U.nd} practiced` : ""}`, body(U), U.u.num === cur)).join("")}${mid}`;
   }
   // Riley 12-10: one page for the step many students find hardest. The rule, a picture to play with, then practice.
   function splitView({ c }) {
@@ -1153,7 +1154,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     if (hasTopics) tabs.push(["topics", "By Topic", base]);
     // Riley 12-08: with By Topic as topic links, the Online Practice tab is gone (each topic page lists its practice;
     // "Practice a Mix" is the last row of the list). #<cls>-unit-N-online still works for old links.
-    const bank = c.id === "apc" && (window.APC_BANK || {})[u.num];   // Riley 12-18: AP units with an online practice bank
+    const bank = c.id === "apc" && ((window.APC_BANK || {})[u.num] || (((window.LAZY || {}).apcBanks || []).includes(u.num) ? { lazy: 1 } : null));   // 12-30: the bank itself loads only on its Online Practice tab   // Riley 12-18: AP units with an online practice bank
     if ((types.length && (c.id === "apc" || !u.topics)) || bank) tabs.push(["online", "Online Practice", `${base}-online`]);
     const order = ["topics", "day", "online"];   // tab order: By topic, By day, Online Practice
     tabs.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
@@ -1346,7 +1347,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const mh = moreHelp(c, it), nmh = (mh.match(/<li>/g) || []).length;
     return `<div class="hub sp1">
       ${card("Class Resources", fl)}
-      ${card("Online Practice", types.length ? `${mix ? `<p class="crmix">${mix}</p>` : ""}<ul>${types.map(k => `<li><a href="#${c.id}-${itemId(it)}-practice.${k}">${esc(PRACTICE[k].name)}</a></li>`).join("")}</ul>` : "")}
+      ${card("Online Practice", types.length ? `${mix ? `<p class="crmix">${mix}</p>` : ""}<ul>${types.map(k => `<li><a href="#${c.id}-${itemId(it)}-practice.${k}">${esc(PRACTICE[k].name)}</a> ${(window.PROG ? PROG.badge(k) : "")}</li>`).join("")}</ul>` : "")}
       ${card("Worked Examples", exHtml)}
     </div>${mh ? `<details class="spmore"><summary>More Help (${nmh} outside link${nmh === 1 ? "" : "s"})</summary>${mh}</details>` : ""}${days.length ? `<p class="small spdays"><b>In class:</b> ${days.map(r => `${esc(fmtDate(r[0]))} ${esc(r[1])}`).join("; ")}</p>` : ""}`;
     }
@@ -1689,7 +1690,8 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
       const tg = $("#stepTog", p); if (!tg) return;
       tg.onchange = () => { stepOn = tg.checked; store.set("stepmode", stepOn); cur.first = 0; render(); };
     }
-    const bump = ok => { const s = store.get(statsKey, { right: 0, tried: 0 }); s.tried++; if (ok) s.right++; store.set(statsKey, s); header(); };
+    const bump = ok => { if (window.PROG) PROG.add(shown, ok);   // Riley 12-30: progress on the practice lists
+      const s = store.get(statsKey, { right: 0, tried: 0 }); s.tried++; if (ok) s.right++; store.set(statsKey, s); header(); };
     function fresh(same) {
       if (test) return startTest();
       if (cur) p.dispatchEvent(new CustomEvent("pleave"));   // the optional timer logs the problem that is ending
@@ -1917,7 +1919,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
         if (ok && stepOn && prob.stepwise) box.querySelectorAll(`[data-j="${j + 1}"], [data-sj="${j + 1}"]`).forEach(el => el.classList.remove("locked"));
         fb.className = "fb " + (ok ? "ok" : "no");
         if (test && it.go && !test.done) { const q = test.qs[test.i]; if (q && q.el === box) q.part[j] = !!ok; }
-        if (pt.type === "fbd") fb.innerHTML = ok ? okMsg : msg; else fb.innerHTML = ok ? renderMath(esc(okMsg)) : renderMath(esc(msg)).replace(/^Misconception:(.*)$/s, '<b class="misc">Misconception:</b><span class="mtx">$1</span>').replace("{{split}}", splitHelp(c, SPLIT.types) ? `<a href="#${c.id}-split">Help with splitting ›</a>` : "");
+        if (pt.type === "fbd") fb.innerHTML = ok ? okMsg : msg; else fb.innerHTML = ok ? renderMath(esc(okMsg)) : renderMath(esc(msg)).replace(/^Misconception:(.*)$/s, '<b class="misc">Misconception:</b><span class="mtx">$1</span>').replace("{{split}}", (window.SPLIT && splitHelp(c, SPLIT.types)) ? `<a href="#${c.id}-split">Help with splitting ›</a>` : "");
       });
       if (labWait && typeof only !== "number") prob.lab.warn();
       if (prob.lab && !test) {   // an open solution grows as more parts are checked
@@ -2226,12 +2228,12 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
     const grp = (h, main, sub) => `<div class="mgrp"><h4>${h}</h4><div class="mmain">${main}</div>${sub ? `<div class="mkeys2">${sub}</div>` : ""}</div>`;
     const printedMC = grp("Practice on paper", xl(M.files[1].url, "Multiple Choice Practice"), `${xl(M.keys[0].url, "Answers")} · ${xl(M.keys[1].url, "Full Solutions")}`);
     const printedLab = M.lab ? grp("Practice on paper", xl(M.lab[0].url, "Lab Practical Practice"), xl(M.lab[1].url, "Full Solutions")) : "";
-    const learnMC = window.CONCEPT_VIEW ? grp("Learn it", `<div class="mpair"><a href="#${c.id}-midterm-misconceptions">Misconception Check</a><span>True or false? Then see why</span></div><div class="mpair"><a href="#${c.id}-midterm-asn">Always, Sometimes, Never</a><span>Decide when a statement is true</span></div>`, "") : "";
+    const learnMC = (window.CONCEPT_VIEW || window.LAZY) ? grp("Learn it", `<div class="mpair"><a href="#${c.id}-midterm-misconceptions">Misconception Check</a><span>True or false? Then see why</span></div><div class="mpair"><a href="#${c.id}-midterm-asn">Always, Sometimes, Never</a><span>Decide when a statement is true</span></div>`, "") : "";
     const parts = X ? `<div class="mparts">
         <div class="mpart"><div class="mph"><span>Part 1 · ${X.points.mc} points</span>Multiple Choice by Yourself</div><div class="mpb">
           <p class="mpw">${esc(X.mc)}</p>
           ${learnMC}
-          ${window.HG_MC_VIEW ? grp("Practice online", `<a href="#${c.id}-midterm-test-core">Practice Test</a>`, `<a href="#${c.id}-midterm-test">Harder version</a> (a few questions harder than the midterm, on purpose)`) : ""}
+          ${(window.HG_MC_VIEW || window.LAZY) ? grp("Practice online", `<a href="#${c.id}-midterm-test-core">Practice Test</a>`, `<a href="#${c.id}-midterm-test">Harder version</a> (a few questions harder than the midterm, on purpose)`) : ""}
           ${printedMC}
         </div></div>
         <div class="mpart"><div class="mph"><span>Part 2 · ${X.points.lab} points</span>Lab Practical with a Partner</div><div class="mpb">
@@ -2258,7 +2260,7 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
           ${u.review.length ? row(u.review[0].title, u.review[0].url, u.review[1] ? null : "") : ""}
           ${u.review[1] ? `<p class="msub">Answers: ${u.review.slice(1).map(k => `<a href="${k.url}" target="_blank" rel="noopener">${esc(k.title)}</a>`).join(" · ")}</p>` : ""}
           ${row("Online Practice", `#${c.id}-midterm-u${u.n}`, `${u.practice.filter(k => PRACTICE[k]).length} problem types`)}
-        </div>`).join("")}${window.CONCEPT_VIEW ? `<div class="mcard">
+        </div>`).join("")}${(window.CONCEPT_VIEW || window.LAZY) ? `<div class="mcard">
           <div class="mhead ucon"><span>Units 1 to 3</span>Concepts and Misconceptions</div>
           ${/* Riley 12-15: Big Ideas Sheet hidden until finalized */ ""}
           ${row("Misconception Check", `#${c.id}-midterm-misconceptions`, "")}
@@ -2268,7 +2270,14 @@ ${u.dated || u.topics ? unitSwitch(c, u, tab) : `<table class="seq">
   }
 
   // ---------- boot ----------
+  // Riley 12-30: pages load only the script bundles they need (js/loader.js). Wait for them, then draw the page.
+  let routeN = 0;
   function route() {
+    const L = window.LAZY, h = location.hash, n = ++routeN;
+    if (!L || L.has(h)) return routeNow();
+    L.ready(h).then(() => { if (n === routeN) routeNow(); });
+  }
+  function routeNow() {
     const raw = location.hash.slice(1);
     if (/^search(\?|$)/.test(raw)) {   // #search?q=...&c=apc (q is URI-encoded, so read it before decoding the hash)
       const p = new URLSearchParams(raw.slice(7)), cid = CLASSES.some(c => c.id === p.get("c")) ? p.get("c") : "";

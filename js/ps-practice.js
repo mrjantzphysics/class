@@ -165,15 +165,15 @@
     const levels = [1, 2, 3, 4].filter(l => P[l]);
     if (!opt && !levels.includes(lv)) lv = levels[0];
     document.title = opt ? `${opt.title} · ${c.name}` : `Unit ${u.n} Online Practice · ${c.name}`;
-    let set = [], first = null, shownAns = false;
+    let set = [], first = null, shownAns = false, saved = false;   // saved: this set's first check is in PROG (Riley 12-30)
     const draw = () => {
-      set = opt ? opt.gen() : P[lv](); first = null; shownAns = false;
+      set = opt ? opt.gen() : P[lv](); first = null; shownAns = false; saved = false;
       set.forEach(s => { if (s.kind === "type") { s.kind = "table"; s.rows = s.rows.map(r => ({ q: r.q, qh: r.qh, cells: [{ a: r.a, alt: r.alt }] })); } });
       app.innerHTML = `
         <div class="ps psp">
           ${opt ? opt.head : `<p class="crumb"><a href="#${c.id}-unit-${u.n}">Unit ${u.n}: ${esc(u.name)}</a> › Online practice</p>
           <h2 class="first">Unit ${u.n} Online Practice: Level ${lv}</h2>
-          <p class="lvnav">${[1, 2, 3, 4].map(l => l === lv ? `<b>Level ${l}</b>` : P[l] ? `<a href="#${c.id}-unit-${u.n}-practice-L${l}">Level ${l}</a>` : `<span class="gray">Level ${l}</span>`).join(" | ")}</p>
+          <p class="lvnav">${[1, 2, 3, 4].map(l => (l === lv ? `<b>Level ${l}</b>` : P[l] ? `<a href="#${c.id}-unit-${u.n}-practice-L${l}">Level ${l}</a>` : `<span class="gray">Level ${l}</span>`) + (P[l] && window.PROG ? " " + PROG.psBadge(`ps:${u.n}-L${l}`) : "")).join(" | ")}</p>
           ${targetBox(u.n, lv)}
           ${printed(u, lv)}
           <p class="small">${lv === 1 ? "Level 1 is the unit's vocabulary." : `These questions are set up like the Level ${lv} part of the unit assessment.`} Flag any question you want to come back to, and press Submit at the end. New questions gives you a fresh set.</p>`}
@@ -207,6 +207,7 @@
       });
       app.querySelectorAll(".psq").forEach(q => { const t = q.querySelector(".tip"); if (t) t.classList.toggle("hidden", !q.querySelector(".fb.no")); });
       app.querySelector(".score").textContent = `${right} of ${total} correct`;
+      if (!saved && !shownAns && window.PROG) { saved = true; PROG.set(opt ? `ps:${opt.title}` : `ps:${u.n}-L${lv}`, right, total); }   // first check of each set
       if (set.some(s => s.unit)) {
         const rs = []; each((el, b, s) => rs.push({ unit: s.unit, lv: s.lv, target: s.target, term: s.kind === "match" ? b.ans[0] : "", ok: !!el.querySelector(".fb.ok") }));
         if (!first && !shownAns) first = rs;
